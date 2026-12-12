@@ -5,43 +5,30 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck } from "lucide-react";
 
-const modules = [
-  { id: "electronics", title: "التصميم الإلكتروني", subtitle: "لوحات PCB ومكونات وأغلفة أجهزة", detail: "تخطيط اللوحات، مواقع المكونات، الأبعاد، نقاط التوصيل وتصميم غلاف الجهاز.", icon: Cpu, scope: "تصميم إلكتروني" },
-  { id: "wheelchair", title: "كرسي متحرك هندسي", subtitle: "تصميم كامل للهيكل والأجزاء", detail: "هيكل، عجلات، مقعد، مساند، نقاط تثبيت، أبعاد وقيود الثبات والحركة.", icon: Accessibility, scope: "تصميم أجهزة مساعدة" },
-  { id: "mechanical", title: "قطع ميكانيكية", subtitle: "أجزاء منفردة وتجميعات", detail: "محاور، تروس، وصلات، حوامل، أغلفة وتجميع القطع معاً.", icon: Cog, scope: "تصميم ميكانيكي" }
-] as const;
+type ProjectKind = "electronics" | "wheelchair" | "mechanical";
+const projects: Record<ProjectKind,{title:string;name:string;category:string;dimensions:{width:number;height:number;depth:number}}> = {
+  electronics:{title:"مشروع إلكتروني",name:"مشروع إلكتروني جديد",category:"electronics",dimensions:{width:100,height:2,depth:80}},
+  wheelchair:{title:"كرسي متحرك",name:"تصميم كرسي متحرك جديد",category:"wheelchair",dimensions:{width:650,height:950,depth:1050}},
+  mechanical:{title:"قطعة ميكانيكية",name:"قطعة ميكانيكية جديدة",category:"mechanical",dimensions:{width:100,height:100,depth:100}}
+};
 
 export default function EngineeringStudio() {
-  const router = useRouter();
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const router=useRouter();
+  const [busy,setBusy]=useState<ProjectKind|null>(null);
+  const [error,setError]=useState("");
 
-  async function startProject(kind: typeof modules[number]["id"]) {
-    setBusy(kind);
-    setError("");
-    const defaults = kind === "wheelchair"
-      ? { width: 650, height: 950, depth: 1050 }
-      : kind === "electronics"
-        ? { width: 100, height: 2, depth: 80 }
-        : { width: 100, height: 100, depth: 100 };
+  async function startProject(kind:ProjectKind) {
+    setBusy(kind);setError("");
+    const item=projects[kind];
     try {
-      const response = await fetch("/api/projects", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          name: modules.find((item) => item.id === kind)?.title + " جديد",
-          category: kind,
-          model: { schemaVersion: 1, domain: "engineering", kind, units: "mm", dimensions: defaults, notes: "" }
-        })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذر إنشاء المشروع الهندسي.");
-      router.push("/engineering/workspace?project=" + encodeURIComponent(data.project.id));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "حدث خطأ أثناء إنشاء المشروع.");
-      setBusy(null);
-    }
+      const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({
+        name:item.name,category:item.category,
+        model:{schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions:item.dimensions,notes:""}
+      })});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"تعذر إنشاء المشروع.");
+      router.push("/engineering/workspace?project="+encodeURIComponent(data.project.id));
+    } catch(e) {setError(e instanceof Error?e.message:"حدث خطأ.");setBusy(null);}
   }
 
   return <main className="engineering-shell">
@@ -51,28 +38,31 @@ export default function EngineeringStudio() {
     </header>
     <section className="engineering-hero">
       <div className="engineering-eyebrow"><Sparkles size={15}/> BELORA ENGINEERING</div>
-      <h1>من الأثاث إلى <em>الهندسة الشاملة</em></h1>
-      <p>مساحة مستقلة لتصميم المنتجات والأنظمة الإلكترونية والميكانيكية، مع نماذج بارامترية قابلة للتطوير.</p>
+      <h1>اختر <em>قسم الهندسة</em></h1>
+      <p>كل تخصص هندسي له مساحة مستقلة وأدواته ومشاريعه، بدون خلط بين التصميم الإلكتروني والتصميم الميكانيكي.</p>
     </section>
-    {error && <div className="engineering-error" role="alert">{error}</div>}
-    <section className="engineering-grid">
-      {modules.map((module) => {
-        const Icon = module.icon;
-        return <article className="engineering-card" key={module.id}>
-          <div className="engineering-card-icon"><Icon size={25}/></div>
-          <span className="engineering-card-scope">{module.scope}</span>
-          <h2>{module.title}</h2>
-          <h3>{module.subtitle}</h3>
-          <p>{module.detail}</p>
-          <button onClick={() => startProject(module.id)} disabled={busy !== null}>
-            {busy === module.id ? "جارٍ إنشاء مساحة التصميم..." : "إنشاء مشروع"} <ArrowRight size={16}/>
-          </button>
-        </article>;
-      })}
+    {error&&<div className="engineering-error" role="alert">{error}</div>}
+    <section className="engineering-grid engineering-departments">
+      <article className="engineering-card engineering-department">
+        <div className="engineering-card-icon"><Cog size={26}/></div>
+        <span className="engineering-card-scope">MECHANICAL ENGINEERING</span>
+        <h2>قسم الهندسة الميكانيكية</h2>
+        <p>قسم مستقل لتصميم الأجزاء والمنتجات الميكانيكية والتجميعات ثلاثية الأبعاد.</p>
+        <div className="engineering-subprojects">
+          <div><Accessibility size={18}/><span><b>الكراسي المتحركة</b><small>الهيكل، العجلات، المقعد، المساند وأنظمة الحركة.</small></span><button onClick={()=>startProject("wheelchair")} disabled={busy!==null}>{busy==="wheelchair"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+          <div><Cog size={18}/><span><b>القطع الميكانيكية</b><small>تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.</small></span><button onClick={()=>startProject("mechanical")} disabled={busy!==null}>{busy==="mechanical"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+        </div>
+      </article>
+      <article className="engineering-card engineering-department">
+        <div className="engineering-card-icon"><Cpu size={26}/></div>
+        <span className="engineering-card-scope">ELECTRONICS ENGINEERING</span>
+        <h2>قسم الهندسة الإلكترونية</h2>
+        <p>قسم مستقل تماماً للدوائر والأنظمة الإلكترونية وتصميم لوحات PCB والأجهزة.</p>
+        <div className="engineering-subprojects">
+          <div><Cpu size={18}/><span><b>الدوائر واللوحات الإلكترونية</b><small>مخططات الدوائر، PCB، مواقع المكونات، التوصيلات وأغلفة الأجهزة.</small></span><button onClick={()=>startProject("electronics")} disabled={busy!==null}>{busy==="electronics"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+        </div>
+      </article>
     </section>
-    <section className="engineering-note">
-      <ShieldCheck size={19}/>
-      <div><b>سلامة التصميم والتحقق الهندسي</b><p>هذه مساحة تأسيسية للمشاريع الهندسية. النماذج الأولية لا تُعد اعتماداً تصنيعياً أو طبياً؛ خصوصاً الكرسي المتحرك، الذي يحتاج لاحقاً إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مختصين قبل استخدامه.</p></div>
-    </section>
+    <section className="engineering-note"><ShieldCheck size={19}/><div><b>السلامة والتحقق الهندسي</b><p>التصاميم الأولية ليست اعتماداً تصنيعياً أو طبياً. الكرسي المتحرك يحتاج إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مهندسين مختصين قبل التصنيع أو الاستخدام.</p></div></section>
   </main>;
 }
