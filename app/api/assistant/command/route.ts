@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { applyCadCommand, cadCommandSchema } from "@/lib/cad-commands";
@@ -12,6 +13,7 @@ const requestSchema = z.object({
 }).strict();
 
 export async function POST(request: NextRequest) {
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
 
