@@ -1,0 +1,88 @@
+import { NextRequest, NextResponse } from "next/server";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { buildCabinetCutList } from "@/lib/cutlist";
+
+export const runtime = "nodejs";
+
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(_request: NextRequest, context: Context) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+
+  const { id } = await context.params;
+  const project = await db.project.findFirst({
+    where: { id, ownerId: user.id },
+    select: { id: true, name: true, model: true, updatedAt: true }
+  });
+  if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+
+  try {
+    const model = project.model as Record<string, unknown>;
+    const parts = buildCabinetCutList(model);
+    const pdf = await PDFDocument.create();
+    pdf.setTitle("BELORA - " + project.name);
+    pdf.setSubject("Furniture dimensions and preliminary cut list");
+    pdf.setCreator("BELORA");
+    const page = pdf.addPage([842, 595]);
+    const regular = await pdf.embedFont(StandardFonts.Helvetica);
+    const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+    const gold = rgb(0.72, 0.58, 0.32);
+    const ink = rgb(0.12, 0.13, 0.12);
+    const muted = rgb(0.38, 0.39, 0.36);
+    page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: rgb(0.98, 0.975, 0.95) });
+    page.drawText("BELORA", { x: 42, y: 548, size: 22, font: bold, color: gold });
+    page.drawText("FURNITURE TECHNICAL SHEET", { x: 42, y: 526, size: 9, font: bold, color: muted });
+    page.drawText(project.name.slice(0, 70), { x: 42, y: 488, size: 17, font: bold, color: ink });
+    page.drawText("All dimensions in millimeters (mm)", { x: 42, y: 468, size: 9, font: regular, color: muted });
+
+    const width = Number(model.width), height = Number(model.height), depth = Number(model.depth);
+    const frontScale = Math.min(250 / width, 165 / height);
+    const fw = width * frontScale, fh = height * frontScale;
+    const fx = 60, fy = 265;
+    page.drawText("FRONT ELEVATION", { x: fx, y: fy + fh + 17, size: 9, font: bold, color: ink });
+    page.drawRectangle({ x: fx, y: fy, width: fw, height: fh, borderColor: ink, borderWidth: 1.3 });
+    const doors = Number(model.doors);
+    for (let i = 1; i < doors; i++) {
+      const dx = fx + fw * i / doors;
+      page.drawLine({ start: { x: dx, y: fy }, end: { x: dx, y: fy + fh }, thickness: 0.8, color: gold });
+    }
+    page.drawText("W: " + width + " mm", { x: fx, y: fy - 16, size: 8, font: regular, color: muted });
+    page.drawText("H: " + height + " mm", { x: fx, y: fy + fh + 4, size: 8, font: regular, color: muted });
+
+    const sideScale = Math.min(95 / depth, 165 / height);
+    const sw = depth * sideScale, sh = height * sideScale, sx = 390, sy = 265;
+    page.drawText("SIDE ELEVATION", { x: sx, y: sy + sh + 17, size: 9, font: bold, color: ink });
+    page.drawRectangle({ x: sx, y: sy, width: sw, height: sh, borderColor: ink, borderWidth: 1.3 });
+    page.drawText("D: " + depth + " mm", { x: sx, y: sy - 16, size: 8, font: regular, color: muted });
+
+    page.drawText("PRELIMINARY CUT LIST", { x: 530, y: 450, size: 10, font: bold, color: ink });
+    const columns = [530, 635, 675, 725, 775];
+    const headings = ["PART", "QTY", "L (mm)", "W (mm)", "T (mm)"];
+    headings.forEach((heading, i) => page.drawText(heading, { x: columns[i], y: 428, size: 7, font: bold, color: gold }));
+    let rowY = 408;
+    for (const part of parts) {
+      const values = [part.part.slice(0, 16), String(part.quantity), String(part.lengthMm), String(part.widthMm), String(part.thicknessMm)];
+      values.forEach((value, i) => page.drawText(value, { x: columns[i], y: rowY, size: 7, font: regular, color: ink }));
+      rowY -= 18;
+    }
+    page.drawLine({ start: { x: 42, y: 70 }, end: { x: 800, y: 70 }, thickness: 0.7, color: gold });
+    page.drawText("Preliminary planning document - verify joinery, clearances, hardware and manufacturing allowances before production.", {
+      x: 42, y: 52, size: 8, font: regular, color: muted, maxWidth: 750
+    });
+    page.drawText("BELORA  |  " + project.updatedAt.toISOString().slice(0, 10), { x: 42, y: 30, size: 7, font: regular, color: muted });
+
+    const bytes = await pdf.save();
+    return new NextResponse(Buffer.from(bytes), {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="belora-technical-sheet.pdf"',
+        "Cache-Control": "no-store"
+      }
+    });
+  } catch {
+    return NextResponse.json({ error: "تعذر إنشاء ملف PDF. تحقق من مواصفات التصميم." }, { status: 422 });
+  }
+}
