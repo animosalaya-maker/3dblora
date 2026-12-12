@@ -80,4 +80,7 @@ test("engineering discipline parameters are validated independently", () => {
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } }).success, true);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90 } }).success, true);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { pcbLayers: 64 } }).success, false);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { wheelDiameter: 600 } }).success, false);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { boardThickness: 2 } }).success, false);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { seatWidth: 450 } }).success, false);
 });
