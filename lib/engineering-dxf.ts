@@ -12,18 +12,23 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  if(model.kind==="wheelchair"){
   const r=(model.parameters.wheelDiameter??600)/2, y=r+35, x1=r+35, x2=x1+Math.max(250,model.parameters.seatWidth??450);
   entities.push(circle(x1,y,r),circle(x2,y,r));
-  entities.push(line(x1,y+r,x2,y+r),line(x2,y+r,x2,y+r+180),line(x2,y+r+180,x1,y+r+180),line(x1,y+r+180,x1,y+30),line(x1,y+30,x2,y+30),circle(x2+100,35,35));
+  entities.push(line(x1,y+r,x2,y+r),line(x2,y+r,x2,y+r+180),line(x2,y+r+180,x1,y+r+180),line(x1,y+r+180,x1,y+30),line(x1,y+30,x2,y+30),circle(x2+100,35,Math.max(20,(model.parameters.casterDiameter??100)/2)));
+  entities.push(label(x2+145,35,"FRONT CASTER",8));
   entities.push(label(0,-55,"REAR WHEEL DIA: "+(r*2)+" mm"),label(0,-78,"SEAT WIDTH: "+(model.parameters.seatWidth??"N/A")+" mm"),label(0,-95,"CASTER DIA: "+(model.parameters.casterDiameter??"N/A")+" mm"));
  } else if(model.kind==="electronics"){
   const w=model.dimensions.width,d=model.dimensions.depth,pad=Math.min(w,d)*0.12;
   entities.push(rect(0,0,w,d),rect(pad,pad,w*0.28,d*0.28,"COMPONENTS"),rect(w*0.58,pad,w*0.25,d*0.22,"COMPONENTS"));
+  const connectorCount=model.parameters.connectorCount??4;
+  for(let i=0;i<connectorCount;i++){const cx=w*(0.12+0.76*(i+1)/(connectorCount+1));entities.push(rect(cx-3,-8,6,8,"COMPONENTS"));}
   const thickness=model.parameters.boardThickness??1.6;
   entities.push(rect(0,-Math.max(4,thickness*3)-18,w,Math.max(4,thickness*3),"COMPONENTS"));
   entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+thickness+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")),label(0,d-15,"CONNECTORS: "+(model.parameters.connectorCount??"N/A")));
   entities.push(label(0,-Math.max(4,thickness*3)-28,"PCB SIDE PROFILE · THICKNESS NOT TO SCALE",8));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
-  entities.push(circle(flange+20,flange+20,flange),circle(flange+20,flange+20,shaft));
+  const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=Math.max(shaft+5,flange*.72),holeRadius=Math.max(2,Math.min(5,flange*.045));
+  entities.push(circle(cx,cy,flange),circle(cx,cy,shaft));
+  for(let i=0;i<boltCount;i++){const angle=2*Math.PI*i/Math.max(1,boltCount);entities.push(circle(cx+Math.cos(angle)*boltRadius,cy+Math.sin(angle)*boltRadius,holeRadius,"COMPONENTS"));}
   const sideX=flange*2+80, shaftLength=model.dimensions.height, shaftWidth=shaft*2;
   entities.push(rect(sideX,0,shaftWidth,shaftLength,"COMPONENTS"));
   entities.push(rect(sideX-(flange-shaft),0,flange*2,Math.max(6,flange*.18),"OUTLINE"));
