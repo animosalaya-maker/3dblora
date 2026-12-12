@@ -15,6 +15,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
+  const fillLightRef = useRef<THREE.PointLight | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
   const doorGroupsRef = useRef<THREE.Group[]>([]);
@@ -55,6 +56,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     const fill = new THREE.PointLight(0xffd58a, lightOn ? 1.8 : 0, Math.max(spec.width, spec.height) * 2.2);
     fill.position.set(0, spec.height * 0.65, spec.depth * 0.25);
     scene.add(fill);
+    fillLightRef.current = fill;
     const floor = new THREE.GridHelper(7000, 28, 0x55594e, 0x383c35);
     floor.position.y = -2;
     scene.add(floor);
@@ -69,8 +71,12 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     animate();
     const resize = () => { camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
     window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); controlsRef.current = null; renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
-  }, [spec.height, spec.width, spec.depth, lightOn]);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); controlsRef.current = null; fillLightRef.current = null; renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
+  }, [spec.height, spec.width, spec.depth]);
+
+  useEffect(() => {
+    if (fillLightRef.current) fillLightRef.current.intensity = lightOn ? 1.8 : 0;
+  }, [lightOn]);
 
   useEffect(() => {
     const group = groupRef.current;
@@ -154,9 +160,13 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const drawerHeightMm = Math.max(90, Math.min(180, spec.height * 0.12));
   const shelfSpacingMm = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
   const downloadViewportImage = () => {
-    const canvas = rendererRef.current?.domElement;
-    if (!canvas) return;
+    const renderer = rendererRef.current;
+    const scene = sceneRef.current;
+    const camera = cameraRef.current;
+    const canvas = renderer?.domElement;
+    if (!renderer || !scene || !camera || !canvas) return;
     try {
+      renderer.render(scene, camera);
       const link = document.createElement("a");
       link.download = "BELORA-3D-preview.png";
       link.href = canvas.toDataURL("image/png");
