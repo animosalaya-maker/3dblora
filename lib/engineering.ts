@@ -12,6 +12,7 @@ export const engineeringProjectModelSchema = z.object({
     height: z.number().positive().max(10000),
     depth: z.number().positive().max(10000)
   }).strict(),
+  parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional() }).strict().default({}),
   notes: z.string().max(4000).default("")
 }).strict();
 
