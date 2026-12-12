@@ -4,7 +4,7 @@ import { defaultCabinet } from "../lib/furniture";
 import { buildCabinetCutList, buildCabinetCutListDetailed, buildCabinetMaterialsList, cutListCsv, materialsListCsv } from "../lib/cutlist";
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
-import { engineeringProjectModelSchema } from "../lib/engineering";
+import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../lib/engineering";
 import { buildEngineeringPartsList, engineeringPartsCsv } from "../lib/engineering-parts";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 
@@ -120,6 +120,12 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
   assert.ok(csv.includes('"concept-only"'));
 });
 
+
+test("mechanical hole pattern estimates are shared and consistent", () => {
+  const pattern = calculateMechanicalHolePattern(20, 80);
+  assert.equal(pattern.pitchCircleDiameter, 57.599999999999994);
+  assert.equal(pattern.holeDiameter, 4);
+});
 
 test("engineering DXF export contains millimeter units, layers and discipline geometry", () => {
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
