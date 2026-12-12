@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { ArrowRight, Save, ShieldAlert } from "lucide-react";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
@@ -32,8 +31,7 @@ function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensio
 }
 
 export default function EngineeringWorkspace() {
-  const params = useSearchParams();
-  const projectId = params.get("project");
+  const [projectId,setProjectId]=useState<string | null>(null);
   const [name,setName]=useState("مشروع هندسي جديد");
   const [kind,setKind]=useState<Kind>("mechanical");
   const [dimensions,setDimensions]=useState({width:100,height:100,depth:100});
@@ -45,12 +43,14 @@ export default function EngineeringWorkspace() {
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,notes}),[kind,dimensions,notes]);
 
   useEffect(()=>{
-    if(!projectId){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
-    fetch("/api/projects/"+encodeURIComponent(projectId),{credentials:"same-origin",cache:"no-store"})
+    const id = new URLSearchParams(window.location.search).get("project");
+    setProjectId(id);
+    if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
+    fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
       .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){setKind(m.kind||"mechanical");setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");}else if(p.category==="wheelchair"){setKind("wheelchair");setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
-  },[projectId]);
+  },[]);
 
   async function save(){
     if(!projectId)return;
