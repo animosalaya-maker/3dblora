@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaultCabinet } from "../lib/furniture";
-import { buildCabinetCutList, buildCabinetCutListDetailed, cutListCsv } from "../lib/cutlist";
+import { buildCabinetCutList, buildCabinetCutListDetailed, buildCabinetMaterialsList, cutListCsv, materialsListCsv } from "../lib/cutlist";
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { engineeringProjectModelSchema } from "../lib/engineering";
@@ -135,4 +135,20 @@ test("engineering DXF export contains millimeter units, layers and discipline ge
   assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));
   assert.ok(buildEngineeringDxf(wheelchair).includes("FRONT CASTER"));
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { connectorCount: 3 } }).success, false);
+});
+
+
+test("project materials takeoff lists panels and estimated hardware quantities", () => {
+  const items = buildCabinetMaterialsList(defaultCabinet);
+  assert.equal(items.find((item) => item.code === "PANEL-01")?.quantity, 2);
+  assert.equal(items.find((item) => item.code === "HW-HINGE")?.quantity, 16);
+  assert.equal(items.find((item) => item.code === "HW-HANDLE")?.quantity, 4);
+  assert.equal(items.find((item) => item.code === "HW-SHELF-PIN")?.quantity, 12);
+  assert.equal(items.find((item) => item.code === "HW-SCREW-HINGE")?.quantity, 64);
+  assert.equal(items.find((item) => item.code === "HW-SCREW-SHELF")?.quantity, 12);
+  assert.equal(items.find((item) => item.code === "HW-HINGE")?.basis, "estimated");
+  const csv = materialsListCsv(items);
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.ok(csv.includes('"HW-SCREW-HINGE"'));
+  assert.ok(csv.includes('"Quantity"'));
 });
