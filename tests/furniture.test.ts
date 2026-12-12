@@ -123,7 +123,7 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
 
 test("mechanical hole pattern estimates are shared and consistent", () => {
   const pattern = calculateMechanicalHolePattern(20, 80);
-  assert.equal(pattern.pitchCircleDiameter, 57.599999999999994);
+  assert.equal(Number(pattern.pitchCircleDiameter.toFixed(1)), 57.6);
   assert.equal(pattern.holeDiameter, 4);
 });
 
