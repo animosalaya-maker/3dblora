@@ -263,22 +263,25 @@ export default function EditorPage() {
     setSaveMessage("تم تحميل النسخة " + version.version + " في المحرر. احفظها لتثبيت التغييرات.");
   }
 
-  function downloadDxf() {
-    if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/export/dxf";
+  async function downloadDxf() {
+    const id = await saveProject();
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf";
   }
 
-  function downloadPdf() {
-    if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/export/pdf";
+  async function downloadPdf() {
+    const id = await saveProject();
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf";
   }
 
-  function downloadCutList() {
-    if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/cut-list?format=csv";
+  async function downloadCutList() {
+    const id = await saveProject();
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/cut-list?format=csv";
   }
 
-  async function saveProject() {
+  async function saveProject(): Promise<string | null> {
     if (errors.length) {
       setSaveMessage("صحّح المقاسات قبل الحفظ.");
-      return;
+      return null;
     }
     setSaving(true);
     setSaveMessage("");
