@@ -21,6 +21,8 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Engineering project version snapshots, restore-to-editor, and JSON specification export.
 - Separate conceptual parts lists for wheelchair, electronics, and mechanical projects, with CSV export and tests against cross-discipline mixing.
 - Server-side validation rejects parameters belonging to a different engineering discipline.
+- Separate conceptual parts lists for wheelchair, electronics PCB, and mechanical projects, displayed in the editor and exportable as UTF-8 CSV.
+- Engineering parts are explicitly labeled concept-only until detailed engineering, component selection, calculations, and verification are implemented.
 - Validated structured CAD command contract for dimensions, doors, shelves, thickness, finish, and reset.
 
 ## Engineering workspace scope and limitations
