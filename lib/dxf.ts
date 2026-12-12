@@ -1,0 +1,41 @@
+import { cabinetModelSchema } from "@/lib/cutlist";
+
+type Entity = string[];
+
+function line(x1: number, y1: number, x2: number, y2: number, layer = "OUTLINE"): Entity {
+  return ["0","LINE","8",layer,"10",String(x1),"20",String(y1),"30","0","11",String(x2),"21",String(y2),"31","0"];
+}
+function textEntity(value: string, x: number, y: number, height = 35, layer = "ANNOTATION"): Entity {
+  const safe = value.replace(/[\r\n]/g, " ").replace(/[<>]/g, "");
+  return ["0","TEXT","8",layer,"10",String(x),"20",String(y),"30","0","40",String(height),"1",safe];
+}
+function rectangle(x: number, y: number, width: number, height: number, layer = "OUTLINE"): Entity[] {
+  return [line(x,y,x+width,y,layer),line(x+width,y,x+width,y+height,layer),line(x+width,y+height,x,y+height,layer),line(x,y+height,x,y,layer)];
+}
+
+export function buildCabinetDxf(input: unknown): string {
+  const s = cabinetModelSchema.parse(input);
+  const entities: Entity[] = [];
+  const x = 0, y = 0, gap = 3;
+  const doorWidth = (s.width - gap * (s.doors + 1)) / s.doors;
+  entities.push(...rectangle(x,y,s.width,s.height));
+  for (let i=1;i<s.doors;i++) {
+    const dx = gap + i * doorWidth + (i-1) * gap;
+    entities.push(line(dx,y,dx,y+s.height,"DOORS"));
+  }
+  for(let i=0;i<s.shelves;i++){
+    const sy = (s.height/(s.shelves+1))*(i+1);
+    entities.push(line(s.thickness,sy,s.width-s.thickness,sy,"SHELVES"));
+  }
+  entities.push(...rectangle(s.width+500,y,s.depth,s.height,"SIDE"));
+  entities.push(textEntity("BELORA - FRONT ELEVATION",0,s.height+140));
+  entities.push(textEntity("WIDTH: "+s.width+" mm",0,-100));
+  entities.push(textEntity("HEIGHT: "+s.height+" mm",s.width+40,s.height/2));
+  entities.push(textEntity("SIDE DEPTH: "+s.depth+" mm",s.width+500,-100));
+  entities.push(textEntity("UNITS: MILLIMETERS",0,s.height+220,25,"ANNOTATION"));
+  const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70","4"];
+  const layers = ["OUTLINE","DOORS","SHELVES","SIDE","ANNOTATION"];
+  const table = layers.flatMap((name,index)=>["0","LAYER","2",name,"70","0","62",String(index===0?7:index===1?3:index===2?4:index===3?5:2),"6","CONTINUOUS"]);
+  const footer = ["0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES",...entities.flat(),"0","ENDSEC","0","EOF"];
+  return [...header,...table,...footer].join("\r\n")+"\r\n";
+}
