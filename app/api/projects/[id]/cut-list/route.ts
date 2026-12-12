@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { buildCabinetCutList, cutListCsv } from "@/lib/cutlist";
+import { buildCabinetCutListDetailed, cutListCsv } from "@/lib/cutlist";
 
 export const runtime = "nodejs";
 
@@ -27,7 +27,8 @@ export async function GET(request: NextRequest, context: Context) {
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
 
   try {
-    const parts = buildCabinetCutList(project.model);
+    const result = buildCabinetCutListDetailed(project.model);
+    const parts = result.parts;
     if (request.nextUrl.searchParams.get("format") === "csv") {
       return new NextResponse(cutListCsv(parts), {
         headers: {
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest, context: Context) {
     return NextResponse.json({
       project: { id: project.id, name: project.name },
       units: "mm",
-      note: "قائمة قصّ أولية محسوبة من نموذج الخزانة. يجب اعتمادها بعد مراجعة قواعد التصنيع والتجميع وسماكات الظهر والتعشيق.",
+      note: "قائمة قصّ تقديرية وفق افتراضات تركيب محددة، وليست مخطط تصنيع نهائي.",
+      assumptions: result.assumptions,
+      warnings: result.warnings,
       parts,
       totalPanels: parts.reduce((sum, part) => sum + part.quantity, 0)
     }, { headers: { "Cache-Control": "no-store" } });
