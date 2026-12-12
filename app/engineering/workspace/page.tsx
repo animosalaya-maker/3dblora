@@ -101,6 +101,22 @@ export default function EngineeringWorkspace() {
     link.click();
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  async function exportEngineeringDxf(){
+    if(!projectId)return;
+    setError("");setMessage("");
+    try{
+      const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/export/engineering-dxf",{credentials:"same-origin",cache:"no-store"});
+      if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"تعذر تصدير الرسم الهندسي.");}
+      const blob=await response.blob();
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download=(name.trim()||"belora-engineering").replace(/[^a-zA-Z0-9-_\\u0600-\\u06FF]+/g,"-")+"-concept.dxf";
+      link.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setMessage("تم تصدير رسم DXF التصوري. يجب مراجعته هندسياً قبل أي استخدام.");
+    }catch(e){setError(e instanceof Error?e.message:"تعذر تصدير DXF.");}
+  }
 
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
@@ -111,7 +127,7 @@ export default function EngineeringWorkspace() {
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
     {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
