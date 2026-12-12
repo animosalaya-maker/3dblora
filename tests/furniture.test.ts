@@ -72,3 +72,12 @@ test("engineering project schemas validate wheelchair, electronics and mechanica
     dimensions: { width: -1, height: 950, depth: 1050 }, notes: ""
   }).success, false);
 });
+
+
+test("engineering discipline parameters are validated independently", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } }).success, true);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } }).success, true);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90 } }).success, true);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { pcbLayers: 64 } }).success, false);
+});
