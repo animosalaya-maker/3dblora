@@ -9,6 +9,34 @@ function textEntity(value: string, x: number, y: number, height = 35, layer = "A
   const safe = value.replace(/[\r\n]/g, " ").replace(/[<>]/g, "");
   return ["0","TEXT","8",layer,"10",String(x),"20",String(y),"30","0","40",String(height),"1",safe];
 }
+function horizontalDimension(x1: number, x2: number, y: number, referenceY: number, value: number): Entity[] {
+  const arrow = 22;
+  const mid = (x1 + x2) / 2;
+  return [
+    line(x1, referenceY, x1, y - 18, "ANNOTATION"),
+    line(x2, referenceY, x2, y - 18, "ANNOTATION"),
+    line(x1, y, x2, y, "ANNOTATION"),
+    line(x1, y, x1 + arrow, y + arrow / 2, "ANNOTATION"),
+    line(x1, y, x1 + arrow, y - arrow / 2, "ANNOTATION"),
+    line(x2, y, x2 - arrow, y + arrow / 2, "ANNOTATION"),
+    line(x2, y, x2 - arrow, y - arrow / 2, "ANNOTATION"),
+    textEntity(String(value) + " mm", mid - String(value).length * 9, y + 24, 28, "ANNOTATION")
+  ];
+}
+function verticalDimension(y1: number, y2: number, x: number, referenceX: number, value: number): Entity[] {
+  const arrow = 22;
+  const mid = (y1 + y2) / 2;
+  return [
+    line(referenceX, y1, x + 18, y1, "ANNOTATION"),
+    line(referenceX, y2, x + 18, y2, "ANNOTATION"),
+    line(x, y1, x, y2, "ANNOTATION"),
+    line(x, y1, x + arrow / 2, y1 + arrow, "ANNOTATION"),
+    line(x, y1, x - arrow / 2, y1 + arrow, "ANNOTATION"),
+    line(x, y2, x + arrow / 2, y2 - arrow, "ANNOTATION"),
+    line(x, y2, x - arrow / 2, y2 - arrow, "ANNOTATION"),
+    textEntity(String(value) + " mm", x + 30, mid, 28, "ANNOTATION")
+  ];
+}
 function rectangle(x: number, y: number, width: number, height: number, layer = "OUTLINE"): Entity[] {
   return [line(x,y,x+width,y,layer),line(x+width,y,x+width,y+height,layer),line(x+width,y+height,x,y+height,layer),line(x,y+height,x,y,layer)];
 }
@@ -28,6 +56,9 @@ export function buildCabinetDxf(input: unknown): string {
     entities.push(line(s.thickness,sy,s.width-s.thickness,sy,"SHELVES"));
   }
   entities.push(...rectangle(s.width+500,y,s.depth,s.height,"SIDE"));
+  entities.push(...horizontalDimension(0, s.width, -210, 0, s.width));
+  entities.push(...verticalDimension(0, s.height, s.width + 210, s.width, s.height));
+  entities.push(...horizontalDimension(s.width + 500, s.width + 500 + s.depth, -210, 0, s.depth));
   entities.push(textEntity("BELORA - FRONT ELEVATION",0,s.height+140));
   entities.push(textEntity("WIDTH: "+s.width+" mm",0,-100));
   entities.push(textEntity("HEIGHT: "+s.height+" mm",s.width+40,s.height/2));
