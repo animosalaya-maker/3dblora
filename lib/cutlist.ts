@@ -26,6 +26,45 @@ export type CutListResult = {
   warnings: string[];
 };
 
+export type MaterialRequirement = {
+  code: string;
+  item: string;
+  quantity: number;
+  unit: "piece" | "meter" | "sheet";
+  specification: string;
+  basis: "calculated" | "estimated";
+};
+
+export function buildCabinetMaterialsList(input: unknown): MaterialRequirement[] {
+  const spec = cabinetModelSchema.parse(input);
+  const cut = buildCabinetCutListDetailed(spec);
+  const hingesPerDoor = spec.height <= 900 ? 2 : spec.height <= 1800 ? 3 : 4;
+  const hinges = spec.doors * hingesPerDoor;
+  const shelfSupports = spec.shelves * 4;
+  const doorHandles = spec.doors;
+  const hingeScrews = hinges * 4;
+  const shelfSupportScrews = shelfSupports;
+  const visibleEdgeBandingMm =
+    spec.doors * 2 * ((spec.height - 6) + Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors)) +
+    2 * spec.height + 2 * (spec.width - 2 * spec.thickness) + spec.shelves * (spec.width - 2 * spec.thickness);
+  return [
+    ...cut.parts.map((part, index) => ({
+      code: "PANEL-" + String(index + 1).padStart(2, "0"),
+      item: part.part,
+      quantity: part.quantity,
+      unit: "piece" as const,
+      specification: part.lengthMm + " × " + part.widthMm + " × " + part.thicknessMm + " mm · " + part.material,
+      basis: "calculated" as const
+    })),
+    { code: "HW-HINGE", item: "مفصلة باب", quantity: hinges, unit: "piece", specification: hingesPerDoor + " مفصلات لكل باب وفق ارتفاع الخزانة؛ يلزم اختيار نوع المفصلة", basis: "estimated" },
+    { code: "HW-HANDLE", item: "مقبض باب", quantity: doorHandles, unit: "piece", specification: "مقبض واحد لكل باب؛ قابل للتغيير حسب التصميم", basis: "estimated" },
+    { code: "HW-SHELF-PIN", item: "حامل رف", quantity: shelfSupports, unit: "piece", specification: "4 حوامل لكل رف", basis: "estimated" },
+    { code: "HW-SCREW-HINGE", item: "برغي تثبيت المفصلات", quantity: hingeScrews, unit: "piece", specification: "4 براغٍ لكل مفصلة؛ تحقق من نظام المفصلة", basis: "estimated" },
+    { code: "HW-SCREW-SHELF", item: "برغي تثبيت حوامل الرفوف", quantity: shelfSupportScrews, unit: "piece", specification: "برغي واحد لكل حامل؛ قد يختلف حسب نوع الحامل", basis: "estimated" },
+    { code: "MAT-EDGE", item: "شريط تلبيس الحواف", quantity: Math.ceil(visibleEdgeBandingMm / 1000), unit: "meter", specification: "تقدير لطول الحواف الظاهرة دون هدر القص", basis: "estimated" }
+  ];
+}
+
 /**
  * Preliminary carcass model:
  * - two full-height sides; top and bottom fit between the sides
