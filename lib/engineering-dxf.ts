@@ -3,7 +3,7 @@ type Entity = string[];
 const pair = (code: number, value: string | number) => [String(code), String(value)];
 function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [...pair(0,"LINE"),...pair(8,layer),...pair(10,x1),...pair(20,y1),...pair(30,0),...pair(11,x2),...pair(21,y2),...pair(31,0)]; }
 function circle(x:number,y:number,r:number,layer="OUTLINE"):Entity { return [...pair(0,"CIRCLE"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,r)]; }
-function label(x:number,y:number,value:string,height=12,layer="ANNOTATION"):Entity { return [...pair(0,"TEXT"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,height),...pair(1,value.replace(/[^\\x20-\\x7E]/g,"?"))]; }
+function label(x:number,y:number,value:string,height=12,layer="ANNOTATION"):Entity { return [...pair(0,"TEXT"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,height),...pair(1,value.replace(/[^\x20-\x7E]/g,"?"))]; }
 function rect(x:number,y:number,w:number,h:number,layer="OUTLINE"):Entity { return [line(x,y,x+w,y,layer),line(x+w,y,x+w,y+h,layer),line(x+w,y+h,x,y+h,layer),line(x,y+h,x,y,layer)].flat(); }
 export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  const entities:Entity[]=[];
@@ -30,5 +30,5 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  out.push(...pair(0,"ENDTAB"),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"ENTITIES"));
  for(const entity of entities) out.push(...entity);
  out.push(...pair(0,"ENDSEC"),...pair(0,"EOF"));
- return out.join("\\r\\n")+"\\r\\n";
+ return out.join("\r\n")+"\r\n";
 }
