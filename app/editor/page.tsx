@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import "./editor.css";
 
@@ -166,6 +166,9 @@ export default function EditorPage() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [versions, setVersions] = useState<{ id: string; version: number; note: string | null; createdAt: string; model: Partial<CabinetSpec> }[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [assistantInput, setAssistantInput] = useState("");
+  const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -181,6 +184,31 @@ export default function EditorPage() {
       })
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
+
+  async function sendAssistantMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const message = assistantInput.trim();
+    if (!message || assistantBusy) return;
+    setAssistantMessages((items) => [...items, { role: "user", text: message }]);
+    setAssistantInput("");
+    setAssistantBusy(true);
+    try {
+      const response = await fetch("/api/assistant/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ message, model: spec })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
+      if (data.model) setSpec(data.model as CabinetSpec);
+      setAssistantMessages((items) => [...items, { role: "assistant", text: data.reply + (data.command ? " · تم تحديث النموذج، احفظ المشروع لتثبيت التغيير." : "") }]);
+    } catch (error) {
+      setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ." }]);
+    } finally {
+      setAssistantBusy(false);
+    }
+  }
 
   async function openHistory() {
     if (!projectId) return;
@@ -275,6 +303,7 @@ export default function EditorPage() {
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
+        <section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك باللغة العربية، مثلاً: اجعل العرض 2400 مم وأضف 4 أبواب.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role} key={index}>{item.text}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait">مساعد التصميم يعالج طلبك...</small>}</section>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
