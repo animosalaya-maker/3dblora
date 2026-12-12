@@ -118,9 +118,47 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
   return <div className="viewport" ref={mountRef}><div className="viewport-label"><span/> عرض ثلاثي الأبعاد <small>3D PREVIEW</small></div><div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب</div></div>;
 }
 
+
+function CabinetDrawing2D({ spec }: { spec: CabinetSpec }) {
+  const left = 105, top = 72, frontW = 430, frontH = 360;
+  const doorW = frontW / spec.doors;
+  const shelfY = Array.from({ length: spec.shelves }, (_, i) => top + frontH * (i + 1) / (spec.shelves + 1));
+  return <div className="drawing-2d">
+    <svg viewBox="0 0 900 540" role="img" aria-label="المسقط الأمامي والجانبي للخزانة">
+      <defs><pattern id="drawingGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M 20 0 L 0 0 0 20" fill="none" stroke="#30342d" strokeWidth="0.7"/></pattern></defs>
+      <rect width="900" height="540" fill="url(#drawingGrid)"/>
+      <g fill="none" stroke="#d5bd86" strokeWidth="2">
+        <rect x={left} y={top} width={frontW} height={frontH}/>
+        {Array.from({length:spec.doors-1},(_,i)=><line key={"door"+i} x1={left+doorW*(i+1)} y1={top} x2={left+doorW*(i+1)} y2={top+frontH}/>)}
+        {shelfY.map((y,i)=><line key={"shelf"+i} x1={left+5} y1={y} x2={left+frontW-5} y2={y} stroke="#8c9a79" strokeWidth="1.5"/>)}
+        <rect x="665" y={top} width="110" height={frontH}/>
+        <line x1="665" y1={top+frontH} x2="775" y2={top+frontH}/>
+        <line x1={left} y1="475" x2={left+frontW} y2="475" stroke="#aaa" strokeWidth="1"/>
+        <line x1={left} y1="465" x2={left} y2="485" stroke="#aaa"/>
+        <line x1={left+frontW} y1="465" x2={left+frontW} y2="485" stroke="#aaa"/>
+        <line x1="70" y1={top} x2="70" y2={top+frontH} stroke="#aaa" strokeWidth="1"/>
+        <line x1="60" y1={top} x2="80" y2={top} stroke="#aaa"/>
+        <line x1="60" y1={top+frontH} x2="80" y2={top+frontH} stroke="#aaa"/>
+        <line x1="665" y1="475" x2="775" y2="475" stroke="#aaa" strokeWidth="1"/>
+        <line x1="665" y1="465" x2="665" y2="485" stroke="#aaa"/>
+        <line x1="775" y1="465" x2="775" y2="485" stroke="#aaa"/>
+      </g>
+      <g fill="#e5d7b6" fontSize="15" fontFamily="Arial,sans-serif">
+        <text x="320" y="42" textAnchor="middle">FRONT ELEVATION · الواجهة الأمامية</text>
+        <text x="720" y="42" textAnchor="middle">SIDE · الجانب</text>
+        <text x="320" y="505" textAnchor="middle">{spec.width} mm</text>
+        <text x="52" y="255" textAnchor="middle" transform="rotate(-90 52 255)">{spec.height} mm</text>
+        <text x="720" y="505" textAnchor="middle">{spec.depth} mm</text>
+        <text x="320" y="525" textAnchor="middle" fill="#8c9a79" fontSize="11">Scale: schematic · Units: mm</text>
+      </g>
+    </svg>
+  </div>;
+}
+
 export default function EditorPage() {
   const router = useRouter();
   const [spec, setSpec] = useState<CabinetSpec>(defaultCabinet);
+  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
@@ -198,7 +236,7 @@ export default function EditorPage() {
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className="view-active"><Eye size={15}/> منظور</button><button><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div><CabinetViewport spec={spec}/><div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : <CabinetDrawing2D spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
   </main>;
 }
