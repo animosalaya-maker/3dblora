@@ -318,8 +318,10 @@ export default function EditorPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
       setSaveMessage("تم حفظ التصميم · النسخة " + data.version.version);
+      return id;
     } catch (error) {
       setSaveMessage(error instanceof Error ? error.message : "حدث خطأ أثناء الحفظ.");
+      return null;
     } finally {
       setSaving(false);
     }
