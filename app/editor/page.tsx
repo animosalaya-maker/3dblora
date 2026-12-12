@@ -1,0 +1,134 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import * as THREE from "three";
+import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
+import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
+import "./editor.css";
+
+function CabinetViewport({ spec }: { spec: CabinetSpec }) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const groupRef = useRef<THREE.Group | null>(null);
+
+  useEffect(() => {
+    const host = mountRef.current;
+    if (!host) return;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#20231f");
+    const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 1, 20000);
+    camera.position.set(3300, 2600, 3900);
+    camera.lookAt(0, 1050, 0);
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x4b493f, 2.1));
+    const key = new THREE.DirectionalLight(0xffe2ae, 2.8);
+    key.position.set(2400, 4200, 2600);
+    key.castShadow = true;
+    scene.add(key);
+    const floor = new THREE.GridHelper(7000, 28, 0x55594e, 0x383c35);
+    floor.position.y = -2;
+    scene.add(floor);
+
+    const group = new THREE.Group();
+    scene.add(group);
+    sceneRef.current = scene;
+    cameraRef.current = camera;
+    rendererRef.current = renderer;
+    groupRef.current = group;
+
+    let frame = 0;
+    const animate = () => {
+      frame = requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    };
+    animate();
+    const resize = () => {
+      if (!host) return;
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight);
+    };
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      renderer.dispose();
+      host.removeChild(renderer.domElement);
+    };
+  }, []);
+
+  useEffect(() => {
+    const group = groupRef.current;
+    if (!group) return;
+    group.clear();
+    const wood = spec.finish === "walnut" ? 0x75513a : spec.finish === "black" ? 0x292b2b : 0xc7ad82;
+    const edge = spec.finish === "black" ? 0x454747 : 0xe0cfaa;
+    const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.72 });
+    const edgeMaterial = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.62 });
+    const addPanel = (w: number, h: number, d: number, x: number, y: number, z: number, mat = material) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    };
+    const W = spec.width, H = spec.height, D = spec.depth, T = spec.thickness;
+    addPanel(W, T, D, 0, T / 2, 0);
+    addPanel(W, T, D, 0, H - T / 2, 0);
+    addPanel(T, H, D, -W / 2 + T / 2, H / 2, 0);
+    addPanel(T, H, D, W / 2 - T / 2, H / 2, 0);
+    addPanel(W - 2 * T, H, T, 0, H / 2, -D / 2 + T / 2);
+    for (let i = 1; i <= spec.shelves; i++) {
+      const y = (H / (spec.shelves + 1)) * i;
+      addPanel(W - 2 * T, T, D - T, 0, y, T / 2);
+    }
+    const doorGap = 3;
+    const doorWidth = (W - doorGap * (spec.doors + 1)) / spec.doors;
+    for (let i = 0; i < spec.doors; i++) {
+      const x = -W / 2 + doorGap + doorWidth / 2 + i * (doorWidth + doorGap);
+      addPanel(doorWidth, H - 2 * T, T, x, H / 2, D / 2 + T / 2, edgeMaterial);
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(9, 110, 18), new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.7, roughness: 0.3 }));
+      handle.position.set(x + (i % 2 === 0 ? doorWidth * 0.37 : -doorWidth * 0.37), H / 2, D / 2 + T + 12);
+      group.add(handle);
+    }
+    group.position.y = 0;
+  }, [spec]);
+
+  return <div className="viewport" ref={mountRef}><div className="viewport-label"><span/> عرض ثلاثي الأبعاد <small>3D PREVIEW</small></div><div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب (قريباً)</div></div>;
+}
+
+export default function EditorPage() {
+  const [spec, setSpec] = useState<CabinetSpec>(defaultCabinet);
+  const errors = useMemo(() => validateCabinet(spec), [spec]);
+  const update = (key: keyof CabinetSpec, value: number | string) => setSpec((old) => ({ ...old, [key]: value }));
+  const reset = () => setSpec(defaultCabinet);
+
+  return <main className="editor-shell">
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b> خزانة ملابس جديدة <small>غير محفوظ</small></div><div className="editor-actions"><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" disabled><Save size={15}/> حفظ المشروع</button></div></header>
+    <div className="editor-workspace">
+      <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
+        <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
+          {([{key:"width",label:"العرض"},{key:"height",label:"الارتفاع"},{key:"depth",label:"العمق"}] as const).map((item) => <label className="number-field" key={item.key}><span>{item.label}</span><div><input type="number" min="1" value={spec[item.key]} onChange={(e) => update(item.key, Number(e.target.value))}/><small>مم</small></div></label>)}
+        </div>
+        <div className="property-section"><h3>التقسيم الداخلي</h3>
+          <label className="number-field"><span>عدد الأبواب</span><div><input type="number" min="1" max="12" value={spec.doors} onChange={(e) => update("doors", Number(e.target.value))}/><small>باب</small></div></label>
+          <label className="number-field"><span>عدد الرفوف</span><div><input type="number" min="0" max="20" value={spec.shelves} onChange={(e) => update("shelves", Number(e.target.value))}/><small>رف</small></div></label>
+          <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
+        </div>
+        <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
+        {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
+        <div className="panel-footnote">المقاسات بالميليمتر. هذا محرر أولي، وسيتم إضافة قواعد التصنيع والتجميع لاحقاً.</div>
+      </aside>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className="view-active"><Eye size={15}/> منظور</button><button><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div><CabinetViewport spec={spec}/><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+    </div>
+  </main>;
+}
