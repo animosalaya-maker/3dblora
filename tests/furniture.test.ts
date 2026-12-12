@@ -98,7 +98,7 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
   const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450, casterDiameter: 125 } });
   const electronics = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4, connectorCount: 6 } });
-  const mechanical = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90 } });
+  const mechanical = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90, boltHoleCount: 4 } });
   const wheelchairParts = buildEngineeringPartsList(wheelchair);
   const electronicsParts = buildEngineeringPartsList(electronics);
   const mechanicalParts = buildEngineeringPartsList(mechanical);
