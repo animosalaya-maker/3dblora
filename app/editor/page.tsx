@@ -16,9 +16,9 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
-  const [doorsOpen, setDoorsOpen] = useState(false);
+  const [openDoors, setOpenDoors] = useState<number[]>([]);
   const [doorsRemoved, setDoorsRemoved] = useState(false);
-  const [drawersOpen, setDrawersOpen] = useState(false);
+  const [openDrawers, setOpenDrawers] = useState<number[]>([]);
   const [lightOn, setLightOn] = useState(true);
   const [showMeasures, setShowMeasures] = useState(true);
 
@@ -90,7 +90,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     for(let i=0;i<3;i++){
       const y=T+drawerH/2+i*(drawerH+12);
       const drawer=new THREE.Group();
-      drawer.position.set(0,y,D/2-T/2+(drawersOpen?Math.min(D*0.72,420):0));
+      drawer.position.set(0,y,D/2-T/2+(openDrawers.includes(i)?Math.min(D*0.72,420):0));
       addBox(drawer,drawerW,drawerH,T,0,0,0,edgeMaterial);
       addBox(drawer,drawerW-2*T,drawerH-T,D*0.68,0,0,-D*0.32,material);
       addBox(drawer,Math.min(100,drawerW*0.2),12,18,0,0,T/2+12,metal);
@@ -102,7 +102,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
         const x=-W/2+gap+doorWidth/2+i*(doorWidth+gap);
         const hinge=new THREE.Group();
         hinge.position.set(x-doorWidth/2,H/2,D/2);
-        hinge.rotation.y=doorsOpen?(i%2===0?-0.95:0.95):0;
+        hinge.rotation.y=openDoors.includes(i)?(i%2===0?-0.95:0.95):0;
         addBox(hinge,doorWidth,H-2*T,T,doorWidth/2,0,T/2,edgeMaterial);
         addBox(hinge,9,110,18,doorWidth*(i%2===0?0.86:0.14),0,T+12,metal);
         group.add(hinge);
@@ -113,13 +113,13 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
       const glow=new THREE.Mesh(new THREE.BoxGeometry(W-2*T,12,12),new THREE.MeshBasicMaterial({color:0xffd58a}));
       glow.position.set(0,H-T-18,D/2-T-8); group.add(glow);
     }
-  },[spec,doorsOpen,doorsRemoved,drawersOpen,lightOn]);
+  },[spec,openDoors,doorsRemoved,openDrawers,lightOn]);
 
   return <div className="interactive-viewport-shell">
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
-      <button className={doorsOpen?"control-active":""} onClick={()=>setDoorsOpen(v=>!v)}>{doorsOpen?"إغلاق الأبواب":"فتح الأبواب"}</button>
+      {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
-      <button className={drawersOpen?"control-active":""} onClick={()=>setDrawersOpen(v=>!v)}>{drawersOpen?"إغلاق السحّابات":"فتح السحّابات"}</button>
+      {Array.from({length:3},(_,i)=><button key={"drawer-control-"+i} className={openDrawers.includes(i)?"control-active":""} onClick={()=>setOpenDrawers(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDrawers.includes(i)?"إغلاق":"فتح"} السحّاب {i+1}</button>)}
       <button className={lightOn?"control-active":""} onClick={()=>setLightOn(v=>!v)}>{lightOn?"إطفاء الضوء":"تشغيل الضوء"}</button>
       <button className={showMeasures?"control-active":""} onClick={()=>setShowMeasures(v=>!v)}>{showMeasures?"إخفاء القياسات":"إظهار القياسات"}</button>
     </div>
