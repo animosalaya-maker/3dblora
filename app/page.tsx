@@ -16,7 +16,7 @@ type Project = {
 type User = { id: string; email: string; displayName: string | null; role: string };
 
 const categoryNames: Record<string, string> = {
-  wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات"
+  wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية"
 };
 
 export default function Home() {
@@ -95,6 +95,7 @@ export default function Home() {
         <nav>
           <a className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</a>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
+          <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           <a className="nav-link" href="#team"><Users size={18}/> الفريق</a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
