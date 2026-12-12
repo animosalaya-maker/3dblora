@@ -121,8 +121,12 @@ test("engineering DXF export contains millimeter units, layers and discipline ge
   assert.ok(buildEngineeringDxf(shaft).includes("SHAFT DIA: 20 mm"));
   assert.ok(buildEngineeringDxf(shaft).includes("LENGTH: 80 mm"));
   assert.ok(buildEngineeringDxf(pcb).includes("PCB SIDE PROFILE"));
-  assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));\n  assert.ok(buildEngineeringDxf(wheelchair).includes("CASTER DIA: 125 mm"));\n  assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));\n  assert.ok(buildEngineeringDxf(shaft).includes("BOLT HOLES: 6"));
+  assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));
+  assert.ok(buildEngineeringDxf(wheelchair).includes("CASTER DIA: 125 mm"));
+  assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));
+  assert.ok(buildEngineeringDxf(shaft).includes("BOLT HOLES: 6"));
   assert.equal((buildEngineeringDxf(shaft).match(/CIRCLE/g) ?? []).length, 8);
   assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));
-  assert.ok(buildEngineeringDxf(wheelchair).includes("FRONT CASTER"));\n  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { connectorCount: 3 } }).success, false);
+  assert.ok(buildEngineeringDxf(wheelchair).includes("FRONT CASTER"));
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { connectorCount: 3 } }).success, false);
 });
