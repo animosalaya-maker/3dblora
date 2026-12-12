@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { defaultCabinet } from "../lib/furniture";
-import { buildCabinetCutList, cutListCsv } from "../lib/cutlist";
+import { buildCabinetCutList, buildCabinetCutListDetailed, cutListCsv } from "../lib/cutlist";
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 
@@ -13,7 +13,7 @@ test("default cabinet dimensions stay within engineering limits", () => {
 test("cut list creates expected core panels and shelf quantity", () => {
   const parts = buildCabinetCutList(defaultCabinet);
   assert.equal(parts.find((part) => part.part === "Side panel")?.quantity, 2);
-  assert.equal(parts.find((part) => part.part === "Door")?.quantity, 4);
+  assert.equal(parts.find((part) => part.part === "Overlay door")?.quantity, 4);
   assert.equal(parts.find((part) => part.part === "Shelf")?.quantity, 3);
 });
 
@@ -41,4 +41,19 @@ test("CAD commands return validated immutable model updates", () => {
   assert.equal(updated.width, 2600);
   assert.equal(defaultCabinet.width, 2400);
   assert.throws(() => applyCadCommand(defaultCabinet, { type: "set_dimensions" }));
+});
+
+test("cut list applies explicit carcass and overlay-door assumptions", () => {
+  const result = buildCabinetCutListDetailed(defaultCabinet);
+  const back = result.parts.find((part) => part.part === "Back panel");
+  const door = result.parts.find((part) => part.part === "Overlay door");
+  const shelf = result.parts.find((part) => part.part === "Shelf");
+  assert.equal(back?.thicknessMm, 6);
+  assert.equal(back?.lengthMm, defaultCabinet.height - 2 * defaultCabinet.thickness);
+  assert.equal(back?.widthMm, defaultCabinet.width - 2 * defaultCabinet.thickness);
+  assert.equal(door?.lengthMm, defaultCabinet.height - 6);
+  assert.equal(door?.widthMm, Math.floor((defaultCabinet.width - 3 * (defaultCabinet.doors + 1)) / defaultCabinet.doors));
+  assert.equal(shelf?.widthMm, defaultCabinet.depth - 6);
+  assert.ok(result.assumptions.length >= 3);
+  assert.ok(result.warnings.some((warning) => warning.includes("hinge")));
 });
