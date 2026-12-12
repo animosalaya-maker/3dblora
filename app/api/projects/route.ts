@@ -1,0 +1,53 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+
+const createSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet"]).default("wardrobe"),
+  model: z.record(z.unknown()).optional()
+}).strict();
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+  const projects = await db.project.findMany({
+    where: { ownerId: user.id },
+    orderBy: { updatedAt: "desc" },
+    take: 100,
+    select: { id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true }
+  });
+  return NextResponse.json({ projects }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function POST(request: NextRequest) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+
+  try {
+    const limit = await enforceRateLimit(user.id, "projects");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+    const parsed = createSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "بيانات المشروع غير صالحة." }, { status: 400 });
+
+    const project = await db.project.create({
+      data: {
+        ownerId: user.id,
+        name: parsed.data.name,
+        category: parsed.data.category,
+        model: parsed.data.model ?? {}
+      },
+      select: { id: true, name: true, category: true, status: true, createdAt: true, updatedAt: true }
+    });
+    return NextResponse.json({ project }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر إنشاء المشروع." }, { status: 500 });
+  }
+}
