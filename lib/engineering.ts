@@ -12,14 +12,14 @@ export const engineeringProjectModelSchema = z.object({
     height: z.number().positive().max(10000),
     depth: z.number().positive().max(10000)
   }).strict(),
-  parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional() }).strict().default({}),
+  parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional() }).strict().default({}),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
   const allowed = model.kind === "wheelchair"
-    ? ["wheelDiameter", "seatWidth"]
+    ? ["wheelDiameter", "seatWidth", "casterDiameter"]
     : model.kind === "electronics"
-      ? ["boardThickness", "pcbLayers"]
-      : ["shaftDiameter", "flangeDiameter"];
+      ? ["boardThickness", "pcbLayers", "connectorCount"]
+      : ["shaftDiameter", "flangeDiameter", "boltHoleCount"];
   for (const key of Object.keys(model.parameters)) {
     if (!allowed.includes(key)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["parameters", key], message: "Parameter does not belong to this engineering discipline." });
