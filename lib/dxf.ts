@@ -1,4 +1,4 @@
-import { cabinetModelSchema } from "@/lib/cutlist";
+import { cabinetModelSchema, buildCabinetCutListDetailed } from "@/lib/cutlist";
 
 type Entity = string[];
 
@@ -64,6 +64,22 @@ export function buildCabinetDxf(input: unknown): string {
   entities.push(textEntity("HEIGHT: "+s.height+" mm",s.width+40,s.height/2));
   entities.push(textEntity("SIDE DEPTH: "+s.depth+" mm",s.width+500,-100));
   entities.push(textEntity("UNITS: MILLIMETERS",0,s.height+220,25,"ANNOTATION"));
+  entities.push(textEntity("INDIVIDUAL PART DETAILS - SCHEMATIC SCALE",0,-520,32,"ANNOTATION"));
+  const cutParts = buildCabinetCutListDetailed(s).parts;
+  cutParts.forEach((part, index) => {
+    const col = index % 3;
+    const row = Math.floor(index / 3);
+    const px = col * 1250;
+    const py = -700 - row * 720;
+    const scale = Math.min(0.12, 850 / part.lengthMm, 350 / part.widthMm);
+    const pw = part.lengthMm * scale;
+    const ph = part.widthMm * scale;
+    entities.push(textEntity(part.part.toUpperCase() + " x" + part.quantity, px, py + ph + 65, 25, "ANNOTATION"));
+    entities.push(...rectangle(px, py, pw, ph, "OUTLINE"));
+    entities.push(...horizontalDimension(px, px + pw, py - 65, py, part.lengthMm));
+    entities.push(...verticalDimension(py, py + ph, px + pw + 55, px + pw, part.widthMm));
+    entities.push(textEntity("THK: " + part.thicknessMm + " mm", px, py - 125, 20, "ANNOTATION"));
+  });
   const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70","5"];
   const layers = ["OUTLINE","DOORS","SHELVES","SIDE","ANNOTATION"];
   const table = layers.flatMap((name,index)=>["0","LAYER","2",name,"70","0","62",String(index===0?7:index===1?3:index===2?4:index===3?5:2),"6","CONTINUOUS"]);
