@@ -55,7 +55,7 @@ export async function POST(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 });
     }
     const parsed = saveSchema.safeParse(body);
-    if (!parsed.success) return NextResponse.json({ error: "بيانات الحفظ غير صالحة." }, { status: 400 });
+    if (!parsed.success || !cabinetModelSchema.safeParse(parsed.data?.model).success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة أو خارج الحدود الهندسية." }, { status: 400 });
 
     const { id } = await context.params;
     const result = await db.$transaction(async (tx) => {
