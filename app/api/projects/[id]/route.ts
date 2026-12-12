@@ -1,0 +1,64 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { getCurrentUser } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+
+const updateSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet"]).optional(),
+  status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
+  model: z.record(z.unknown()).optional()
+}).strict().refine((data) => Object.keys(data).length > 0);
+
+type Context = { params: Promise<{ id: string }> };
+
+export async function GET(_request: NextRequest, context: Context) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+  const { id } = await context.params;
+  const project = await db.project.findFirst({
+    where: { id, ownerId: user.id },
+    select: { id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true }
+  });
+  if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  return NextResponse.json({ project }, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PATCH(request: NextRequest, context: Context) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+  try {
+    const limit = await enforceRateLimit(user.id, "projects");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+    const parsed = updateSchema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "بيانات التعديل غير صالحة." }, { status: 400 });
+    const { id } = await context.params;
+    const result = await db.project.updateMany({
+      where: { id, ownerId: user.id },
+      data: parsed.data
+    });
+    if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    const project = await db.project.findFirst({
+      where: { id, ownerId: user.id },
+      select: { id: true, name: true, category: true, status: true, model: true, updatedAt: true }
+    });
+    return NextResponse.json({ project }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر تعديل المشروع." }, { status: 500 });
+  }
+}
+
+export async function DELETE(_request: NextRequest, context: Context) {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+  const { id } = await context.params;
+  const result = await db.project.deleteMany({ where: { id, ownerId: user.id } });
+  if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  return NextResponse.json({ success: true });
+}
