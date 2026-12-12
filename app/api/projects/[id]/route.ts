@@ -39,9 +39,14 @@ export async function PATCH(request: NextRequest, context: Context) {
     const parsed = updateSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "بيانات التعديل غير صالحة." }, { status: 400 });
     const { id } = await context.params;
+    const { model, ...fields } = parsed.data;
+    const updateData: Prisma.ProjectUpdateManyMutationInput = {
+      ...fields,
+      ...(model ? { model: model as Prisma.InputJsonObject } : {})
+    };
     const result = await db.project.updateMany({
       where: { id, ownerId: user.id },
-      data: { ...parsed.data, ...(parsed.data.model ? { model: parsed.data.model as Prisma.InputJsonObject } : {}) }
+      data: updateData
     });
     if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     const project = await db.project.findFirst({
