@@ -153,12 +153,25 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const drawerWidthMm = Math.max(120, spec.width - 2 * spec.thickness - 80);
   const drawerHeightMm = Math.max(90, Math.min(180, spec.height * 0.12));
   const shelfSpacingMm = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
+  const downloadViewportImage = () => {
+    const canvas = rendererRef.current?.domElement;
+    if (!canvas) return;
+    try {
+      const link = document.createElement("a");
+      link.download = "BELORA-3D-preview.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    } catch {
+      // Keep the editor usable if the browser blocks canvas export.
+    }
+  };
 
   return <div className="interactive-viewport-shell">
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
       <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
       <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
       <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط زاوية الكاميرا</button>
+      <button onClick={downloadViewportImage}>تنزيل صورة المنظور 3D</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
       {Array.from({length:3},(_,i)=><button key={"drawer-control-"+i} className={openDrawers.includes(i)?"control-active":""} onClick={()=>setOpenDrawers(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDrawers.includes(i)?"إغلاق":"فتح"} السحّاب {i+1}</button>)}
