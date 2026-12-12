@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Save, ShieldAlert } from "lucide-react";
+import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
@@ -73,6 +73,17 @@ export default function EngineeringWorkspace() {
     finally{setSaving(false);}
   }
 
+  function exportSpecification(){
+    const payload={application:"BELORA",project:name,discipline:kind,units:"mm",exportedAt:new Date().toISOString(),model};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=(name.trim()||"belora-engineering").replace(/[^a-zA-Z0-9-_\\u0600-\\u06FF]+/g,"-")+".json";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
@@ -82,7 +93,7 @@ export default function EngineeringWorkspace() {
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
     {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
