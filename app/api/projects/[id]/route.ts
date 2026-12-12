@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -28,6 +29,7 @@ export async function GET(_request: NextRequest, context: Context) {
 }
 
 export async function PATCH(request: NextRequest, context: Context) {
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   try {
@@ -54,7 +56,8 @@ export async function PATCH(request: NextRequest, context: Context) {
   }
 }
 
-export async function DELETE(_request: NextRequest, context: Context) {
+export async function DELETE(request: NextRequest, context: Context) {
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   const { id } = await context.params;
