@@ -120,6 +120,22 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
 }
 
 
+function CabinetMeasurementPlan({ spec }: { spec: CabinetSpec }) {
+  const innerWidth = spec.width - 2 * spec.thickness;
+  const doorWidth = Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors);
+  const shelfClearance = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
+  return <div className="measurement-plan">
+    <div className="measurement-plan-head"><b>مخطط القياسات فقط</b><span>TECHNICAL DIMENSIONS · MM</span></div>
+    <div className="measurement-plan-grid">
+      <section><h4>الواجهة الأمامية</h4><svg viewBox="0 0 420 330" role="img" aria-label="مخطط الواجهة الأمامية بالأبعاد"><g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="82" y="28" width="230" height="230"/>{Array.from({length:spec.doors-1},(_,i)=><line key={i} x1={82+230*(i+1)/spec.doors} y1="28" x2={82+230*(i+1)/spec.doors} y2="258"/>)}<path d="M82 278v18h230v-18M62 28h-16v230h16"/></g><g fill="currentColor" fontSize="11"><text x="197" y="316" textAnchor="middle">{spec.width} mm</text><text x="26" y="150" textAnchor="middle" transform="rotate(-90 26 150)">{spec.height} mm</text></g></svg></section>
+      <section><h4>المسقط العلوي</h4><svg viewBox="0 0 420 180" role="img" aria-label="المسقط العلوي بالأبعاد"><g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="82" y="35" width="230" height="70"/><path d="M82 120v18h230v-18M62 35H46v70h16"/></g><g fill="currentColor" fontSize="11"><text x="197" y="158" textAnchor="middle">{spec.width} mm</text><text x="25" y="75" textAnchor="middle" transform="rotate(-90 25 75)">{spec.depth} mm</text></g></svg></section>
+      <section><h4>المسقط الجانبي</h4><svg viewBox="0 0 420 330" role="img" aria-label="المسقط الجانبي بالأبعاد"><g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="82" y="28" width="115" height="230"/><path d="M82 278v18h115v-18M62 28H46v230h16"/></g><g fill="currentColor" fontSize="11"><text x="140" y="316" textAnchor="middle">{spec.depth} mm</text><text x="26" y="150" textAnchor="middle" transform="rotate(-90 26 150)">{spec.height} mm</text></g></svg></section>
+    </div>
+    <div className="measurement-values"><b>جدول الأبعاد التفصيلية</b><div><span>العرض الكلي</span><strong>{spec.width} mm</strong></div><div><span>الارتفاع الكلي</span><strong>{spec.height} mm</strong></div><div><span>العمق الكلي</span><strong>{spec.depth} mm</strong></div><div><span>سماكة الألواح</span><strong>{spec.thickness} mm</strong></div><div><span>عرض الباب التقريبي</span><strong>{doorWidth} mm</strong></div><div><span>العرض الداخلي الصافي</span><strong>{innerWidth} mm</strong></div><div><span>عدد الأبواب / الرفوف</span><strong>{spec.doors} / {spec.shelves}</strong></div><div><span>تباعد الرفوف التقريبي</span><strong>{shelfClearance} mm</strong></div></div>
+    <p>مخطط خطّي بالأبعاد فقط، دون خامات أو منظور ثلاثي الأبعاد. الأبعاد الداخلية تقديرية حسب نموذج الخزانة الحالي.</p>
+  </div>;
+}
+
 function CabinetDrawing2D({ spec }: { spec: CabinetSpec }) {
   const left = 105, top = 72, frontW = 430, frontH = 360;
   const doorW = frontW / spec.doors;
@@ -190,7 +206,7 @@ export default function EditorPage() {
       return items.slice(0, -1);
     });
   }
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
@@ -354,7 +370,7 @@ export default function EditorPage() {
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : <CabinetDrawing2D spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : <CabinetMeasurementPlan spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
     {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("ar")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
   </main>;
