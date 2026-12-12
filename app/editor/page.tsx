@@ -10,12 +10,17 @@ import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList } from "@/lib/cutlist";
 import "./editor.css";
 
-function CabinetViewport({ spec }: { spec: CabinetSpec }) {
+function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
+  const [doorsOpen, setDoorsOpen] = useState(false);
+  const [doorsRemoved, setDoorsRemoved] = useState(false);
+  const [drawersOpen, setDrawersOpen] = useState(false);
+  const [lightOn, setLightOn] = useState(true);
+  const [showMeasures, setShowMeasures] = useState(true);
 
   useEffect(() => {
     const host = mountRef.current;
@@ -24,13 +29,12 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     scene.background = new THREE.Color("#20231f");
     const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 1, 20000);
     camera.position.set(3300, 2600, 3900);
-    camera.lookAt(0, 1050, 0);
     const controls = new OrbitControls(camera, host);
-    controls.target.set(0, 1050, 0);
+    controls.target.set(0, spec.height / 2, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.minDistance = 900;
-    controls.maxDistance = 10000;
+    controls.minDistance = 700;
+    controls.maxDistance = 11000;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.update();
     const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -39,86 +43,94 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
-
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x4b493f, 2.1));
-    const key = new THREE.DirectionalLight(0xffe2ae, 2.8);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x4b493f, 2));
+    const key = new THREE.DirectionalLight(0xffe2ae, 2.5);
     key.position.set(2400, 4200, 2600);
     key.castShadow = true;
     scene.add(key);
+    const fill = new THREE.PointLight(0xffd58a, lightOn ? 1.8 : 0, Math.max(spec.width, spec.height) * 2.2);
+    fill.position.set(0, spec.height * 0.65, spec.depth * 0.25);
+    scene.add(fill);
     const floor = new THREE.GridHelper(7000, 28, 0x55594e, 0x383c35);
     floor.position.y = -2;
     scene.add(floor);
-
     const group = new THREE.Group();
     scene.add(group);
     sceneRef.current = scene;
     cameraRef.current = camera;
     rendererRef.current = renderer;
     groupRef.current = group;
-
     let frame = 0;
-    const animate = () => {
-      frame = requestAnimationFrame(animate);
-      controls.update();
-      renderer.render(scene, camera);
-    };
+    const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); };
     animate();
-    const resize = () => {
-      if (!host) return;
-      camera.aspect = host.clientWidth / host.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(host.clientWidth, host.clientHeight);
-    };
+    const resize = () => { camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
     window.addEventListener("resize", resize);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      controls.dispose();
-      renderer.dispose();
-      host.removeChild(renderer.domElement);
-    };
-  }, []);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
+  }, [spec.height, spec.width, spec.depth, lightOn]);
 
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
     group.clear();
     const wood = spec.finish === "walnut" ? 0x75513a : spec.finish === "black" ? 0x292b2b : 0xc7ad82;
-    const edge = spec.finish === "black" ? 0x454747 : 0xe0cfaa;
     const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.72 });
-    const edgeMaterial = new THREE.MeshStandardMaterial({ color: edge, roughness: 0.62 });
-    const addPanel = (w: number, h: number, d: number, x: number, y: number, z: number, mat = material) => {
+    const edgeMaterial = new THREE.MeshStandardMaterial({ color: spec.finish === "black" ? 0x454747 : 0xe0cfaa, roughness: 0.62 });
+    const metal = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.7, roughness: 0.3 });
+    const addBox = (parent: THREE.Group, w: number, h: number, d: number, x: number, y: number, z: number, mat = material) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-      mesh.position.set(x, y, z);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      group.add(mesh);
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; parent.add(mesh); return mesh;
     };
-    const W = spec.width, H = spec.height, D = spec.depth, T = spec.thickness;
-    addPanel(W, T, D, 0, T / 2, 0);
-    addPanel(W, T, D, 0, H - T / 2, 0);
-    addPanel(T, H, D, -W / 2 + T / 2, H / 2, 0);
-    addPanel(T, H, D, W / 2 - T / 2, H / 2, 0);
-    addPanel(W - 2 * T, H, T, 0, H / 2, -D / 2 + T / 2);
-    for (let i = 1; i <= spec.shelves; i++) {
-      const y = (H / (spec.shelves + 1)) * i;
-      addPanel(W - 2 * T, T, D - T, 0, y, T / 2);
+    const W=spec.width,H=spec.height,D=spec.depth,T=spec.thickness;
+    addBox(group,W,T,D,0,T/2,0); addBox(group,W,T,D,0,H-T/2,0);
+    addBox(group,T,H,D,-W/2+T/2,H/2,0); addBox(group,T,H,D,W/2-T/2,H/2,0);
+    addBox(group,W-2*T,H,T,0,H/2,-D/2+T/2);
+    for(let i=1;i<=spec.shelves;i++) addBox(group,W-2*T,T,D-T,0,(H/(spec.shelves+1))*i,T/2);
+    // Three conceptual pull-out drawers inside the lower section.
+    const drawerW=Math.max(120,W-2*T-80), drawerH=Math.max(90,Math.min(180,H*0.12));
+    for(let i=0;i<3;i++){
+      const y=T+drawerH/2+i*(drawerH+12);
+      const drawer=new THREE.Group();
+      drawer.position.set(0,y,D/2-T/2+(drawersOpen?Math.min(D*0.72,420):0));
+      addBox(drawer,drawerW,drawerH,T,0,0,0,edgeMaterial);
+      addBox(drawer,drawerW-2*T,drawerH-T,D*0.68,0,0,-D*0.32,material);
+      addBox(drawer,Math.min(100,drawerW*0.2),12,18,0,0,T/2+12,metal);
+      group.add(drawer);
     }
-    const doorGap = 3;
-    const doorWidth = (W - doorGap * (spec.doors + 1)) / spec.doors;
-    for (let i = 0; i < spec.doors; i++) {
-      const x = -W / 2 + doorGap + doorWidth / 2 + i * (doorWidth + doorGap);
-      addPanel(doorWidth, H - 2 * T, T, x, H / 2, D / 2 + T / 2, edgeMaterial);
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(9, 110, 18), new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.7, roughness: 0.3 }));
-      handle.position.set(x + (i % 2 === 0 ? doorWidth * 0.37 : -doorWidth * 0.37), H / 2, D / 2 + T + 12);
-      group.add(handle);
+    if(!doorsRemoved){
+      const gap=3, doorWidth=(W-gap*(spec.doors+1))/spec.doors;
+      for(let i=0;i<spec.doors;i++){
+        const x=-W/2+gap+doorWidth/2+i*(doorWidth+gap);
+        const hinge=new THREE.Group();
+        hinge.position.set(x-doorWidth/2,H/2,D/2);
+        hinge.rotation.y=doorsOpen?(i%2===0?-0.95:0.95):0;
+        addBox(hinge,doorWidth,H-2*T,T,doorWidth/2,0,T/2,edgeMaterial);
+        addBox(hinge,9,110,18,doorWidth*(i%2===0?0.86:0.14),0,T+12,metal);
+        group.add(hinge);
+      }
     }
-    group.position.y = 0;
-  }, [spec]);
+    // Small interior light bar, visible when lighting is enabled.
+    if(lightOn){
+      const glow=new THREE.Mesh(new THREE.BoxGeometry(W-2*T,12,12),new THREE.MeshBasicMaterial({color:0xffd58a}));
+      glow.position.set(0,H-T-18,D/2-T-8); group.add(glow);
+    }
+  },[spec,doorsOpen,doorsRemoved,drawersOpen,lightOn]);
 
-  return <div className="viewport" ref={mountRef}><div className="viewport-label"><span/> عرض ثلاثي الأبعاد <small>3D PREVIEW</small></div><div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب</div></div>;
+  return <div className="interactive-viewport-shell">
+    <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
+      <button className={doorsOpen?"control-active":""} onClick={()=>setDoorsOpen(v=>!v)}>{doorsOpen?"إغلاق الأبواب":"فتح الأبواب"}</button>
+      <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
+      <button className={drawersOpen?"control-active":""} onClick={()=>setDrawersOpen(v=>!v)}>{drawersOpen?"إغلاق السحّابات":"فتح السحّابات"}</button>
+      <button className={lightOn?"control-active":""} onClick={()=>setLightOn(v=>!v)}>{lightOn?"إطفاء الضوء":"تشغيل الضوء"}</button>
+      <button className={showMeasures?"control-active":""} onClick={()=>setShowMeasures(v=>!v)}>{showMeasures?"إخفاء القياسات":"إظهار القياسات"}</button>
+    </div>
+    <div className="interactive-viewport" ref={mountRef}>
+      <div className="viewport-label"><span/> منظور 3D تفاعلي <small>LIVE MODEL</small></div>
+      <div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب</div>
+      {showMeasures&&<div className="interactive-measurements"><b>الأبعاد الحالية</b><span>العرض {spec.width} mm</span><span>الارتفاع {spec.height} mm</span><span>العمق {spec.depth} mm</span><span>سماكة اللوح {spec.thickness} mm</span></div>}
+    </div>
+    <p className="interactive-note">حركات معاينة للمجسم؛ فتح الأبواب والسحّابات والإضاءة تمثيل تفاعلي أولي.</p>
+  </div>;
 }
-
 
 function CabinetMeasurementPlan({ spec }: { spec: CabinetSpec }) {
   const innerWidth = spec.width - 2 * spec.thickness;
@@ -206,7 +218,7 @@ export default function EditorPage() {
       return items.slice(0, -1);
     });
   }
-  const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions" | "interactive">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
@@ -370,7 +382,7 @@ export default function EditorPage() {
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : <CabinetMeasurementPlan spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <CabinetMeasurementPlan spec={spec}/> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
     {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("ar")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
   </main>;
