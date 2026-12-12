@@ -11,7 +11,9 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Interactive Three.js viewport with orbit and zoom controls.
 - Schematic front and side 2D elevations with dimension labels.
 - Project version snapshots with in-editor history and restore-to-editor controls.
-- Preliminary CSV panel cut-list endpoint and basic DXF R12 front/side elevation export.
+- Preliminary CSV panel cut-list export, basic DXF R12 front/side elevation export, and A4 landscape PDF technical sheet.
+- Export actions save the current editor model first so downloads include the latest unsaved edits.
+- Rate limits on project export and cut-list endpoints; owner checks protect each project.
 - Role-protected administration overview for users, projects, and audit events.
 - Validated structured CAD command contract for dimensions, doors, shelves, thickness, finish, and reset.
 
