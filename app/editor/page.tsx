@@ -154,6 +154,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
 
   return <div className="interactive-viewport-shell">
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
+      <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
+      <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
       {Array.from({length:3},(_,i)=><button key={"drawer-control-"+i} className={openDrawers.includes(i)?"control-active":""} onClick={()=>setOpenDrawers(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDrawers.includes(i)?"إغلاق":"فتح"} السحّاب {i+1}</button>)}
