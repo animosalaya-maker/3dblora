@@ -80,7 +80,7 @@ export async function POST(request: NextRequest, context: Context) {
         data: {
           projectId: id,
           version: nextVersion,
-          model: parsed.data.model,
+          model: parsed.data.model as Prisma.InputJsonObject,
           note: parsed.data.note ?? "حفظ التصميم"
         },
         select: { id: true, version: true, note: true, createdAt: true }
