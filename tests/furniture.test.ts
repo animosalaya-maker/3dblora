@@ -111,6 +111,7 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
   assert.equal(electronicsParts.find(part => part.code === "PCB-CONN")?.quantity, 6);
   assert.equal(mechanicalParts.find(part => part.code === "MECH-FASTENER")?.quantity, "غير محدد");
   assert.ok(mechanicalParts.find(part => part.code === "MECH-FLANGE")?.specification.includes("ثقوب التثبيت: 4"));
+  assert.equal(mechanicalParts.find(part => part.code === "MECH-HOLE")?.quantity, 4);
   const unspecifiedPcb = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
   assert.equal(buildEngineeringPartsList(unspecifiedPcb).find(part => part.code === "PCB-CONN")?.quantity, "غير محدد");
   const csv = engineeringPartsCsv(electronicsParts);
