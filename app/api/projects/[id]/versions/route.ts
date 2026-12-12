@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cabinetModelSchema } from "@/lib/cutlist";
+import { engineeringCategorySchema, engineeringProjectModelSchema } from "@/lib/engineering";
 
 export const runtime = "nodejs";
 
@@ -56,15 +57,20 @@ export async function POST(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 });
     }
     const parsed = saveSchema.safeParse(body);
-    if (!parsed.success || !cabinetModelSchema.safeParse(parsed.data?.model).success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة أو خارج الحدود الهندسية." }, { status: 400 });
+    if (!parsed.success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة." }, { status: 400 });
 
     const { id } = await context.params;
     const result = await db.$transaction(async (tx) => {
       const project = await tx.project.findFirst({
         where: { id, ownerId: user.id },
-        select: { id: true }
+        select: { id: true, category: true }
       });
       if (!project) return null;
+      const engineering = engineeringCategorySchema.safeParse(project.category);
+      const valid = engineering.success
+        ? engineeringProjectModelSchema.safeParse(parsed.data.model)
+        : cabinetModelSchema.safeParse(parsed.data.model);
+      if (!valid.success || (engineering.success && parsed.data.model.kind !== project.category)) return "INVALID_MODEL" as const;
 
       const latest = await tx.projectVersion.findFirst({
         where: { projectId: id },
@@ -90,6 +96,7 @@ export async function POST(request: NextRequest, context: Context) {
     });
 
     if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    if (result === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم لا تطابق تخصص المشروع." }, { status: 400 });
     return NextResponse.json({ version: result }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
