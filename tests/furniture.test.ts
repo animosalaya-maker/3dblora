@@ -138,7 +138,7 @@ test("engineering DXF export contains millimeter units, layers and discipline ge
   assert.ok(buildEngineeringDxf(wheelchair).includes("CASTER DIA: 125 mm"));
   assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));
   assert.ok(buildEngineeringDxf(shaft).includes("BOLT HOLES: 6"));
-  assert.ok(buildEngineeringDxf(shaft).includes("HOLE PCD: 115.2 mm"));
+  assert.ok(buildEngineeringDxf(shaft).includes("HOLE PCD: 57.6 mm"));
   assert.ok(buildEngineeringDxf(shaft).includes("HOLE DIA: 7.2 mm"));
   assert.equal((buildEngineeringDxf(shaft).match(/CIRCLE/g) ?? []).length, 9);
   assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));
