@@ -107,13 +107,71 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
 }
 
 export default function EditorPage() {
+  const router = useRouter();
   const [spec, setSpec] = useState<CabinetSpec>(defaultCabinet);
+  const [projectId, setProjectId] = useState<string | null>(null);
+  const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
+  const [saving, setSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("project");
+    if (!id) return;
+    setProjectId(id);
+    fetch("/api/projects/" + encodeURIComponent(id), { credentials: "same-origin", cache: "no-store" })
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "تعذر تحميل المشروع.");
+        setProjectName(data.project.name);
+        const model = data.project.model as Partial<CabinetSpec>;
+        if (model && typeof model === "object" && "width" in model) setSpec({ ...defaultCabinet, ...model });
+      })
+      .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
+  }, []);
+
+  async function saveProject() {
+    if (errors.length) {
+      setSaveMessage("صحّح المقاسات قبل الحفظ.");
+      return;
+    }
+    setSaving(true);
+    setSaveMessage("");
+    try {
+      let id = projectId;
+      if (!id) {
+        const created = await fetch("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ name: projectName, category: "wardrobe", model: spec })
+        });
+        const createdData = await created.json();
+        if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
+        id = createdData.project.id as string;
+        setProjectId(id);
+        router.replace("/editor?project=" + encodeURIComponent(id));
+      }
+      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/versions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ model: spec, note: "حفظ من محرر التصميم" })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
+      setSaveMessage("تم حفظ التصميم · النسخة " + data.version.version);
+    } catch (error) {
+      setSaveMessage(error instanceof Error ? error.message : "حدث خطأ أثناء الحفظ.");
+    } finally {
+      setSaving(false);
+    }
+  }
   const errors = useMemo(() => validateCabinet(spec), [spec]);
   const update = (key: keyof CabinetSpec, value: number | string) => setSpec((old) => ({ ...old, [key]: value }));
   const reset = () => setSpec(defaultCabinet);
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b> خزانة ملابس جديدة <small>غير محفوظ</small></div><div className="editor-actions"><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" disabled><Save size={15}/> حفظ المشروع</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
@@ -126,9 +184,9 @@ export default function EditorPage() {
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
-        <div className="panel-footnote">المقاسات بالميليمتر. هذا محرر أولي، وسيتم إضافة قواعد التصنيع والتجميع لاحقاً.</div>
+        <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className="view-active"><Eye size={15}/> منظور</button><button><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div><CabinetViewport spec={spec}/><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className="view-active"><Eye size={15}/> منظور</button><button><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div><CabinetViewport spec={spec}/><div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
   </main>;
 }
