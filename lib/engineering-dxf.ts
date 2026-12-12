@@ -17,10 +17,18 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  } else if(model.kind==="electronics"){
   const w=model.dimensions.width,d=model.dimensions.depth,pad=Math.min(w,d)*0.12;
   entities.push(rect(0,0,w,d),rect(pad,pad,w*0.28,d*0.28,"COMPONENTS"),rect(w*0.58,pad,w*0.25,d*0.22,"COMPONENTS"));
-  entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+(model.parameters.boardThickness??"N/A")+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")));
+  const thickness=model.parameters.boardThickness??1.6;
+  entities.push(rect(0,-Math.max(4,thickness*3)-18,w,Math.max(4,thickness*3),"COMPONENTS"));
+  entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+thickness+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")));
+  entities.push(label(0,-Math.max(4,thickness*3)-28,"PCB SIDE PROFILE · THICKNESS NOT TO SCALE",8));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
   entities.push(circle(flange+20,flange+20,flange),circle(flange+20,flange+20,shaft));
+  const sideX=flange*2+80, shaftLength=model.dimensions.height, shaftWidth=shaft*2;
+  entities.push(rect(sideX,0,shaftWidth,shaftLength,"COMPONENTS"));
+  entities.push(rect(sideX-(flange-shaft),0,flange*2,Math.max(6,flange*.18),"OUTLINE"));
+  entities.push(line(sideX+shaftWidth/2,-15,sideX+shaftWidth/2,shaftLength+15,"ANNOTATION"));
+  entities.push(label(sideX+shaftWidth+10,shaftLength/2,"LENGTH: "+shaftLength+" mm",9));
   entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"));
  }
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
