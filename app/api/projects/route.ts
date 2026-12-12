@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cabinetModelSchema } from "@/lib/cutlist";
+import { engineeringProjectModelSchema } from "@/lib/engineering";
 
 export const runtime = "nodejs";
 
@@ -41,7 +42,12 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات المشروع غير صالحة." }, { status: 400 });
-    if (parsed.data.model !== undefined && !cabinetModelSchema.safeParse(parsed.data.model).success) return NextResponse.json({ error: "مواصفات الخزانة غير صالحة أو خارج الحدود الهندسية." }, { status: 400 });
+    if (parsed.data.model !== undefined) {
+      const valid = ["electronics", "wheelchair", "mechanical"].includes(parsed.data.category)
+        ? engineeringProjectModelSchema.safeParse(parsed.data.model).success
+        : cabinetModelSchema.safeParse(parsed.data.model).success;
+      if (!valid) return NextResponse.json({ error: "مواصفات النموذج الهندسي غير صالحة أو خارج الحدود." }, { status: 400 });
+    }
 
     const project = await db.project.create({
       data: {
