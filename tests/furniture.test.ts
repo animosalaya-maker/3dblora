@@ -4,6 +4,7 @@ import { defaultCabinet } from "../lib/furniture";
 import { buildCabinetCutList, buildCabinetCutListDetailed, cutListCsv } from "../lib/cutlist";
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
+import { engineeringProjectModelSchema } from "../lib/engineering";
 
 test("default cabinet dimensions stay within engineering limits", () => {
   assert.equal(defaultCabinet.width, 2400);
@@ -56,4 +57,18 @@ test("cut list applies explicit carcass and overlay-door assumptions", () => {
   assert.equal(shelf?.widthMm, defaultCabinet.depth - 6);
   assert.ok(result.assumptions.length >= 3);
   assert.ok(result.warnings.some((warning) => warning.includes("hinge")));
+});
+
+test("engineering project schemas validate wheelchair, electronics and mechanical dimensions", () => {
+  for (const kind of ["wheelchair", "electronics", "mechanical"] as const) {
+    const parsed = engineeringProjectModelSchema.safeParse({
+      schemaVersion: 1, domain: "engineering", kind, units: "mm",
+      dimensions: { width: 650, height: 950, depth: 1050 }, notes: ""
+    });
+    assert.equal(parsed.success, true);
+  }
+  assert.equal(engineeringProjectModelSchema.safeParse({
+    schemaVersion: 1, domain: "engineering", kind: "wheelchair", units: "mm",
+    dimensions: { width: -1, height: 950, depth: 1050 }, notes: ""
+  }).success, false);
 });
