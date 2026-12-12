@@ -16,6 +16,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
+  const doorGroupsRef = useRef<THREE.Group[]>([]);
+  const drawerGroupsRef = useRef<THREE.Group[]>([]);
   const [openDoors, setOpenDoors] = useState<number[]>([]);
   const [doorsRemoved, setDoorsRemoved] = useState(false);
   const [openDrawers, setOpenDrawers] = useState<number[]>([]);
@@ -87,25 +89,28 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     for(let i=1;i<=spec.shelves;i++) addBox(group,W-2*T,T,D-T,0,(H/(spec.shelves+1))*i,T/2);
     // Three conceptual pull-out drawers inside the lower section.
     const drawerW=Math.max(120,W-2*T-80), drawerH=Math.max(90,Math.min(180,H*0.12));
+    drawerGroupsRef.current = [];
     for(let i=0;i<3;i++){
       const y=T+drawerH/2+i*(drawerH+12);
       const drawer=new THREE.Group();
-      drawer.position.set(0,y,D/2-T/2+(openDrawers.includes(i)?Math.min(D*0.72,420):0));
+      drawer.position.set(0,y,D/2-T/2);
       addBox(drawer,drawerW,drawerH,T,0,0,0,edgeMaterial);
       addBox(drawer,drawerW-2*T,drawerH-T,D*0.68,0,0,-D*0.32,material);
       addBox(drawer,Math.min(100,drawerW*0.2),12,18,0,0,T/2+12,metal);
       group.add(drawer);
+      drawerGroupsRef.current.push(drawer);
     }
+    doorGroupsRef.current = [];
     if(!doorsRemoved){
       const gap=3, doorWidth=(W-gap*(spec.doors+1))/spec.doors;
       for(let i=0;i<spec.doors;i++){
         const x=-W/2+gap+doorWidth/2+i*(doorWidth+gap);
         const hinge=new THREE.Group();
         hinge.position.set(x-doorWidth/2,H/2,D/2);
-        hinge.rotation.y=openDoors.includes(i)?(i%2===0?-0.95:0.95):0;
         addBox(hinge,doorWidth,H-2*T,T,doorWidth/2,0,T/2,edgeMaterial);
         addBox(hinge,9,110,18,doorWidth*(i%2===0?0.86:0.14),0,T+12,metal);
         group.add(hinge);
+        doorGroupsRef.current.push(hinge);
       }
     }
     // Small interior light bar, visible when lighting is enabled.
@@ -113,7 +118,39 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
       const glow=new THREE.Mesh(new THREE.BoxGeometry(W-2*T,12,12),new THREE.MeshBasicMaterial({color:0xffd58a}));
       glow.position.set(0,H-T-18,D/2-T-8); group.add(glow);
     }
-  },[spec,openDoors,doorsRemoved,openDrawers,lightOn]);
+  },[spec,doorsRemoved,lightOn]);
+
+  useEffect(() => {
+    let frame = 0;
+    const animateParts = () => {
+      let moving = false;
+      doorGroupsRef.current.forEach((door, index) => {
+        const target = openDoors.includes(index) ? (index % 2 === 0 ? -0.95 : 0.95) : 0;
+        const delta = target - door.rotation.y;
+        if (Math.abs(delta) > 0.008) {
+          door.rotation.y += delta * 0.22;
+          moving = true;
+        } else door.rotation.y = target;
+      });
+      drawerGroupsRef.current.forEach((drawer, index) => {
+        const base = spec.depth / 2 - spec.thickness / 2;
+        const target = base + (openDrawers.includes(index) ? Math.min(spec.depth * 0.72, 420) : 0);
+        const delta = target - drawer.position.z;
+        if (Math.abs(delta) > 1) {
+          drawer.position.z += delta * 0.22;
+          moving = true;
+        } else drawer.position.z = target;
+      });
+      if (moving) frame = requestAnimationFrame(animateParts);
+    };
+    frame = requestAnimationFrame(animateParts);
+    return () => cancelAnimationFrame(frame);
+  }, [openDoors, openDrawers, spec.depth, spec.thickness, doorsRemoved]);
+
+  const doorWidthMm = Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors);
+  const drawerWidthMm = Math.max(120, spec.width - 2 * spec.thickness - 80);
+  const drawerHeightMm = Math.max(90, Math.min(180, spec.height * 0.12));
+  const shelfSpacingMm = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
 
   return <div className="interactive-viewport-shell">
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
@@ -126,7 +163,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     <div className="interactive-viewport" ref={mountRef}>
       <div className="viewport-label"><span/> منظور 3D تفاعلي <small>LIVE MODEL</small></div>
       <div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب</div>
-      {showMeasures&&<div className="interactive-measurements"><b>الأبعاد الحالية</b><span>العرض {spec.width} mm</span><span>الارتفاع {spec.height} mm</span><span>العمق {spec.depth} mm</span><span>سماكة اللوح {spec.thickness} mm</span></div>}
+      {showMeasures&&<div className="interactive-measurements"><b>الأبعاد الحالية</b><span>العرض الكلي {spec.width} mm</span><span>الارتفاع الكلي {spec.height} mm</span><span>العمق الكلي {spec.depth} mm</span><span>سماكة اللوح {spec.thickness} mm</span><span>عرض كل باب تقريباً {doorWidthMm} mm</span><span>عرض السحّاب {drawerWidthMm} mm</span><span>ارتفاع السحّاب {Math.round(drawerHeightMm)} mm</span><span>تباعد الرفوف التقريبي {shelfSpacingMm} mm</span></div>}
     </div>
     <p className="interactive-note">حركات معاينة للمجسم؛ فتح الأبواب والسحّابات والإضاءة تمثيل تفاعلي أولي.</p>
   </div>;
