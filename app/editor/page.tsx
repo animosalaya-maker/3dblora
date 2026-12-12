@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
+import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import "./editor.css";
 
@@ -163,6 +163,9 @@ export default function EditorPage() {
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [versions, setVersions] = useState<{ id: string; version: number; note: string | null; createdAt: string; model: Partial<CabinetSpec> }[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -178,6 +181,28 @@ export default function EditorPage() {
       })
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
+
+  async function openHistory() {
+    if (!projectId) return;
+    setHistoryOpen(true);
+    setHistoryLoading(true);
+    try {
+      const response = await fetch("/api/projects/" + encodeURIComponent(projectId) + "/versions", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر تحميل سجل النسخ.");
+      setVersions(data.versions || []);
+    } catch (error) {
+      setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل سجل النسخ.");
+    } finally {
+      setHistoryLoading(false);
+    }
+  }
+
+  function restoreVersion(version: { model: Partial<CabinetSpec>; version: number }) {
+    setSpec({ ...defaultCabinet, ...version.model });
+    setHistoryOpen(false);
+    setSaveMessage("تم تحميل النسخة " + version.version + " في المحرر. احفظها لتثبيت التغييرات.");
+  }
 
   function downloadCutList() {
     if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/cut-list?format=csv";
@@ -234,7 +259,7 @@ export default function EditorPage() {
   const reset = () => setSpec(defaultCabinet);
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
@@ -251,5 +276,6 @@ export default function EditorPage() {
       </aside>
       <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : <CabinetDrawing2D spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
+    {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("ar")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
   </main>;
 }
