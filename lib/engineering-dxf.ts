@@ -5,6 +5,16 @@ function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { 
 function circle(x:number,y:number,r:number,layer="OUTLINE"):Entity { return [...pair(0,"CIRCLE"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,r)]; }
 function label(x:number,y:number,value:string,height=12,layer="ANNOTATION"):Entity { return [...pair(0,"TEXT"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,height),...pair(1,value.replace(/[^\x20-\x7E]/g,"?"))]; }
 function rect(x:number,y:number,w:number,h:number,layer="OUTLINE"):Entity { return [line(x,y,x+w,y,layer),line(x+w,y,x+w,y+h,layer),line(x+w,y+h,x,y+h,layer),line(x,y+h,x,y,layer)].flat(); }
+function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text:string):Entity[] {
+ const tick=4, arrow=7;
+ return [
+  line(x1,referenceY,x1,y,"ANNOTATION"), line(x2,referenceY,x2,y,"ANNOTATION"),
+  line(x1,y,x2,y,"ANNOTATION"),
+  line(x1,y,x1+arrow,y+tick,"ANNOTATION"), line(x1,y,x1+arrow,y-tick,"ANNOTATION"),
+  line(x2,y,x2-arrow,y+tick,"ANNOTATION"), line(x2,y,x2-arrow,y-tick,"ANNOTATION"),
+  label((x1+x2)/2-text.length*2.5,y+8,text,8)
+ ];
+}
 export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  const entities:Entity[]=[];
  entities.push(label(0,model.dimensions.height+80,"BELORA ENGINEERING - "+model.kind.toUpperCase()));
@@ -28,6 +38,10 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
   const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=Math.max(shaft+5,flange*.72),holeRadius=Math.max(2,Math.min(5,flange*.045));
   entities.push(circle(cx,cy,flange),circle(cx,cy,shaft),circle(cx,cy,boltRadius,"ANNOTATION"));
+  entities.push(...horizontalDimension(cx-boltRadius,cx+boltRadius,cy-flange-28,cy-flange,"PCD DIMENSION: "+(boltRadius*2).toFixed(1)+" mm"));
+  const firstHoleAngle=0, firstHoleX=cx+Math.cos(firstHoleAngle)*boltRadius, firstHoleY=cy+Math.sin(firstHoleAngle)*boltRadius;
+  entities.push(line(firstHoleX+holeRadius,firstHoleY,firstHoleX+holeRadius+24,firstHoleY+18,"ANNOTATION"));
+  entities.push(label(firstHoleX+holeRadius+27,firstHoleY+18,"HOLE DIA: "+(holeRadius*2).toFixed(1)+" mm",7));
   for(let i=0;i<boltCount;i++){const angle=2*Math.PI*i/Math.max(1,boltCount);entities.push(circle(cx+Math.cos(angle)*boltRadius,cy+Math.sin(angle)*boltRadius,holeRadius,"COMPONENTS"));}
   const sideX=flange*2+80, shaftLength=model.dimensions.height, shaftWidth=shaft*2;
   entities.push(rect(sideX,0,shaftWidth,shaftLength,"COMPONENTS"));
