@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { cabinetModelSchema } from "@/lib/cutlist";
+import { engineeringProjectModelSchema } from "@/lib/engineering";
 
 export const runtime = "nodejs";
 
@@ -43,7 +44,13 @@ export async function PATCH(request: NextRequest, context: Context) {
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     const parsed = updateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات التعديل غير صالحة." }, { status: 400 });
-    if (parsed.data.model !== undefined && !cabinetModelSchema.safeParse(parsed.data.model).success) return NextResponse.json({ error: "مواصفات الخزانة غير صالحة أو خارج الحدود الهندسية." }, { status: 400 });
+    if (parsed.data.model !== undefined) {
+      const category = parsed.data.category ?? (await db.project.findFirst({ where: { id: (await context.params).id, ownerId: user.id }, select: { category: true } }))?.category ?? "wardrobe";
+      const valid = ["electronics", "wheelchair", "mechanical"].includes(category)
+        ? engineeringProjectModelSchema.safeParse(parsed.data.model).success
+        : cabinetModelSchema.safeParse(parsed.data.model).success;
+      if (!valid) return NextResponse.json({ error: "مواصفات النموذج الهندسي غير صالحة أو خارج الحدود." }, { status: 400 });
+    }
     const { id } = await context.params;
     const { model, ...fields } = parsed.data;
     const updateData: Prisma.ProjectUpdateManyMutationInput = {
