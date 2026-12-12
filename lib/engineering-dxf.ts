@@ -34,7 +34,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(rect(sideX-(flange-shaft),0,flange*2,Math.max(6,flange*.18),"OUTLINE"));
   entities.push(line(sideX+shaftWidth/2,-15,sideX+shaftWidth/2,shaftLength+15,"ANNOTATION"));
   entities.push(label(sideX+shaftWidth+10,shaftLength/2,"LENGTH: "+shaftLength+" mm",9));
-  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")));
+  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")),label(0,-72,"HOLE PCD: "+(boltRadius*2).toFixed(1)+" mm | HOLE DIA: "+(holeRadius*2).toFixed(1)+" mm",8));
  }
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const layers=["0","OUTLINE","COMPONENTS","ANNOTATION"];
