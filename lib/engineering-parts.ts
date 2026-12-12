@@ -27,6 +27,7 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
   return [
     { code: "MECH-SHAFT", name: "محور", quantity: 1, specification: `قطر مدخل ${parameters.shaftDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "MECH-FLANGE", name: "قاعدة تثبيت دائرية", quantity: 1, specification: `قطر مدخل ${parameters.flangeDiameter ?? "غير محدد"} mm · ثقوب التثبيت: ${parameters.boltHoleCount ?? "غير محدد"}`, status: "concept-only" },
+    { code: "MECH-HOLE", name: "ثقوب تثبيت في القاعدة", quantity: parameters.boltHoleCount ?? "غير محدد", specification: "عدد الثقوب مأخوذ من إعداد المشروع؛ القطر والتباعد يحتاجان إلى تصميم تفصيلي", status: "concept-only" },
     { code: "MECH-FASTENER", name: "عناصر تثبيت", quantity: "غير محدد", specification: `عدد ثقوب القاعدة: ${parameters.boltHoleCount ?? "غير محدد"} · لا يعني ذلك عدد أو مواصفات البراغي المطلوبة`, status: "concept-only" }
   ];
 }
