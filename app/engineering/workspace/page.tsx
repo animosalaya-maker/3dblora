@@ -143,6 +143,8 @@ export default function EngineeringWorkspace() {
           </> : <>
             <label>قطر المحور (mm)<input type="number" min="2" max="1000" value={parameters.shaftDiameter ?? 24} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),shaftDiameter:Number(e.target.value)}))}/></label>
             <label>قطر القاعدة (mm)<input type="number" min="10" max="3000" value={parameters.flangeDiameter ?? 90} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),flangeDiameter:Number(e.target.value)}))}/></label>\n            <label>عدد ثقوب التثبيت<input type="number" min="0" max="64" value={parameters.boltHoleCount ?? 4} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),boltHoleCount:Number(e.target.value)}))}/></label>
+            <div className="engineering-part-row"><span><strong>دائرة توزيع الثقوب PCD (تصوري)</strong><small>قيمة محسوبة من قطر القاعدة والمحور</small></span><b>{(2*Math.max((parameters.shaftDiameter ?? 24)/2+5,(parameters.flangeDiameter ?? 90)/2*0.72)).toFixed(1)} mm</b></div>
+            <div className="engineering-part-row"><span><strong>قطر الثقب التقديري</strong><small>ليس مقاس تثبيت معتمداً</small></span><b>{(2*Math.max(2,Math.min(5,(parameters.flangeDiameter ?? 90)/2*0.045))).toFixed(1)} mm</b></div>
           </>}
         </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
