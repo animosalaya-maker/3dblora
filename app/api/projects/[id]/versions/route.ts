@@ -30,7 +30,7 @@ export async function GET(_request: NextRequest, context: Context) {
     where: { projectId: id },
     orderBy: { version: "desc" },
     take: 50,
-    select: { id: true, version: true, note: true, createdAt: true }
+    select: { id: true, version: true, note: true, createdAt: true, model: true }
   });
   return NextResponse.json({ versions }, { headers: { "Cache-Control": "no-store" } });
 }
