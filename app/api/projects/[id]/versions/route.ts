@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest, context: Context) {
 
       await tx.project.update({
         where: { id },
-        data: { model: parsed.data.model }
+        data: { model: parsed.data.model as Prisma.InputJsonObject }
       });
       const version = await tx.projectVersion.create({
         data: {
