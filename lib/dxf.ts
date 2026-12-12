@@ -33,7 +33,7 @@ export function buildCabinetDxf(input: unknown): string {
   entities.push(textEntity("HEIGHT: "+s.height+" mm",s.width+40,s.height/2));
   entities.push(textEntity("SIDE DEPTH: "+s.depth+" mm",s.width+500,-100));
   entities.push(textEntity("UNITS: MILLIMETERS",0,s.height+220,25,"ANNOTATION"));
-  const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70","4"];
+  const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","5","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70","4"];
   const layers = ["OUTLINE","DOORS","SHELVES","SIDE","ANNOTATION"];
   const table = layers.flatMap((name,index)=>["0","LAYER","2",name,"70","0","62",String(index===0?7:index===1?3:index===2?4:index===3?5:2),"6","CONTINUOUS"]);
   const footer = ["0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES",...entities.flat(),"0","ENDSEC","0","EOF"];
