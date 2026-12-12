@@ -41,7 +41,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     controls.maxDistance = 11000;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.update();
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.shadowMap.enabled = true;
