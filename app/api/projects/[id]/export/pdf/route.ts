@@ -35,7 +35,8 @@ export async function GET(_request: NextRequest, context: Context) {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: rgb(0.98, 0.975, 0.95) });
     page.drawText("BELORA", { x: 42, y: 548, size: 22, font: bold, color: gold });
     page.drawText("FURNITURE TECHNICAL SHEET", { x: 42, y: 526, size: 9, font: bold, color: muted });
-    page.drawText(project.name.slice(0, 70), { x: 42, y: 488, size: 17, font: bold, color: ink });
+    const printableName = /^[\\x20-\\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
+    page.drawText(printableName, { x: 42, y: 488, size: 17, font: bold, color: ink });
     page.drawText("All dimensions in millimeters (mm)", { x: 42, y: 468, size: 9, font: regular, color: muted });
 
     const width = Number(model.width), height = Number(model.height), depth = Number(model.depth);
