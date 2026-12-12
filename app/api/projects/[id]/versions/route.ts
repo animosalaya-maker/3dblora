@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { cabinetModelSchema } from "@/lib/cutlist";
 
 export const runtime = "nodejs";
 
