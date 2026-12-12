@@ -18,7 +18,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Separate mechanical engineering and electronics engineering workspaces; wheelchair design is a dedicated mechanical project type.
 - Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
 - Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
-- Engineering project version snapshots, restore-to-editor, and JSON specification export.
+- Engineering project version snapshots, restore-to-editor, JSON specification export, conceptual parts-list CSV, and preliminary discipline-specific DXF concept export.
 - Separate conceptual parts lists for wheelchair, electronics, and mechanical projects, with CSV export and tests against cross-discipline mixing.
 - Server-side validation rejects parameters belonging to a different engineering discipline.
 - Separate conceptual parts lists for wheelchair, electronics PCB, and mechanical projects, displayed in the editor and exportable as UTF-8 CSV.
@@ -27,7 +27,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 
 ## Engineering workspace scope and limitations
 
-The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. Engineering manufacturing drawings and discipline-specific DXF/PDF exports are not yet available. Do not use concept geometry as manufacturing or safety approval.
+The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. A preliminary discipline-specific DXF concept export is available for wheelchair, PCB, and mechanical projects; it is not a manufacturing drawing. Engineering PDF exports and manufacturing-ready drawings are not yet available. Do not use concept geometry as manufacturing or safety approval.
 
 ## Product direction / remaining engineering
 
