@@ -14,7 +14,18 @@ export const engineeringProjectModelSchema = z.object({
   }).strict(),
   parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional() }).strict().default({}),
   notes: z.string().max(4000).default("")
-}).strict();
+}).strict().superRefine((model, ctx) => {
+  const allowed = model.kind === "wheelchair"
+    ? ["wheelDiameter", "seatWidth"]
+    : model.kind === "electronics"
+      ? ["boardThickness", "pcbLayers"]
+      : ["shaftDiameter", "flangeDiameter"];
+  for (const key of Object.keys(model.parameters)) {
+    if (!allowed.includes(key)) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["parameters", key], message: "Parameter does not belong to this engineering discipline." });
+    }
+  }
+});
 
 export type EngineeringProjectModel = z.infer<typeof engineeringProjectModelSchema>;
 
