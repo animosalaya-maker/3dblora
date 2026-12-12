@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert } from "lucide-react";
+import EngineeringViewport from "./EngineeringViewport";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
 type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; notes: string };
@@ -90,7 +91,7 @@ export default function EngineeringWorkspace() {
         <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><EngineeringViewport kind={kind} dimensions={dimensions}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
