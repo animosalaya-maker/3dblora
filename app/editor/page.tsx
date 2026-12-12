@@ -7,6 +7,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
+import { buildCabinetMaterialsList } from "@/lib/cutlist";
 import "./editor.css";
 
 function CabinetViewport({ spec }: { spec: CabinetSpec }) {
@@ -278,6 +279,11 @@ export default function EditorPage() {
     if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/cut-list?format=csv";
   }
 
+  async function downloadMaterialsList() {
+    const id = await saveProject();
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/cut-list?format=materials-csv";
+  }
+
   async function saveProject(): Promise<string | null> {
     if (errors.length) {
       setSaveMessage("صحّح المقاسات قبل الحفظ.");
@@ -327,11 +333,12 @@ export default function EditorPage() {
     }
   }
   const errors = useMemo(() => validateCabinet(spec), [spec]);
+  const materials = useMemo(() => buildCabinetMaterialsList(spec), [spec]);
   const update = (key: keyof CabinetSpec, value: number | string) => commitSpec({ ...spec, [key]: value });
   const reset = () => commitSpec(defaultCabinet);
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة"><Redo2 size={15}/> إعادة</button><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadPdf} disabled={!projectId}><Download size={15}/> تصدير PDF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة"><Redo2 size={15}/> إعادة</button><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadPdf} disabled={!projectId}><Download size={15}/> تصدير PDF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={downloadMaterialsList} disabled={!projectId}><Download size={15}/> قائمة المشتريات</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
@@ -343,7 +350,7 @@ export default function EditorPage() {
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
-        <section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك باللغة العربية، مثلاً: اجعل العرض 2400 مم وأضف 4 أبواب.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role} key={index}>{item.text}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait">مساعد التصميم يعالج طلبك...</small>}</section>
+        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك باللغة العربية، مثلاً: اجعل العرض 2400 مم وأضف 4 أبواب.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role} key={index}>{item.text}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait">مساعد التصميم يعالج طلبك...</small>}</section>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
