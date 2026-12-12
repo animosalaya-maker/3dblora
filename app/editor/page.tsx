@@ -171,6 +171,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
       <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
       <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
       <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط زاوية الكاميرا</button>
+      <button onClick={()=>{setOpenDoors([]);setDoorsRemoved(false);setOpenDrawers([]);setLightOn(true);setShowMeasures(true);const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط جميع إعدادات العرض</button>
       <button onClick={downloadViewportImage}>تنزيل صورة المنظور 3D</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
