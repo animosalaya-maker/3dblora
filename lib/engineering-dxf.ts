@@ -1,4 +1,4 @@
-import type { EngineeringProjectModel } from "./engineering";
+import { calculateMechanicalHolePattern, type EngineeringProjectModel } from "./engineering";
 type Entity = string[];
 const pair = (code: number, value: string | number) => [String(code), String(value)];
 function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [...pair(0,"LINE"),...pair(8,layer),...pair(10,x1),...pair(20,y1),...pair(30,0),...pair(11,x2),...pair(21,y2),...pair(31,0)]; }
@@ -36,7 +36,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(label(0,-Math.max(4,thickness*3)-28,"PCB SIDE PROFILE · THICKNESS NOT TO SCALE",8));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
-  const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=Math.max(shaft+5,flange*.72),holeRadius=Math.max(2,Math.min(5,flange*.045));
+  const pattern=calculateMechanicalHolePattern(shaft*2,flange*2);\n  const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=pattern.pitchCircleRadius,holeRadius=pattern.holeDiameter/2;
   entities.push(circle(cx,cy,flange),circle(cx,cy,shaft),circle(cx,cy,boltRadius,"ANNOTATION"));
   entities.push(...horizontalDimension(cx-boltRadius,cx+boltRadius,cy-flange-28,cy-flange,"PCD DIMENSION: "+(boltRadius*2).toFixed(1)+" mm"));
   const firstHoleAngle=0, firstHoleX=cx+Math.cos(firstHoleAngle)*boltRadius, firstHoleY=cy+Math.sin(firstHoleAngle)*boltRadius;
@@ -48,7 +48,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(rect(sideX-(flange-shaft),0,flange*2,Math.max(6,flange*.18),"OUTLINE"));
   entities.push(line(sideX+shaftWidth/2,-15,sideX+shaftWidth/2,shaftLength+15,"ANNOTATION"));
   entities.push(label(sideX+shaftWidth+10,shaftLength/2,"LENGTH: "+shaftLength+" mm",9));
-  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")),label(0,-72,"HOLE PCD: "+(boltRadius*2).toFixed(1)+" mm | HOLE DIA: "+(holeRadius*2).toFixed(1)+" mm",8));
+  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")),label(0,-72,"HOLE PCD: "+pattern.pitchCircleDiameter.toFixed(1)+" mm | HOLE DIA: "+pattern.holeDiameter.toFixed(1)+" mm",8));
  }
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const layers=["0","OUTLINE","COMPONENTS","ANNOTATION"];
