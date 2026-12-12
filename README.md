@@ -15,7 +15,16 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Export actions save the current editor model first so downloads include the latest unsaved edits.
 - Rate limits on project export and cut-list endpoints; owner checks protect each project.
 - Role-protected administration overview for users, projects, and audit events.
+- Separate mechanical engineering and electronics engineering workspaces; wheelchair design is a dedicated mechanical project type.
+- Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
+- Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
+- Engineering project version snapshots, restore-to-editor, and JSON specification export.
+- Server-side validation rejects parameters belonging to a different engineering discipline.
 - Validated structured CAD command contract for dimensions, doors, shelves, thickness, finish, and reset.
+
+## Engineering workspace scope and limitations
+
+The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. Engineering manufacturing drawings and discipline-specific DXF/PDF exports are not yet available. Do not use concept geometry as manufacturing or safety approval.
 
 ## Product direction / remaining engineering
 
