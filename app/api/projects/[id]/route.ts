@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -40,7 +41,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const { id } = await context.params;
     const result = await db.project.updateMany({
       where: { id, ownerId: user.id },
-      data: parsed.data
+      data: { ...parsed.data, ...(parsed.data.model ? { model: parsed.data.model as Prisma.InputJsonObject } : {}) }
     });
     if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     const project = await db.project.findFirst({
