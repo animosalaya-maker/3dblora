@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
+import { buildEngineeringPartsList, engineeringPartsCsv } from "../../../lib/engineering-parts";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
 type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;boardThickness?:number;pcbLayers?:number;shaftDiameter?:number;flangeDiameter?:number}; notes: string };
@@ -89,6 +90,17 @@ export default function EngineeringWorkspace() {
     URL.revokeObjectURL(url);
   }
 
+  function exportPartsList(){
+    const csv=engineeringPartsCsv(buildEngineeringPartsList(model));
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=(name.trim()||"belora-parts").replace(/[^a-zA-Z0-9-_\\u0600-\\u06FF]+/g,"-")+"-parts.csv";
+    link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
@@ -98,7 +110,7 @@ export default function EngineeringWorkspace() {
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
     {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
