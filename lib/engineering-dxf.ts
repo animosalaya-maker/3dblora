@@ -13,13 +13,13 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   const r=(model.parameters.wheelDiameter??600)/2, y=r+35, x1=r+35, x2=x1+Math.max(250,model.parameters.seatWidth??450);
   entities.push(circle(x1,y,r),circle(x2,y,r));
   entities.push(line(x1,y+r,x2,y+r),line(x2,y+r,x2,y+r+180),line(x2,y+r+180,x1,y+r+180),line(x1,y+r+180,x1,y+30),line(x1,y+30,x2,y+30),circle(x2+100,35,35));
-  entities.push(label(0,-55,"REAR WHEEL DIA: "+(r*2)+" mm"),label(0,-78,"SEAT WIDTH: "+(model.parameters.seatWidth??"N/A")+" mm"));
+  entities.push(label(0,-55,"REAR WHEEL DIA: "+(r*2)+" mm"),label(0,-78,"SEAT WIDTH: "+(model.parameters.seatWidth??"N/A")+" mm"),label(0,-95,"CASTER DIA: "+(model.parameters.casterDiameter??"N/A")+" mm"));
  } else if(model.kind==="electronics"){
   const w=model.dimensions.width,d=model.dimensions.depth,pad=Math.min(w,d)*0.12;
   entities.push(rect(0,0,w,d),rect(pad,pad,w*0.28,d*0.28,"COMPONENTS"),rect(w*0.58,pad,w*0.25,d*0.22,"COMPONENTS"));
   const thickness=model.parameters.boardThickness??1.6;
   entities.push(rect(0,-Math.max(4,thickness*3)-18,w,Math.max(4,thickness*3),"COMPONENTS"));
-  entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+thickness+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")));
+  entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+thickness+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")),label(0,d-15,"CONNECTORS: "+(model.parameters.connectorCount??"N/A")));
   entities.push(label(0,-Math.max(4,thickness*3)-28,"PCB SIDE PROFILE · THICKNESS NOT TO SCALE",8));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
@@ -29,7 +29,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(rect(sideX-(flange-shaft),0,flange*2,Math.max(6,flange*.18),"OUTLINE"));
   entities.push(line(sideX+shaftWidth/2,-15,sideX+shaftWidth/2,shaftLength+15,"ANNOTATION"));
   entities.push(label(sideX+shaftWidth+10,shaftLength/2,"LENGTH: "+shaftLength+" mm",9));
-  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"));
+  entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")));
  }
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const layers=["0","OUTLINE","COMPONENTS","ANNOTATION"];
