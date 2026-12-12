@@ -1,0 +1,77 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, Save, ShieldAlert } from "lucide-react";
+
+type Kind = "electronics" | "wheelchair" | "mechanical";
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; notes: string };
+const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك هندسي", mechanical: "قطع ميكانيكية" };
+
+function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensions"]}) {
+  return <div className="engineering-preview">
+    <div className="engineering-preview-top"><span>CONCEPT VIEW</span><small>SCHEMATIC · NOT TO SCALE</small></div>
+    <svg viewBox="0 0 720 390" role="img" aria-label="رسم تخطيطي أولي للمشروع الهندسي">
+      <defs><pattern id="enggrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#34372f" strokeWidth="1"/></pattern></defs>
+      <rect width="720" height="390" fill="url(#enggrid)"/>
+      {kind === "wheelchair" ? <g fill="none" stroke="#d4b878" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="220" cy="280" r="83" stroke="#a9aaa0" strokeWidth="9"/><circle cx="220" cy="280" r="8" fill="#d4b878" stroke="none"/>
+        <circle cx="500" cy="300" r="35" stroke="#a9aaa0" strokeWidth="8"/><path d="M220 190L390 190L470 280M220 190L220 280M390 190L420 105L520 105M390 190L350 280L220 280M420 105L350 105L330 65M390 190L500 300"/>
+        <path d="M390 190L470 190L500 220" stroke="#8d9a83"/><path d="M330 65L520 65" stroke="#d4b878"/>
+      </g> : kind === "electronics" ? <g stroke="#d4b878" strokeWidth="3" fill="#25291f">
+        <rect x="180" y="75" width="360" height="235" rx="15"/><rect x="300" y="145" width="120" height="90" rx="5" fill="#34392d"/>
+        {Array.from({length:8},(_,i)=><g key={i}><rect x={205+i*42} y="95" width="18" height="18" rx="2"/><rect x={205+i*42} y="270" width="18" height="18" rx="2"/></g>)}
+        <path d="M300 190H250V145H215M420 190H475V240H510M360 145V115H450" fill="none" stroke="#8eaa7b" strokeWidth="3"/>
+      </g> : <g stroke="#d4b878" strokeWidth="4" fill="#25291f">
+        <rect x="260" y="110" width="200" height="170" rx="5"/><circle cx="360" cy="195" r="52"/><circle cx="360" cy="195" r="14"/><path d="M360 143V110M360 247V280M308 195H260M412 195H460"/>
+      </g>}
+      <g fill="#c9c4b3" fontSize="13" fontFamily="Arial,sans-serif"><text x="360" y="355" textAnchor="middle">W: {dimensions.width} mm</text><text x="35" y="190" transform="rotate(-90 35 190)" textAnchor="middle">H: {dimensions.height} mm</text><text x="620" y="355" textAnchor="middle">D: {dimensions.depth} mm</text></g>
+    </svg>
+  </div>;
+}
+
+export default function EngineeringWorkspace() {
+  const params = useSearchParams();
+  const projectId = params.get("project");
+  const [name,setName]=useState("مشروع هندسي جديد");
+  const [kind,setKind]=useState<Kind>("mechanical");
+  const [dimensions,setDimensions]=useState({width:100,height:100,depth:100});
+  const [notes,setNotes]=useState("");
+  const [loading,setLoading]=useState(true);
+  const [saving,setSaving]=useState(false);
+  const [message,setMessage]=useState("");
+  const [error,setError]=useState("");
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,notes}),[kind,dimensions,notes]);
+
+  useEffect(()=>{
+    if(!projectId){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
+    fetch("/api/projects/"+encodeURIComponent(projectId),{credentials:"same-origin",cache:"no-store"})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){setKind(m.kind||"mechanical");setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");}else if(p.category==="wheelchair"){setKind("wheelchair");setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setDimensions({width:100,height:2,depth:80});}})
+      .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
+      .finally(()=>setLoading(false));
+  },[projectId]);
+
+  async function save(){
+    if(!projectId)return;
+    setSaving(true);setMessage("");setError("");
+    try{const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name,model})});const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر حفظ المشروع.");setMessage("تم حفظ مواصفات المشروع الهندسي.");}
+    catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");}
+    finally{setSaving(false);}
+  }
+
+  return <main className="engineering-shell">
+    <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></section>
+    {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
+      <section className="engineering-settings">
+        <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
+        <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
+        <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
+        <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
+        {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
+      </section>
+      <section><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+    </div>}
+  </main>;
+}
