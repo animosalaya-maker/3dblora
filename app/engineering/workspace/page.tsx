@@ -6,7 +6,7 @@ import { ArrowRight, Save, ShieldAlert } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
-type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; notes: string };
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;boardThickness?:number;pcbLayers?:number;shaftDiameter?:number;flangeDiameter?:number}; notes: string };
 const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك هندسي", mechanical: "قطع ميكانيكية" };
 
 function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensions"]}) {
@@ -37,12 +37,13 @@ export default function EngineeringWorkspace() {
   const [kind,setKind]=useState<Kind>("mechanical");
   const [dimensions,setDimensions]=useState({width:100,height:100,depth:100});
   const [notes,setNotes]=useState("");
+  const [parameters,setParameters]=useState<Model["parameters"]>({wheelDiameter:600,seatWidth:450,boardThickness:2,pcbLayers:2,shaftDiameter:24,flangeDiameter:90});
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,notes}),[kind,dimensions,notes]);
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,notes}),[kind,dimensions,parameters,notes]);
 
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
@@ -50,7 +51,7 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){setKind(m.kind||"mechanical");setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");}else if(p.category==="wheelchair"){setKind("wheelchair");setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){setKind(m.kind||"mechanical");setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(m.parameters||{});}else if(p.category==="wheelchair"){setKind("wheelchair");setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
@@ -75,7 +76,7 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);
+    setNotes(version.notes);setParameters({...version.parameters});
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
@@ -86,12 +87,17 @@ export default function EngineeringWorkspace() {
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
         <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
+        <div className="engineering-dimensions"><b>{kind==="wheelchair"?"مواصفات الكرسي":kind==="electronics"?"مواصفات اللوحة الإلكترونية":"مواصفات القطعة الميكانيكية"}</b>
+        {kind==="wheelchair"&&<><label>قطر العجلة (mm)<input type="number" min="100" max="1000" value={parameters.wheelDiameter??600} onChange={e=>setParameters(p=>({...p,wheelDiameter:Number(e.target.value)}))}/></label><label>عرض المقعد (mm)<input type="number" min="250" max="700" value={parameters.seatWidth??450} onChange={e=>setParameters(p=>({...p,seatWidth:Number(e.target.value)}))}/></label></>}
+        {kind==="electronics"&&<><label>سماكة اللوحة (mm)<input type="number" min="0.2" max="10" step="0.1" value={parameters.boardThickness??2} onChange={e=>setParameters(p=>({...p,boardThickness:Number(e.target.value)}))}/></label><label>عدد طبقات PCB<input type="number" min="1" max="32" value={parameters.pcbLayers??2} onChange={e=>setParameters(p=>({...p,pcbLayers:Number(e.target.value)}))}/></label></>}
+        {kind==="mechanical"&&<><label>قطر المحور (mm)<input type="number" min="2" max="1000" value={parameters.shaftDiameter??24} onChange={e=>setParameters(p=>({...p,shaftDiameter:Number(e.target.value)}))}/></label><label>قطر القاعدة (mm)<input type="number" min="10" max="3000" value={parameters.flangeDiameter??90} onChange={e=>setParameters(p=>({...p,flangeDiameter:Number(e.target.value)}))}/></label>}
+        </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
         <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("ar")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
         <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><EngineeringViewport kind={kind} dimensions={dimensions}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
