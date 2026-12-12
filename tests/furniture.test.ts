@@ -117,7 +117,7 @@ test("engineering DXF export contains millimeter units, layers and discipline ge
   assert.ok(pcbDxf.includes("$INSUNITS"));
   assert.ok(pcbDxf.includes("COMPONENTS"));
   assert.ok(pcbDxf.includes("PCB 120 x 60 mm"));
-  assert.ok(pcbDxf.endsWith("0\\r\\nEOF\\r\\n"));
+  assert.ok(pcbDxf.endsWith("0\r\nEOF\r\n"));
   assert.ok(buildEngineeringDxf(shaft).includes("SHAFT DIA: 20 mm"));
   assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));
 });
