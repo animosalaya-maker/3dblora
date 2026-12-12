@@ -132,6 +132,10 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   </div>;
 }
 
+function CabinetViewport({ spec }: { spec: CabinetSpec }) {
+  return <CabinetInteractiveViewport spec={spec}/>;
+}
+
 function CabinetMeasurementPlan({ spec }: { spec: CabinetSpec }) {
   const innerWidth = spec.width - 2 * spec.thickness;
   const doorWidth = Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors);
