@@ -1,0 +1,46 @@
+import { NextRequest, NextResponse } from "next/server";
+import argon2 from "argon2";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { createSession } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+
+const schema = z.object({
+  email: z.string().trim().email().max(254).transform((v) => v.toLowerCase()),
+  password: z.string().min(12).max(128),
+  displayName: z.string().trim().min(2).max(80).optional()
+}).strict();
+
+export async function POST(request: NextRequest) {
+  try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const limit = await enforceRateLimit(ip, "auth");
+    if (!limit.success) return NextResponse.json({ error: "محاولات كثيرة، حاول لاحقاً." }, { status: 429 });
+
+    const parsed = schema.safeParse(await request.json());
+    if (!parsed.success) return NextResponse.json({ error: "بيانات التسجيل غير صالحة. كلمة المرور يجب أن تكون 12 حرفاً على الأقل." }, { status: 400 });
+
+    const existing = await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
+    if (existing) return NextResponse.json({ error: "تعذر إنشاء الحساب بهذه البيانات." }, { status: 409 });
+
+    const passwordHash = await argon2.hash(parsed.data.password, {
+      type: argon2.argon2id,
+      memoryCost: 19456,
+      timeCost: 2,
+      parallelism: 1
+    });
+    const user = await db.user.create({
+      data: { email: parsed.data.email, passwordHash, displayName: parsed.data.displayName },
+      select: { id: true, email: true, displayName: true }
+    });
+    await createSession(user.id);
+    return NextResponse.json({ user }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر إكمال التسجيل حالياً." }, { status: 500 });
+  }
+}
