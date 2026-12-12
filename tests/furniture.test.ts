@@ -39,6 +39,9 @@ test("DXF export declares millimeter units and all required layers", () => {
   assert.ok(dxf.includes(String(defaultCabinet.width) + " mm"));
   assert.ok(dxf.includes(String(defaultCabinet.height) + " mm"));
   assert.ok(dxf.includes(String(defaultCabinet.depth) + " mm"));
+  assert.ok(dxf.includes("INDIVIDUAL PART DETAILS"));
+  assert.ok(dxf.includes("SIDE PANEL x2"));
+  assert.ok(dxf.includes("THK: " + defaultCabinet.thickness + " mm"));
   assert.ok(dxf.endsWith("0\r\nEOF\r\n"));
 });
 
