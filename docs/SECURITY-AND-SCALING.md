@@ -1,51 +1,52 @@
 # BELORA security and capacity baseline
 
-## Target
+## Capacity target
 
-Initial planning target: 1,000 concurrent authenticated users for normal dashboard and project CRUD traffic. This is a design target, not a measured capacity guarantee. It must be verified with load tests using realistic project sizes and traffic patterns before production launch.
+Initial planning target: 1,000 concurrent authenticated users performing normal dashboard and project CRUD actions. This is not a measured guarantee. Validate with realistic load tests before launch.
 
-## Database
+## Architecture
 
-- PostgreSQL is the system of record.
-- Use a managed PostgreSQL service with automated backups, point-in-time recovery, TLS, monitoring, and a private network connection where supported.
-- The application connects through the provider's pooled connection endpoint (PgBouncer/transaction pooling where available). Keep a separate direct connection URL for schema migrations.
-- Start with a small production instance and scale based on measured CPU, memory, IOPS, connection saturation, query latency, and storage. Do not open one database connection per user.
-- Prisma client is a process-wide singleton. Configure the pool limits at the provider/proxy layer and size application replicas against the database connection budget.
-- Add Redis for distributed rate limits, short-lived coordination, and background job queues; do not use in-memory rate limits across multiple app instances.
-- Large CAD files and exports belong in private object storage, not PostgreSQL rows. Store only metadata and object keys in the database.
+Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed rate limits)
+                                            -> pooled PostgreSQL
+                                            -> private object storage
+                                            -> background workers for AI and CAD exports
 
-## Application security requirements before public launch
+- PostgreSQL is the system of record. Use managed hosting, TLS, encrypted backups, point-in-time recovery, monitoring, and private networking.
+- Use the provider's pooled runtime URL. Keep a separate direct connection for migrations when required.
+- Never open one DB connection per user. Size the pool and app replicas together against the database connection budget.
+- Large CAD files and exports belong in private object storage; keep metadata and object keys in PostgreSQL.
+- Run long AI/CAD tasks in background workers, not in web request handlers.
 
-- Enforce authentication on every private API route and verify project ownership in every query/mutation.
-- Hash passwords with Argon2id; never store plaintext passwords.
-- Use random opaque session tokens; store only SHA-256 token hashes, rotate sessions, revoke on logout/password reset, and set cookies HttpOnly, Secure, SameSite=Lax.
-- Validate all request bodies with a schema validator, enforce size limits, and reject unknown or invalid CAD operations.
-- Apply distributed per-IP and per-account rate limits to login, registration, AI, upload, and export endpoints.
-- Use CSRF protection for cookie-authenticated state-changing requests and strict CORS allowlists.
-- Set security headers including a restrictive Content-Security-Policy, HSTS, X-Content-Type-Options, Referrer-Policy, and frame restrictions.
-- Keep all credentials in server-side environment variables or a secrets manager. Never expose secrets through NEXT_PUBLIC variables or commit them.
-- Encrypt traffic with TLS; enable encryption at rest for database and object storage.
-- Keep audit events for administrative and sensitive actions. Never log passwords, access tokens, or raw private customer content.
-- Use least-privilege database credentials and separate migration credentials from runtime credentials.
-- Backups must be encrypted and restore-tested regularly.
+## Implemented in this repository
 
-## Deployment topology
+- PostgreSQL Prisma schema and initial SQL migration.
+- Argon2id password hashing in registration/login handlers.
+- Random opaque session tokens; only SHA-256 token hashes are stored in the database.
+- HttpOnly, SameSite=Lax session cookie; Secure is enabled in production.
+- Session expiry and server-side revocation on logout.
+- Authenticated project API with owner-scoped reads, updates, and deletes.
+- Zod request validation and bounded project list results.
+- Distributed Upstash sliding-window rate limits for authentication and project API routes.
+- Production auth/project writes fail closed if Redis rate-limit credentials are missing.
+- Environment template contains placeholders only.
 
-Browser -> CDN/WAF -> stateless Next.js application replicas -> Redis (shared rate limits/jobs)
-                                                -> pooled PostgreSQL
-                                                -> private object storage
+## Required before production
 
-Run long CAD exports and AI tasks in background workers; do not hold web requests open for long jobs.
+1. Configure managed PostgreSQL and set DATABASE_URL to its pooled connection endpoint.
+2. Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side secrets.
+3. Run prisma generate and prisma migrate deploy in the deployment pipeline.
+4. Put the app behind a trusted CDN/WAF/proxy and configure trusted client IP forwarding; never trust arbitrary client-supplied forwarding headers.
+5. Add CSRF token/origin checks to cookie-authenticated state-changing routes before exposing them to untrusted origins; retain strict CORS allowlists.
+6. Add email verification, password reset, MFA for administrators, session management UI, and security notifications.
+7. Add audit-event writes for authentication, exports, admin actions, and sensitive project operations.
+8. Configure private object storage, malware/type/size validation for uploads, and short-lived signed download URLs.
+9. Add security headers, CSP, HSTS, dependency scanning, secret scanning, and alerting.
+10. Perform independent security review and backup restore drills.
 
-## Go-live verification
+## Load test acceptance
 
-1. Run unit, integration, authorization, and dependency vulnerability checks.
-2. Load test 1,000 concurrent virtual users with representative login, dashboard, project read/write, and autosave patterns.
-3. Test burst traffic, slow queries, connection exhaustion, Redis outage, and worker retries.
-4. Verify tenant isolation: user A cannot read, update, export, or delete user B's projects by changing an ID.
-5. Restore a database backup into a clean environment and verify integrity.
-6. Review alerts for error rate, p95/p99 latency, DB connections, CPU, memory, queue depth, and storage.
+Test 1,000 concurrent virtual users using realistic login, dashboard, project reads/writes, and autosave traffic. Track p50/p95/p99 latency, error rate, DB pool saturation, CPU, memory, Redis latency, and queue depth. Include burst traffic, slow queries, DB connection exhaustion, Redis failure, and worker retry tests.
 
-## Current implementation status
+## Important status
 
-The repository now contains the initial Prisma schema and client bootstrap. Authentication, authorization policies, migrations, Redis rate limiting, object storage, monitoring, and load testing are not yet implemented or configured. Do not treat this starter as production-secure until those controls are completed and tested.
+The code contains a starter authentication and owner-isolated project API, but deployment services are not provisioned from this repository. No production database, Redis instance, domain deployment, load test, or penetration test has been run. Do not represent the 1,000-user target as certified until those tests pass.
