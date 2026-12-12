@@ -38,6 +38,7 @@ export default function EngineeringWorkspace() {
   const [notes,setNotes]=useState("");
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
+  const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,notes}),[kind,dimensions,notes]);
@@ -45,6 +46,7 @@ export default function EngineeringWorkspace() {
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
     setProjectId(id);
+    if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
       .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){setKind(m.kind||"mechanical");setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");}else if(p.category==="wheelchair"){setKind("wheelchair");setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setDimensions({width:100,height:2,depth:80});}})
@@ -55,9 +57,25 @@ export default function EngineeringWorkspace() {
   async function save(){
     if(!projectId)return;
     setSaving(true);setMessage("");setError("");
-    try{const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name,model})});const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر حفظ المشروع.");setMessage("تم حفظ مواصفات المشروع الهندسي.");}
-    catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");}
+    try{
+      const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
+      const data=await r.json();
+      if(!r.ok)throw new Error(data.error||"تعذر حفظ اسم المشروع.");
+      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note:"حفظ التصميم الهندسي"})});
+      const saved=await v.json();
+      if(!v.ok)throw new Error(saved.error||"تعذر حفظ نسخة التصميم.");
+      const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{credentials:"same-origin",cache:"no-store"});
+      if(list.ok){const history=await list.json();setVersions(history.versions||[]);}
+      setMessage("تم حفظ التصميم ونسخة من سجل التعديلات.");
+    }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");}
     finally{setSaving(false);}
+  }
+
+  function restoreVersion(version:Model){
+    if(version.kind!==kind)return;
+    setDimensions({...version.dimensions});
+    setNotes(version.notes);
+    setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
   return <main className="engineering-shell">
@@ -68,6 +86,7 @@ export default function EngineeringWorkspace() {
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
         <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
+        <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("ar")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
         <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
