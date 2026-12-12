@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles } from "lucide-react";
+import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import "./editor.css";
 
@@ -158,6 +158,37 @@ function CabinetDrawing2D({ spec }: { spec: CabinetSpec }) {
 export default function EditorPage() {
   const router = useRouter();
   const [spec, setSpec] = useState<CabinetSpec>(defaultCabinet);
+  const [undoStack, setUndoStack] = useState<CabinetSpec[]>([]);
+  const [redoStack, setRedoStack] = useState<CabinetSpec[]>([]);
+
+  function commitSpec(next: CabinetSpec) {
+    setSpec((current) => {
+      if (JSON.stringify(current) === JSON.stringify(next)) return current;
+      setUndoStack((items) => [...items.slice(-49), current]);
+      setRedoStack([]);
+      return next;
+    });
+  }
+
+  function undoChange() {
+    setUndoStack((items) => {
+      if (!items.length) return items;
+      const previous = items[items.length - 1];
+      setRedoStack((redo) => [...redo, spec]);
+      setSpec(previous);
+      return items.slice(0, -1);
+    });
+  }
+
+  function redoChange() {
+    setRedoStack((items) => {
+      if (!items.length) return items;
+      const next = items[items.length - 1];
+      setUndoStack((undo) => [...undo, spec]);
+      setSpec(next);
+      return items.slice(0, -1);
+    });
+  }
   const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
@@ -201,7 +232,7 @@ export default function EditorPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
-      if (data.model) setSpec(data.model as CabinetSpec);
+      if (data.model) commitSpec(data.model as CabinetSpec);
       setAssistantMessages((items) => [...items, { role: "assistant", text: data.reply + (data.command ? " · تم تحديث النموذج، احفظ المشروع لتثبيت التغيير." : "") }]);
     } catch (error) {
       setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ." }]);
@@ -227,7 +258,7 @@ export default function EditorPage() {
   }
 
   function restoreVersion(version: { model: Partial<CabinetSpec>; version: number }) {
-    setSpec({ ...defaultCabinet, ...version.model });
+    commitSpec({ ...defaultCabinet, ...version.model });
     setHistoryOpen(false);
     setSaveMessage("تم تحميل النسخة " + version.version + " في المحرر. احفظها لتثبيت التغييرات.");
   }
@@ -287,11 +318,11 @@ export default function EditorPage() {
     }
   }
   const errors = useMemo(() => validateCabinet(spec), [spec]);
-  const update = (key: keyof CabinetSpec, value: number | string) => setSpec((old) => ({ ...old, [key]: value }));
-  const reset = () => setSpec(defaultCabinet);
+  const update = (key: keyof CabinetSpec, value: number | string) => commitSpec({ ...spec, [key]: value });
+  const reset = () => commitSpec(defaultCabinet);
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة"><Redo2 size={15}/> إعادة</button><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
