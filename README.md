@@ -18,7 +18,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Separate mechanical engineering and electronics engineering workspaces; wheelchair design is a dedicated mechanical project type.
 - Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
 - Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
-- Engineering project version snapshots, restore-to-editor, JSON specification export, conceptual parts-list CSV, and preliminary discipline-specific DXF concept export.
+- Engineering project version snapshots, restore-to-editor, JSON specification export, conceptual parts-list CSV, and preliminary discipline-specific DXF concept export with basic PCB and mechanical side profiles.
 - Separate conceptual parts lists for wheelchair, electronics, and mechanical projects, with CSV export and tests against cross-discipline mixing.
 - Server-side validation rejects parameters belonging to a different engineering discipline.
 - Separate conceptual parts lists for wheelchair, electronics PCB, and mechanical projects, displayed in the editor and exportable as UTF-8 CSV.
