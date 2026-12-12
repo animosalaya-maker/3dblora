@@ -110,9 +110,9 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
 
 test("engineering DXF export contains millimeter units, layers and discipline geometry", () => {
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
-  const pcb = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
+  const pcb = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4, connectorCount: 6 } });
   const shaft = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 6 } });
-  const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } });
+  const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450, casterDiameter: 125 } });
   const pcbDxf = buildEngineeringDxf(pcb);
   assert.ok(pcbDxf.includes("$INSUNITS"));
   assert.ok(pcbDxf.includes("COMPONENTS"));
