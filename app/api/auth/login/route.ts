@@ -20,7 +20,11 @@ export async function POST(request: NextRequest) {
     const limit = await enforceRateLimit(ip, "auth");
     if (!limit.success) return NextResponse.json({ error: "محاولات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-    const parsed = schema.safeParse(await request.json());
+    const rawBody = await request.text();
+    if (rawBody.length > 10_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+    let body: unknown;
+    try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
+    const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات الدخول غير صالحة." }, { status: 400 });
 
     const user = await db.user.findUnique({ where: { email: parsed.data.email } });
