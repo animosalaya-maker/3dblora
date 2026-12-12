@@ -1,31 +1,99 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Box, ChevronDown, CircleHelp, Clock3, FilePlus2, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search, Settings2, Sparkles,
-  Users, WandSparkles
+  Users, WandSparkles, LogOut
 } from "lucide-react";
 
-const projects = [
-  { name: "خزانة ملابس رئيسية", type: "خزائن", dimensions: "240 × 220 × 60 cm", updated: "اليوم", status: "قيد التصميم", color: "sand" },
-  { name: "مطبخ مودرن — L Shape", type: "مطابخ", dimensions: "360 × 240 cm", updated: "أمس", status: "مسودة", color: "olive" },
-  { name: "وحدة تلفاز معلّقة", type: "غرف معيشة", dimensions: "220 × 45 × 38 cm", updated: "قبل 3 أيام", status: "جاهز للمراجعة", color: "slate" }
-];
+type Project = {
+  id: string; name: string; category: string; status: string;
+  model: Record<string, unknown>; createdAt: string; updatedAt: string;
+};
+type User = { id: string; email: string; displayName: string | null; role: string };
+
+const categoryNames: Record<string, string> = {
+  wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات"
+};
 
 export default function Home() {
+  const router = useRouter();
   const [language, setLanguage] = useState("العربية");
   const [query, setQuery] = useState("");
   const [showNew, setShowNew] = useState(false);
-  const filtered = projects.filter((project) => project.name.includes(query) || project.type.includes(query));
+  const [projectName, setProjectName] = useState("");
+  const [category, setCategory] = useState("wardrobe");
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+
+  async function loadWorkspace() {
+    setLoading(true);
+    setError("");
+    try {
+      const meResponse = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+      if (!meResponse.ok) {
+        router.replace("/login");
+        return;
+      }
+      const me = await meResponse.json();
+      setUser(me.user);
+      const response = await fetch("/api/projects", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر تحميل المشاريع.");
+      setProjects(data.projects || []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحميل مساحة العمل.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => { void loadWorkspace(); }, []);
+
+  async function createProject(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setCreating(true);
+    setError("");
+    try {
+      const response = await fetch("/api/projects", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ name: projectName, category })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر إنشاء المشروع.");
+      router.push("/editor?project=" + encodeURIComponent(data.project.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "تعذر إنشاء المشروع.");
+      setCreating(false);
+    }
+  }
+
+  async function logout() {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+    router.replace("/login");
+    router.refresh();
+  }
+
+  const filtered = useMemo(() => projects.filter((project) =>
+    project.name.toLowerCase().includes(query.toLowerCase()) ||
+    (categoryNames[project.category] || project.category).includes(query)
+  ), [projects, query]);
+  const completed = projects.filter((project) => project.status === "ACTIVE").length;
 
   return (
     <main className="studio-shell">
       <aside className="sidebar">
-        <a className="brand" href="#"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></a>
+        <a className="brand" href="/"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></a>
         <div className="workspace-label">مساحة العمل <ChevronDown size={15} /></div>
         <nav>
-          <a className="nav-link active" href="#"><LayoutDashboard size={18}/> لوحة التحكم</a>
+          <a className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</a>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           <a className="nav-link" href="#team"><Users size={18}/> الفريق</a>
@@ -33,7 +101,7 @@ export default function Home() {
         <div className="sidebar-bottom">
           <a className="nav-link" href="#settings"><Settings2 size={18}/> الإعدادات</a>
           <a className="nav-link" href="#help"><CircleHelp size={18}/> مركز المساعدة</a>
-          <div className="profile-card"><div className="avatar">A</div><div><b>مساحة العمل</b><small>الخطة التجريبية</small></div><span className="online-dot"/></div>
+          <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BELORA Studio"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>
         </div>
       </aside>
 
@@ -42,8 +110,7 @@ export default function Home() {
           <div className="breadcrumbs">مساحة العمل <span>/</span> <b>لوحة التحكم</b></div>
           <div className="top-actions">
             <button className="language-button" onClick={() => setLanguage(language === "العربية" ? "English" : language === "English" ? "Türkçe" : "العربية")}><Globe2 size={16}/>{language}</button>
-            <button className="icon-button" aria-label="الإشعارات"><span className="notification-dot"/>◌</button>
-            <div className="avatar small">A</div>
+            <div className="avatar small">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div>
           </div>
         </header>
 
@@ -53,25 +120,27 @@ export default function Home() {
             <button className="primary-button" onClick={() => setShowNew(true)}><Plus size={18}/> مشروع جديد</button>
           </section>
 
+          {error && <div className="workspace-error" role="alert">{error}</div>}
           <section className="stats-grid">
-            <article className="stat-card"><div className="stat-icon gold"><FolderOpen size={19}/></div><span>إجمالي المشاريع</span><strong>12</strong><small>مشاريع محفوظة</small></article>
-            <article className="stat-card"><div className="stat-icon"><Box size={19}/></div><span>التصاميم المكتملة</span><strong>08</strong><small>جاهزة للتصدير</small></article>
-            <article className="stat-card"><div className="stat-icon"><Clock3 size={19}/></div><span>آخر نشاط</span><strong className="stat-word">اليوم</strong><small>آخر تعديل على مشروعك</small></article>
+            <article className="stat-card"><div className="stat-icon gold"><FolderOpen size={19}/></div><span>إجمالي المشاريع</span><strong>{loading ? "—" : projects.length.toLocaleString("en-US")}</strong><small>مشاريع محفوظة</small></article>
+            <article className="stat-card"><div className="stat-icon"><Box size={19}/></div><span>التصاميم النشطة</span><strong>{loading ? "—" : completed.toLocaleString("en-US")}</strong><small>مشاريع قيد التنفيذ</small></article>
+            <article className="stat-card"><div className="stat-icon"><Clock3 size={19}/></div><span>آخر نشاط</span><strong className="stat-word">{loading ? "..." : projects.length ? new Date(projects[0].updatedAt).toLocaleDateString("ar") : "—"}</strong><small>آخر تعديل محفوظ</small></article>
           </section>
 
-          <section className="section-heading" id="projects"><div><h2>مشاريعك</h2><p>تابع أعمالك وافتح التصميم للمتابعة.</p></div><div className="project-tools"><label className="search-box"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن مشروع..."/></label><button className="filter-button">كل المشاريع <ChevronDown size={15}/></button></div></section>
+          <section className="section-heading" id="projects"><div><h2>مشاريعك</h2><p>تابع أعمالك وافتح التصميم للمتابعة.</p></div><div className="project-tools"><label className="search-box"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن مشروع..."/></label></div></section>
 
           <section className="project-grid">
-            {filtered.map((project) => <article className="project-card" key={project.name}><div className={`project-preview ${project.color}`}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{project.type}</span></div><div className="project-info"><div className="project-title"><h3>{project.name}</h3><button className="more-button">···</button></div><p>{project.dimensions}</p><div className="project-meta"><span>{project.status}</span><small>آخر تعديل: {project.updated}</small></div></div></article>)}
-            {filtered.length === 0 && <div className="empty-state">لا توجد مشاريع مطابقة لبحثك.</div>}
+            {loading && <div className="empty-state">جارٍ تحميل مشاريعك...</div>}
+            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={"/editor?project=" + encodeURIComponent(project.id)}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><Link className="more-button" href={"/editor?project=" + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link></div><p>{project.model && typeof project.model.width === "number" ? (project.model.width as number).toLocaleString("en-US") + " × " + (project.model.height as number).toLocaleString("en-US") + " × " + (project.model.depth as number).toLocaleString("en-US") + " mm" : "افتح المشروع لمتابعة التصميم"}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span><small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("ar")}</small></div></div></article>)}
+            {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
-          <section className="assistant-banner" id="assistant"><div className="assistant-symbol"><Sparkles size={24}/></div><div><span className="eyebrow">BELORA INTELLIGENCE</span><h2>خلّي مساعد التصميم يبدأ معك</h2><p>اكتب وصف الأثاث الذي تريده، وسنحوّله إلى نموذج قابل للتعديل.</p></div><button onClick={() => setShowNew(true)}>ابدأ التصميم <WandSparkles size={17}/></button></section>
+          <section className="assistant-banner" id="assistant"><div className="assistant-symbol"><Sparkles size={24}/></div><div><span className="eyebrow">BELORA INTELLIGENCE</span><h2>خلّي مساعد التصميم يبدأ معك</h2><p>مساعد التصميم الذكي سيتم ربطه بمحرك النمذجة في المرحلة القادمة.</p></div><button onClick={() => setShowNew(true)}>ابدأ التصميم <WandSparkles size={17}/></button></section>
           <footer>© 2026 BELORA Studio <span>صُمّم للدقة والإبداع</span></footer>
         </div>
       </section>
 
-      {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><div className="new-project-modal" onClick={(e) => e.stopPropagation()}><button className="modal-close" onClick={() => setShowNew(false)}>×</button><div className="stat-icon gold"><FilePlus2 size={21}/></div><h2>ابدأ مشروعاً جديداً</h2><p>إنشاء المشاريع وربطها بالمحرر الهندسي قيد التطوير في المرحلة التالية.</p><button className="primary-button full" onClick={() => setShowNew(false)}>حسناً، فهمت</button></div></div>}
+      {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><form className="new-project-modal" onSubmit={createProject} onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowNew(false)}>×</button><div className="stat-icon gold"><FilePlus2 size={21}/></div><h2>ابدأ مشروعاً جديداً</h2><p>أدخل اسم المشروع واختر نوع الأثاث.</p><label className="new-project-field">اسم المشروع<input value={projectName} onChange={e=>setProjectName(e.target.value)} required minLength={1} maxLength={120} placeholder="مثلاً: خزانة غرفة النوم"/></label><label className="new-project-field">نوع المشروع<select value={category} onChange={e=>setCategory(e.target.value)}><option value="wardrobe">خزانة ملابس</option><option value="kitchen">مطبخ</option><option value="bedroom">غرفة نوم</option><option value="desk">مكتب</option><option value="cabinet">خزانة / وحدة</option></select></label>{error && <p className="modal-error">{error}</p>}<button className="primary-button full" type="submit" disabled={creating}>{creating ? "جارٍ إنشاء المشروع..." : "إنشاء وفتح المحرر"}</button></form></div>}
     </main>
   );
 }
