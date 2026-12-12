@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { cabinetModelSchema } from "@/lib/cutlist";
 
 export const runtime = "nodejs";
 
@@ -36,8 +37,13 @@ export async function PATCH(request: NextRequest, context: Context) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
-    const parsed = updateSchema.safeParse(await request.json());
+    const rawBody = await request.text();
+    if (rawBody.length > 1_000_000) return NextResponse.json({ error: "حجم بيانات التعديل أكبر من الحد المسموح." }, { status: 413 });
+    let body: unknown;
+    try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
+    const parsed = updateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات التعديل غير صالحة." }, { status: 400 });
+    if (parsed.data.model !== undefined && !cabinetModelSchema.safeParse(parsed.data.model).success) return NextResponse.json({ error: "مواصفات الخزانة غير صالحة أو خارج الحدود الهندسية." }, { status: 400 });
     const { id } = await context.params;
     const { model, ...fields } = parsed.data;
     const updateData: Prisma.ProjectUpdateManyMutationInput = {
