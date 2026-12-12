@@ -5,6 +5,7 @@ import { buildCabinetCutList, buildCabinetCutListDetailed, cutListCsv } from "..
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { engineeringProjectModelSchema } from "../lib/engineering";
+import { buildEngineeringPartsList, engineeringPartsCsv } from "../lib/engineering-parts";
 
 test("default cabinet dimensions stay within engineering limits", () => {
   assert.equal(defaultCabinet.width, 2400);
@@ -83,4 +84,24 @@ test("engineering discipline parameters are validated independently", () => {
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { wheelDiameter: 600 } }).success, false);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { boardThickness: 2 } }).success, false);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { seatWidth: 450 } }).success, false);
+});
+
+
+test("engineering parts lists stay separate by discipline and export valid CSV", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
+  const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } });
+  const electronics = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
+  const mechanical = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90 } });
+  const wheelchairParts = buildEngineeringPartsList(wheelchair);
+  const electronicsParts = buildEngineeringPartsList(electronics);
+  const mechanicalParts = buildEngineeringPartsList(mechanical);
+  assert.ok(wheelchairParts.some(part => part.code === "WC-BRAKE"));
+  assert.ok(!wheelchairParts.some(part => part.code.startsWith("PCB-")));
+  assert.ok(electronicsParts.every(part => part.code.startsWith("PCB-")));
+  assert.ok(mechanicalParts.every(part => part.code.startsWith("MECH-")));
+  assert.equal(wheelchairParts.find(part => part.code === "WC-REAR-WHEEL")?.quantity, 2);
+  const csv = engineeringPartsCsv(electronicsParts);
+  assert.ok(csv.startsWith("\\uFEFF"));
+  assert.ok(csv.includes('"PCB-BASE"'));
+  assert.ok(csv.includes('"concept-only"'));
 });
