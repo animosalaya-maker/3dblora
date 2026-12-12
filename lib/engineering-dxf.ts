@@ -16,7 +16,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(label(0,-55,"REAR WHEEL DIA: "+(r*2)+" mm"),label(0,-78,"SEAT WIDTH: "+(model.parameters.seatWidth??"N/A")+" mm"));
  } else if(model.kind==="electronics"){
   const w=model.dimensions.width,d=model.dimensions.depth,pad=Math.min(w,d)*0.12;
-  entities.push(...rect(0,0,w,d),...rect(pad,pad,w*0.28,d*0.28,"COMPONENTS"),...rect(w*0.58,pad,w*0.25,d*0.22,"COMPONENTS"));
+  entities.push(rect(0,0,w,d),rect(pad,pad,w*0.28,d*0.28,"COMPONENTS"),rect(w*0.58,pad,w*0.25,d*0.22,"COMPONENTS"));
   entities.push(label(0,d+25,"PCB "+w+" x "+d+" mm"),label(0,d+5,"THICKNESS: "+(model.parameters.boardThickness??"N/A")+" mm | LAYERS: "+(model.parameters.pcbLayers??"N/A")));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
