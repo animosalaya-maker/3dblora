@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { hasTrustedOrigin } from "@/lib/request-security";
 import argon2 from "argon2";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -14,6 +15,7 @@ const schema = z.object({
 }).strict();
 
 export async function POST(request: NextRequest) {
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
     const limit = await enforceRateLimit(ip, "auth");
