@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 
 const updateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet"]).optional(),
+  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical"]).optional(),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
   model: z.record(z.unknown()).optional()
 }).strict().refine((data) => Object.keys(data).length > 0);
