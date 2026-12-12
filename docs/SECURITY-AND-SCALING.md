@@ -26,6 +26,8 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 - Session expiry and server-side revocation on logout.
 - Authenticated project API with owner-scoped reads, updates, and deletes.
 - Zod request validation and bounded project list results.
+- Same-origin checks on cookie-authenticated state-changing endpoints; production requires the canonical APP_ORIGIN value.
+- Role-protected administrator overview endpoint.
 - Distributed Upstash sliding-window rate limits for authentication and project API routes.
 - Production auth/project writes fail closed if Redis rate-limit credentials are missing.
 - Environment template contains placeholders only.
@@ -36,7 +38,7 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 2. Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side secrets.
 3. Run prisma generate and prisma migrate deploy in the deployment pipeline.
 4. Put the app behind a trusted CDN/WAF/proxy and configure trusted client IP forwarding; never trust arbitrary client-supplied forwarding headers.
-5. Add CSRF token/origin checks to cookie-authenticated state-changing routes before exposing them to untrusted origins; retain strict CORS allowlists.
+5. Retain the same-origin checks and add a synchronizer CSRF token if cross-origin workflows are ever introduced; retain strict CORS allowlists.
 6. Add email verification, password reset, MFA for administrators, session management UI, and security notifications.
 7. Add audit-event writes for authentication, exports, admin actions, and sensitive project operations.
 8. Configure private object storage, malware/type/size validation for uploads, and short-lived signed download URLs.
