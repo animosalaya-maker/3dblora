@@ -3,7 +3,7 @@ import type { EngineeringProjectModel } from "./engineering";
 export type EngineeringPart = {
   code: string;
   name: string;
-  quantity: number;
+  quantity: number | "غير محدد";
   specification: string;
   status: "concept-only";
 };
@@ -14,7 +14,7 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "WC-FRAME", name: "هيكل رئيسي", quantity: 1, specification: `غلاف أبعاد المشروع ${dimensions.width}×${dimensions.height}×${dimensions.depth} mm`, status: "concept-only" },
     { code: "WC-REAR-WHEEL", name: "عجلة خلفية", quantity: 2, specification: `قطر اسمي مدخل ${parameters.wheelDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "WC-SEAT", name: "قاعدة المقعد", quantity: 1, specification: `عرض مدخل ${parameters.seatWidth ?? "غير محدد"} mm`, status: "concept-only" },
-    { code: "WC-CASTER", name: "عجلة أمامية دوارة", quantity: 2, specification: "الأبعاد والتثبيت بحاجة إلى تصميم تفصيلي", status: "concept-only" },
+    { code: "WC-CASTER", name: "عجلة أمامية دوارة", quantity: 2, specification: `قطر مدخل ${parameters.casterDiameter ?? "غير محدد"} mm · التثبيت بحاجة إلى تصميم تفصيلي`, status: "concept-only" },
     { code: "WC-FOOTREST", name: "مسند قدم", quantity: 2, specification: "الأبعاد والتحميل بحاجة إلى تحقق هندسي", status: "concept-only" },
     { code: "WC-BRAKE", name: "مجموعة فرامل", quantity: 2, specification: "اختيار الآلية والتحقق من الأداء غير منفذ", status: "concept-only" }
   ];
@@ -22,12 +22,12 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "PCB-BASE", name: "لوحة الدارة المطبوعة", quantity: 1, specification: `${dimensions.width}×${dimensions.depth} mm · سماكة ${parameters.boardThickness ?? "غير محدد"} mm · ${parameters.pcbLayers ?? "غير محدد"} طبقات`, status: "concept-only" },
     { code: "PCB-MCU", name: "متحكم رئيسي", quantity: 1, specification: "اختيار القطعة ورقمها غير محدد", status: "concept-only" },
     { code: "PCB-PASSIVE", name: "مكونات سلبية", quantity: 1, specification: "القيم والكميات الفعلية تحتاج مخطط دائرة", status: "concept-only" },
-    { code: "PCB-CONN", name: "موصلات", quantity: 1, specification: "النوع والبصمة غير محددين", status: "concept-only" }
+    { code: "PCB-CONN", name: "موصلات", quantity: parameters.connectorCount ?? "غير محدد", specification: "العدد مأخوذ من إعداد المشروع؛ النوع والبصمة غير محددين", status: "concept-only" }
   ];
   return [
     { code: "MECH-SHAFT", name: "محور", quantity: 1, specification: `قطر مدخل ${parameters.shaftDiameter ?? "غير محدد"} mm`, status: "concept-only" },
-    { code: "MECH-FLANGE", name: "قاعدة تثبيت دائرية", quantity: 1, specification: `قطر مدخل ${parameters.flangeDiameter ?? "غير محدد"} mm`, status: "concept-only" },
-    { code: "MECH-FASTENER", name: "عناصر تثبيت", quantity: 1, specification: "المقاسات والعدد غير محسوبة بعد", status: "concept-only" }
+    { code: "MECH-FLANGE", name: "قاعدة تثبيت دائرية", quantity: 1, specification: `قطر مدخل ${parameters.flangeDiameter ?? "غير محدد"} mm · ثقوب التثبيت: ${parameters.boltHoleCount ?? "غير محدد"}`, status: "concept-only" },
+    { code: "MECH-FASTENER", name: "عناصر تثبيت", quantity: "غير محدد", specification: `عدد ثقوب القاعدة: ${parameters.boltHoleCount ?? "غير محدد"} · لا يعني ذلك عدد أو مواصفات البراغي المطلوبة`, status: "concept-only" }
   ];
 }
 
