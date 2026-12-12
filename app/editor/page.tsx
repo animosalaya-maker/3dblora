@@ -267,6 +267,10 @@ export default function EditorPage() {
     if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/export/dxf";
   }
 
+  function downloadPdf() {
+    if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/export/pdf";
+  }
+
   function downloadCutList() {
     if (projectId) window.location.href = "/api/projects/" + encodeURIComponent(projectId) + "/cut-list?format=csv";
   }
@@ -322,7 +326,7 @@ export default function EditorPage() {
   const reset = () => commitSpec(defaultCabinet);
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة"><Redo2 size={15}/> إعادة</button><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span>B</span> BELORA</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? "محفوظ" : "مشروع جديد"}</small></div><div className="editor-actions"><button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة"><Redo2 size={15}/> إعادة</button><button className="editor-ghost" onClick={openHistory} disabled={!projectId}><History size={15}/> سجل النسخ</button><button className="editor-ghost" onClick={downloadDxf} disabled={!projectId}><Download size={15}/> تصدير DXF</button><button className="editor-ghost" onClick={downloadPdf} disabled={!projectId}><Download size={15}/> تصدير PDF</button><button className="editor-ghost" onClick={downloadCutList} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button className="editor-ghost" onClick={reset}><RotateCcw size={15}/> إعادة ضبط</button><button className="editor-save" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
