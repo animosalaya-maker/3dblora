@@ -23,3 +23,14 @@
 
 
 .engineering-work-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.engineering-work-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.engineering-work-actions button:first-child{background:#171a16;border:1px solid #76613a;color:#d4b878}@media(max-width:650px){.engineering-work-actions{width:100%}.engineering-work-actions button{flex:1}}
+
+
+/* Engineering discipline parts list */
+.engineering-parts-list{display:grid;gap:10px;padding:16px;border:1px solid #39362d;border-radius:14px;background:#171713}
+.engineering-parts-list> b{color:#e3c77f;font-size:14px}
+.engineering-parts-list>p{margin:0;color:#a7a397;font-size:12px;line-height:1.6}
+.engineering-part-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid #302f28}
+.engineering-part-row>span{display:grid;gap:4px;min-width:0}
+.engineering-part-row strong{color:#eee9dc;font-size:13px}
+.engineering-part-row small{color:#aaa596;font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.engineering-part-row>b{color:#dfc27b;white-space:nowrap;font-size:12px}
