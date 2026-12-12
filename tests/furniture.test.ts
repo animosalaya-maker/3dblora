@@ -101,7 +101,7 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
   assert.ok(mechanicalParts.every(part => part.code.startsWith("MECH-")));
   assert.equal(wheelchairParts.find(part => part.code === "WC-REAR-WHEEL")?.quantity, 2);
   const csv = engineeringPartsCsv(electronicsParts);
-  assert.ok(csv.startsWith("\\uFEFF"));
+  assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes('"PCB-BASE"'));
   assert.ok(csv.includes('"concept-only"'));
 });
