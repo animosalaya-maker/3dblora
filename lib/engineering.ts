@@ -34,3 +34,12 @@ export const engineeringKinds = [
   { id: "wheelchair", title: "كرسي متحرك هندسي", subtitle: "هيكل وعجلات ومقعد وأنظمة حركة", description: "تصميم الهيكل، قاعدة المقعد، العجلات، مساند القدمين واليدين، مع فحص الثبات والخلوص." },
   { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." }
 ] as const;
+
+/** Preliminary geometric estimates only; not a bolt-design calculation. */
+export function calculateMechanicalHolePattern(shaftDiameter = 24, flangeDiameter = 90) {
+  const shaftRadius = shaftDiameter / 2;
+  const flangeRadius = flangeDiameter / 2;
+  const pitchCircleRadius = Math.max(shaftRadius + 5, flangeRadius * 0.72);
+  const holeRadius = Math.max(2, Math.min(5, flangeRadius * 0.045));
+  return { pitchCircleRadius, pitchCircleDiameter: pitchCircleRadius * 2, holeDiameter: holeRadius * 2 };
+}
