@@ -132,5 +132,5 @@ export function materialsListCsv(items: MaterialRequirement[]): string {
     ["Code", "Item", "Quantity", "Unit", "Specification", "Basis"],
     ...items.map((item) => [item.code, item.item, String(item.quantity), item.unit, item.specification, item.basis])
   ];
-  return "\\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\\r\\n");
+  return "\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\r\n");
 }
