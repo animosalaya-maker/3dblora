@@ -6,6 +6,7 @@ import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { engineeringProjectModelSchema } from "../lib/engineering";
 import { buildEngineeringPartsList, engineeringPartsCsv } from "../lib/engineering-parts";
+import { buildEngineeringDxf } from "../lib/engineering-dxf";
 
 test("default cabinet dimensions stay within engineering limits", () => {
   assert.equal(defaultCabinet.width, 2400);
@@ -104,4 +105,19 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes('"PCB-BASE"'));
   assert.ok(csv.includes('"concept-only"'));
+});
+
+
+test("engineering DXF export contains millimeter units, layers and discipline geometry", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
+  const pcb = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
+  const shaft = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80 } });
+  const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } });
+  const pcbDxf = buildEngineeringDxf(pcb);
+  assert.ok(pcbDxf.includes("$INSUNITS"));
+  assert.ok(pcbDxf.includes("COMPONENTS"));
+  assert.ok(pcbDxf.includes("PCB 120 x 60 mm"));
+  assert.ok(pcbDxf.endsWith("0\\r\\nEOF\\r\\n"));
+  assert.ok(buildEngineeringDxf(shaft).includes("SHAFT DIA: 20 mm"));
+  assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));
 });
