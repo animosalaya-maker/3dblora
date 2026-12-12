@@ -28,5 +28,7 @@ jobs:
         run: npm run db:generate
       - name: TypeScript validation
         run: npx tsc --noEmit
+      - name: Automated engineering tests
+        run: npm test
       - name: Production build
         run: npm run build
