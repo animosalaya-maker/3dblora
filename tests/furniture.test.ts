@@ -78,8 +78,8 @@ test("engineering project schemas validate wheelchair, electronics and mechanica
 
 test("engineering discipline parameters are validated independently", () => {
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
-  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } }).success, true);
-  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } }).success, true);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450, casterDiameter: 125 } }).success, true);
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4, connectorCount: 6 } }).success, true);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90 } }).success, true);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { pcbLayers: 64 } }).success, false);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "electronics", parameters: { wheelDiameter: 600 } }).success, false);
@@ -111,7 +111,7 @@ test("engineering parts lists stay separate by discipline and export valid CSV",
 test("engineering DXF export contains millimeter units, layers and discipline geometry", () => {
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
   const pcb = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
-  const shaft = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80 } });
+  const shaft = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 6 } });
   const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450 } });
   const pcbDxf = buildEngineeringDxf(pcb);
   assert.ok(pcbDxf.includes("$INSUNITS"));
@@ -121,5 +121,5 @@ test("engineering DXF export contains millimeter units, layers and discipline ge
   assert.ok(buildEngineeringDxf(shaft).includes("SHAFT DIA: 20 mm"));
   assert.ok(buildEngineeringDxf(shaft).includes("LENGTH: 80 mm"));
   assert.ok(buildEngineeringDxf(pcb).includes("PCB SIDE PROFILE"));
-  assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));
+  assert.ok(buildEngineeringDxf(wheelchair).includes("REAR WHEEL DIA: 600 mm"));\n  assert.ok(buildEngineeringDxf(wheelchair).includes("CASTER DIA: 125 mm"));\n  assert.ok(buildEngineeringDxf(pcb).includes("CONNECTORS: 6"));\n  assert.ok(buildEngineeringDxf(shaft).includes("BOLT HOLES: 6"));\n  assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "wheelchair", parameters: { connectorCount: 3 } }).success, false);
 });
