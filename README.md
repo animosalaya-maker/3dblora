@@ -19,6 +19,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
 - Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
 - Engineering project version snapshots, restore-to-editor, and JSON specification export.
+- Separate conceptual parts lists for wheelchair, electronics, and mechanical projects, with CSV export and tests against cross-discipline mixing.
 - Server-side validation rejects parameters belonging to a different engineering discipline.
 - Validated structured CAD command contract for dimensions, doors, shelves, thickness, finish, and reset.
 
