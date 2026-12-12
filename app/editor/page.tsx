@@ -14,6 +14,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
   const doorGroupsRef = useRef<THREE.Group[]>([]);
@@ -32,6 +33,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 1, 20000);
     camera.position.set(3300, 2600, 3900);
     const controls = new OrbitControls(camera, host);
+    controlsRef.current = controls;
     controls.target.set(0, spec.height / 2, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
@@ -67,7 +69,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     animate();
     const resize = () => { camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
     window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); controlsRef.current = null; renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
   }, [spec.height, spec.width, spec.depth, lightOn]);
 
   useEffect(() => {
@@ -156,6 +158,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
       <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
       <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
+      <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط زاوية الكاميرا</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
       {Array.from({length:3},(_,i)=><button key={"drawer-control-"+i} className={openDrawers.includes(i)?"control-active":""} onClick={()=>setOpenDrawers(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDrawers.includes(i)?"إغلاق":"فتح"} السحّاب {i+1}</button>)}
