@@ -7,12 +7,12 @@ import EngineeringViewport from "./EngineeringViewport";
 import { buildEngineeringPartsList, engineeringPartsCsv } from "../../../lib/engineering-parts";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
-type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;boardThickness?:number;pcbLayers?:number;shaftDiameter?:number;flangeDiameter?:number}; notes: string };
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number}; notes: string };
 const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك هندسي", mechanical: "قطع ميكانيكية" };
 function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["parameters"] {
-  if (kind === "wheelchair") return { wheelDiameter: source?.wheelDiameter ?? 600, seatWidth: source?.seatWidth ?? 450 };
-  if (kind === "electronics") return { boardThickness: source?.boardThickness ?? 2, pcbLayers: source?.pcbLayers ?? 2 };
-  return { shaftDiameter: source?.shaftDiameter ?? 24, flangeDiameter: source?.flangeDiameter ?? 90 };
+  if (kind === "wheelchair") return { wheelDiameter: source?.wheelDiameter ?? 600, seatWidth: source?.seatWidth ?? 450, casterDiameter: source?.casterDiameter ?? 100 };
+  if (kind === "electronics") return { boardThickness: source?.boardThickness ?? 2, pcbLayers: source?.pcbLayers ?? 2, connectorCount: source?.connectorCount ?? 4 };
+  return { shaftDiameter: source?.shaftDiameter ?? 24, flangeDiameter: source?.flangeDiameter ?? 90, boltHoleCount: source?.boltHoleCount ?? 4 };
 }
 
 function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensions"]}) {
@@ -136,13 +136,13 @@ export default function EngineeringWorkspace() {
           <b>{kind==="wheelchair"?"مواصفات الكرسي":kind==="electronics"?"مواصفات اللوحة الإلكترونية":"مواصفات القطعة الميكانيكية"}</b>
           {kind==="wheelchair" ? <>
             <label>قطر العجلة (mm)<input type="number" min="100" max="1000" value={parameters.wheelDiameter ?? 600} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),wheelDiameter:Number(e.target.value)}))}/></label>
-            <label>عرض المقعد (mm)<input type="number" min="250" max="700" value={parameters.seatWidth ?? 450} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),seatWidth:Number(e.target.value)}))}/></label>
+            <label>عرض المقعد (mm)<input type="number" min="250" max="700" value={parameters.seatWidth ?? 450} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),seatWidth:Number(e.target.value)}))}/></label>\n            <label>قطر العجلة الأمامية (mm)<input type="number" min="40" max="300" value={parameters.casterDiameter ?? 100} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),casterDiameter:Number(e.target.value)}))}/></label>
           </> : kind==="electronics" ? <>
             <label>سماكة اللوحة (mm)<input type="number" min="0.2" max="10" step="0.1" value={parameters.boardThickness ?? 2} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),boardThickness:Number(e.target.value)}))}/></label>
-            <label>عدد طبقات PCB<input type="number" min="1" max="32" value={parameters.pcbLayers ?? 2} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),pcbLayers:Number(e.target.value)}))}/></label>
+            <label>عدد طبقات PCB<input type="number" min="1" max="32" value={parameters.pcbLayers ?? 2} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),pcbLayers:Number(e.target.value)}))}/></label>\n            <label>عدد الموصلات<input type="number" min="0" max="100" value={parameters.connectorCount ?? 4} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),connectorCount:Number(e.target.value)}))}/></label>
           </> : <>
             <label>قطر المحور (mm)<input type="number" min="2" max="1000" value={parameters.shaftDiameter ?? 24} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),shaftDiameter:Number(e.target.value)}))}/></label>
-            <label>قطر القاعدة (mm)<input type="number" min="10" max="3000" value={parameters.flangeDiameter ?? 90} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),flangeDiameter:Number(e.target.value)}))}/></label>
+            <label>قطر القاعدة (mm)<input type="number" min="10" max="3000" value={parameters.flangeDiameter ?? 90} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),flangeDiameter:Number(e.target.value)}))}/></label>\n            <label>عدد ثقوب التثبيت<input type="number" min="0" max="64" value={parameters.boltHoleCount ?? 4} onChange={(e)=>setParameters((p)=>({...parametersForKind("mechanical",p),boltHoleCount:Number(e.target.value)}))}/></label>
           </>}
         </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
