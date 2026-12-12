@@ -205,6 +205,15 @@ export default function EditorPage() {
         setProjectId(id);
         router.replace("/editor?project=" + encodeURIComponent(id));
       }
+      const renameResponse = await fetch("/api/projects/" + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ name: projectName })
+      });
+      const renameData = await renameResponse.json();
+      if (!renameResponse.ok) throw new Error(renameData.error || "تعذر تحديث اسم المشروع.");
+
       const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/versions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
