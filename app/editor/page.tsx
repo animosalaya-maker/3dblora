@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
 import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, RotateCcw, Save, SlidersHorizontal } from "lucide-react";
@@ -22,6 +24,14 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 1, 20000);
     camera.position.set(3300, 2600, 3900);
     camera.lookAt(0, 1050, 0);
+    const controls = new OrbitControls(camera, host);
+    controls.target.set(0, 1050, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 900;
+    controls.maxDistance = 10000;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.update();
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
@@ -48,6 +58,7 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     let frame = 0;
     const animate = () => {
       frame = requestAnimationFrame(animate);
+      controls.update();
       renderer.render(scene, camera);
     };
     animate();
@@ -61,6 +72,7 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
+      controls.dispose();
       renderer.dispose();
       host.removeChild(renderer.domElement);
     };
@@ -103,7 +115,7 @@ function CabinetViewport({ spec }: { spec: CabinetSpec }) {
     group.position.y = 0;
   }, [spec]);
 
-  return <div className="viewport" ref={mountRef}><div className="viewport-label"><span/> عرض ثلاثي الأبعاد <small>3D PREVIEW</small></div><div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب (قريباً)</div></div>;
+  return <div className="viewport" ref={mountRef}><div className="viewport-label"><span/> عرض ثلاثي الأبعاد <small>3D PREVIEW</small></div><div className="viewport-hint">اسحب للتدوير · عجلة الفأرة للتقريب</div></div>;
 }
 
 export default function EditorPage() {
