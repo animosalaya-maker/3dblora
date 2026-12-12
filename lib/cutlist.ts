@@ -125,3 +125,12 @@ export function cutListCsv(parts: CutPart[]) {
   ];
   return "\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\r\n");
 }
+
+
+export function materialsListCsv(items: MaterialRequirement[]): string {
+  const rows = [
+    ["Code", "Item", "Quantity", "Unit", "Specification", "Basis"],
+    ...items.map((item) => [item.code, item.item, String(item.quantity), item.unit, item.specification, item.basis])
+  ];
+  return "\\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\\r\\n");
+}
