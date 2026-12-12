@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
         ownerId: user.id,
         name: parsed.data.name,
         category: parsed.data.category,
-        model: parsed.data.model ?? {}
+        model: (parsed.data.model ?? {}) as Prisma.InputJsonObject
       },
       select: { id: true, name: true, category: true, status: true, createdAt: true, updatedAt: true }
     });
