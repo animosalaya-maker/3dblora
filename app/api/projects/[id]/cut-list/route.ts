@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { buildCabinetCutListDetailed, cutListCsv } from "@/lib/cutlist";
+import { buildCabinetCutListDetailed, buildCabinetMaterialsList, cutListCsv, materialsListCsv } from "@/lib/cutlist";
 
 export const runtime = "nodejs";
 
@@ -29,6 +29,16 @@ export async function GET(request: NextRequest, context: Context) {
   try {
     const result = buildCabinetCutListDetailed(project.model);
     const parts = result.parts;
+    const materials = buildCabinetMaterialsList(project.model);
+    if (request.nextUrl.searchParams.get("format") === "materials-csv") {
+      return new NextResponse(materialsListCsv(materials), {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="belora-materials-list.csv"',
+          "Cache-Control": "no-store"
+        }
+      });
+    }
     if (request.nextUrl.searchParams.get("format") === "csv") {
       return new NextResponse(cutListCsv(parts), {
         headers: {
@@ -45,6 +55,8 @@ export async function GET(request: NextRequest, context: Context) {
       assumptions: result.assumptions,
       warnings: result.warnings,
       parts,
+      materials,
+      totalMaterials: materials.length,
       totalPanels: parts.reduce((sum, part) => sum + part.quantity, 0)
     }, { headers: { "Cache-Control": "no-store" } });
   } catch {
