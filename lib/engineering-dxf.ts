@@ -27,7 +27,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
   const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=Math.max(shaft+5,flange*.72),holeRadius=Math.max(2,Math.min(5,flange*.045));
-  entities.push(circle(cx,cy,flange),circle(cx,cy,shaft));
+  entities.push(circle(cx,cy,flange),circle(cx,cy,shaft),circle(cx,cy,boltRadius,"ANNOTATION"));
   for(let i=0;i<boltCount;i++){const angle=2*Math.PI*i/Math.max(1,boltCount);entities.push(circle(cx+Math.cos(angle)*boltRadius,cy+Math.sin(angle)*boltRadius,holeRadius,"COMPONENTS"));}
   const sideX=flange*2+80, shaftLength=model.dimensions.height, shaftWidth=shaft*2;
   entities.push(rect(sideX,0,shaftWidth,shaftLength,"COMPONENTS"));
