@@ -24,7 +24,9 @@ test("cut list computes blank profiles, quantities, and material volume for supp
   assert.equal(items[0].blankWidthMm, 100);
   assert.equal(items[0].blankHeightMm, 50);
   assert.equal(items[0].thicknessMm, 5);
-  assert.equal(items[0].netVolumeMm3, 50000);\n  assert.equal(items[0].stockBlankAreaMm2, 10000);\n  assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5);
+  assert.equal(items[0].netVolumeMm3, 50000);
+  assert.equal(items[0].stockBlankAreaMm2, 10000);
+  assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5);
   assert.equal(items[1].netVolumeMm3, Math.PI * 100 * 40 * 3);
   assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
 });
@@ -34,7 +36,8 @@ test("material summary applies waste, density, and optional unit cost", () => {
   const items = buildManufacturingCutList(model, options);
   const summary = buildManufacturingSummary(items, options);
   const netVolume = items.reduce((sum, item) => sum + (item.netVolumeMm3 ?? 0), 0) / 1e9;
-  const kerfLoss = items.reduce((sum, item) => sum + (item.estimatedKerfLossMm3 ?? 0), 0) / 1e9;\n  assert.ok(Math.abs(summary.grossVolumeM3 - (netVolume + kerfLoss) * 1.1) < 1e-12);
+  const kerfLoss = items.reduce((sum, item) => sum + (item.estimatedKerfLossMm3 ?? 0), 0) / 1e9;
+  assert.ok(Math.abs(summary.grossVolumeM3 - (netVolume + kerfLoss) * 1.1) < 1e-12);
   assert.ok(Math.abs(summary.estimatedMassKg - summary.grossVolumeM3 * 7850) < 1e-12);
   assert.ok(Math.abs((summary.estimatedCost ?? 0) - summary.estimatedMassKg * 4) < 1e-12);
 });
