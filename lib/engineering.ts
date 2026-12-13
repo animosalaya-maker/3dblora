@@ -7,6 +7,7 @@ export const engineeringProjectModelSchema = z.object({
   domain: z.literal("engineering"),
   kind: engineeringCategorySchema,
   units: z.enum(["mm", "inch"]).default("mm"),
+  productName: z.string().trim().min(1).max(120).optional(),
   dimensions: z.object({
     width: z.number().positive().max(10000),
     height: z.number().positive().max(10000),
