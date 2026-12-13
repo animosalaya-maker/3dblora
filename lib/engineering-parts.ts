@@ -44,6 +44,15 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "SC-BATTERY", name: "بطارية", quantity: 1, specification: "الجهد والسعة ونظام الحماية غير محدد", status: "concept-only" },
     { code: "SC-BRAKE", name: "فرامل", quantity: 2, specification: "تحتاج تحقق حراري وميكانيكي", status: "concept-only" }
   ];
+  else if (kind === "bus-model") standardParts = [
+    { code: "BUS-BODY", name: "الهيكل الخارجي للباص", quantity: 1, specification: `${dimensions.depth}×${dimensions.width}×${dimensions.height} mm · نموذج مبدئي`, status: "concept-only" },
+    { code: "BUS-CHASSIS", name: "الشاسيه / القاعدة", quantity: 1, specification: "تصميم أولي؛ يلزم حساب أحمال وصلابة واعتماد هندسي", status: "concept-only" },
+    { code: "BUS-AXLE", name: "محور العجلات", quantity: 2, specification: "العدد والمواقع أولية وتحتاج توزيع وزن وحمولة", status: "concept-only" },
+    { code: "BUS-WHEEL", name: "عجلة", quantity: 6, specification: "عدد افتراضي لموديل باص؛ يحدد حسب نوع الباص والمحاور", status: "concept-only" },
+    { code: "BUS-DOOR", name: "باب ركاب", quantity: 2, specification: "المواضع والآلية والخلوص تحدد في التصميم التفصيلي", status: "concept-only" },
+    { code: "BUS-SEAT", name: "مقعد ركاب", quantity: "غير محدد", specification: "يتحدد العدد وفق طول المقصورة وتوزيع المقاعد وممر الحركة", status: "concept-only" },
+    { code: "BUS-WINDOW", name: "نافذة جانبية", quantity: "غير محدد", specification: "عدد وأبعاد النوافذ حسب مخطط الهيكل", status: "concept-only" }
+  ];
   else if (kind === "cup") standardParts = [
     { code: "CUP-BODY", name: "جسم الكاسة", quantity: 1, specification: `حجم ${parameters.cupVolume ?? "غير محدد"} ml · سماكة ${parameters.wallThickness ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "CUP-BASE", name: "قاعدة الكاسة", quantity: 1, specification: "قاعدة دائرية مع نصف قطر حافة", status: "concept-only" },
