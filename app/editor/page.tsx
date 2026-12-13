@@ -55,6 +55,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const userMovedCamera = useRef(false);
   specRef.current = spec;
   const doorGroupsRef = useRef<THREE.Group[]>([]);
+  const openDoorsRef = useRef<number[]>([]);
+  openDoorsRef.current = openDoors;
   const drawerGroupsRef = useRef<THREE.Group[]>([]);
   const [openDoors, setOpenDoors] = useState<number[]>([]);
   const [doorsRemoved, setDoorsRemoved] = useState(false);
@@ -168,11 +170,15 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     if(!doorsRemoved){
       const gap=3, doorWidth=(W-gap*(spec.doors+1))/spec.doors;
       for(let i=0;i<spec.doors;i++){
-        const x=-W/2+gap+doorWidth/2+i*(doorWidth+gap);
+        const leftEdge=-W/2+gap+i*(doorWidth+gap);
         const hinge=new THREE.Group();
-        hinge.position.set(x-doorWidth/2,H/2,D/2);
-        addBox(hinge,doorWidth,H-2*T,T,doorWidth/2,0,T/2,edgeMaterial);
-        addBox(hinge,9,110,18,doorWidth*(i%2===0?0.86:0.14),0,T+12,metal);
+        const hingesOnLeft = i % 2 === 0;
+        hinge.position.set(leftEdge+(hingesOnLeft?0:doorWidth),H/2,D/2);
+        // The door leaf extends away from its hinge; alternating hinge sides lets paired doors open outward.
+        const leafCenterX = hingesOnLeft ? doorWidth/2 : -doorWidth/2;
+        addBox(hinge,doorWidth,H-2*T,T,leafCenterX,0,T/2,edgeMaterial);
+        addBox(hinge,9,110,18,leafCenterX+(hingesOnLeft?doorWidth*0.36:-doorWidth*0.36),0,T+12,metal);
+        hinge.rotation.y = openDoorsRef.current.includes(i) ? (hingesOnLeft ? -0.95 : 0.95) : 0;
         group.add(hinge);
         doorGroupsRef.current.push(hinge);
       }
@@ -189,7 +195,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     const animateParts = () => {
       let moving = false;
       doorGroupsRef.current.forEach((door, index) => {
-        const target = openDoors.includes(index) ? (index % 2 === 0 ? -0.95 : 0.95) : 0;
+        const target = openDoors.includes(index) ? (index % 2 === 0 ? -0.95 : 0.95) : 0; // Both hinge orientations rotate away from the cabinet front.
         const delta = target - door.rotation.y;
         if (Math.abs(delta) > 0.008) {
           door.rotation.y += delta * 0.22;
