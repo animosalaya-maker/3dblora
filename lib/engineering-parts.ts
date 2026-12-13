@@ -66,6 +66,21 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "RV-SOLAR", name: "لوح طاقة شمسية", quantity: parameters.solarPanelCount ?? 2, specification: "القدرة والبطاريات ومنظم الشحن غير محددة بعد", status: "concept-only" },
     { code: "RV-TANK", name: "خزان مياه", quantity: 1, specification: `سعة مدخلة ${parameters.waterTankCapacity ?? 100} لتر`, status: "concept-only" }
   ];
+  else if (kind === "electric-heater") standardParts = [
+    { code: "HT-BODY", name: "غلاف الصوبة", quantity: 1, specification: `أبعاد خارجية ${dimensions.width}×${dimensions.height}×${dimensions.depth} mm`, status: "concept-only" },
+    { code: "HT-ELEMENT", name: "عنصر تسخين تصوري", quantity: parameters.heaterLevels ?? 3, specification: `قدرة اسمية مدخلة ${parameters.heaterPower ?? 2000} W؛ لا تمثل حساباً حرارياً أو كهربائياً`, status: "concept-only" },
+    { code: "HT-GUARD", name: "شبكة حماية أمامية", quantity: 1, specification: "فتحات ومسافات الحماية تحتاج تحققاً حرارياً وميكانيكياً", status: "concept-only" },
+    { code: "HT-CONTROL", name: "مفاتيح ومستويات التحكم", quantity: 1, specification: `عدد مستويات التسخين ${parameters.heaterLevels ?? 3}`, status: "concept-only" },
+    { code: "HT-BASE", name: "قاعدة وأرجل", quantity: 1, specification: "الثبات ومقاومة الانقلاب غير مختبرين", status: "concept-only" }
+  ];
+  else if (kind === "microwave") standardParts = [
+    { code: "MW-CABINET", name: "الغلاف الخارجي", quantity: 1, specification: `أبعاد ${dimensions.width}×${dimensions.height}×${dimensions.depth} mm`, status: "concept-only" },
+    { code: "MW-CAVITY", name: "حجرة التسخين الداخلية", quantity: 1, specification: `سعة مستهدفة ${parameters.microwaveCapacity ?? 25} لتر؛ الأبعاد الداخلية تحتاج تحديداً`, status: "concept-only" },
+    { code: "MW-DOOR", name: "باب ونافذة مراقبة", quantity: 1, specification: "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة", status: "concept-only" },
+    { code: "MW-TURNTABLE", name: "صحن دوار", quantity: 1, specification: `قطر مدخل ${parameters.turntableDiameter ?? 270} mm`, status: "concept-only" },
+    { code: "MW-MAGNETRON", name: "وحدة توليد الموجات", quantity: 1, specification: `قدرة اسمية مستهدفة ${parameters.microwavePower ?? 900} W؛ لا توجد دائرة أو منظومة جهد عالٍ مصممة`, status: "concept-only" },
+    { code: "MW-CONTROL", name: "لوحة التحكم", quantity: 1, specification: "واجهة ومفاتيح تصورية فقط", status: "concept-only" }
+  ];
   else if (kind === "custom-product") standardParts = [];
   else if (kind === "cup") standardParts = [
     { code: "CUP-BODY", name: "جسم الكاسة", quantity: 1, specification: `حجم ${parameters.cupVolume ?? "غير محدد"} ml · سماكة ${parameters.wallThickness ?? "غير محدد"} mm`, status: "concept-only" },
@@ -117,8 +132,8 @@ export type EngineeringAssemblySummary = {
 export function buildEngineeringAssemblySummary(model: EngineeringProjectModel): EngineeringAssemblySummary {
   const parts = buildEngineeringPartsList(model);
   return {
-    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : model.kind === "hydraulic-seat" ? "ASM-HS-001" : model.kind === "bicycle" ? "ASM-BI-001" : model.kind === "scooter" ? "ASM-SC-001" : model.kind === "cup" ? "ASM-CUP-001" : model.kind === "bus-model" ? "ASM-BUS-001" : model.kind === "caravan" ? "ASM-RV-001" : model.kind === "custom-product" ? "ASM-CUSTOM-001" : "ASM-MECH-001",
-    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك اليدوي" : model.kind === "hydraulic-seat" ? "تجميعة مقعد الرفع الهيدروليكي" : model.kind === "bicycle" ? "تجميعة الدراجة الهوائية" : model.kind === "scooter" ? "تجميعة السكوتر" : model.kind === "cup" ? "تجميعة الكاسة" : model.kind === "bus-model" ? "تجميعة الباص" : model.kind === "caravan" ? "تجميعة الكرفان" : model.kind === "custom-product" ? "تجميعة المنتج المخصص" : "التجميعة الميكانيكية",
+    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : model.kind === "hydraulic-seat" ? "ASM-HS-001" : model.kind === "bicycle" ? "ASM-BI-001" : model.kind === "scooter" ? "ASM-SC-001" : model.kind === "cup" ? "ASM-CUP-001" : model.kind === "bus-model" ? "ASM-BUS-001" : model.kind === "caravan" ? "ASM-RV-001" : model.kind === "electric-heater" ? "ASM-HT-001" : model.kind === "microwave" ? "ASM-MW-001" : model.kind === "custom-product" ? "ASM-CUSTOM-001" : "ASM-MECH-001",
+    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك اليدوي" : model.kind === "hydraulic-seat" ? "تجميعة مقعد الرفع الهيدروليكي" : model.kind === "bicycle" ? "تجميعة الدراجة الهوائية" : model.kind === "scooter" ? "تجميعة السكوتر" : model.kind === "cup" ? "تجميعة الكاسة" : model.kind === "bus-model" ? "تجميعة الباص" : model.kind === "caravan" ? "تجميعة الكرفان" : model.kind === "electric-heater" ? "تجميعة الصوبة الكهربائية" : model.kind === "microwave" ? "تجميعة الميكروويف" : model.kind === "custom-product" ? "تجميعة المنتج المخصص" : "التجميعة الميكانيكية",
     discipline: model.kind,
     componentTypes: parts.length,
     knownUnitCount: parts.reduce((sum, part) => sum + (typeof part.quantity === "number" ? part.quantity : 0), 0),
