@@ -203,7 +203,7 @@ test("engineering assembly summaries preserve discipline and flag unknown compon
   assert.equal(mechAssembly.unspecifiedComponentTypes, 1);
   assert.equal(pcbAssembly.status, "concept-only");
   const assemblyCsv = engineeringAssemblyCsv(pcbAssembly);
-  assert.ok(assemblyCsv.startsWith("\\uFEFF"));
+  assert.ok(assemblyCsv.startsWith("\uFEFF"));
   assert.ok(assemblyCsv.includes('"ASM-PCB-001"'));
   assert.ok(assemblyCsv.includes('"electronics"'));
   assert.ok(assemblyCsv.includes('"1"'));
