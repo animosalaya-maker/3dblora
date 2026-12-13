@@ -9,6 +9,10 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   if (user.role !== "ADMIN") return NextResponse.json({ error: "ليس لديك صلاحية الوصول." }, { status: 403 });
 
+  try {
+    const limit = await enforceRateLimit(`admin-read:${user.id}`, "adminRead");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+
   const [users, projects, activeProjects, recentUsers, recentProjects, auditEvents] = await Promise.all([
     db.user.count(),
     db.project.count(),
@@ -33,4 +37,10 @@ export async function GET() {
     recentProjects,
     auditEvents
   }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر تحميل لوحة الإدارة حالياً." }, { status: 503 });
+  }
 }
