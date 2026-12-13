@@ -33,7 +33,7 @@ const analysisSchema = z.object({
   approximate_dimensions: z.array(z.object({
     axis: z.enum(["width", "height", "depth", "diameter", "unknown"]),
     estimate: z.string().max(100),
-    confidence: z.enum(["low", "medium", "high")
+    confidence: z.enum(["low", "medium", "high"])
   }).strict()).max(12),
   materials_and_finishes: z.array(z.string().max(160)).max(20),
   missing_information: z.array(z.string().max(200)).max(15),
