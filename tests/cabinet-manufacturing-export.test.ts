@@ -31,7 +31,8 @@ test("cabinet sheet layout expands quantities and places panels without rotation
   assert.equal(layout.sheets[0].parts.length, 3);
   assert.deepEqual(layout.sheets[0].parts.map(part => part.unitIndex), [1, 2, 1]);
   assert.equal(layout.sheets[0].parts[0].x, 5);
-  assert.equal(layout.sheets[0].parts[1].y, 37);
+  assert.equal(layout.sheets[0].parts[1].y, 5);
+  assert.equal(layout.sheets[0].parts[2].y, 37);
   assert.equal(layout.unplaced.length, 1);
   assert.equal(layout.unplaced[0].part, "Oversize panel");
 });
