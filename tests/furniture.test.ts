@@ -389,3 +389,19 @@ test("assembly component CSV neutralizes spreadsheet formulas in custom part fie
   assert.ok(csv.includes('"\'=1+1"'));
   assert.ok(csv.includes('"\'+SUM(A1:A2)"'));
 });
+
+
+test("engineering assembly rejects duplicate custom component codes", () => {
+  const base = {
+    schemaVersion: 1 as const, domain: "engineering" as const, kind: "mechanical" as const, units: "mm" as const,
+    dimensions: { width: 120, height: 80, depth: 60 }, notes: "",
+    parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 },
+    customParts: [
+      { code: "USER-001", name: "First spacer", quantity: 1, shape: "box" as const, dimensions: { width: 10, height: 10, depth: 10 }, specification: "" },
+      { code: "USER-001", name: "Second spacer", quantity: 2, shape: "cylinder" as const, dimensions: { width: 12, height: 10, depth: 12 }, specification: "" }
+    ]
+  };
+  const result = engineeringProjectModelSchema.safeParse(base);
+  assert.equal(result.success, false);
+  assert.ok(!result.success && result.error.issues.some(issue => issue.path.join(".") === "customParts.1.code"));
+});
