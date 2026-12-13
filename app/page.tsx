@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search, Sparkles,
-  WandSparkles, LogOut, ShieldCheck
+  WandSparkles, LogOut, ShieldCheck, Trash2
 } from "lucide-react";
 
 type Project = {
@@ -30,6 +30,9 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
+  const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null);
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -71,6 +74,24 @@ export default function Home() {
     } catch (e) {
       setError(e instanceof Error ? e.message : "تعذر إنشاء المشروع.");
       setCreating(false);
+    }
+  }
+
+  async function deleteProject() {
+    if (!deleteTarget || deleteConfirmText.trim() !== deleteTarget.name.trim() || deletingProjectId) return;
+    setDeletingProjectId(deleteTarget.id);
+    setError("");
+    try {
+      const response = await fetch("/api/projects/" + encodeURIComponent(deleteTarget.id), { method: "DELETE", credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر حذف المشروع.");
+      setProjects((current) => current.filter((project) => project.id !== deleteTarget.id));
+      setDeleteTarget(null);
+      setDeleteConfirmText("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "تعذر حذف المشروع.");
+    } finally {
+      setDeletingProjectId(null);
     }
   }
 
@@ -129,7 +150,7 @@ export default function Home() {
 
           <section className="project-grid">
             {loading && <div className="empty-state">جارٍ تحميل مشاريعك...</div>}
-            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={(["electronics","wheelchair","mechanical"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><Link className="more-button" href={(["electronics","wheelchair","mechanical"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link></div><p>{project.model && typeof project.model.width === "number" ? (project.model.width as number).toLocaleString("en-US") + " × " + (project.model.height as number).toLocaleString("en-US") + " × " + (project.model.depth as number).toLocaleString("en-US") + " mm" : "افتح المشروع لمتابعة التصميم"}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span><small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
+            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={(["electronics","wheelchair","mechanical"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link><button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button></div></div><p>{project.model && typeof project.model.width === "number" ? (project.model.width as number).toLocaleString("en-US") + " × " + (project.model.height as number).toLocaleString("en-US") + " × " + (project.model.depth as number).toLocaleString("en-US") + " mm" : "افتح المشروع لمتابعة التصميم"}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span><small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
             {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
@@ -138,6 +159,7 @@ export default function Home() {
         </div>
       </section>
 
+      {deleteTarget && <div className="modal-backdrop project-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingProjectId) setDeleteTarget(null); }}><section className="project-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="dashboard-delete-title" aria-describedby="dashboard-delete-description"><div className="project-delete-icon"><Trash2 size={21}/></div><h2 id="dashboard-delete-title">حذف المشروع</h2><p id="dashboard-delete-description">سيتم حذف <strong>{deleteTarget.name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={(event)=>setDeleteConfirmText(event.target.value)} placeholder={deleteTarget.name} disabled={deletingProjectId!==null}/></label><div className="project-delete-actions"><button type="button" onClick={()=>setDeleteTarget(null)} disabled={deletingProjectId!==null}>إلغاء</button><button type="button" onClick={()=>void deleteProject()} disabled={deletingProjectId!==null||deleteConfirmText.trim()!==deleteTarget.name.trim()}>{deletingProjectId===deleteTarget.id?"جارٍ الحذف...":"تأكيد الحذف"}</button></div></section></div>}
       {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><form className="new-project-modal" onSubmit={createProject} onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowNew(false)}>×</button><div className="stat-icon gold"><FilePlus2 size={21}/></div><h2>ابدأ مشروعاً جديداً</h2><p>أدخل اسم المشروع واختر نوع الأثاث.</p><label className="new-project-field">اسم المشروع<input value={projectName} onChange={e=>setProjectName(e.target.value)} required minLength={1} maxLength={120} placeholder="مثلاً: خزانة غرفة النوم"/></label><label className="new-project-field">نوع المشروع<select value={category} onChange={e=>setCategory(e.target.value)}><option value="wardrobe">خزانة ملابس</option><option value="kitchen">مطبخ</option><option value="bedroom">غرفة نوم</option><option value="desk">مكتب</option><option value="cabinet">خزانة / وحدة</option></select></label>{error && <p className="modal-error">{error}</p>}<button className="primary-button full" type="submit" disabled={creating}>{creating ? "جارٍ إنشاء المشروع..." : "إنشاء وفتح المحرر"}</button></form></div>}
     </main>
   );
