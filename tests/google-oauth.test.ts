@@ -101,6 +101,16 @@ test("accepts a multiple-audience token only when its authorized party matches",
   });
 });
 
+
+test("rejects a mismatched authorized party claim even with a single audience", async () => {
+  await withGoogleKeys(async () => {
+    await assert.rejects(
+      () => verifyGoogleIdToken(makeToken({ azp: "another-client" }), nonce, clientId),
+      /GOOGLE_TOKEN_INVALID/
+    );
+  });
+});
+
 test("rejects a token with a modified signature", async () => {
   await withGoogleKeys(async () => {
     const token = makeToken();
