@@ -146,5 +146,5 @@ export function electronicsNetlistCsv(design: ElectronicsDesign): string {
     for (const member of members) rows.push(["N" + netNumber, member.ref, String(member.pin)]);
     netNumber++;
   }
-  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\\r\\n") + "\\r\\n";
+  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\r\n") + "\r\n";
 }
