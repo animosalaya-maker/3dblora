@@ -36,7 +36,8 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(label(0,-Math.max(4,thickness*3)-28,"PCB SIDE PROFILE · THICKNESS NOT TO SCALE",8));
  } else {
   const shaft=(model.parameters.shaftDiameter??24)/2, flange=(model.parameters.flangeDiameter??90)/2;
-  const pattern=calculateMechanicalHolePattern(shaft*2,flange*2);\n  const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=pattern.pitchCircleRadius,holeRadius=pattern.holeDiameter/2;
+  const pattern=calculateMechanicalHolePattern(shaft*2,flange*2);
+  const cx=flange+20,cy=flange+20,boltCount=model.parameters.boltHoleCount??4,boltRadius=pattern.pitchCircleRadius,holeRadius=pattern.holeDiameter/2;
   entities.push(circle(cx,cy,flange),circle(cx,cy,shaft),circle(cx,cy,boltRadius,"ANNOTATION"));
   entities.push(...horizontalDimension(cx-boltRadius,cx+boltRadius,cy-flange-28,cy-flange,"PCD DIMENSION: "+(boltRadius*2).toFixed(1)+" mm"));
   const firstHoleAngle=0, firstHoleX=cx+Math.cos(firstHoleAngle)*boltRadius, firstHoleY=cy+Math.sin(firstHoleAngle)*boltRadius;
