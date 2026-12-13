@@ -53,11 +53,11 @@ export async function POST(request: NextRequest, context: Context) {
     const result = await db.$transaction(async (tx) => {
       const target = await tx.user.findUnique({
         where: { id },
-        select: { id: true, email: true, disabledAt: true }
+        select: { id: true, email: true, role: true, disabledAt: true }
       });
       if (!target) return null;
 
-      const disabledAt = parsed.data.enabled ? null : (target.disabledAt ?? new Date());
+      if (!parsed.data.enabled && target.role === "ADMIN") {\n        const activeAdmins = await tx.user.count({ where: { role: "ADMIN", disabledAt: null } });\n        if (activeAdmins <= 1) throw new Error("LAST_ACTIVE_ADMIN");\n      }\n\n      const disabledAt = parsed.data.enabled ? null : (target.disabledAt ?? new Date());
       await tx.user.update({
         where: { id },
         data: { disabledAt }
