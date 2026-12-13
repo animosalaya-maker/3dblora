@@ -24,29 +24,26 @@ const hitShape=(s:Shape,p:{x:number;y:number})=>{
  for(let i=1;i<pts.length;i++)if(distanceToSegment(p,pts[i-1],pts[i])<12)return true;
  return s.type==="poly"&&pts.length>=3&&(()=>{let inside=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const a=pts[i],b=pts[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;}return inside;})();
 };
-export default function CADDrawingBoard({onShapesChange}:{onShapesChange?:(shapes:Shape[])=>void}){
+export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Construction","Dimensions"],onDrawingChange}:{initialShapes?:Shape[];initialLayers?:string[];onDrawingChange?:(shapes:Shape[],layers:string[])=>void}){
  const [tool,setTool]=useState<Tool>("select");
- const [shapes,setShapes]=useState<Shape[]>([]);
+ const [shapes,setShapes]=useState<Shape[]>(initialShapes);
  const [past,setPast]=useState<Shape[][]>([]);
  const [future,setFuture]=useState<Shape[][]>([]);
  const [active,setActive]=useState<number|null>(null);
  const [selectedIds,setSelectedIds]=useState<number[]>([]);
  const [layer,setLayer]=useState("0");
- const [layers,setLayers]=useState(["0","Construction","Dimensions"]);
+ const [layers,setLayers]=useState(initialLayers.length?initialLayers:["0","Construction","Dimensions"]);
  const [grid,setGrid]=useState(true);
  const [snap,setSnap]=useState(true);
  const [scale,setScale]=useState(1);
  const [draft,setDraft]=useState<Shape|null>(null);
  const [cursor,setCursor]=useState({x:0,y:0});
  const [rotation,setRotation]=useState(15);
- const [restored,setRestored]=useState(false);
  const svg=useRef<SVGSVGElement>(null);
  const fileInput=useRef<HTMLInputElement>(null);
  const drag=useRef<{ids:number[];start:{x:number;y:number};before:Shape[];original:Map<number,{x:number;y:number}[]>}|null>(null);
  const all=useMemo(()=>draft?[...shapes,draft]:shapes,[shapes,draft]);
- useEffect(()=>{try{const raw=window.localStorage.getItem("belora-cad-drawing-v1");if(raw){const saved=JSON.parse(raw) as {shapes?:Shape[];layers?:string[]};if(Array.isArray(saved.shapes))setShapes(saved.shapes.filter(s=>s&&Array.isArray(s.points)&&typeof s.id==="number"));if(Array.isArray(saved.layers)&&saved.layers.every(x=>typeof x==="string"))setLayers(saved.layers);}}catch{}setRestored(true);},[]);
- useEffect(()=>{if(restored){try{window.localStorage.setItem("belora-cad-drawing-v1",JSON.stringify({shapes,layers}));}catch{}}},[shapes,layers,restored]);
- useEffect(()=>{onShapesChange?.(shapes);},[shapes,onShapesChange]);
+ useEffect(()=>{onDrawingChange?.(shapes,layers);},[shapes,layers,onDrawingChange]);
  const point=(e:React.PointerEvent<SVGSVGElement>)=>{const p=svg.current!.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.current!.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());const step=snap?10:1;return{x:Math.round(q.x/step)*step,y:Math.round(q.y/step)*step};};
  const commit=(shape:Shape)=>{setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,shape]);setActive(shape.id);setSelectedIds([shape.id]);};
  const down=(e:React.PointerEvent<SVGSVGElement>)=>{if(tool==="poly"){const p=point(e);setDraft(v=>v?{...v,points:[...v.points.slice(0,-1),p,p]}:{id:Date.now(),type:"poly",points:[p,p],layer});return;}if(tool==="select"){const p=point(e);const hit=[...shapes].reverse().find(s=>s.layer===layer&&hitShape(s,p));if(e.shiftKey){if(hit){const next=selectedIds.includes(hit.id)?selectedIds.filter(id=>id!==hit.id):[...selectedIds,hit.id];setSelectedIds(next);setActive(hit.id);}}else if(hit){const ids=selectedIds.includes(hit.id)?selectedIds:[hit.id];setSelectedIds(ids);setActive(hit.id);drag.current={ids,start:p,before:shapes,original:new Map(shapes.filter(s=>ids.includes(s.id)).map(s=>[s.id,s.points]))};e.currentTarget.setPointerCapture(e.pointerId);}else{setSelectedIds([]);setActive(null);}return;}const p=point(e);setDraft({id:Date.now(),type:tool==="dimension"?"dimension":tool,points:[p,p],layer});(e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);};
