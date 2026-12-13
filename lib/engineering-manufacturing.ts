@@ -63,7 +63,7 @@ function validateOptions(options: EngineeringMaterialOptions): void {
 function geometry(part: EngineeringPart) {
   if (!part.shape || !part.dimensions) return null;
   const { width, height, depth } = part.dimensions;
-  if (![width, height, depth].every(value => Number.isFinite(value) && value > 0 && value <= 2000)) return null;
+  if (![width, height, depth].every(value => Number.isFinite(value) && value > 0 && value <= 10000)) return null;
   if (part.shape === "ring" && depth >= width) return null;
   const volume = part.shape === "box"
     ? width * height * depth
