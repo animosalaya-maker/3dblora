@@ -148,13 +148,25 @@ export const engineeringKinds = [
 
 /** Preliminary geometric estimates only; not a bolt-design calculation. */
 export function calculateMechanicalHolePattern(shaftDiameter = 24, flangeDiameter = 90) {
+  const invalid = { pitchCircleRadius: 0, pitchCircleDiameter: 0, holeDiameter: 0, valid: false };
+  if (
+    !Number.isFinite(shaftDiameter) ||
+    !Number.isFinite(flangeDiameter) ||
+    shaftDiameter <= 0 ||
+    shaftDiameter > 1000 ||
+    flangeDiameter <= 0 ||
+    flangeDiameter > 3000
+  ) return invalid;
+
   const shaftRadius = shaftDiameter / 2;
   const flangeRadius = flangeDiameter / 2;
   const holeRadius = Math.max(2, Math.min(5, flangeRadius * 0.045));
   const minimumPitchRadius = shaftRadius + holeRadius + 2;
   const maximumPitchRadius = flangeRadius - holeRadius - 2;
+  if (maximumPitchRadius <= minimumPitchRadius) return invalid;
+
   const pitchCircleRadius = Math.min(maximumPitchRadius, Math.max(minimumPitchRadius, flangeRadius * 0.72));
-  return { pitchCircleRadius, pitchCircleDiameter: pitchCircleRadius * 2, holeDiameter: holeRadius * 2 };
+  return { pitchCircleRadius, pitchCircleDiameter: pitchCircleRadius * 2, holeDiameter: holeRadius * 2, valid: true };
 }
 
 
