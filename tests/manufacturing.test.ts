@@ -26,7 +26,7 @@ test("cut list computes blank profiles, quantities, and material volume for supp
   assert.equal(items[0].thicknessMm, 5);
   assert.equal(items[0].netVolumeMm3, 50000);
   assert.equal(items[0].stockBlankAreaMm2, 10000);
-  assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5);
+  assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5 * 2);
   assert.equal(items[1].netVolumeMm3, Math.PI * 100 * 40 * 3);
   assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
 });
