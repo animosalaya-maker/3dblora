@@ -35,10 +35,10 @@ jobs:
         run: |
           npm audit --omit=dev --json > /tmp/belora-production-audit.json || true
           node -e 'const fs = require("node:fs"); let report = {}; try { report = JSON.parse(fs.readFileSync("/tmp/belora-production-audit.json", "utf8")); } catch { console.log("Production dependency audit report unavailable"); process.exit(0); } console.log("Production dependency audit counts:", JSON.stringify(report.metadata?.vulnerabilities ?? {})); for (const [name, item] of Object.entries(report.vulnerabilities ?? {})) console.log(`Production dependency detail: ${JSON.stringify({ name, severity: item.severity, direct: item.isDirect, range: item.range, via: item.via, fixAvailable: item.fixAvailable })}`);'
-      - name: Verify patched Prisma transitive package metadata
+      - name: Enforce dependency vulnerability threshold
         run: |
-          npm view deepmerge-ts@8.0.2 dist.integrity
-          npm view effect@3.22.1 dist.integrity
+          npm audit --audit-level=high
+          npm audit --omit=dev --audit-level=high
       - name: ESLint validation
         run: npm run lint
       - name: TypeScript validation
