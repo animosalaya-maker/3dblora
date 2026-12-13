@@ -26,6 +26,24 @@ export const engineeringProjectModelSchema = z.object({
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["parameters", key], message: "Parameter does not belong to this engineering discipline." });
     }
   }
+  if (model.kind === "mechanical") {
+    const shaftDiameter = model.parameters.shaftDiameter;
+    const flangeDiameter = model.parameters.flangeDiameter;
+    if (shaftDiameter !== undefined && flangeDiameter !== undefined) {
+      const flangeRadius = flangeDiameter / 2;
+      const shaftRadius = shaftDiameter / 2;
+      const holeRadius = Math.max(2, Math.min(5, flangeRadius * 0.045));
+      const minimumPitchRadius = shaftRadius + holeRadius + 2;
+      const maximumPitchRadius = flangeRadius - holeRadius - 2;
+      if (maximumPitchRadius <= minimumPitchRadius) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["parameters", "flangeDiameter"],
+          message: "Flange diameter must leave enough radial clearance for the shaft and mounting holes."
+        });
+      }
+    }
+  }
 });
 
 export type EngineeringProjectModel = z.infer<typeof engineeringProjectModelSchema>;
@@ -40,8 +58,10 @@ export const engineeringKinds = [
 export function calculateMechanicalHolePattern(shaftDiameter = 24, flangeDiameter = 90) {
   const shaftRadius = shaftDiameter / 2;
   const flangeRadius = flangeDiameter / 2;
-  const pitchCircleRadius = Math.max(shaftRadius + 5, flangeRadius * 0.72);
   const holeRadius = Math.max(2, Math.min(5, flangeRadius * 0.045));
+  const minimumPitchRadius = shaftRadius + holeRadius + 2;
+  const maximumPitchRadius = flangeRadius - holeRadius - 2;
+  const pitchCircleRadius = Math.min(maximumPitchRadius, Math.max(minimumPitchRadius, flangeRadius * 0.72));
   return { pitchCircleRadius, pitchCircleDiameter: pitchCircleRadius * 2, holeDiameter: holeRadius * 2 };
 }
 

@@ -299,3 +299,25 @@ test("custom engineering parts are validated, persisted in the model, and includ
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: {}, customParts: [{ code: "bad code!", name: "Invalid", quantity: 1, specification: "" }] }).success, false);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: {}, customParts: [{ code: "USER-001", name: "", quantity: 1, specification: "" }] }).success, false);
 });
+
+test("mechanical flange validation prevents mounting holes from colliding with the shaft or leaving the flange", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
+  const valid = engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90, boltHoleCount: 6 } });
+  assert.equal(valid.success, true);
+  const invalid = engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 80, flangeDiameter: 90, boltHoleCount: 6 } });
+  assert.equal(invalid.success, false);
+  assert.ok(!invalid.success && invalid.error.issues.some(issue => issue.path.join(".") === "parameters.flangeDiameter"));
+  const pattern = calculateMechanicalHolePattern(24, 90);
+  assert.ok(pattern.pitchCircleRadius + pattern.holeDiameter / 2 < 90 / 2);
+  assert.ok(pattern.pitchCircleRadius - pattern.holeDiameter / 2 > 24 / 2);
+});
+
+test("custom parametric parts validate shape dimensions and renderable geometry inputs", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, kind: "mechanical" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "", parameters: { shaftDiameter: 24, flangeDiameter: 90 } };
+  const valid = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-001", name: "Spacer", quantity: 2, shape: "cylinder", dimensions: { width: 30, height: 12, depth: 30 }, specification: "Steel" }] });
+  assert.equal(valid.success, true);
+  const invalidRing = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-002", name: "Ring", quantity: 1, shape: "ring", dimensions: { width: 20, height: 5, depth: 20 }, specification: "" }] });
+  assert.equal(invalidRing.success, false);
+  const invalidSize = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-003", name: "Oversize", quantity: 1, shape: "box", dimensions: { width: 2500, height: 20, depth: 20 }, specification: "" }] });
+  assert.equal(invalidSize.success, false);
+});
