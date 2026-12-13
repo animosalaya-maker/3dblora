@@ -52,8 +52,8 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً صالحاً." }, { status: 400 });
 
     let response: Response;
-    try {
-      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent", {
+    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent";
+    const geminiRequest: RequestInit = {
         method: "POST",
         headers: {
           "x-goog-api-key": apiKey,
@@ -75,7 +75,13 @@ export async function POST(request: NextRequest) {
           generationConfig: assistantGenerationConfig
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
-      });
+    };
+      response = await fetch(geminiUrl, geminiRequest);
+      // Gemini occasionally returns 503 during a brief capacity spike; retry once before reporting it as busy.
+      if (response.status === 503) {
+        await new Promise((resolve) => setTimeout(resolve, 900));
+        response = await fetch(geminiUrl, geminiRequest);
+      }
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
       return NextResponse.json(
