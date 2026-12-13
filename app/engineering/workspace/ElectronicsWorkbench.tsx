@@ -43,7 +43,7 @@ function download(filename: string, content: string) {
 export default function ElectronicsWorkbench({ value, board, onChange }: Props) {
   const [tool, setTool] = useState<ElectronicsComponentType | "select">("resistor");
   const [pendingPin, setPendingPin] = useState<ElectronicsEndpoint | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);\n  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const issues = useMemo(() => validateElectronicsDesign(value, { width: board.width, depth: board.depth }), [value, board.width, board.depth]);
   const errors = issues.filter(item => item.severity === "error");
@@ -142,7 +142,7 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
       <svg viewBox={`0 0 ${board.width} ${board.depth}`} preserveAspectRatio="none" onClick={addComponent} role="img" aria-label="لوحة إلكترونية تفاعلية لإضافة المكونات وربط الأطراف" style={{ width: "100%", height: 420, display: "block", background: "#20372d", cursor: tool === "select" ? "default" : "crosshair", touchAction: "manipulation" }}>
         <defs><pattern id="pcb-grid" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M5 0H0V5" fill="none" stroke="#385b49" strokeWidth=".15"/></pattern></defs>
         <rect width={board.width} height={board.depth} fill="url(#pcb-grid)" stroke="#d1b36b" strokeWidth=".8"/>
-        {wireLines.map(line => <line key={line.id} x1={line.a.x} y1={line.a.y} x2={line.b.x} y2={line.b.y} stroke="#e5bd56" strokeWidth=".7" strokeLinecap="round"/>)}
+        {wireLines.map(line => <line key={line.id} x1={line.a.x} y1={line.a.y} x2={line.b.x} y2={line.b.y} stroke={selectedWireId === line.id ? "#ff7043" : "#e5bd56"} strokeWidth={selectedWireId === line.id ? "1.4" : ".7"} strokeLinecap="round" onClick={event => { event.stopPropagation(); setSelectedWireId(line.id); setSelectedId(null); }} style={{ cursor: "pointer" }}/>)}
         {value.components.map(component => <g key={component.id} onClick={event => { event.stopPropagation(); setSelectedId(component.id); setTool("select"); }}>
           <rect x={component.x - (component.type === "ic" ? 8 : 5)} y={component.y - (component.type === "ic" ? 6 : 4)} width={component.type === "ic" ? 16 : 10} height={component.type === "ic" ? 12 : 8} rx={component.type === "ic" ? 1 : 2} fill={selectedId === component.id ? "#8c7540" : "#d5d0c2"} stroke={selectedId === component.id ? "#fff0b7" : "#252a25"} strokeWidth=".6" transform={`rotate(${component.rotation} ${component.x} ${component.y})`}/>
           <text x={component.x} y={component.y + 1} textAnchor="middle" fontSize={component.type === "ic" ? 3 : 2.8} fill="#17201b" pointerEvents="none">{component.type === "ic" ? "IC" : component.type === "resistor" ? "R" : component.type === "capacitor" ? "C" : component.type === "connector" ? "J" : component.type === "regulator" ? "VR" : component.type === "battery" ? "BAT" : component.type === "switch" ? "SW" : component.type === "led" ? "LED" : "D"}</text>
@@ -156,7 +156,7 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
       </svg>
     </div>
     {notice && <p role="status" style={{ color: "#d9c58e", margin: "10px 0" }}>{notice}</p>}
-    {selected && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginTop: 12 }}>
+    {selectedWireId && <button type="button" onClick={() => { onChange({ ...value, wires: value.wires.filter(wire => wire.id !== selectedWireId) }); setSelectedWireId(null); setNotice("تم حذف السلك المحدد."); }} style={{ marginTop: 10 }}>حذف السلك المحدد</button>}\n    {selected && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginTop: 12 }}>
       <label>المرجع<input value={selected.ref} maxLength={5} onChange={event => updateSelected({ ref: event.target.value.toUpperCase() })}/></label>
       <label>القيمة / النوع<input value={selected.value} maxLength={80} onChange={event => updateSelected({ value: event.target.value })}/></label>
       <label>X (mm)<input type="number" min="0" max={board.width} value={selected.x} onChange={event => updateSelected({ x: Number(event.target.value) })}/></label>
