@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assistantLanguageInstruction, assistantSpeechLocale, assistantUiText } from "../lib/assistant-language";
+import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantSpeechLocale, assistantUiText } from "../lib/assistant-language";
 
 test("assistant follows the user's language automatically by default", () => {
   const instruction = assistantLanguageInstruction();
@@ -34,4 +34,18 @@ test("assistant controls are localized for Arabic, English, and Turkish", () => 
   assert.equal(assistantUiText("tr", "analyzeImage"), "Görseli analiz et");
   assert.equal(assistantUiText("auto", "language"), "لغة المساعد");
   assert.equal(assistantUiText("tr", "engineeringDisclaimer").includes("mühendislik"), true);
+});
+
+test("automatic assistant language detection is shared by speech and change summaries", () => {
+  assert.equal(assistantDetectedLanguage("auto", "مرحبا، غيّر العرض"), "ar");
+  assert.equal(assistantDetectedLanguage("auto", "Genişliği değiştir"), "tr");
+  assert.equal(assistantDetectedLanguage("auto", "Change the width"), "en");
+  assert.equal(assistantDetectedLanguage("en", "مرحبا"), "en");
+});
+
+test("engineering field labels are translated without changing parameter keys", () => {
+  assert.equal(assistantFieldLabel("wheelDiameter", "ar"), "قطر العجلة");
+  assert.equal(assistantFieldLabel("wheelDiameter", "en"), "Wheel diameter");
+  assert.equal(assistantFieldLabel("wheelDiameter", "tr"), "Tekerlek çapı");
+  assert.equal(assistantFieldLabel("unknownParameter", "en"), "unknownParameter");
 });
