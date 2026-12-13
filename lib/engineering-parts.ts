@@ -17,9 +17,37 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "WC-FRAME", name: "هيكل رئيسي", quantity: 1, specification: `غلاف أبعاد المشروع ${dimensions.width}×${dimensions.height}×${dimensions.depth} mm`, status: "concept-only" },
     { code: "WC-REAR-WHEEL", name: "عجلة خلفية", quantity: 2, specification: `قطر اسمي مدخل ${parameters.wheelDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "WC-SEAT", name: "قاعدة المقعد", quantity: 1, specification: `عرض مدخل ${parameters.seatWidth ?? "غير محدد"} mm`, status: "concept-only" },
-    { code: "WC-CASTER", name: "عجلة أمامية دوارة", quantity: 2, specification: `قطر مدخل ${parameters.casterDiameter ?? "غير محدد"} mm · التثبيت بحاجة إلى تصميم تفصيلي`, status: "concept-only" },
+    { code: "WC-CASTER", name: "عجلة أمامية دوارة", quantity: 2, specification: `قطر مدخل ${parameters.casterDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "WC-FOOTREST", name: "مسند قدم", quantity: 2, specification: "الأبعاد والتحميل بحاجة إلى تحقق هندسي", status: "concept-only" },
     { code: "WC-BRAKE", name: "مجموعة فرامل", quantity: 2, specification: "اختيار الآلية والتحقق من الأداء غير منفذ", status: "concept-only" }
+  ];
+  else if (kind === "hydraulic-seat") standardParts = [
+    { code: "HS-PLATFORM", name: "منصة المقعد", quantity: 1, specification: `منصة ${dimensions.width}×${dimensions.depth} mm`, status: "concept-only" },
+    { code: "HS-RAIL", name: "سكك انزلاق جانبية", quantity: 2, specification: "قضبان مع أقفال تثبيت ميكانيكية", status: "concept-only" },
+    { code: "HS-CYLINDER", name: "أسطوانة هيدروليكية", quantity: 1, specification: `مشوار ${parameters.hydraulicStroke ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "HS-PUMP", name: "مضخة هيدروليكية", quantity: 1, specification: "ضغط وتدفق يحددان بعد حساب الحمولة", status: "concept-only" },
+    { code: "HS-CONTROL", name: "صمامات ووحدة تحكم", quantity: 1, specification: "رفع وخفض وإيقاف طوارئ", status: "concept-only" },
+    { code: "HS-LOCK", name: "أقفال أمان", quantity: 2, specification: "منع الهبوط غير المقصود", status: "concept-only" }
+  ];
+  else if (kind === "bicycle") standardParts = [
+    { code: "BI-FRAME", name: "هيكل الدراجة", quantity: 1, specification: `قاعدة عجلات ${parameters.wheelbase ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "BI-WHEEL", name: "عجلة", quantity: 2, specification: `قطر ${parameters.wheelDiameter ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "BI-FORK", name: "شوكة أمامية", quantity: 1, specification: "محور وتثبيت العجلة الأمامية", status: "concept-only" },
+    { code: "BI-CRANK", name: "كرنك ودواسات", quantity: 1, specification: "مجموعة نقل الحركة", status: "concept-only" },
+    { code: "BI-CHAIN", name: "سلسلة وتروس", quantity: 1, specification: "عدد الأسنان ونسب النقل بحاجة إلى اختيار", status: "concept-only" },
+    { code: "BI-BRAKE", name: "فرامل", quantity: 2, specification: "اختيار نوع الفرامل والتحقق من الأداء", status: "concept-only" }
+  ];
+  else if (kind === "scooter") standardParts = [
+    { code: "SC-FRAME", name: "هيكل السكوتر", quantity: 1, specification: `قاعدة عجلات ${parameters.wheelbase ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "SC-WHEEL", name: "عجلة", quantity: 2, specification: `قطر ${parameters.wheelDiameter ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "SC-MOTOR", name: "محرك كهربائي", quantity: 1, specification: `قدرة ${parameters.motorPower ?? "غير محدد"} W`, status: "concept-only" },
+    { code: "SC-BATTERY", name: "بطارية", quantity: 1, specification: "الجهد والسعة ونظام الحماية غير محدد", status: "concept-only" },
+    { code: "SC-BRAKE", name: "فرامل", quantity: 2, specification: "تحتاج تحقق حراري وميكانيكي", status: "concept-only" }
+  ];
+  else if (kind === "cup") standardParts = [
+    { code: "CUP-BODY", name: "جسم الكاسة", quantity: 1, specification: `حجم ${parameters.cupVolume ?? "غير محدد"} ml · سماكة ${parameters.wallThickness ?? "غير محدد"} mm`, status: "concept-only" },
+    { code: "CUP-BASE", name: "قاعدة الكاسة", quantity: 1, specification: "قاعدة دائرية مع نصف قطر حافة", status: "concept-only" },
+    { code: "CUP-HANDLE", name: "مقبض الكاسة", quantity: 1, specification: "اختياري حسب الشكل النهائي", status: "concept-only" }
   ];
   else if (kind === "electronics") standardParts = [
     { code: "PCB-BASE", name: "لوحة الدارة المطبوعة", quantity: 1, specification: `${dimensions.width}×${dimensions.depth} mm · سماكة ${parameters.boardThickness ?? "غير محدد"} mm · ${parameters.pcbLayers ?? "غير محدد"} طبقات`, status: "concept-only" },
