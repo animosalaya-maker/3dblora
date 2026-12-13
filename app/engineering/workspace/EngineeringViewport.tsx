@@ -52,6 +52,49 @@ else if(kind==="cup"){
  const base=new THREE.Mesh(new THREE.CylinderGeometry(radius*.94,radius*.94,wall*2,48),gold);base.position.y=wall;g.add(base);
  const handle=new THREE.Mesh(new THREE.TorusGeometry(cupHeight*.22,wall*2.2,12,36,Math.PI*1.55),gold);handle.position.set(radius*.95,cupHeight*.55,0);handle.rotation.z=Math.PI/2;g.add(handle);
 }
+else if(kind==="bus-model"){
+ const floorY=.22,bodyH=h*.78,bodyD=d*.9,bodyW=w*.88;
+ block(g,bodyW,bodyH,bodyD,0,floorY+bodyH/2,0,gold);
+ block(g,bodyW*.96,.12,bodyD*.96,0,floorY,0,dark);
+ block(g,bodyW*.96,.08,bodyD*.96,0,floorY+bodyH,0,silver);
+ // Panoramic front windscreen and side windows, kept as separate visual panels.
+ block(g,bodyW*.72,bodyH*.28,.018,0,floorY+bodyH*.76,bodyD*.505,mat("#263b45",.25,.18));
+ const windowCount=Math.max(3,Math.min(10,Math.floor(dim.depth/1200)));
+ for(let side of [-1,1]){
+  for(let i=0;i<windowCount;i++){
+   const z=-bodyD*.38+i*(bodyD*.76/Math.max(1,windowCount-1));
+   block(g,.018,bodyH*.3,bodyD/(windowCount+1)*.72,side*(bodyW/2+.012),floorY+bodyH*.7,z,mat("#263b45",.2,.2));
+  }
+  // Passenger door panels.
+  block(g,.025,bodyH*.68,bodyD*.105,side*(bodyW/2+.02),floorY+bodyH*.35,bodyD*.31,dark);
+  block(g,.03,bodyH*.56,bodyD*.08,side*(bodyW/2+.04),floorY+bodyH*.37,bodyD*.31,mat("#32464b",.2,.25));
+ }
+ // Front and rear axles with six wheels in the default coach concept.
+ const wheelR=Math.max(.11,Math.min(.22,h*.14));
+ for(const z of [-bodyD*.31,bodyD*.31]){
+  for(const side of [-1,1]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(wheelR,wheelR,.11,32),rubber);
+   wheel.rotation.z=Math.PI/2;wheel.position.set(side*(bodyW/2+.045),wheelR,z);g.add(wheel);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(wheelR*.45,wheelR*.45,.12,24),silver);
+   hub.rotation.z=Math.PI/2;hub.position.set(side*(bodyW/2+.05),wheelR,z);g.add(hub);
+  }
+ }
+ // Simplified passenger seats in two rows; concept layout only.
+ const seatRows=Math.max(3,Math.min(12,Math.floor(bodyD/.22)));
+ for(let i=0;i<seatRows;i++){
+  const z=-bodyD*.35+i*(bodyD*.7/Math.max(1,seatRows-1));
+  for(const side of [-1,1]){
+   block(g,bodyW*.22,.07,.16,side*bodyW*.19,floorY+.3,z,gold);
+   block(g,bodyW*.22,.2,.045,side*bodyW*.19,floorY+.43,z-bodyD*.035,dark);
+  }
+ }
+ block(g,bodyW*.28,.045,.06,0,floorY+bodyH*.25,bodyD*.515,silver);
+}
+else if(kind==="custom-product"){
+ // Universal blank product base: users add and size their own components in the parts editor.
+ block(g,w,.06,d,0,.03,0,dark);
+ block(g,w*.92,.025,d*.92,0,.075,0,gold);
+}
 else{const flangeR=Math.max(.08,Math.min(w*.46,(p.flangeDiameter??90)*s/2));const shaftR=Math.max(.025,Math.min(w*.3,(p.shaftDiameter??24)*s/2));const holeRadius=Math.max(.012,Math.min(.035,flangeR*.045));const pitchRadius=Math.min(flangeR-holeRadius*1.5,Math.max(shaftR+holeRadius*2,flangeR*.72));const flangeShape=new THREE.Shape();flangeShape.absarc(0,0,flangeR,0,Math.PI*2,false);for(const a of getBoltHoleAngles(p.boltHoleCount??4)){const holePath=new THREE.Path();holePath.absarc(Math.cos(a)*pitchRadius,Math.sin(a)*pitchRadius,holeRadius,0,Math.PI*2,true);flangeShape.holes.push(holePath);}const flangeGeometry=new THREE.ExtrudeGeometry(flangeShape,{depth:.12,bevelEnabled:false,curveSegments:48});flangeGeometry.rotateX(Math.PI/2);const flange=new THREE.Mesh(flangeGeometry,new THREE.MeshStandardMaterial({color:"#aeb5b4",metalness:.8,roughness:.25,side:THREE.DoubleSide}));flange.position.y=.02;g.add(flange);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,h*.8,32),gold);shaft.position.y=h*.4;g.add(shaft);const cap=new THREE.Mesh(new THREE.CylinderGeometry(w*.2,w*.2,.12,40),dark);cap.position.y=h*.82;g.add(cap);}
 const customMaterial=mat("#c8a45d",.68,.32);
 let customPartOffsetZ=-d/2;
