@@ -7,6 +7,7 @@ import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
+import { applyEngineeringPartCommands, engineeringPartCommandSchema } from "@/lib/assistant-engineering-commands";
 
 export const runtime = "nodejs";
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
@@ -24,50 +25,6 @@ const inputSchema = z.object({
   language: z.enum(assistantLanguages).optional()
 }).strict();
 
-const partCommandSchema = z.discriminatedUnion("type", [
-  z.object({
-    type: z.literal("add"),
-    name: z.string().trim().min(1).max(100),
-    quantity: z.number().int().min(0).max(100000),
-    shape: z.enum(["box", "cylinder", "ring"]),
-    dimensions: z.object({
-      width: z.number().positive().max(2000),
-      height: z.number().positive().max(2000),
-      depth: z.number().positive().max(2000)
-    }).strict(),
-    specification: z.string().trim().max(300).optional()
-  }).strict(),
-  z.object({ type: z.literal("remove"), code: z.string().regex(/^[A-Z0-9_-]{2,24}$/) }).strict()
-]);
-type PartCommand = z.infer<typeof partCommandSchema>;
-
-function applyPartCommands(existing: Array<{code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:{width:number;height:number;depth:number};position?:{x:number;y:number;z:number};specification:string}>, commands: PartCommand[]) {
-  const parts = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined }));
-  for (const command of commands) {
-    if (command.type === "add") {
-      if (parts.length >= 100) throw new Error("Maximum custom component count reached.");
-      if (command.shape === "ring" && command.dimensions.depth >= command.dimensions.width) throw new Error("Ring inner diameter must be smaller than outer diameter.");
-      let index = 1;
-      let code = "USER-" + String(index).padStart(3, "0");
-      while (parts.some(part => part.code === code)) {
-        index += 1;
-        code = "USER-" + String(index).padStart(3, "0");
-      }
-      parts.push({
-        code, name: command.name, quantity: command.quantity, shape: command.shape,
-        dimensions: command.dimensions,
-        position: { x: 0, y: command.dimensions.height / 2, z: 0 },
-        specification: command.specification ?? ""
-      });
-    } else {
-      const index = parts.findIndex(part => part.code === command.code);
-      if (index < 0) throw new Error("Requested custom component was not found.");
-      parts.splice(index, 1);
-    }
-  }
-  return parts;
-}
-
 const outputSchema = z.object({
   reply: z.string().min(1).max(1200),
   changes: z.object({
@@ -77,7 +34,7 @@ const outputSchema = z.object({
       depth: z.number().positive().max(10000).optional()
     }).strict().optional(),
     parameters: z.record(z.string(), z.number().finite().positive().max(100000)).optional(),
-    parts: z.array(partCommandSchema).max(6).optional()
+    parts: z.array(engineeringPartCommandSchema).max(6).optional()
   }).strict()
 }).strict();
 
@@ -145,7 +102,7 @@ export async function POST(request: NextRequest) {
 
     let customParts: typeof current.data.customParts;
     try {
-      customParts = applyPartCommands(current.data.customParts, partCommands);
+      customParts = applyEngineeringPartCommands(current.data.customParts, partCommands);
     } catch {
       return NextResponse.json({ reply: "لم أطبق تعديلات المكوّنات لأن أحد الأوامر غير صالح أو يشير إلى مكوّن غير موجود.", changes: [], applied: false }, { headers: noStore });
     }
