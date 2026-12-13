@@ -10,7 +10,8 @@ export type EngineeringPart = {
 
 export function buildEngineeringPartsList(model: EngineeringProjectModel): EngineeringPart[] {
   const { kind, dimensions, parameters } = model;
-  if (kind === "wheelchair") return [
+  let standardParts: EngineeringPart[];
+  if (kind === "wheelchair") standardParts = [
     { code: "WC-FRAME", name: "هيكل رئيسي", quantity: 1, specification: `غلاف أبعاد المشروع ${dimensions.width}×${dimensions.height}×${dimensions.depth} mm`, status: "concept-only" },
     { code: "WC-REAR-WHEEL", name: "عجلة خلفية", quantity: 2, specification: `قطر اسمي مدخل ${parameters.wheelDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "WC-SEAT", name: "قاعدة المقعد", quantity: 1, specification: `عرض مدخل ${parameters.seatWidth ?? "غير محدد"} mm`, status: "concept-only" },
@@ -18,18 +19,18 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "WC-FOOTREST", name: "مسند قدم", quantity: 2, specification: "الأبعاد والتحميل بحاجة إلى تحقق هندسي", status: "concept-only" },
     { code: "WC-BRAKE", name: "مجموعة فرامل", quantity: 2, specification: "اختيار الآلية والتحقق من الأداء غير منفذ", status: "concept-only" }
   ];
-  if (kind === "electronics") return [
+  else if (kind === "electronics") standardParts = [
     { code: "PCB-BASE", name: "لوحة الدارة المطبوعة", quantity: 1, specification: `${dimensions.width}×${dimensions.depth} mm · سماكة ${parameters.boardThickness ?? "غير محدد"} mm · ${parameters.pcbLayers ?? "غير محدد"} طبقات`, status: "concept-only" },
     { code: "PCB-MCU", name: "متحكم رئيسي", quantity: 1, specification: "اختيار القطعة ورقمها غير محدد", status: "concept-only" },
     { code: "PCB-PASSIVE", name: "مكونات سلبية", quantity: 1, specification: "القيم والكميات الفعلية تحتاج مخطط دائرة", status: "concept-only" },
     { code: "PCB-CONN", name: "موصلات", quantity: parameters.connectorCount ?? "غير محدد", specification: "العدد مأخوذ من إعداد المشروع؛ النوع والبصمة غير محددين", status: "concept-only" }
   ];
-  const standardParts: EngineeringPart[] = kind === "mechanical" ? [
+  else standardParts = [
     { code: "MECH-SHAFT", name: "محور", quantity: 1, specification: `قطر مدخل ${parameters.shaftDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "MECH-FLANGE", name: "قاعدة تثبيت دائرية", quantity: 1, specification: `قطر مدخل ${parameters.flangeDiameter ?? "غير محدد"} mm · ثقوب التثبيت: ${parameters.boltHoleCount ?? "غير محدد"}`, status: "concept-only" },
     { code: "MECH-HOLE", name: "ثقوب تثبيت في القاعدة", quantity: parameters.boltHoleCount ?? "غير محدد", specification: "عدد الثقوب مأخوذ من إعداد المشروع؛ القطر والتباعد يحتاجان إلى تصميم تفصيلي", status: "concept-only" },
     { code: "MECH-FASTENER", name: "عناصر تثبيت", quantity: "غير محدد", specification: `عدد ثقوب القاعدة: ${parameters.boltHoleCount ?? "غير محدد"} · لا يعني ذلك عدد أو مواصفات البراغي المطلوبة`, status: "concept-only" }
-  ] : [];
+  ];
   const customParts: EngineeringPart[] = (model.customParts ?? []).map(part => ({ ...part, status: "concept-only" }));
   return [...standardParts, ...customParts];
 }
