@@ -147,6 +147,6 @@ test("engineering DXF export preserves explicit custom-part assembly coordinates
     }]
   };
   const dxf = buildEngineeringDxf(positionedModel);
-  assert.ok(dxf.includes("10\\r\\n125\\r\\n20\\r\\n-20\\r\\n30\\r\\n0\\r\\n11\\r\\n135\\r\\n21\\r\\n-20\\r\\n"));
+  assert.ok(dxf.includes("10\r\n125\r\n20\r\n-20\r\n30\r\n0\r\n11\r\n135\r\n21\r\n-20\r\n"));
   assert.ok(dxf.includes("ASSEMBLY Z: 45 mm"));
 });
