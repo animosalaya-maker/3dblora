@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X } from "lucide-react";
+import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X, Mic, Pause, Play, Square, Volume2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
 import "./editor.css";
@@ -461,6 +461,10 @@ export default function EditorPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantBusy, setAssistantBusy] = useState(false);
+  const assistantAbortRef = useRef<AbortController | null>(null);
+  const [assistantPausedPrompt, setAssistantPausedPrompt] = useState<string | null>(null);
+  const [assistantListening, setAssistantListening] = useState(false);
+  const [assistantVoice, setAssistantVoice] = useState(true);
   const [assistantElapsed, setAssistantElapsed] = useState(0);
 
   useEffect(() => {
@@ -503,20 +507,21 @@ export default function EditorPage() {
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
 
-  async function sendAssistantMessage(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const message = assistantInput.trim();
-    if (!message || assistantBusy) return;
-    setAssistantMessages((items) => [...items, { role: "user", text: message }]);
+  async function sendAssistantText(message: string) {
+    const cleanMessage = message.trim();
+    if (!cleanMessage || assistantBusy) return;
+    setAssistantMessages((items) => [...items, { role: "user", text: cleanMessage }]);
     setAssistantInput("");
+    setAssistantPausedPrompt(null);
     setAssistantBusy(true);
+    const controller = new AbortController();
+    assistantAbortRef.current = controller;
+    const timeout = window.setTimeout(() => controller.abort(), 40_000);
     try {
       const response = await fetch("/api/assistant/translate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ message, model: spec }),
-        signal: AbortSignal.timeout(40_000)
+        method: "POST", headers: { "Content-Type": "application/json" },
+        credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec }),
+        signal: controller.signal
       });
       let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
       try { data = await response.json(); } catch { /* non-JSON error page */ }
@@ -524,20 +529,62 @@ export default function EditorPage() {
       const changes = Array.isArray(data.changes) ? data.changes : [];
       if (data.model && changes.length > 0) commitSpec(data.model);
       const applied = Boolean(data.applied && changes.length > 0);
-      setAssistantMessages((items) => [...items, {
-        role: "assistant",
-        text: (data.reply || "") + (applied ? " · احفظ المشروع لتثبيت التغيير." : ""),
-        status: applied ? "applied" : "info",
-        changes: applied ? changes : undefined
-      }]);
+      const reply = (data.reply || "") + (applied ? " · احفظ المشروع لتثبيت التغيير." : "");
+      setAssistantMessages((items) => [...items, { role: "assistant", text: reply, status: applied ? "applied" : "info", changes: applied ? changes : undefined }]);
+      if (assistantVoice && reply && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply));
+      }
     } catch (error) {
-      const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
-      const offline = error instanceof TypeError;
-      const text = timedOut ? "استغرق المساعد وقتاً طويلاً. حاول مرة أخرى بطلب أقصر." : offline ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : error instanceof Error ? error.message : "حدث خطأ.";
-      setAssistantMessages((items) => [...items, { role: "assistant", text, status: "error" }]);
+      if (controller.signal.aborted) setAssistantPausedPrompt(cleanMessage);
+      else {
+        const offline = error instanceof TypeError;
+        const messageText = offline ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : error instanceof Error ? error.message : "حدث خطأ.";
+        setAssistantMessages((items) => [...items, { role: "assistant", text: messageText, status: "error" }]);
+      }
     } finally {
+      window.clearTimeout(timeout);
+      if (assistantAbortRef.current === controller) assistantAbortRef.current = null;
       setAssistantBusy(false);
     }
+  }
+
+  async function sendAssistantMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendAssistantText(assistantInput);
+  }
+
+  function pauseAssistantRequest() {
+    if (assistantBusy) assistantAbortRef.current?.abort();
+  }
+
+  function cancelAssistantRequest() {
+    assistantAbortRef.current?.abort();
+    setAssistantPausedPrompt(null);
+    setAssistantInput("");
+    setAssistantMessages((items) => [...items, { role: "assistant", text: "تم إلغاء الطلب. لم يتم استكماله.", status: "info" }]);
+  }
+
+  function toggleAssistantListening() {
+    type RecognitionResult = { 0: { transcript: string } };
+    type RecognitionEvent = { results: { 0: RecognitionResult } };
+    type Recognition = { lang: string; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void };
+    type RecognitionConstructor = new () => Recognition;
+    const browserWindow = window as Window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
+    const RecognitionApi = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
+    if (assistantListening) return;
+    if (!RecognitionApi) {
+      setAssistantMessages((items) => [...items, { role: "assistant", text: "التحدث الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو استخدم الكتابة.", status: "info" }]);
+      return;
+    }
+    const recognition = new RecognitionApi();
+    recognition.lang = "ar";
+    recognition.interimResults = false;
+    recognition.onresult = (event) => setAssistantInput((current) => (current ? current + " " : "") + event.results[0][0].transcript);
+    recognition.onend = () => setAssistantListening(false);
+    recognition.onerror = () => setAssistantListening(false);
+    setAssistantListening(true);
+    recognition.start();
   }
 
   async function openHistory() {
@@ -658,8 +705,10 @@ export default function EditorPage() {
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
       <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BELORA الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
       <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BELORA"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
-      <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب التعديل الذي تريده..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
-      {assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> {assistantElapsed < 8 ? "مساعد التصميم يعالج طلبك..." : "ما زال المساعد يعمل على طلبك..."} <span className="assistant-elapsed">{assistantElapsed} ث</span></small>}
+      <div className="assistant-compose-tools"><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? "يستمع..." : "تحدث"}</button><button type="button" onClick={() => setAssistantVoice((value) => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? "الصوت مفعّل" : "الصوت متوقف"}</button></div>
+      <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب العرض أو الارتفاع أو طلبك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
+      {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
+      {!assistantBusy && assistantPausedPrompt && <div className="assistant-run-controls"><small>توقف الطلب قبل اكتماله.</small><button type="button" onClick={() => void sendAssistantText(assistantPausedPrompt)}><Play size={13}/> متابعة</button><button type="button" onClick={() => setAssistantPausedPrompt(null)}><Square size={12}/> إلغاء</button></div>}
     </section>}
     {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("en-US")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
   </main>;
