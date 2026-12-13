@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2 } from "lucide-react";
+import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList } from "@/lib/cutlist";
 import "./editor.css";
@@ -387,6 +387,22 @@ export default function EditorPage() {
     return () => window.clearInterval(timer);
   }, [assistantBusy]);
   const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string; status?: "applied" | "info" | "error"; changes?: string[] }[]>([]);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const [dimensionDraft, setDimensionDraft] = useState({ width: String(defaultCabinet.width / 10), height: String(defaultCabinet.height / 10), depth: String(defaultCabinet.depth / 10) });
+
+  useEffect(() => {
+    setDimensionDraft({ width: String(spec.width / 10), height: String(spec.height / 10), depth: String(spec.depth / 10) });
+  }, [spec.width, spec.height, spec.depth]);
+
+  function commitDimension(key: "width" | "height" | "depth") {
+    const raw = dimensionDraft[key].trim().replace(",", ".");
+    const centimeters = Number(raw);
+    if (!raw || !Number.isFinite(centimeters) || centimeters <= 0) {
+      setDimensionDraft((current) => ({ ...current, [key]: String(spec[key] / 10) }));
+      return;
+    }
+    update(key, Math.round(centimeters * 10));
+  }
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -540,7 +556,7 @@ export default function EditorPage() {
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
-          {([{key:"width",label:"العرض"},{key:"height",label:"الارتفاع"},{key:"depth",label:"العمق"}] as const).map((item) => <label className="number-field" key={item.key}><span>{item.label}</span><div><input type="number" min="1" value={spec[item.key]} onChange={(e) => update(item.key, Number(e.target.value))}/><small>مم</small></div></label>)}
+          {([{key:"width",label:"العرض"},{key:"height",label:"الارتفاع"},{key:"depth",label:"العمق"}] as const).map((item) => <label className="number-field" key={item.key}><span>{item.label}</span><div><input type="number" inputMode="decimal" min="1" step="0.1" value={dimensionDraft[item.key]} onChange={(e) => setDimensionDraft((current) => ({ ...current, [item.key]: e.target.value }))} onBlur={() => commitDimension(item.key)} onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); } }}/><small>سم</small></div></label>)}
         </div>
         <div className="property-section"><h3>التقسيم الداخلي</h3>
           <label className="number-field"><span>عدد الأبواب</span><div><input type="number" min="1" max="12" value={spec.doors} onChange={(e) => update("doors", Number(e.target.value))}/><small>باب</small></div></label>
@@ -548,12 +564,19 @@ export default function EditorPage() {
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
-        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك بالعربي، مثلاً: خلّي العرض 3 متر وحط 6 أبواب وخامة جوز.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> {assistantElapsed < 8 ? "مساعد التصميم يعالج طلبك..." : "ما زال المساعد يعمل على طلبك..."} <span className="assistant-elapsed">{assistantElapsed} ث</span></small>}</section>
+        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
-        <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
+        <div className="panel-footnote">أدخل العرض والارتفاع والعمق بالسنتيمتر. تُحفظ الأبعاد داخلياً بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة القياس: mm</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <CabinetMeasurementPlan spec={spec}/> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{spec.width.toLocaleString("en-US")} <i>mm</i></b></div><div><small>الارتفاع</small><b>{spec.height.toLocaleString("en-US")} <i>mm</i></b></div><div><small>العمق</small><b>{spec.depth.toLocaleString("en-US")} <i>mm</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة الإدخال: سم · الرسومات الفنية: مم</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <CabinetMeasurementPlan spec={spec}/> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{(spec.width / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>الارتفاع</small><b>{(spec.height / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>العمق</small><b>{(spec.depth / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
+    <button className="assistant-fab" type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="فتح مساعد BELORA" aria-expanded={assistantOpen}><MessageCircle size={19}/><span>مساعد BELORA</span></button>
+    {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
+      <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BELORA الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
+      <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BELORA"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
+      <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب التعديل الذي تريده..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
+      {assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> {assistantElapsed < 8 ? "مساعد التصميم يعالج طلبك..." : "ما زال المساعد يعمل على طلبك..."} <span className="assistant-elapsed">{assistantElapsed} ث</span></small>}
+    </section>}
     {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("ar")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
   </main>;
 }
