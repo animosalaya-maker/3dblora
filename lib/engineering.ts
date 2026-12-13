@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "custom-product"]);
+export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "custom-product"]);
 
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
@@ -26,6 +26,7 @@ export const engineeringProjectModelSchema = z.object({
     bicycle: ["wheelDiameter", "wheelbase", "frameTube"],
     scooter: ["wheelDiameter", "wheelbase", "motorPower"],
     cup: ["cupVolume", "wallThickness"],
+    "bus-model": [],
     "custom-product": []
   };
   const allowed = allowedByKind[model.kind];
@@ -59,6 +60,7 @@ export const engineeringProjectModelSchema = z.object({
     scooter: ["SC-FRAME", "SC-WHEEL", "SC-MOTOR", "SC-BATTERY", "SC-BRAKE"],
     cup: ["CUP-BODY", "CUP-BASE", "CUP-HANDLE"],
     "custom-product": [],
+    "bus-model": ["BUS-BODY", "BUS-CHASSIS", "BUS-AXLE", "BUS-WHEEL", "BUS-DOOR", "BUS-SEAT"],
     electronics: ["PCB-BASE", "PCB-MCU", "PCB-PASSIVE", "PCB-CONN"],
     mechanical: ["MECH-SHAFT", "MECH-FLANGE", "MECH-HOLE", "MECH-FASTENER"]
   };
@@ -99,6 +101,7 @@ export const engineeringKinds = [
   { id: "bicycle", title: "دراجة هوائية (سكليت)", subtitle: "هيكل وعجلات ونقل حركة", description: "إطار الدراجة، الشوكة، العجلات، الكرنك والسلسلة والفرامل." },
   { id: "scooter", title: "سكوتر", subtitle: "هيكل وعجلات ومحرك وبطارية", description: "تصميم هيكل السكوتر والعجلات والمحرك والبطارية والفرامل." },
   { id: "cup", title: "كاسة وأواني", subtitle: "أكواب وأوعية وأشكال دورانية", description: "حجم الكاسة وقطرها وارتفاعها وسماكة الجدار والقاعدة والمقبض." },
+  { id: "bus-model", title: "تصميم موديلات الباصات", subtitle: "باصات نقل، سياحية، مدرسية وميني باص", description: "تصميم هيكل الباص الخارجي والداخلي، الأبواب، المقاعد، النوافذ، المحاور والعجلات." },
   { id: "custom-product", title: "منتج حر من الصفر", subtitle: "أي فكرة أو جهاز أو قطعة تريد تصميمها", description: "مساحة عامة لإنشاء منتجات غير محدودة الاسم والفكرة وإضافة مكوناتها وأبعادها." },
   { id: "wheelchair", title: "كرسي متحرك يدوي", subtitle: "كرسي تنقل مستقل", description: "هيكل وعجلات ومقعد ومساند وفرامل لكرسي تنقل يدوي." },
   { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." },
