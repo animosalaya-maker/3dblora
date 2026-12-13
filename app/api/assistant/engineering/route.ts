@@ -24,6 +24,50 @@ const inputSchema = z.object({
   language: z.enum(assistantLanguages).optional()
 }).strict();
 
+const partCommandSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("add"),
+    name: z.string().trim().min(1).max(100),
+    quantity: z.number().int().min(0).max(100000),
+    shape: z.enum(["box", "cylinder", "ring"]),
+    dimensions: z.object({
+      width: z.number().positive().max(2000),
+      height: z.number().positive().max(2000),
+      depth: z.number().positive().max(2000)
+    }).strict(),
+    specification: z.string().trim().max(300).optional()
+  }).strict(),
+  z.object({ type: z.literal("remove"), code: z.string().regex(/^[A-Z0-9_-]{2,24}$/) }).strict()
+]);
+type PartCommand = z.infer<typeof partCommandSchema>;
+
+function applyPartCommands(existing: Array<{code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:{width:number;height:number;depth:number};position?:{x:number;y:number;z:number};specification:string}>, commands: PartCommand[]) {
+  const parts = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined }));
+  for (const command of commands) {
+    if (command.type === "add") {
+      if (parts.length >= 100) throw new Error("Maximum custom component count reached.");
+      if (command.shape === "ring" && command.dimensions.depth >= command.dimensions.width) throw new Error("Ring inner diameter must be smaller than outer diameter.");
+      let index = 1;
+      let code = "USER-" + String(index).padStart(3, "0");
+      while (parts.some(part => part.code === code)) {
+        index += 1;
+        code = "USER-" + String(index).padStart(3, "0");
+      }
+      parts.push({
+        code, name: command.name, quantity: command.quantity, shape: command.shape,
+        dimensions: command.dimensions,
+        position: { x: 0, y: command.dimensions.height / 2, z: 0 },
+        specification: command.specification ?? ""
+      });
+    } else {
+      const index = parts.findIndex(part => part.code === command.code);
+      if (index < 0) throw new Error("Requested custom component was not found.");
+      parts.splice(index, 1);
+    }
+  }
+  return parts;
+}
+
 const outputSchema = z.object({
   reply: z.string().min(1).max(1200),
   changes: z.object({
@@ -32,7 +76,8 @@ const outputSchema = z.object({
       height: z.number().positive().max(10000).optional(),
       depth: z.number().positive().max(10000).optional()
     }).strict().optional(),
-    parameters: z.record(z.string(), z.number().finite().positive().max(100000)).optional()
+    parameters: z.record(z.string(), z.number().finite().positive().max(100000)).optional(),
+    parts: z.array(partCommandSchema).max(6).optional()
   }).strict()
 }).strict();
 
@@ -59,12 +104,12 @@ export async function POST(request: NextRequest) {
       "You are BELORA's engineering design assistant for multiple product disciplines.",
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
-      "Return JSON only: {reply:string, changes:{dimensions?:{width?:number,height?:number,depth?:number}, parameters?:{...}}}.",
-      "You may propose only numeric dimension and parameter updates explicitly requested by the user. Do not change category, units, custom parts, CAD drawing, notes, or hidden geometry.",
+      "Return JSON only: {reply:string, changes:{dimensions?:{width?:number,height?:number,depth?:number}, parameters?:{...}, parts?:[{type:\"add\",name,quantity,shape,dimensions:{width,height,depth},specification?}|{type:\"remove\",code}]}}.",
+      "You may update requested numeric dimensions and category parameters, and may add or remove custom components only when explicitly requested. Do not change category, units, CAD drawing, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
       "Only use parameter names that belong to the current category. electronics: boardThickness, pcbLayers, connectorCount. wheelchair: wheelDiameter, seatWidth, casterDiameter. mechanical: shaftDiameter, flangeDiameter, boltHoleCount. hydraulic-seat: platformTravel, hydraulicStroke, loadCapacity. bicycle: wheelDiameter, wheelbase, frameTube. scooter: wheelDiameter, wheelbase, motorPower. cup: cupVolume, wallThickness. bus-model: passengerCapacity, doorCount, seatCount, windowCount. caravan: sleepingCapacity, doorCount, windowCount, axleCount, bedCount, solarPanelCount, waterTankCapacity. electric-heater: heaterPower, heaterLevels. microwave: microwavePower, microwaveCapacity, turntableDiameter. custom-product has no predefined parameters.",
       "Do not invent engineering safety, load ratings, electrical compliance, material strength, manufacturing tolerances, or hidden mechanisms. If a request is conceptual or outside supported numeric fields, explain what is needed and return empty changes.",
-      "Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
+      "For adding/removing components, return a parts command array. Use a remove command only with an exact code present in current_model.customParts. For a ring, depth is the inner diameter and must be smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
     ].join("\n");
 
     const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent", {
@@ -90,16 +135,25 @@ export async function POST(request: NextRequest) {
     const result = outputSchema.safeParse(decoded);
     if (!result.success) return NextResponse.json({ error: "نتيجة المساعد لا تطابق صيغة التعديلات الهندسية المعتمدة." }, { status: 502 });
 
+    const partCommands = result.data.changes.parts ?? [];
     const hasChanges = Boolean(
       (result.data.changes.dimensions && Object.keys(result.data.changes.dimensions).length) ||
-      (result.data.changes.parameters && Object.keys(result.data.changes.parameters).length)
+      (result.data.changes.parameters && Object.keys(result.data.changes.parameters).length) ||
+      partCommands.length
     );
     if (!hasChanges) return NextResponse.json({ reply: result.data.reply, changes: [], applied: false }, { headers: noStore });
 
+    let customParts: typeof current.data.customParts;
+    try {
+      customParts = applyPartCommands(current.data.customParts, partCommands);
+    } catch {
+      return NextResponse.json({ reply: "لم أطبق تعديلات المكوّنات لأن أحد الأوامر غير صالح أو يشير إلى مكوّن غير موجود.", changes: [], applied: false }, { headers: noStore });
+    }
     const candidate = {
       ...current.data,
       dimensions: { ...current.data.dimensions, ...result.data.changes.dimensions },
-      parameters: { ...current.data.parameters, ...result.data.changes.parameters }
+      parameters: { ...current.data.parameters, ...result.data.changes.parameters },
+      customParts
     };
     const updated = engineeringProjectModelSchema.safeParse(candidate);
     if (!updated.success) return NextResponse.json({
@@ -124,6 +178,16 @@ export async function POST(request: NextRequest) {
     for (const key of Object.keys(updated.data.parameters) as Array<keyof typeof updated.data.parameters>) {
       if (updated.data.parameters[key] !== current.data.parameters[key]) {
         changes.push(assistantFieldLabel(key, locale) + ": " + current.data.parameters[key] + " → " + updated.data.parameters[key] + (parameterUnits[key] ?? ""));
+      }
+    }
+    for (const command of partCommands) {
+      if (command.type === "add") {
+        const label = locale === "ar" ? "إضافة مكوّن" : locale === "tr" ? "Bileşen eklendi" : "Added component";
+        changes.push(label + ": " + command.name + " × " + command.quantity);
+      } else {
+        const removed = current.data.customParts.find(part => part.code === command.code);
+        const label = locale === "ar" ? "حذف مكوّن" : locale === "tr" ? "Bileşen silindi" : "Removed component";
+        changes.push(label + ": " + (removed?.name ?? command.code));
       }
     }
     return NextResponse.json({ reply: result.data.reply, model: updated.data, changes, applied: changes.length > 0 }, { headers: noStore });
