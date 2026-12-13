@@ -49,4 +49,5 @@ test("CAD DXF export neutralizes control characters in layer names", () => {
   const dxf = buildCadDrawingDxf([unsafeLayer]);
   assert.equal(dxf.includes("parts\r\n0\nSECTION"), false);
   assert.ok(dxf.includes("8\r\nparts 0 SECTION\r\n"));
+  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nparts 0 SECTION\r\n"));
 });
