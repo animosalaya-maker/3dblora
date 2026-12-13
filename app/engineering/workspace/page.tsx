@@ -7,6 +7,7 @@ import EngineeringViewport from "./EngineeringViewport";
 import CADDrawingBoard from "./CADDrawingBoard";
 import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv, engineeringAssemblyPartsCsv } from "../../../lib/engineering-parts";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../../../lib/engineering";
+import { assistantSpeechLocale } from "@/lib/assistant-language";
 
 type Kind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "caravan" | "electric-heater" | "microwave" | "custom-product";
 type CustomPart = { code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring"; dimensions: { width: number; height: number; depth: number }; position?: { x: number; y: number; z: number }; specification: string };
@@ -195,7 +196,7 @@ export default function EngineeringWorkspace() {
       }
       const report=[data.reply,...(data.changes?.length?["التغييرات:",...data.changes]:[]),data.applied?"احفظ المشروع لتثبيت التعديلات.":"لم يتم تغيير النموذج."].join("\n");
       setAssistantMessages(items=>[...items,{role:"assistant",text:report}]);
-      if(assistantVoice&&data.reply&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(data.reply);utterance.lang=assistantLanguage==="auto"?(navigator.language||"ar"):assistantLanguage==="ar"?"ar-SA":assistantLanguage==="tr"?"tr-TR":"en-US";window.speechSynthesis.speak(utterance);}
+      if(assistantVoice&&data.reply&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(data.reply);utterance.lang=assistantSpeechLocale(assistantLanguage,prompt);window.speechSynthesis.speak(utterance);}
     } catch(e) {
       setAssistantMessages(items=>[...items,{role:"assistant",text:e instanceof Error?e.message:"حدث خطأ أثناء تنفيذ الطلب."}]);
     } finally { setAssistantBusy(false); }
