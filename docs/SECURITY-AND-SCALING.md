@@ -28,8 +28,8 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 - Zod request validation and bounded project list results.
 - Same-origin checks on cookie-authenticated state-changing endpoints; production requires the canonical APP_ORIGIN value.
 - Role-protected administrator overview endpoint.
-- Distributed Upstash sliding-window rate limits for authentication and project API routes.
-- Production auth/project writes fail closed if Redis rate-limit credentials are missing.
+- Distributed Upstash sliding-window rate limits for authentication, project APIs, and administrator account changes (30 admin actions/minute per admin account).
+- Production auth, project, and administrator writes fail closed if Redis rate-limit credentials are missing.
 - Environment template contains placeholders only.
 
 ## Required before production

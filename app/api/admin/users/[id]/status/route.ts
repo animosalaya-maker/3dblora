@@ -51,7 +51,7 @@ export async function POST(request: NextRequest, context: Context) {
   }
 
   try {
-    const limit = await enforceRateLimit(`admin:${actor.id}`, "projects");
+    const limit = await enforceRateLimit(`admin:${actor.id}`, "admin");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
     const result = await db.$transaction(async (tx) => {

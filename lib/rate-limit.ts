@@ -5,6 +5,7 @@ type LimitResult = { success: boolean; reset: number };
 
 let authLimiter: Ratelimit | null = null;
 let projectLimiter: Ratelimit | null = null;
+let adminLimiter: Ratelimit | null = null;
 
 function getLimiters() {
   const url = process.env.UPSTASH_REDIS_REST_URL;
@@ -21,10 +22,15 @@ function getLimiters() {
     limiter: Ratelimit.slidingWindow(120, "1 m"),
     prefix: "belora:projects"
   });
-  return { authLimiter, projectLimiter };
+  adminLimiter ??= new Ratelimit({
+    redis,
+    limiter: Ratelimit.slidingWindow(30, "1 m"),
+    prefix: "belora:admin"
+  });
+  return { authLimiter, projectLimiter, adminLimiter };
 }
 
-export async function enforceRateLimit(key: string, kind: "auth" | "projects"): Promise<LimitResult> {
+export async function enforceRateLimit(key: string, kind: "auth" | "projects" | "admin"): Promise<LimitResult> {
   const limiters = getLimiters();
   if (!limiters) {
     if (process.env.NODE_ENV === "production") {
@@ -32,7 +38,7 @@ export async function enforceRateLimit(key: string, kind: "auth" | "projects"): 
     }
     return { success: true, reset: Date.now() + 60_000 };
   }
-  const limiter = kind === "auth" ? limiters.authLimiter : limiters.projectLimiter;
+  const limiter = kind === "auth" ? limiters.authLimiter : kind === "admin" ? limiters.adminLimiter : limiters.projectLimiter;
   const result = await limiter.limit(key);
   return { success: result.success, reset: result.reset };
 }
