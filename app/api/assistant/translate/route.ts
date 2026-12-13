@@ -39,7 +39,7 @@ export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
-  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "مساعد الذكاء الاصطناعي غير مهيأ بعد. أضف OPENAI_API_KEY في إعدادات الخادم." }, { status: 503 });
+  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته." }, { status: 503 });
 
   try {
     const limit = await enforceRateLimit(user.id, "projects");
