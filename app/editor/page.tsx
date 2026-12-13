@@ -467,6 +467,7 @@ export default function EditorPage() {
   const [assistantPausedPrompt, setAssistantPausedPrompt] = useState<string | null>(null);
   const [assistantListening, setAssistantListening] = useState(false);
   const [assistantVoice, setAssistantVoice] = useState(true);
+  const [assistantLanguage, setAssistantLanguage] = useState<"auto" | "ar" | "en" | "tr">("auto");
   const [assistantElapsed, setAssistantElapsed] = useState(0);
 
   useEffect(() => {
@@ -525,7 +526,7 @@ export default function EditorPage() {
     try {
       const response = await fetch("/api/assistant/translate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec }),
+        credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec, language: assistantLanguage }),
         signal: controller.signal
       });
       let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
@@ -538,7 +539,9 @@ export default function EditorPage() {
       setAssistantMessages((items) => [...items, { role: "assistant", text: reply, status: applied ? "applied" : "info", changes: applied ? changes : undefined }]);
       if (assistantVoice && reply && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(reply));
+        const utterance = new SpeechSynthesisUtterance(reply);
+        utterance.lang = assistantLanguage === "auto" ? (navigator.language || "ar") : assistantLanguage === "ar" ? "ar-SA" : assistantLanguage === "tr" ? "tr-TR" : "en-US";
+        window.speechSynthesis.speak(utterance);
       }
     } catch (error) {
       if (controller.signal.aborted) setAssistantPausedPrompt(cleanMessage);
@@ -583,7 +586,7 @@ export default function EditorPage() {
       return;
     }
     const recognition = new RecognitionApi();
-    recognition.lang = "ar";
+    recognition.lang = assistantLanguage === "auto" ? (navigator.language || "ar-SA") : assistantLanguage === "ar" ? "ar-SA" : assistantLanguage === "tr" ? "tr-TR" : "en-US";
     recognition.interimResults = false;
     recognition.onresult = (event) => setAssistantInput((current) => (current ? current + " " : "") + event.results[0][0].transcript);
     recognition.onend = () => setAssistantListening(false);
@@ -711,7 +714,7 @@ export default function EditorPage() {
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
       <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BELORA الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
       <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BELORA"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
-      <div className="assistant-compose-tools"><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? "يستمع..." : "تحدث"}</button><button type="button" onClick={() => setAssistantVoice((value) => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? "الصوت مفعّل" : "الصوت متوقف"}</button></div>
+      <div className="assistant-compose-tools"><label className="assistant-language-picker">لغة المساعد<select value={assistantLanguage} onChange={(event)=>setAssistantLanguage(event.target.value as "auto" | "ar" | "en" | "tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? "يستمع..." : "تحدث"}</button><button type="button" onClick={() => setAssistantVoice((value) => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? "الصوت مفعّل" : "الصوت متوقف"}</button></div>
       <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب العرض أو الارتفاع أو طلبك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
       {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
       {!assistantBusy && assistantPausedPrompt && <div className="assistant-run-controls"><small>توقف الطلب قبل اكتماله.</small><button type="button" onClick={() => void sendAssistantText(assistantPausedPrompt)}><Play size={13}/> متابعة</button><button type="button" onClick={() => setAssistantPausedPrompt(null)}><Square size={12}/> إلغاء</button></div>}
