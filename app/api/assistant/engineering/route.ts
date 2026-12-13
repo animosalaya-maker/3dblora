@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
       "You are BELORA's engineering design assistant for multiple product disciplines.",
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
-      "Return JSON only: {reply:string, changes:{dimensions?:{width?:number,height?:number,depth?:number}, parameters?:{...}, parts?:[{type:\"add\",name,quantity,shape,dimensions:{width,height,depth},specification?}|{type:\"remove\",code}]}}.",
+      "Return JSON only: {reply:string, changes:{dimensions?:{width?:number,height?:number,depth?:number}, parameters?:{...}, parts?:[{type:\\"add\\",name,quantity,shape,dimensions:{width,height,depth},specification?}|{type:\\"remove\\",code}], drawing?:[{type:\\"add_shape\\",shape,points:[{x,y},...],layer?}|{type:\\"remove_shape\\",id}|{type:\\"add_layer\\",name}]}}.",
       "You may update requested numeric dimensions and category parameters, add or remove custom components, and create or edit the 2D CAD drawing only when explicitly requested. Do not change category, units, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
       "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000. Preserve all existing geometry unless the user explicitly asks to remove a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
@@ -100,21 +100,24 @@ export async function POST(request: NextRequest) {
     const hasChanges = Boolean(
       (result.data.changes.dimensions && Object.keys(result.data.changes.dimensions).length) ||
       (result.data.changes.parameters && Object.keys(result.data.changes.parameters).length) ||
-      partCommands.length
+      partCommands.length || drawingCommands.length
     );
     if (!hasChanges) return NextResponse.json({ reply: result.data.reply, changes: [], applied: false }, { headers: noStore });
 
     let customParts: typeof current.data.customParts;
+    let cadDrawing: typeof current.data.cadDrawing;
     try {
       customParts = applyEngineeringPartCommands(current.data.customParts, partCommands);
+      cadDrawing = applyAssistantCadDrawingCommands(current.data.cadDrawing, drawingCommands);
     } catch {
-      return NextResponse.json({ reply: "لم أطبق تعديلات المكوّنات لأن أحد الأوامر غير صالح أو يشير إلى مكوّن غير موجود.", changes: [], applied: false }, { headers: noStore });
+      return NextResponse.json({ reply: "لم أطبق التعديلات لأن أحد أوامر المكوّنات أو الرسم غير صالح أو يشير إلى عنصر غير موجود.", changes: [], applied: false }, { headers: noStore });
     }
     const candidate = {
       ...current.data,
       dimensions: { ...current.data.dimensions, ...result.data.changes.dimensions },
       parameters: { ...current.data.parameters, ...result.data.changes.parameters },
-      customParts
+      customParts,
+      cadDrawing
     };
     const updated = engineeringProjectModelSchema.safeParse(candidate);
     if (!updated.success) return NextResponse.json({
