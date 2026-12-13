@@ -320,7 +320,7 @@ export default function EditorPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantBusy, setAssistantBusy] = useState(false);
-  const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
+  const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string; status?: "applied" | "info" | "error"; changes?: string[] }[]>([]);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -351,12 +351,20 @@ export default function EditorPage() {
         credentials: "same-origin",
         body: JSON.stringify({ message, model: spec })
       });
-      const data = await response.json();
+      let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
+      try { data = await response.json(); } catch { /* non-JSON error page */ }
       if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
-      if (data.model) commitSpec(data.model as CabinetSpec);
-      setAssistantMessages((items) => [...items, { role: "assistant", text: data.reply + (data.command ? " · تم تحديث النموذج، احفظ المشروع لتثبيت التغيير." : "") }]);
+      const changes = Array.isArray(data.changes) ? data.changes : [];
+      if (data.model && changes.length > 0) commitSpec(data.model);
+      const applied = Boolean(data.applied && changes.length > 0);
+      setAssistantMessages((items) => [...items, {
+        role: "assistant",
+        text: (data.reply || "") + (applied ? " · احفظ المشروع لتثبيت التغيير." : ""),
+        status: applied ? "applied" : "info",
+        changes: applied ? changes : undefined
+      }]);
     } catch (error) {
-      setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ." }]);
+      setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ.", status: "error" }]);
     } finally {
       setAssistantBusy(false);
     }
@@ -470,7 +478,7 @@ export default function EditorPage() {
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
-        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك باللغة العربية، مثلاً: اجعل العرض 2400 مم وأضف 4 أبواب.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role} key={index}>{item.text}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait">مساعد التصميم يعالج طلبك...</small>}</section>
+        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك بالعربي، مثلاً: خلّي العرض 3 متر وحط 6 أبواب وخامة جوز.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> مساعد التصميم يعالج طلبك...</small>}</section>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>

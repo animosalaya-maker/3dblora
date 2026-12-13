@@ -24,3 +24,41 @@ export function applyCadCommand(current: unknown, command: CadCommand) {
     : { ...base, finish: command.finish };
   return cabinetModelSchema.parse(next);
 }
+
+export const MAX_COMMANDS_PER_REQUEST = 6;
+
+/** Applies several validated commands in order; every step is re-validated against the cabinet schema. */
+export function applyCadCommands(current: unknown, commands: CadCommand[]) {
+  if (commands.length === 0) throw new Error("No commands supplied.");
+  if (commands.length > MAX_COMMANDS_PER_REQUEST) throw new Error("Too many commands.");
+  let model = cabinetModelSchema.parse(current);
+  for (const command of commands) model = applyCadCommand(model, command);
+  return model;
+}
+
+const finishLabels: Record<"oak" | "walnut" | "black", string> = { oak: "سنديان", walnut: "جوز", black: "أسود" };
+const fieldLabels: Record<"width" | "height" | "depth" | "doors" | "shelves" | "thickness" | "finish", { label: string; unit: string }> = {
+  width: { label: "العرض", unit: "مم" },
+  height: { label: "الارتفاع", unit: "مم" },
+  depth: { label: "العمق", unit: "مم" },
+  doors: { label: "عدد الأبواب", unit: "" },
+  shelves: { label: "عدد الرفوف", unit: "" },
+  thickness: { label: "السماكة", unit: "مم" },
+  finish: { label: "الخامة", unit: "" }
+};
+
+/** Human-readable Arabic list of what changed between two valid cabinet models. */
+export function describeModelChanges(before: unknown, after: unknown): string[] {
+  const a = cabinetModelSchema.parse(before);
+  const b = cabinetModelSchema.parse(after);
+  const changes: string[] = [];
+  for (const key of Object.keys(fieldLabels) as (keyof typeof fieldLabels)[]) {
+    if (a[key] === b[key]) continue;
+    const { label, unit } = fieldLabels[key];
+    const from = key === "finish" ? finishLabels[a.finish] : String(a[key]);
+    const to = key === "finish" ? finishLabels[b.finish] : String(b[key]);
+    const suffix = unit ? " " + unit : "";
+    changes.push(`${label}: من ${from}${suffix} إلى ${to}${suffix}`);
+  }
+  return changes;
+}

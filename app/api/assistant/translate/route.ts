@@ -2,20 +2,27 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { applyCadCommand, cadCommandSchema } from "@/lib/cad-commands";
+import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { mapOpenAiFailure } from "@/lib/assistant-errors";
 
 export const runtime = "nodejs";
+
+const OPENAI_TIMEOUT_MS = 25_000;
 
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown())
 }).strict();
 
+// The model may return a list of commands (preferred) or the older single `command` field.
 const outputSchema = z.object({
   reply: z.string().min(1).max(1000),
-  command: z.unknown().nullable()
+  commands: z.array(z.unknown()).max(MAX_COMMANDS_PER_REQUEST).optional(),
+  command: z.unknown().nullable().optional()
 }).strict();
+
+const noStore = { "Cache-Control": "no-store" };
 
 function extractOutputText(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;
@@ -39,11 +46,11 @@ export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
-  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته." }, { status: 503 });
+  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته.", kind: "config" }, { status: 503 });
 
   try {
     const limit = await enforceRateLimit(user.id, "projects");
-    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً.", kind: "rate_limit" }, { status: 429 });
     const raw = await request.text();
     if (raw.length > 30_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
@@ -51,54 +58,78 @@ export async function POST(request: NextRequest) {
     const parsed = inputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً صالحاً." }, { status: 400 });
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
-        instructions: [
-          "You are BELORA's parametric furniture design assistant.",
-          "Return JSON only with keys reply and command. command is null or exactly one safe CAD command.",
-          "Supported commands: set_dimensions with integer width/height/depth in millimeters; set_doors with count; set_shelves with count; set_thickness with thickness; set_finish with oak, walnut, or black; reset.",
-          "Never invent unsupported geometry, joinery, hardware, or manufacturing claims. If the request needs unsupported features, explain this in Arabic in reply and set command to null.",
-          "Use the current model supplied by the user. Do not change unspecified properties. Validate dimensions within sensible bounds: width 300-6000, height 300-4000, depth 200-1500 mm; doors 1-12; shelves 0-20; thickness 12-40 mm.",
-          "If the user asks a question rather than a model change, answer briefly in Arabic and set command to null.",
-          "Do not claim a change was applied; the server will validate the command."
-        ].join("\n"),
-        input: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }),
-        text: { format: { type: "json_object" } },
-        max_output_tokens: 500
-      }),
-      signal: AbortSignal.timeout(25_000)
-    });
+    let response: Response;
+    try {
+      response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
+          instructions: [
+            "You are BELORA's parametric furniture (wardrobe/cabinet) design assistant. Users write in Arabic, often colloquial.",
+            "Return JSON only, with keys reply (short Arabic text) and commands (an array, possibly empty, of at most " + MAX_COMMANDS_PER_REQUEST + " safe CAD commands applied in order).",
+            "Supported commands: {\"type\":\"set_dimensions\", width?, height?, depth?} integers in millimeters; {\"type\":\"set_doors\",\"count\"}; {\"type\":\"set_shelves\",\"count\"}; {\"type\":\"set_thickness\",\"thickness\"}; {\"type\":\"set_finish\",\"finish\":\"oak\"|\"walnut\"|\"black\"}; {\"type\":\"reset\"}.",
+            "Finish mapping: سنديان/بلوط/خشب فاتح/oak -> oak; جوز/خشب غامق/walnut -> walnut; أسود/black -> black. Other colors or materials are not supported: say so in reply and do not guess.",
+            "Convert units to millimeters (1 cm = 10 mm, 1 m = 1000 mm). Relative requests (e.g. أعرض بـ 20 سم) are computed from current_model.",
+            "Bounds: width 300-6000, height 300-4000, depth 200-1500 mm; doors 1-12; shelves 0-20; thickness 12-40 mm. If a value is out of bounds, do not send that command; explain the allowed range in reply.",
+            "Only change what the user asked for. Never touch unspecified properties. Never invent unsupported geometry, joinery, hardware, drawers, lighting or manufacturing claims; explain briefly in Arabic and return no command for those.",
+            "If the user asks a question rather than a change, answer briefly in Arabic with commands = [].",
+            "Do not claim a change was applied; the server validates and applies commands."
+          ].join("\n"),
+          input: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }),
+          text: { format: { type: "json_object" } },
+          max_output_tokens: 600
+        }),
+        signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS)
+      });
+    } catch (error) {
+      const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      return NextResponse.json(
+        { error: timedOut ? "استغرق مساعد التصميم وقتاً أطول من المعتاد. حاول مرة أخرى بطلب أقصر." : "تعذر الاتصال بخدمة الذكاء الاصطناعي حالياً.", kind: timedOut ? "timeout" : "network" },
+        { status: timedOut ? 504 : 502 }
+      );
+    }
 
     if (!response.ok) {
-      const status = response.status;
-      return NextResponse.json({ error: status === 429 ? "خدمة الذكاء الاصطناعي مزدحمة، حاول بعد قليل." : "تعذر على مساعد التصميم معالجة الطلب حالياً." }, { status: status === 429 ? 503 : 502 });
+      const failure = await mapOpenAiFailure(response);
+      return NextResponse.json({ error: failure.error, kind: failure.kind }, { status: failure.status });
     }
     const payload: unknown = await response.json();
     const outputText = extractOutputText(payload);
-    if (!outputText) return NextResponse.json({ error: "لم يرجع المساعد نتيجة قابلة للقراءة." }, { status: 502 });
+    if (!outputText) return NextResponse.json({ error: "لم يرجع المساعد نتيجة قابلة للقراءة، حاول مرة أخرى." }, { status: 502 });
     let decoded: unknown;
-    try { decoded = JSON.parse(outputText); } catch { return NextResponse.json({ error: "صيغة نتيجة المساعد غير صالحة." }, { status: 502 }); }
+    try { decoded = JSON.parse(outputText); } catch { return NextResponse.json({ error: "صيغة نتيجة المساعد غير صالحة، حاول مرة أخرى." }, { status: 502 }); }
     const result = outputSchema.safeParse(decoded);
-    if (!result.success) return NextResponse.json({ error: "نتيجة المساعد لا تطابق صيغة الأوامر المعتمدة." }, { status: 502 });
+    if (!result.success) return NextResponse.json({ error: "نتيجة المساعد لا تطابق صيغة الأوامر المعتمدة، حاول صياغة الطلب بشكل آخر." }, { status: 502 });
 
-    if (result.data.command === null) {
-      return NextResponse.json({ reply: result.data.reply, command: null }, { headers: { "Cache-Control": "no-store" } });
+    const rawCommands = result.data.commands ?? (result.data.command == null ? [] : [result.data.command]);
+    if (rawCommands.length === 0) {
+      return NextResponse.json({ reply: result.data.reply, commands: [], changes: [], applied: false }, { headers: noStore });
     }
-    const command = cadCommandSchema.safeParse(result.data.command);
-    if (!command.success) return NextResponse.json({ reply: "هذا التعديل غير مدعوم أو يتجاوز حدود التصميم الحالية.", command: null }, { headers: { "Cache-Control": "no-store" } });
+
+    const commands: CadCommand[] = [];
+    for (const candidate of rawCommands) {
+      const command = cadCommandSchema.safeParse(candidate);
+      if (!command.success) {
+        return NextResponse.json({ reply: "لم أطبق أي تعديل: أحد التعديلات المطلوبة غير مدعوم أو يتجاوز حدود التصميم.", commands: [], changes: [], applied: false }, { headers: noStore });
+      }
+      commands.push(command.data);
+    }
+
     try {
-      const updatedModel = applyCadCommand(parsed.data.model, command.data);
-      return NextResponse.json({ reply: result.data.reply, command: command.data, model: updatedModel }, { headers: { "Cache-Control": "no-store" } });
+      const updatedModel = applyCadCommands(parsed.data.model, commands);
+      const changes = describeModelChanges(parsed.data.model, updatedModel);
+      return NextResponse.json({ reply: result.data.reply, commands, model: updatedModel, changes, applied: changes.length > 0 }, { headers: noStore });
     } catch {
-      return NextResponse.json({ reply: "لم أطبق التعديل لأن المقاسات الحالية أو المطلوبة غير صالحة.", command: null }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json({ reply: "لم أطبق التعديل لأن المقاسات الحالية أو المطلوبة غير صالحة.", commands: [], changes: [], applied: false }, { headers: noStore });
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
     return NextResponse.json({ error: "حدث خطأ أثناء الاتصال بمساعد التصميم." }, { status: 502 });
   }
 }

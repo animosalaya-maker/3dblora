@@ -414,3 +414,49 @@ test("engineering assembly rejects duplicate custom component codes", () => {
   assert.equal(result.success, false);
   assert.ok(!result.success && result.error.issues.some(issue => issue.path.join(".") === "customParts.1.code"));
 });
+
+test("assistant can apply several validated commands in order", async () => {
+  const { applyCadCommands, describeModelChanges } = await import("../lib/cad-commands");
+  const updated = applyCadCommands(defaultCabinet, [
+    { type: "set_dimensions", width: 3000 },
+    { type: "set_doors", count: 6 },
+    { type: "set_finish", finish: "walnut" }
+  ]);
+  assert.equal(updated.width, 3000);
+  assert.equal(updated.doors, 6);
+  assert.equal(updated.finish, "walnut");
+  assert.equal(updated.height, defaultCabinet.height);
+  assert.equal(updated.shelves, defaultCabinet.shelves);
+  const changes = describeModelChanges(defaultCabinet, updated);
+  assert.equal(changes.length, 3);
+  assert.ok(changes.some((line) => line.includes("3000")));
+  assert.ok(changes.some((line) => line.includes("جوز")));
+  assert.deepEqual(describeModelChanges(defaultCabinet, defaultCabinet), []);
+});
+
+test("assistant multi-command apply rejects empty, oversized, and out-of-bounds batches", async () => {
+  const { applyCadCommands } = await import("../lib/cad-commands");
+  assert.throws(() => applyCadCommands(defaultCabinet, []));
+  assert.throws(() => applyCadCommands(defaultCabinet, Array.from({ length: 7 }, () => ({ type: "reset" as const }))));
+  assert.throws(() => applyCadCommands(defaultCabinet, [{ type: "set_dimensions", width: 9000 }]));
+});
+
+test("assistant maps OpenAI failures to safe messages without leaking key details", async () => {
+  const { mapOpenAiFailure } = await import("../lib/assistant-errors");
+  const secret = "sk-test-SECRET-should-not-leak";
+  const make = (status: number, code?: string) => new Response(JSON.stringify({ error: { code, message: "Incorrect API key provided: " + secret } }), { status });
+  const badKey = await mapOpenAiFailure(make(401, "invalid_api_key"));
+  assert.equal(badKey.kind, "config");
+  const quota = await mapOpenAiFailure(make(429, "insufficient_quota"));
+  assert.equal(quota.kind, "quota");
+  const busy = await mapOpenAiFailure(make(429, "rate_limit_exceeded"));
+  assert.equal(busy.kind, "busy");
+  const model = await mapOpenAiFailure(make(404, "model_not_found"));
+  assert.equal(model.kind, "config");
+  const other = await mapOpenAiFailure(new Response("not json", { status: 500 }));
+  assert.equal(other.kind, "upstream");
+  for (const result of [badKey, quota, busy, model, other]) {
+    assert.ok(!result.error.includes(secret));
+    assert.ok(!result.error.includes("sk-"));
+  }
+});
