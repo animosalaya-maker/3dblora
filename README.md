@@ -40,6 +40,23 @@ The engineering area currently provides separate discipline workspaces and inter
 - Complete Arabic, English, and Turkish translations.
 - Complete automated tests, security review, deployment, backups, monitoring, and performance tuning.
 
+## OpenAI assistant configuration
+
+The Arabic design assistant uses the OpenAI Responses API from the server only.
+
+### Coolify production setup
+
+1. Open the **BALORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
+2. Add `OPENAI_API_KEY` as a secret using a key created in the OpenAI API platform. Never paste the key into GitHub, source files, browser settings, chat messages, or deployment logs.
+3. Set `OPENAI_MODEL=gpt-6.2-sol` unless a different model has been verified for the API project.
+4. Save the environment variables and redeploy only the BALORA application so the running server process receives them.
+5. Test the assistant in an authenticated cabinet editor with a simple request such as: "اجعل العرض 2400 مم". Confirm the model changes, the assistant lists the applied changes, and the user can save the project.
+6. Test a request outside the supported CAD command set and confirm that no model change is applied.
+
+The API key is read only by the server route `/api/assistant/translate`; it must never be exposed to client-side code. The assistant validates every returned command against the server-side CAD schema and currently supports dimensions, door count, shelf count, board thickness, finish (oak/walnut/black), and reset. It does not create unsupported geometry or manufacturing details.
+
+If the key is missing or rejected, or the configured model is unavailable, the assistant returns a safe Arabic configuration message. The rest of the editor remains available. API credentials and billing are managed separately from ChatGPT subscriptions.
+
 ## Local setup
 
 1. Install Node.js 20 or later.
