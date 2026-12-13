@@ -92,11 +92,14 @@ else if(kind==="bus-model"){
 }
 else if(kind==="caravan"){
  const floorY=.16,bodyH=h*.82,bodyD=d*.9,bodyW=w*.9;
- const bodyMat=mat("#d8d4c8",.18,.38),glass=mat("#263e49",.25,.18),interior=mat("#92744d",.12,.72);
- // Main living pod and raised roof cap.
- block(g,bodyW,bodyH,bodyD,0,floorY+bodyH/2,0,bodyMat);
- block(g,bodyW*.94,.08,bodyD*.94,0,floorY,0,dark);
- block(g,bodyW*.92,.055,bodyD*.92,0,floorY+bodyH,0,silver);
+ const bodyMat=new THREE.MeshStandardMaterial({color:"#d8d4c8",metalness:.18,roughness:.38,transparent:true,opacity:.24,side:THREE.DoubleSide}),glass=mat("#263e49",.25,.18),interior=mat("#92744d",.12,.72);
+ // Semi-transparent shell keeps the conceptual interior visible in the 3D viewport.
+ block(g,.035,bodyH,bodyD,bodyW/2,floorY+bodyH/2,0,bodyMat);
+ block(g,.035,bodyH,bodyD,-bodyW/2,floorY+bodyH/2,0,bodyMat);
+ block(g,bodyW,.035,bodyD,0,floorY,0,dark);
+ block(g,bodyW,.035,bodyD,0,floorY+bodyH,0,silver);
+ block(g,bodyW,bodyH,.035,0,floorY+bodyH/2,-bodyD/2,bodyMat);
+ block(g,bodyW,bodyH,.035,0,floorY+bodyH/2,bodyD/2,bodyMat);
  // Front towing A-frame and hitch for a towable caravan.
  beam(g,new THREE.Vector3(-bodyW*.34,floorY,-bodyD*.48),new THREE.Vector3(0,floorY,-bodyD*.72),.035,silver);
  beam(g,new THREE.Vector3(bodyW*.34,floorY,-bodyD*.48),new THREE.Vector3(0,floorY,-bodyD*.72),.035,silver);
