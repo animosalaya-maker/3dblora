@@ -54,6 +54,14 @@ export async function POST(request: NextRequest, context: Context) {
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
     const result = await db.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({
+        where: { id: actor.id },
+        select: { role: true, disabledAt: true }
+      });
+      if (!currentActor || currentActor.role !== "ADMIN" || currentActor.disabledAt) {
+        return { kind: "NOT_AUTHORIZED" as const };
+      }
+
       const target = await tx.user.findUnique({
         where: { id },
         select: { id: true, email: true, role: true, disabledAt: true, emailVerifiedAt: true }
@@ -86,6 +94,7 @@ export async function POST(request: NextRequest, context: Context) {
       return { kind: "UPDATED" as const, user: { id: target.id, role: nextRole } };
     }, { isolationLevel: "Serializable" });
 
+    if (result.kind === "NOT_AUTHORIZED") return NextResponse.json({ error: "لم تعد تملك صلاحية الإدارة." }, { status: 403 });
     if (result.kind === "NOT_FOUND") return NextResponse.json({ error: "المستخدم غير موجود." }, { status: 404 });
     if (result.kind === "POLICY") return NextResponse.json({ error: policyMessages[result.code] }, { status: 409 });
     return NextResponse.json({ user: result.user, message: "تم تحديث صلاحية الحساب." }, { headers: { "Cache-Control": "no-store" } });
