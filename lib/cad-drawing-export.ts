@@ -1,0 +1,53 @@
+export type CadExportShape = {
+  id: number;
+  type: "pen" | "line" | "rect" | "circle" | "dimension" | "poly";
+  points: { x: number; y: number }[];
+  layer: string;
+};
+
+const validPoints = (shape: CadExportShape) =>
+  shape.points.length >= 2 && shape.points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
+
+export function buildCadDrawingDxf(shapes: CadExportShape[]): string {
+  const out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
+  for (const shape of shapes) {
+    if (!validPoints(shape)) continue;
+    const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
+    if (shape.type === "line" || shape.type === "dimension") {
+      out.push("0", "LINE", "8", shape.layer, "10", String(a.x), "20", String(-a.y), "30", "0", "11", String(b.x), "21", String(-b.y), "31", "0");
+      if (shape.type === "dimension") {
+        out.push("0", "TEXT", "8", shape.layer, "10", String((a.x + b.x) / 2), "20", String(-((a.y + b.y) / 2)), "30", "0", "40", "12", "1", Math.hypot(b.x - a.x, b.y - a.y).toFixed(1) + " mm");
+      }
+    } else if (shape.type === "rect") {
+      const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x), y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y);
+      out.push("0", "LWPOLYLINE", "8", shape.layer, "90", "4", "70", "1", "10", String(x1), "20", String(-y1), "10", String(x2), "20", String(-y1), "10", String(x2), "20", String(-y2), "10", String(x1), "20", String(-y2));
+    } else if (shape.type === "circle") {
+      const radius = Math.hypot(b.x - a.x, b.y - a.y);
+      if (radius > 0) out.push("0", "CIRCLE", "8", shape.layer, "10", String(a.x), "20", String(-a.y), "30", "0", "40", String(radius));
+    } else {
+      out.push("0", "LWPOLYLINE", "8", shape.layer, "90", String(shape.points.length), "70", shape.type === "poly" ? "1" : "0");
+      for (const point of shape.points) out.push("10", String(point.x), "20", String(-point.y));
+    }
+  }
+  out.push("0", "ENDSEC", "0", "EOF");
+  return out.join("\\r\\n") + "\\r\\n";
+}
+
+export function buildCadDrawingSvg(shapes: CadExportShape[]): string {
+  const elements = shapes.filter(validPoints).map((shape) => {
+    const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
+    if (shape.type === "line" || shape.type === "dimension") {
+      const line = '<line x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" stroke="black"/>';
+      if (shape.type !== "dimension") return line;
+      const label = Math.hypot(b.x - a.x, b.y - a.y).toFixed(1) + " mm";
+      return line + '<text x="' + ((a.x + b.x) / 2) + '" y="' + ((a.y + b.y) / 2 - 8) + '" font-size="12" fill="black">' + label + '</text>';
+    }
+    if (shape.type === "rect") return '<rect x="' + Math.min(a.x, b.x) + '" y="' + Math.min(a.y, b.y) + '" width="' + Math.abs(b.x - a.x) + '" height="' + Math.abs(b.y - a.y) + '" fill="none" stroke="black"/>';
+    if (shape.type === "circle") return '<circle cx="' + a.x + '" cy="' + a.y + '" r="' + Math.hypot(b.x - a.x, b.y - a.y) + '" fill="none" stroke="black"/>';
+    const points = shape.points.map((point) => point.x + "," + point.y).join(" ");
+    return shape.type === "poly"
+      ? '<polygon points="' + points + '" fill="none" stroke="black"/>'
+      : '<polyline points="' + points + '" fill="none" stroke="black"/>';
+  }).join("");
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">' + elements + "</svg>";
+}
