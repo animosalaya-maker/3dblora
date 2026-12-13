@@ -54,7 +54,7 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
   parts.forEach((part, i) => {
     const y = 327 - i * 16;
     page.drawText(safeText(part.code, 14), { x: columns[0], y, size: 7, font: regular, color: ink });
-    page.drawText(String(part.quantity), { x: columns[1], y, size: 7, font: regular, color: ink });
+    page.drawText(typeof part.quantity === "number" ? String(part.quantity) : "N/A", { x: columns[1], y, size: 7, font: regular, color: ink });
     page.drawText("CONCEPT", { x: columns[2], y, size: 7, font: regular, color: muted });
   });
 
