@@ -53,6 +53,16 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "BUS-SEAT", name: "مقعد ركاب", quantity: "غير محدد", specification: "يتحدد العدد وفق طول المقصورة وتوزيع المقاعد وممر الحركة", status: "concept-only" },
     { code: "BUS-WINDOW", name: "نافذة جانبية", quantity: "غير محدد", specification: "عدد وأبعاد النوافذ حسب مخطط الهيكل", status: "concept-only" }
   ];
+  else if (kind === "bus-model") standardParts = [
+    { code: "BUS-BODY", name: "الهيكل الخارجي للباص", quantity: 1, specification: `${dimensions.depth}×${dimensions.width}×${dimensions.height} mm · نموذج تصوري`, status: "concept-only" },
+    { code: "BUS-CHASSIS", name: "الشاسيه / القاعدة", quantity: 1, specification: "يلزم تحليل أحمال وصلابة واعتماد هندسي قبل التصنيع", status: "concept-only" },
+    { code: "BUS-AXLE", name: "محور العجلات", quantity: 2, specification: "مواضع أولية؛ يلزم توزيع الوزن وحمولة المحاور", status: "concept-only" },
+    { code: "BUS-WHEEL", name: "عجلة", quantity: 4, specification: "عجلتان على كل محور في النموذج التصوري الحالي", status: "concept-only" },
+    { code: "BUS-DOOR", name: "باب ركاب", quantity: parameters.doorCount ?? "غير محدد", specification: "الآلية والخلوص ومخارج الطوارئ تحتاج تصميم تفصيلي", status: "concept-only" },
+    { code: "BUS-SEAT", name: "مقعد ركاب", quantity: parameters.seatCount ?? "غير محدد", specification: `السعة المستهدفة ${parameters.passengerCapacity ?? "غير محدد"} راكب؛ توزيع المقاعد أولي`, status: "concept-only" },
+    { code: "BUS-WINDOW", name: "نافذة جانبية", quantity: parameters.windowCount ?? "غير محدد", specification: "الأبعاد ومخارج الطوارئ حسب نوع الباص والأنظمة المعتمدة", status: "concept-only" }
+  ];
+  else if (kind === "custom-product") standardParts = [];
   else if (kind === "cup") standardParts = [
     { code: "CUP-BODY", name: "جسم الكاسة", quantity: 1, specification: `حجم ${parameters.cupVolume ?? "غير محدد"} ml · سماكة ${parameters.wallThickness ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "CUP-BASE", name: "قاعدة الكاسة", quantity: 1, specification: "قاعدة دائرية مع نصف قطر حافة", status: "concept-only" },
@@ -103,8 +113,8 @@ export type EngineeringAssemblySummary = {
 export function buildEngineeringAssemblySummary(model: EngineeringProjectModel): EngineeringAssemblySummary {
   const parts = buildEngineeringPartsList(model);
   return {
-    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : model.kind === "hydraulic-seat" ? "ASM-HS-001" : model.kind === "bicycle" ? "ASM-BI-001" : model.kind === "scooter" ? "ASM-SC-001" : model.kind === "cup" ? "ASM-CUP-001" : "ASM-MECH-001",
-    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك اليدوي" : model.kind === "hydraulic-seat" ? "تجميعة مقعد الرفع الهيدروليكي" : model.kind === "bicycle" ? "تجميعة الدراجة الهوائية" : model.kind === "scooter" ? "تجميعة السكوتر" : model.kind === "cup" ? "تجميعة الكاسة" : "التجميعة الميكانيكية",
+    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : model.kind === "hydraulic-seat" ? "ASM-HS-001" : model.kind === "bicycle" ? "ASM-BI-001" : model.kind === "scooter" ? "ASM-SC-001" : model.kind === "cup" ? "ASM-CUP-001" : model.kind === "bus-model" ? "ASM-BUS-001" : model.kind === "custom-product" ? "ASM-CUSTOM-001" : "ASM-MECH-001",
+    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك اليدوي" : model.kind === "hydraulic-seat" ? "تجميعة مقعد الرفع الهيدروليكي" : model.kind === "bicycle" ? "تجميعة الدراجة الهوائية" : model.kind === "scooter" ? "تجميعة السكوتر" : model.kind === "cup" ? "تجميعة الكاسة" : model.kind === "bus-model" ? "تجميعة الباص" : model.kind === "custom-product" ? "تجميعة المنتج المخصص" : "التجميعة الميكانيكية",
     discipline: model.kind,
     componentTypes: parts.length,
     knownUnitCount: parts.reduce((sum, part) => sum + (typeof part.quantity === "number" ? part.quantity : 0), 0),
