@@ -151,5 +151,5 @@ export function engineeringMaterialSummaryCsv(summary: EngineeringMaterialSummar
     ["Material", "Density (kg/m3)", "Waste (%)", "Kerf (mm)", "Component types", "Estimated units", "Unresolved types", "Net volume (m3)", "Kerf loss (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
     [summary.material, summary.densityKgM3, summary.wastePercent, summary.kerfMm, summary.componentTypes, summary.estimatedUnits, summary.unresolvedTypes, summary.netVolumeM3, summary.kerfLossM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
   ];
-  return "\\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\\r\\n");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
 }
