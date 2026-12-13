@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { verifyGoogleIdToken } from "@/lib/google-oauth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
 
 export const runtime = "nodejs";
 
@@ -83,7 +84,7 @@ export async function GET(request: NextRequest) {
     if (!tokenData.id_token) return loginError(request, "google_failed");
 
     const identity = await verifyGoogleIdToken(tokenData.id_token, nonce, clientId);
-    const accountLimit = await enforceRateLimit(`account:${identity.email}`, "auth");
+    const accountLimit = await enforceRateLimit(authAccountRateLimitKey(identity.email), "auth");
     if (!accountLimit.success) return loginError(request, "google_try_later");
 
     let user = await db.user.findUnique({ where: { googleSubject: identity.subject } });
