@@ -9,7 +9,7 @@ import {
 } from "./manufacturing";
 
 const safeText = (value: string, max = 64) =>
-  value.replace(/[^\\x20-\\x7E]/g, "?").slice(0, max);
+  value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
 export async function buildManufacturingPdf(
   model: EngineeringProjectModel,
