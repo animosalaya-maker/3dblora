@@ -28,7 +28,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 
 ## Engineering workspace scope and limitations
 
-The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. A preliminary discipline-specific DXF concept export is available for wheelchair, PCB, and mechanical projects; it is not a manufacturing drawing. Engineering PDF exports and manufacturing-ready drawings are not yet available. Do not use concept geometry as manufacturing or safety approval.
+The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. A preliminary discipline-specific DXF concept export is available for wheelchair, PCB, and mechanical projects; it is not a manufacturing drawing. A preliminary engineering concept PDF export is available with a parts list and continuation pages for longer lists; it is not a manufacturing drawing. Do not use concept geometry as manufacturing or safety approval.
 
 ## Product direction / remaining engineering
 
