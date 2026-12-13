@@ -387,5 +387,5 @@ test("assembly component CSV neutralizes spreadsheet formulas in custom part fie
   });
   const csv = engineeringAssemblyPartsCsv(model);
   assert.ok(csv.includes('"\'=1+1"'));
-  assert.ok(csv.includes('"\' +SUM(A1:A2)"'));
+  assert.ok(csv.includes('"\'+SUM(A1:A2)"'));
 });
