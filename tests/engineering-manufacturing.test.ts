@@ -27,8 +27,12 @@ test("cut list calculates box, cylinder and ring material volumes", () => {
   const items = buildEngineeringCutList(model);
   assert.equal(items.length, 3);
   assert.equal(items[0].netVolumeMm3, 50000);
+  assert.equal(items[0].thicknessMm, 5);
   assert.ok(Math.abs((items[1].netVolumeMm3 ?? 0) - Math.PI * 100 * 40 * 3) < 1e-8);
   assert.ok(Math.abs((items[2].netVolumeMm3 ?? 0) - Math.PI * (625 - 225) * 8) < 1e-8);
+  assert.equal(items[2].innerDiameterMm, 30);
+  assert.equal(items[1].blankLengthMm, 40);
+  assert.equal(items[1].thicknessMm, null);
   assert.equal(items.every(item => item.status === "estimated"), true);
 });
 
@@ -38,6 +42,8 @@ test("material summary applies kerf, waste, density and optional cost", () => {
   const summary = buildEngineeringMaterialSummary(items, options);
   const net = items.reduce((sum, item) => sum + (item.netVolumeMm3 ?? 0), 0);
   const kerf = items.reduce((sum, item) => sum + (item.kerfLossMm3 ?? 0), 0);
+  assert.ok(kerf > 0);
+  assert.ok(Math.abs((items[1].kerfLossMm3 ?? 0) - Math.PI * 100 * 2 * 3) < 1e-8);
   assert.ok(Math.abs(summary.grossVolumeM3 - (net + kerf) * 1.1 / 1e9) < 1e-12);
   assert.ok(Math.abs(summary.estimatedMassKg - summary.grossVolumeM3 * 7850) < 1e-12);
   assert.ok(Math.abs((summary.estimatedCost ?? 0) - summary.estimatedMassKg * 4) < 1e-12);
