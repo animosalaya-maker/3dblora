@@ -134,3 +134,5 @@
 .reset-cancel{border:1px solid #77715f;background:#272a24;color:#e6e1d4}
 .reset-accept{border:1px solid #b99758;background:#c5a66b;color:#17140e;font-weight:700}
 @media(max-width:480px){.reset-confirm-dialog{padding:19px}.reset-confirm-actions{display:grid;grid-template-columns:1fr}.reset-confirm-actions button{width:100%}}
+
+.reset-undo-note{padding:9px 11px;border-inline-start:2px solid #8c9b77;background:#20271f;color:#c7d5b9!important;border-radius:4px}
