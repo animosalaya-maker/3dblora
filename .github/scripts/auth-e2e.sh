@@ -128,8 +128,8 @@ expect "$(req GET "/api/admin/audit?q=USER_PROMOTED_TO_ADMIN" admin)" 200 "admin
 expect "$(json 'd.events.some(event=>event.action==="USER_PROMOTED_TO_ADMIN")')" true "role promotion recorded in audit log"
 expect "$(req POST /api/admin/users/$USER_ID/role admin '{"role":"USER"}')" 200 "admin demotes secondary administrator"
 expect "$(req POST /api/admin/users/$ADMIN_ID/role admin '{"role":"USER"}')" 409 "admin cannot demote own account"
-expect "$(req GET /api/admin/projects e)" 403 "non-admin cannot list all projects"
-expect "$(req GET /api/admin/audit e)" 403 "non-admin cannot read audit log"
+expect "$(req GET /api/admin/projects f)" 403 "non-admin cannot list all projects"
+expect "$(req GET /api/admin/audit f)" 403 "non-admin cannot read audit log"
 expect "$(req POST /api/projects f '{"name":"Admin control project","category":"wardrobe"}')" 201 "user creates project for admin review"
 PROJECT_ID=$(json 'd.project.id')
 expect "$(req GET "/api/admin/projects?q=Admin%20control%20project" admin)" 200 "admin searches projects"
