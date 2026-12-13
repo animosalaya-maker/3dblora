@@ -89,7 +89,7 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
   page.drawText("Verify loads, materials, tolerances, clearances, fasteners and applicable standards with a qualified engineer.", {
     x: 40, y: 37, size: 7, font: regular, color: muted
   });
-  if (model.customParts.length) {
+  if (model.customParts.some(part => part.position !== undefined)) {
     const assemblyPage = pdf.addPage([842, 595]);
     assemblyPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
     assemblyPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
