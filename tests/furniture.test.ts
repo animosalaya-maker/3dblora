@@ -209,6 +209,23 @@ test("engineering assembly summaries preserve discipline and flag unknown compon
   assert.ok(assemblyCsv.includes('"1"'));
 });
 
+test("engineering CSV exports neutralize spreadsheet formulas in text cells", () => {
+  const model = engineeringProjectModelSchema.parse({
+    schemaVersion: 1, domain: "engineering", kind: "electronics", units: "mm",
+    dimensions: { width: 100, height: 10, depth: 80 }, notes: ""
+  });
+  const parts = buildEngineeringPartsList(model);
+  parts[0] = { ...parts[0], name: "=HYPERLINK(\"https://example.invalid\",\"open\")" };
+  const partsCsv = engineeringPartsCsv(parts);
+  assert.ok(partsCsv.includes('"\'=HYPERLINK(""https://example.invalid"",""open"")"'));
+  const assemblyCsv = engineeringAssemblyCsv({
+    code: "ASM-TEST", name: "@SUM(A1:A2)", discipline: "electronics",
+    componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0,
+    status: "concept-only"
+  });
+  assert.ok(assemblyCsv.includes('"\'@SUM(A1:A2)"'));
+});
+
 test("engineering assembly CSV escapes commas and embedded quotes", () => {
   const csv = engineeringAssemblyCsv({
     code: "ASM-TEST-001",
