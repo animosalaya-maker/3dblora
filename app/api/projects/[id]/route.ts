@@ -5,8 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { cabinetModelSchema } from "@/lib/cutlist";
-import { engineeringProjectModelSchema } from "@/lib/engineering";
+import { isProjectModelValidForCategory } from "@/lib/project-model";
 
 export const runtime = "nodejs";
 
@@ -44,29 +43,34 @@ export async function PATCH(request: NextRequest, context: Context) {
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     const parsed = updateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات التعديل غير صالحة." }, { status: 400 });
-    if (parsed.data.model !== undefined) {
-      const category = parsed.data.category ?? (await db.project.findFirst({ where: { id: (await context.params).id, ownerId: user.id }, select: { category: true } }))?.category ?? "wardrobe";
-      const valid = ["electronics", "wheelchair", "mechanical"].includes(category)
-        ? engineeringProjectModelSchema.safeParse(parsed.data.model).success
-        : cabinetModelSchema.safeParse(parsed.data.model).success;
-      if (!valid) return NextResponse.json({ error: "مواصفات النموذج الهندسي غير صالحة أو خارج الحدود." }, { status: 400 });
-    }
     const { id } = await context.params;
     const { model, ...fields } = parsed.data;
-    const updateData: Prisma.ProjectUpdateManyMutationInput = {
-      ...fields,
-      ...(model ? { model: model as Prisma.InputJsonObject } : {})
-    };
-    const result = await db.project.updateMany({
-      where: { id, ownerId: user.id },
-      data: updateData
+    const result = await db.$transaction(async (tx) => {
+      const current = await tx.project.findFirst({
+        where: { id, ownerId: user.id },
+        select: { category: true, model: true }
+      });
+      if (!current) return "NOT_FOUND" as const;
+
+      const targetCategory = parsed.data.category ?? current.category;
+      if ((parsed.data.category !== undefined || model !== undefined) &&
+          !isProjectModelValidForCategory(targetCategory, model ?? current.model)) {
+        return "INVALID_MODEL" as const;
+      }
+
+      const updateData: Prisma.ProjectUpdateManyMutationInput = {
+        ...fields,
+        ...(model !== undefined ? { model: model as Prisma.InputJsonObject } : {})
+      };
+      await tx.project.updateMany({ where: { id, ownerId: user.id }, data: updateData });
+      return tx.project.findFirst({
+        where: { id, ownerId: user.id },
+        select: { id: true, name: true, category: true, status: true, model: true, updatedAt: true }
+      });
     });
-    if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
-    const project = await db.project.findFirst({
-      where: { id, ownerId: user.id },
-      select: { id: true, name: true, category: true, status: true, model: true, updatedAt: true }
-    });
-    return NextResponse.json({ project }, { headers: { "Cache-Control": "no-store" } });
+    if (result === "NOT_FOUND" || !result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    if (result === "INVALID_MODEL") return NextResponse.json({ error: "لا يمكن تغيير تخصص المشروع لأن النموذج الحالي لا يطابق التخصص الجديد. حدّث النموذج والتخصص معاً." }, { status: 400 });
+    return NextResponse.json({ project: result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
       return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });

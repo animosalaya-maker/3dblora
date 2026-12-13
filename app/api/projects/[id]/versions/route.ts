@@ -5,8 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { cabinetModelSchema } from "@/lib/cutlist";
-import { engineeringCategorySchema, engineeringProjectModelSchema } from "@/lib/engineering";
+import { isProjectModelValidForCategory } from "@/lib/project-model";
 
 export const runtime = "nodejs";
 
@@ -66,11 +65,7 @@ export async function POST(request: NextRequest, context: Context) {
         select: { id: true, category: true }
       });
       if (!project) return null;
-      const engineering = engineeringCategorySchema.safeParse(project.category);
-      const valid = engineering.success
-        ? engineeringProjectModelSchema.safeParse(parsed.data.model)
-        : cabinetModelSchema.safeParse(parsed.data.model);
-      if (!valid.success || (engineering.success && parsed.data.model.kind !== project.category)) return "INVALID_MODEL" as const;
+      if (!isProjectModelValidForCategory(project.category, parsed.data.model)) return "INVALID_MODEL" as const;
 
       const latest = await tx.projectVersion.findFirst({
         where: { projectId: id },
