@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
+import { isSessionActive } from "@/lib/session-policy";
 
 const COOKIE_NAME = "belora_session";
 const SESSION_DAYS = 14;
@@ -41,7 +42,11 @@ export async function getCurrentUser() {
     }
   });
 
-  if (!session || session.revokedAt || session.expiresAt <= new Date() || session.user.disabledAt) {
+  if (!session || !isSessionActive({
+    expiresAt: session.expiresAt,
+    revokedAt: session.revokedAt,
+    userDisabledAt: session.user.disabledAt
+  })) {
     return null;
   }
   return session.user;
