@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -50,6 +51,9 @@ export async function POST(request: NextRequest, context: Context) {
   }
 
   try {
+    const limit = await enforceRateLimit(`admin:${actor.id}`, "projects");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+
     const result = await db.$transaction(async (tx) => {
       const target = await tx.user.findUnique({
         where: { id },
@@ -91,6 +95,9 @@ export async function POST(request: NextRequest, context: Context) {
       message: parsed.data.enabled ? "تم تفعيل الحساب." : "تم تعطيل الحساب وإنهاء جلساته."
     }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
     if (error instanceof Error && error.message === "LAST_ACTIVE_ADMIN") {
       return NextResponse.json({ error: "لا يمكن تعطيل آخر حساب إداري نشط." }, { status: 409 });
     }

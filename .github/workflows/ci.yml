@@ -27,6 +27,8 @@ jobs:
         run: npm ci
       - name: Generate Prisma client
         run: npm run db:generate
+      - name: ESLint validation
+        run: npm run lint
       - name: TypeScript validation
         run: npx tsc --noEmit
       - name: Automated engineering tests
