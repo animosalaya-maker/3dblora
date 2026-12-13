@@ -3,6 +3,7 @@ import { createPublicKey, verify as verifySignature } from "node:crypto";
 type GoogleClaims = {
   iss?: string;
   aud?: string | string[];
+  azp?: string;
   exp?: number;
   iat?: number;
   nonce?: string;
@@ -44,11 +45,13 @@ export async function verifyGoogleIdToken(idToken: string, expectedNonce: string
   const audienceMatches = claims.aud === clientId ||
     (Array.isArray(claims.aud) && claims.aud.includes(clientId));
   const issuerMatches = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
+  const authorizedPartyMatches = !Array.isArray(claims.aud) || claims.aud.length <= 1 || claims.azp === clientId;
 
   if (
     !validSignature ||
     !issuerMatches ||
     !audienceMatches ||
+    !authorizedPartyMatches ||
     typeof claims.exp !== "number" ||
     claims.exp <= now ||
     typeof claims.iat !== "number" ||
