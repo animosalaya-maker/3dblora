@@ -79,8 +79,17 @@ export async function DELETE(request: NextRequest, context: Context) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
-  const { id } = await context.params;
-  const result = await db.project.deleteMany({ where: { id, ownerId: user.id } });
-  if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
-  return NextResponse.json({ success: true });
+  try {
+    const limit = await enforceRateLimit(user.id, "projects");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+    const { id } = await context.params;
+    const result = await db.project.deleteMany({ where: { id, ownerId: user.id } });
+    if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    return NextResponse.json({ error: "تعذر حذف المشروع." }, { status: 500 });
+  }
 }
