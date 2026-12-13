@@ -65,3 +65,10 @@ test("exports branched pin connections as one electrical net", () => {
   assert.match(csv, /"N1","C1","1"/);
   assert.equal(validateElectronicsDesign(branched, { width: 100, depth: 80 }).some(issue => issue.code === "branched-pin"), false);
 });
+
+test("rejects duplicate wire IDs and protects CSV exports from spreadsheet formulas", () => {
+  const duplicateIds = { ...base, wires: [...base.wires, { ...base.wires[0], id: "w1", from: { componentId: "r1", pin: 1 }, to: { componentId: "led1", pin: 2 } }] };
+  assert.ok(validateElectronicsDesign(duplicateIds, { width: 100, depth: 80 }).some(issue => issue.code === "duplicate-wire-id"));
+  const formulaValue = { ...base, components: [{ ...base.components[0], value: "=HYPERLINK(\"https://example.invalid\")" }] };
+  assert.match(electronicsBomCsv(formulaValue), /"'=HYPERLINK/);
+});
