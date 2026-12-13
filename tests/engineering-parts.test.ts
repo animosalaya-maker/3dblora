@@ -116,3 +116,24 @@ test("parts exports include custom part assembly coordinates", () => {
   assert.ok(assemblyCsv.includes("Position Z (mm)"));
   assert.ok(assemblyCsv.includes("125"));
 });
+
+test("parts CSV preserves quoted multiline specifications and neutralizes tab-prefixed formulas", () => {
+  const part: EngineeringPart = {
+    code: "CUSTOM-CSV",
+    name: "Panel, left",
+    quantity: 1,
+    specification: "Revision 2, \"reinforced\"\\nsecond line",
+    status: "concept-only"
+  };
+  const csv = engineeringPartsCsv([part]);
+  assert.ok(csv.includes('"Panel, left"'));
+  assert.ok(csv.includes('"Revision 2, ""reinforced""\\nsecond line"'));
+
+  const formulaPart: EngineeringPart = {
+    ...part,
+    name: "\\t=IMPORTXML(\"https://example.invalid\",\"//x\")"
+  };
+  const safeCsv = engineeringPartsCsv([formulaPart]);
+  assert.ok(safeCsv.includes("'\\t=IMPORTXML"));
+  assert.equal(safeCsv.includes('"\\t=IMPORTXML'), false);
+});
