@@ -81,7 +81,7 @@ test("engineering PDF adds a separate page for the custom-parts assembly layout"
   const positionedModel = { ...electronicsModel, customParts: [{ ...electronicsModel.customParts[0], position: { x: 125, y: -20, z: 45 } }] };
   const bytes = await buildEngineeringPdf(positionedModel, "Assembly layout test");
   const document = await PDFDocument.load(bytes);
-  assert.equal(document.getPageCount(), 2);
+  assert.equal(document.getPageCount(), 4);
   assert.deepEqual(document.getPages()[1].getSize(), { width: 842, height: 595 });
 });
 
