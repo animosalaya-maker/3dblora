@@ -133,3 +133,6 @@
 .project-engineering-artwork{z-index:1;display:grid;place-items:center;gap:9px;color:#ead6a7;text-shadow:0 5px 18px #0008}
 .project-engineering-artwork svg{filter:drop-shadow(0 8px 12px #0006)}
 .project-engineering-artwork small{font:9px 'DM Sans',sans-serif;letter-spacing:2px;color:#f0dfbd;opacity:.9}
+
+.admin-projects-header-links{display:flex;align-items:center;gap:18px}
+@media(max-width:520px){.admin-projects-header-links{gap:9px}.admin-projects-header-links .admin-back{font-size:10px}}
