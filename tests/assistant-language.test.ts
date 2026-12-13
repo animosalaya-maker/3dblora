@@ -18,3 +18,13 @@ test("assistant supports explicit Arabic, English, and Turkish reply languages",
 test("unknown language values are excluded by the TypeScript contract", () => {
   assert.equal(assistantLanguageInstruction("auto").includes("same language"), true);
 });
+
+test("speech locale follows the selected language or detects the latest message", async () => {
+  const { assistantSpeechLocale } = await import("../lib/assistant-language");
+  assert.equal(assistantSpeechLocale("ar", "Hello"), "ar-SA");
+  assert.equal(assistantSpeechLocale("tr", "Hello"), "tr-TR");
+  assert.equal(assistantSpeechLocale("en", "مرحبا"), "en-US");
+  assert.equal(assistantSpeechLocale("auto", "غيّر العرض إلى 3000"), "ar-SA");
+  assert.equal(assistantSpeechLocale("auto", "Genişliği 3000 yap"), "tr-TR");
+  assert.equal(assistantSpeechLocale("auto", "Set the width to 3000"), "en-US");
+});
