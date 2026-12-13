@@ -77,7 +77,7 @@ test("cylinder collision bounds use the outer diameter on both horizontal axes",
 
 test("ring collision bounds use the outer diameter, not the inner diameter", () => {
   const ring = { ...part("RING", 0, 40), shape: "ring" as const, dimensions: { width: 40, height: 8, depth: 20 } };
-  const neighbor = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 8, depth: 10 }, position: { x: 0, y: 4, z: 18 } };
+  const neighbor = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 8, depth: 10 }, position: { x: 0, y: 20, z: 23 } };
   const overlaps = findPotentialPartIntersections([ring, neighbor]);
   assert.equal(overlaps.length, 1);
   assert.deepEqual(overlaps[0].overlapMm, { x: 10, y: 8, z: 2 });
