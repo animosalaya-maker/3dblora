@@ -69,4 +69,7 @@ test("cut list CSV neutralizes spreadsheet formulas", () => {
   const csv = engineeringCutListCsv(buildEngineeringCutList(unsafe));
   assert.ok(csv.includes("'=HYPERLINK"));
   assert.ok(csv.includes("estimated"));
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.ok(csv.includes("\r\n"));
+  assert.equal(csv.includes("\\uFEFF"), false);
 });
