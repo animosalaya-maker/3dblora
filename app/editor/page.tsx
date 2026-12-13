@@ -297,7 +297,6 @@ function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (
 
 function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
   const cut = buildCabinetCutListDetailed(spec);
-  const materials = buildCabinetMaterialsList(spec);
   const panelPieces = cut.parts.reduce((sum, part) => sum + part.quantity, 0);
   const panelArea = cut.parts.reduce((sum, part) => sum + part.quantity * part.lengthMm * part.widthMm, 0);
   const standardSheetArea = 2800 * 2070;
