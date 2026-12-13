@@ -94,8 +94,8 @@ export type EngineeringAssemblySummary = {
 export function buildEngineeringAssemblySummary(model: EngineeringProjectModel): EngineeringAssemblySummary {
   const parts = buildEngineeringPartsList(model);
   return {
-    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : "ASM-MECH-001",
-    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك" : "التجميعة الميكانيكية",
+    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : model.kind === "hydraulic-seat" ? "ASM-HS-001" : model.kind === "bicycle" ? "ASM-BI-001" : model.kind === "scooter" ? "ASM-SC-001" : model.kind === "cup" ? "ASM-CUP-001" : "ASM-MECH-001",
+    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك اليدوي" : model.kind === "hydraulic-seat" ? "تجميعة مقعد الرفع الهيدروليكي" : model.kind === "bicycle" ? "تجميعة الدراجة الهوائية" : model.kind === "scooter" ? "تجميعة السكوتر" : model.kind === "cup" ? "تجميعة الكاسة" : "التجميعة الميكانيكية",
     discipline: model.kind,
     componentTypes: parts.length,
     knownUnitCount: parts.reduce((sum, part) => sum + (typeof part.quantity === "number" ? part.quantity : 0), 0),
