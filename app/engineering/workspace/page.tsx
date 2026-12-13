@@ -199,6 +199,7 @@ export default function EngineeringWorkspace() {
       if(data.model&&data.applied){
         setDimensions(data.model.dimensions);
         setParameters(data.model.parameters);
+        setCustomParts(normalizeCustomParts(data.model.customParts));
         setMessage("تم تطبيق التعديلات على مساحة العمل. احفظ المشروع لتثبيتها.");
       }
       const report=[data.reply,...(data.changes?.length?["التغييرات:",...data.changes]:[]),data.applied?"احفظ المشروع لتثبيت التعديلات.":"لم يتم تغيير النموذج."].join("\n");
