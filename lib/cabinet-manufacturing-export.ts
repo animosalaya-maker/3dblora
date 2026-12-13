@@ -113,7 +113,7 @@ const safeLabel = (value: string, max = 72) =>
   value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
 
 function textEntity(x: number, y: number, value: string): string[] {
-  return ["0", "TEXT", "8", "ANNOTATIONS", "10", String(x), "20", String(-y), "30", "0", "40", "8", "1", safeLabel(value)];
+  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "8", "1", safeLabel(value)];
 }
 
 export function buildCabinetSheetDxf(
