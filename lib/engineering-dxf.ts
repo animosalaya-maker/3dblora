@@ -1,4 +1,5 @@
 import { calculateMechanicalHolePattern, type EngineeringProjectModel } from "./engineering";
+import { buildCadDrawingDxf, sanitizeCadLayerName } from "./cad-drawing-export";
 type Entity = string[];
 const pair = (code: number, value: string | number) => [String(code), String(value)];
 function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [...pair(0,"LINE"),...pair(8,layer),...pair(10,x1),...pair(20,y1),...pair(30,0),...pair(11,x2),...pair(21,y2),...pair(31,0)]; }
@@ -71,11 +72,24 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   if(specification) entities.push(label(0,y-36,"SPEC: "+specification,7));
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
- const layers=["0","OUTLINE","COMPONENTS","ANNOTATION"];
+ const drawingLayers=(model.cadDrawing?.layers??[]).map(sanitizeCadLayerName);
+ const shapeLayers=(model.cadDrawing?.shapes??[]).map(shape=>sanitizeCadLayerName(shape.layer));
+ const layers=[...new Set(["0","OUTLINE","COMPONENTS","ANNOTATION",...drawingLayers,...shapeLayers])];
  const out=[...pair(0,"SECTION"),...pair(2,"HEADER"),...pair(9,"$ACADVER"),...pair(1,"AC1009"),...pair(9,"$INSUNITS"),...pair(70,4),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"TABLES"),...pair(0,"TABLE"),...pair(2,"LAYER"),...pair(70,layers.length)];
  for(const name of layers) out.push(...pair(0,"LAYER"),...pair(2,name),...pair(70,0),...pair(62,name==="ANNOTATION"?3:7),...pair(6,"CONTINUOUS"));
  out.push(...pair(0,"ENDTAB"),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"ENTITIES"));
  for(const entity of entities) out.push(...entity);
+ if(model.cadDrawing?.shapes.length){
+  const drawingDxf=buildCadDrawingDxf(model.cadDrawing.shapes);
+  const entityStart="0\r\nSECTION\r\n2\r\nENTITIES\r\n";
+  const entityEnd="0\r\nENDSEC\r\n0\r\nEOF\r\n";
+  const start=drawingDxf.indexOf(entityStart);
+  const end=drawingDxf.lastIndexOf(entityEnd);
+  if(start>=0&&end>start){
+   const drawingEntities=drawingDxf.slice(start+entityStart.length,end).split(/\r?\n/).filter(Boolean);
+   out.push(...drawingEntities);
+  }
+ }
  out.push(...pair(0,"ENDSEC"),...pair(0,"EOF"));
  return out.join("\r\n")+"\r\n";
 }
