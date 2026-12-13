@@ -59,7 +59,10 @@ export async function POST(request: NextRequest, context: Context) {
     if (!parsed.success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة." }, { status: 400 });
 
     const { id } = await context.params;
-    const result = await db.$transaction(async (tx) => {
+    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" = null;
+    for (let attempt = 0; ; attempt++) {
+      try {
+        result = await db.$transaction(async (tx) => {
       const project = await tx.project.findFirst({
         where: { id, ownerId: user.id },
         select: { id: true, category: true }
@@ -87,8 +90,15 @@ export async function POST(request: NextRequest, context: Context) {
         },
         select: { id: true, version: true, note: true, createdAt: true }
       });
-      return version;
-    });
+          return version;
+        }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+        break;
+      } catch (error) {
+        const retryable = error instanceof Prisma.PrismaClientKnownRequestError &&
+          (error.code === "P2034" || error.code === "P2002");
+        if (!retryable || attempt >= 2) throw error;
+      }
+    }
 
     if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم لا تطابق تخصص المشروع." }, { status: 400 });
