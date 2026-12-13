@@ -14,7 +14,7 @@ export async function GET() {
     const limit = await enforceRateLimit(`admin-read:${user.id}`, "adminRead");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-  const [users, projects, activeProjects, recentUsers, recentProjects, auditEvents] = await Promise.all([
+  const [users, projects, activeProjects, recentUsers, recentProjects] = await Promise.all([
     db.user.count(),
     db.project.count(),
     db.project.count({ where: { status: "ACTIVE" } }),
@@ -25,18 +25,13 @@ export async function GET() {
     db.project.findMany({
       orderBy: { updatedAt: "desc" }, take: 8,
       select: { id: true, name: true, category: true, status: true, updatedAt: true, owner: { select: { email: true } } }
-    }),
-    db.auditEvent.findMany({
-      orderBy: { createdAt: "desc" }, take: 12,
-      select: { id: true, action: true, targetType: true, targetId: true, createdAt: true }
     })
   ]);
 
   return NextResponse.json({
     metrics: { users, projects, activeProjects },
     recentUsers,
-    recentProjects,
-    auditEvents
+    recentProjects
   }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
