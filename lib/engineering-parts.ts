@@ -62,3 +62,13 @@ export function buildEngineeringAssemblySummary(model: EngineeringProjectModel):
     status: "concept-only"
   };
 }
+
+/** Export the conceptual assembly summary separately from its component rows. */
+export function engineeringAssemblyCsv(summary: EngineeringAssemblySummary): string {
+  const quote = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+  const rows = [
+    ["Code", "Assembly", "Discipline", "Component types", "Known units", "Unspecified component types", "Status"],
+    [summary.code, summary.name, summary.discipline, summary.componentTypes, summary.knownUnitCount, summary.unspecifiedComponentTypes, summary.status]
+  ];
+  return "\\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\\r\\n");
+}
