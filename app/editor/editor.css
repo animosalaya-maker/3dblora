@@ -122,3 +122,15 @@
 .assistant-run-controls button:last-child{border-color:#71443d;color:#e4aaa0}
 .assistant-drawer{width:min(420px,calc(100vw - 36px));height:min(640px,calc(100dvh - 100px));}
 @media(max-width:650px){.assistant-fab{left:12px;bottom:12px}.assistant-drawer{left:10px;right:10px;bottom:66px;width:auto;height:min(76dvh,640px)}}
+
+/* Clear, deliberate confirmation before resetting a cabinet design. */
+.reset-confirm-backdrop{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:#050605c9;backdrop-filter:blur(4px)}
+.reset-confirm-dialog{width:min(470px,100%);padding:24px;border:1px solid #80683d;border-radius:12px;background:#191c18;color:#eee9dc;box-shadow:0 24px 80px #000b;text-align:right}
+.reset-confirm-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:14px;border:1px solid #80683d;border-radius:9px;background:#2b261c;color:#dfc184}
+.reset-confirm-dialog h2{margin:0 0 12px;color:#e7d3a7;font-size:17px;font-weight:650}
+.reset-confirm-dialog p{margin:8px 0;color:#c1c1b6;font-size:12px;line-height:1.9}
+.reset-confirm-actions{display:flex;justify-content:flex-start;flex-wrap:wrap;gap:9px;margin-top:20px;padding-top:14px;border-top:1px solid #37382f}
+.reset-confirm-actions button{min-height:40px;padding:9px 14px;border-radius:6px;font-size:11px;cursor:pointer}
+.reset-cancel{border:1px solid #77715f;background:#272a24;color:#e6e1d4}
+.reset-accept{border:1px solid #b99758;background:#c5a66b;color:#17140e;font-weight:700}
+@media(max-width:480px){.reset-confirm-dialog{padding:19px}.reset-confirm-actions{display:grid;grid-template-columns:1fr}.reset-confirm-actions button{width:100%}}
