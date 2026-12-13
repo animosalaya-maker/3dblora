@@ -7,12 +7,16 @@ import EngineeringViewport from "./EngineeringViewport";
 import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv, engineeringAssemblyPartsCsv } from "../../../lib/engineering-parts";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../../../lib/engineering";
 
-type Kind = "electronics" | "wheelchair" | "mechanical";
+type Kind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup";
 type CustomPart = { code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring"; dimensions: { width: number; height: number; depth: number }; specification: string };
-type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number}; customParts: CustomPart[]; notes: string };
-const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك هندسي", mechanical: "قطع ميكانيكية" };
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number}; customParts: CustomPart[]; notes: string };
+const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك يدوي", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد رفع هيدروليكي للمركبات", bicycle: "دراجة هوائية (سكليت)", scooter: "سكوتر", cup: "تصميم كاسة وأواني" };
 function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["parameters"] {
   if (kind === "wheelchair") return { wheelDiameter: source?.wheelDiameter ?? 600, seatWidth: source?.seatWidth ?? 450, casterDiameter: source?.casterDiameter ?? 100 };
+  if (kind === "hydraulic-seat") return { platformTravel: source?.platformTravel ?? 500, hydraulicStroke: source?.hydraulicStroke ?? 450, loadCapacity: source?.loadCapacity ?? 150 };
+  if (kind === "bicycle") return { wheelDiameter: source?.wheelDiameter ?? 700, wheelbase: source?.wheelbase ?? 1050, frameTube: source?.frameTube ?? 35 };
+  if (kind === "scooter") return { wheelDiameter: source?.wheelDiameter ?? 250, wheelbase: source?.wheelbase ?? 900, motorPower: source?.motorPower ?? 500 };
+  if (kind === "cup") return { cupVolume: source?.cupVolume ?? 350, wallThickness: source?.wallThickness ?? 3 };
   if (kind === "electronics") return { boardThickness: source?.boardThickness ?? 2, pcbLayers: source?.pcbLayers ?? 2, connectorCount: source?.connectorCount ?? 4 };
   return { shaftDiameter: source?.shaftDiameter ?? 24, flangeDiameter: source?.flangeDiameter ?? 90, boltHoleCount: source?.boltHoleCount ?? 4 };
 }
@@ -209,11 +213,26 @@ export default function EngineeringWorkspace() {
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
         <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
         <div className="engineering-dimensions">
-          <b>{kind==="wheelchair"?"مواصفات الكرسي":kind==="electronics"?"مواصفات اللوحة الإلكترونية":"مواصفات القطعة الميكانيكية"}</b>
+          <b>{kind==="wheelchair"?"مواصفات الكرسي":kind==="hydraulic-seat"?"مواصفات الرفع الهيدروليكي":kind==="bicycle"?"مواصفات الدراجة":kind==="scooter"?"مواصفات السكوتر":kind==="cup"?"مواصفات الكاسة":kind==="electronics"?"مواصفات اللوحة الإلكترونية":"مواصفات القطعة الميكانيكية"}</b>
           {kind==="wheelchair" ? <>
             <label>قطر العجلة (mm)<input type="number" min="100" max="1000" value={parameters.wheelDiameter ?? 600} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),wheelDiameter:Number(e.target.value)}))}/></label>
             <label>عرض المقعد (mm)<input type="number" min="250" max="700" value={parameters.seatWidth ?? 450} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),seatWidth:Number(e.target.value)}))}/></label>
             <label>قطر العجلة الأمامية (mm)<input type="number" min="40" max="300" value={parameters.casterDiameter ?? 100} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),casterDiameter:Number(e.target.value)}))}/></label>
+          </> : kind==="hydraulic-seat" ? <>
+            <label>مشوار الرفع (mm)<input type="number" min="50" max="2000" value={parameters.hydraulicStroke ?? 450} onChange={e=>setParameters(p=>({...parametersForKind("hydraulic-seat",p),hydraulicStroke:Number(e.target.value)}))}/></label>
+            <label>ارتفاع المنصة المطلوب (mm)<input type="number" min="50" max="2000" value={parameters.platformTravel ?? 500} onChange={e=>setParameters(p=>({...parametersForKind("hydraulic-seat",p),platformTravel:Number(e.target.value)}))}/></label>
+            <label>حمولة التصميم المستهدفة (kg)<input type="number" min="20" max="1000" value={parameters.loadCapacity ?? 150} onChange={e=>setParameters(p=>({...parametersForKind("hydraulic-seat",p),loadCapacity:Number(e.target.value)}))}/></label>
+          </> : kind==="bicycle" ? <>
+            <label>قطر العجلة (mm)<input type="number" min="300" max="900" value={parameters.wheelDiameter ?? 700} onChange={e=>setParameters(p=>({...parametersForKind("bicycle",p),wheelDiameter:Number(e.target.value)}))}/></label>
+            <label>قاعدة العجلات (mm)<input type="number" min="700" max="1400" value={parameters.wheelbase ?? 1050} onChange={e=>setParameters(p=>({...parametersForKind("bicycle",p),wheelbase:Number(e.target.value)}))}/></label>
+            <label>قطر أنبوب الهيكل (mm)<input type="number" min="15" max="80" value={parameters.frameTube ?? 35} onChange={e=>setParameters(p=>({...parametersForKind("bicycle",p),frameTube:Number(e.target.value)}))}/></label>
+          </> : kind==="scooter" ? <>
+            <label>قطر العجلة (mm)<input type="number" min="100" max="500" value={parameters.wheelDiameter ?? 250} onChange={e=>setParameters(p=>({...parametersForKind("scooter",p),wheelDiameter:Number(e.target.value)}))}/></label>
+            <label>قاعدة العجلات (mm)<input type="number" min="400" max="1400" value={parameters.wheelbase ?? 900} onChange={e=>setParameters(p=>({...parametersForKind("scooter",p),wheelbase:Number(e.target.value)}))}/></label>
+            <label>قدرة المحرك (W)<input type="number" min="100" max="5000" value={parameters.motorPower ?? 500} onChange={e=>setParameters(p=>({...parametersForKind("scooter",p),motorPower:Number(e.target.value)}))}/></label>
+          </> : kind==="cup" ? <>
+            <label>سعة الكاسة (ml)<input type="number" min="20" max="5000" value={parameters.cupVolume ?? 350} onChange={e=>setParameters(p=>({...parametersForKind("cup",p),cupVolume:Number(e.target.value)}))}/></label>
+            <label>سماكة الجدار (mm)<input type="number" min="0.5" max="20" step="0.5" value={parameters.wallThickness ?? 3} onChange={e=>setParameters(p=>({...parametersForKind("cup",p),wallThickness:Number(e.target.value)}))}/></label>
           </> : kind==="electronics" ? <>
             <label>سماكة اللوحة (mm)<input type="number" min="0.2" max="10" step="0.1" value={parameters.boardThickness ?? 2} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),boardThickness:Number(e.target.value)}))}/></label>
             <label>عدد طبقات PCB<input type="number" min="1" max="32" value={parameters.pcbLayers ?? 2} onChange={(e)=>setParameters((p)=>({...parametersForKind("electronics",p),pcbLayers:Number(e.target.value)}))}/></label>
