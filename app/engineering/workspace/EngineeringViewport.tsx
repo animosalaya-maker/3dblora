@@ -191,7 +191,7 @@ else if(kind==="electric-heater"){
  for(let i=0;i<levels;i++){const y=baseY+bodyH*.25+i*(bodyH*.48/Math.max(1,levels-1));block(g,bodyW*.68,.035,.035,0,y,bodyD*.54,glow);}
  for(let i=0;i<9;i++) block(g,bodyW*.86,.012,.025,0,baseY+bodyH*.16+i*bodyH*.075,bodyD*.57,silver);
  block(g,bodyW*.25,.12,.08,0,baseY+bodyH*.9,bodyD*.05,dark);
- for(let side of [-1,1]) block(g,.1,.08,bodyD*.7,side*bodyW*.34,.06,0,silver);
+ for(const side of [-1,1]) block(g,.1,.08,bodyD*.7,side*bodyW*.34,.06,0,silver);
  block(g,bodyW*.22,.06,.12,0,.035,0,gold);
 }
 else if(kind==="microwave"){
