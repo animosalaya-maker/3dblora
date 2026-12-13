@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
-import { buildEngineeringPartsList, engineeringPartsCsv } from "../../../lib/engineering-parts";\nimport { calculateMechanicalHolePattern } from "../../../lib/engineering";
+import { buildEngineeringPartsList, engineeringPartsCsv } from "../../../lib/engineering-parts";
+import { calculateMechanicalHolePattern } from "../../../lib/engineering";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
 type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number}; notes: string };
