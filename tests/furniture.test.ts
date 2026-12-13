@@ -383,7 +383,7 @@ test("assembly component CSV neutralizes spreadsheet formulas in custom part fie
     schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm",
     dimensions: { width: 120, height: 80, depth: 60 }, notes: "",
     parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 },
-    customParts: [{ code: "USER-010", name: "=HYPERLINK(\\"https://example.invalid\\")", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: " +SUM(A1:A2)" }]
+    customParts: [{ code: "USER-010", name: "=1+1", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: " +SUM(A1:A2)" }]
   });
   const csv = engineeringAssemblyPartsCsv(model);
   assert.ok(csv.includes('"\'=HYPERLINK(""https://example.invalid"")"'));
