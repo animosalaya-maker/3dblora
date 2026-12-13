@@ -7,6 +7,9 @@ import {
   type EngineeringPart
 } from "../lib/engineering-parts";
 import type { EngineeringProjectModel } from "../lib/engineering";
+import { buildEngineeringDxf } from "../lib/engineering-dxf";
+import { buildEngineeringPdf } from "../lib/engineering-pdf";
+import { PDFDocument } from "pdf-lib";
 
 const electronicsModel: EngineeringProjectModel = {
   schemaVersion: 1,
@@ -55,4 +58,34 @@ test("parts CSV neutralizes spreadsheet formulas in user-controlled text fields"
   assert.ok(csv.includes("'=HYPERLINK"));
   assert.ok(csv.includes("'+SUM"));
   assert.equal(csv.includes('"=HYPERLINK'), false);
+});
+
+test("engineering DXF export includes saved CAD entities and their declared layers", () => {
+  const model: EngineeringProjectModel = {
+    ...electronicsModel,
+    cadDrawing: {
+      shapes: [{ id: 91, type: "line", points: [{ x: 10, y: 20 }, { x: 110, y: 120 }], layer: "Detail" }],
+      layers: ["0", "Detail"]
+    }
+  };
+  const dxf = buildEngineeringDxf(model);
+  assert.ok(dxf.includes("0\\r\\nLAYER\\r\\n2\\r\\nDetail\\r\\n"));
+  assert.ok(dxf.includes("0\\r\\nLINE\\r\\n8\\r\\nDetail\\r\\n"));
+  assert.ok(dxf.includes("110"));
+});
+
+test("engineering PDF export adds a page for the saved CAD drawing", async () => {
+  const model: EngineeringProjectModel = {
+    ...electronicsModel,
+    cadDrawing: {
+      shapes: [
+        { id: 92, type: "rect", points: [{ x: 0, y: 0 }, { x: 120, y: 80 }], layer: "Outline" },
+        { id: 93, type: "dimension", points: [{ x: 0, y: 0 }, { x: 120, y: 0 }], layer: "Dimensions" }
+      ],
+      layers: ["0", "Outline", "Dimensions"]
+    }
+  };
+  const bytes = await buildEngineeringPdf(model, "CAD export test");
+  const document = await PDFDocument.load(bytes);
+  assert.equal(document.getPageCount(), 2);
 });
