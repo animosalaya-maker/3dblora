@@ -143,7 +143,7 @@ export function engineeringCutListCsv(items: EngineeringCutItem[]): string {
     ["Code", "Part", "Quantity", "Shape", "Blank width / outer diameter (mm)", "Blank length (mm)", "Inner diameter (mm)", "Thickness (mm)", "Cut length (mm)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
     ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankLengthMm ?? "", item.innerDiameterMm ?? "", item.thicknessMm ?? "", item.cutLengthMm ?? "", item.netVolumeMm3 ?? "", item.kerfLossMm3 ?? "", item.grossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
   ];
-  return "\\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\\r\\n");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
 }
 
 export function engineeringMaterialSummaryCsv(summary: EngineeringMaterialSummary): string {
