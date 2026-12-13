@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { buildCabinetCutListDetailed, buildCabinetMaterialsList, cutListCsv, materialsListCsv } from "@/lib/cutlist";
+import { buildCabinetManufacturingPdf, buildCabinetSheetDxf, buildCabinetSheetLayout, defaultCabinetSheetOptions } from "@/lib/cabinet-manufacturing-export";
 
 export const runtime = "nodejs";
 
@@ -30,7 +31,32 @@ export async function GET(request: NextRequest, context: Context) {
     const result = buildCabinetCutListDetailed(project.model);
     const parts = result.parts;
     const materials = buildCabinetMaterialsList(project.model);
-    if (request.nextUrl.searchParams.get("format") === "materials-csv") {
+    const format = request.nextUrl.searchParams.get("format");
+    const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-cabinet";
+    if (format === "pdf") {
+      const bytes = await buildCabinetManufacturingPdf(project.name, result, materials);
+      return new NextResponse(Buffer.from(bytes), {
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": 'attachment; filename="' + filename + '-manufacturing.pdf"',
+          "Cache-Control": "no-store"
+        }
+      });
+    }
+    if (format === "dxf") {
+      const layout = buildCabinetSheetLayout(parts, defaultCabinetSheetOptions);
+      const dxf = buildCabinetSheetDxf(parts, defaultCabinetSheetOptions);
+      return new NextResponse(dxf, {
+        headers: {
+          "Content-Type": "application/dxf; charset=utf-8",
+          "Content-Disposition": 'attachment; filename="' + filename + '-sheet-layout.dxf"',
+          "Cache-Control": "no-store",
+          "X-BELORA-Sheet-Count": String(layout.sheets.length),
+          "X-BELORA-Unplaced-Parts": String(layout.unplaced.length)
+        }
+      });
+    }
+    if (format === "materials-csv") {
       return new NextResponse(materialsListCsv(materials), {
         headers: {
           "Content-Type": "text/csv; charset=utf-8",

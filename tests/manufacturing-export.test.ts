@@ -1,0 +1,51 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PDFDocument } from "pdf-lib";
+import type { EngineeringProjectModel } from "../lib/engineering";
+import { buildManufacturingDxf } from "../lib/manufacturing-dxf";
+import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
+import { defaultManufacturingOptions } from "../lib/manufacturing";
+
+const model: EngineeringProjectModel = {
+  schemaVersion: 1,
+  domain: "engineering",
+  kind: "custom-product",
+  units: "mm",
+  dimensions: { width: 200, height: 100, depth: 80 },
+  parameters: {},
+  customParts: [
+    { code: "PLATE-01", name: "Plate", quantity: 2, shape: "box", dimensions: { width: 100, height: 5, depth: 50 }, specification: "Plate" },
+    { code: "PIN-01", name: "Pin", quantity: 3, shape: "cylinder", dimensions: { width: 20, height: 40, depth: 20 }, specification: "Pin" },
+    { code: "RING-01", name: "Ring", quantity: 1, shape: "ring", dimensions: { width: 50, height: 8, depth: 30 }, specification: "Ring" }
+  ],
+  notes: ""
+};
+
+test("manufacturing DXF exports outer and inner cut profiles with material notes", () => {
+  const dxf = buildManufacturingDxf(model, { ...defaultManufacturingOptions, materialName: "Steel", kerfMm: 1.5 });
+  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nCUT_OUTER"));
+  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nCUT_INNER"));
+  assert.ok(dxf.includes("PLATE-01 QTY 2"));
+  assert.ok(dxf.includes("KERF: 1.5 MM"));
+  assert.ok(dxf.includes("NOT NESTED"));
+  assert.ok(dxf.endsWith("0\r\nEOF\r\n"));
+});
+
+test("manufacturing PDF includes estimate, cut profile, and workshop traveler pages", async () => {
+  const bytes = await buildManufacturingPdf(model, "Workshop test", {
+    ...defaultManufacturingOptions,
+    materialName: "Steel",
+    costPerKg: 3.5
+  });
+  const pdf = await PDFDocument.load(bytes);
+  assert.equal(pdf.getPageCount(), 3);
+  assert.equal(pdf.getPages()[0].getSize().width, 842);
+  assert.ok((await pdf.getTitle())?.includes("BELORA Manufacturing"));
+});
+
+test("manufacturing DXF reports unresolved standard parts rather than inventing cut geometry", () => {
+  const standard: EngineeringProjectModel = { ...model, kind: "bicycle", customParts: [] };
+  const dxf = buildManufacturingDxf(standard);
+  assert.ok(dxf.includes("BLOCKED BI-FRAME"));
+  assert.ok(dxf.includes("COMPLETE GEOMETRY OR QUANTITY"));
+});

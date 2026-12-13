@@ -1,0 +1,71 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { buildManufacturingAssemblySteps, buildManufacturingCutList, buildManufacturingSummary, defaultManufacturingOptions, manufacturingCutListCsv } from "../lib/manufacturing";
+import type { EngineeringProjectModel } from "../lib/engineering";
+
+const model: EngineeringProjectModel = {
+  schemaVersion: 1,
+  domain: "engineering",
+  kind: "custom-product",
+  units: "mm",
+  dimensions: { width: 200, height: 100, depth: 80 },
+  parameters: {},
+  customParts: [
+    { code: "PLATE-01", name: "Plate", quantity: 2, shape: "box", dimensions: { width: 100, height: 5, depth: 50 }, specification: "Steel plate" },
+    { code: "PIN-01", name: "Pin", quantity: 3, shape: "cylinder", dimensions: { width: 20, height: 40, depth: 20 }, specification: "Round bar" },
+    { code: "RING-01", name: "Ring", quantity: 1, shape: "ring", dimensions: { width: 50, height: 8, depth: 30 }, specification: "Spacer" }
+  ],
+  notes: ""
+};
+
+test("cut list computes blank profiles, quantities, and material volume for supported shapes", () => {
+  const items = buildManufacturingCutList(model);
+  assert.equal(items.length, 3);
+  assert.equal(items[0].blankWidthMm, 100);
+  assert.equal(items[0].blankHeightMm, 50);
+  assert.equal(items[0].thicknessMm, 5);
+  assert.equal(items[0].netVolumeMm3, 50000);
+  assert.equal(items[0].stockBlankAreaMm2, 10000);
+  assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5 * 2);
+  assert.equal(items[1].netVolumeMm3, Math.PI * 100 * 40 * 3);
+  assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
+});
+
+test("material summary applies waste, density, and optional unit cost", () => {
+  const options = { ...defaultManufacturingOptions, materialName: "Steel", densityKgM3: 7850, costPerKg: 4, wastePercent: 10 };
+  const items = buildManufacturingCutList(model, options);
+  const summary = buildManufacturingSummary(items, options);
+  const netVolume = items.reduce((sum, item) => sum + (item.netVolumeMm3 ?? 0), 0) / 1e9;
+  const kerfLoss = items.reduce((sum, item) => sum + (item.estimatedKerfLossMm3 ?? 0), 0) / 1e9;
+  assert.ok(Math.abs(summary.grossVolumeM3 - (netVolume + kerfLoss) * 1.1) < 1e-12);
+  assert.ok(Math.abs(summary.estimatedMassKg - summary.grossVolumeM3 * 7850) < 1e-12);
+  assert.ok(Math.abs((summary.estimatedCost ?? 0) - summary.estimatedMassKg * 4) < 1e-12);
+});
+
+test("standard parts without dimensions are blocked instead of assigned invented cut sizes", () => {
+  const standard: EngineeringProjectModel = { ...model, kind: "bicycle", customParts: [] };
+  const items = buildManufacturingCutList(standard);
+  assert.ok(items.length > 0);
+  assert.ok(items.every(item => item.status === "geometry-required" || item.status === "quantity-required"));
+  assert.equal(buildManufacturingSummary(items).unresolvedItemTypes, items.length);
+});
+
+test("manufacturing options reject invalid density, cost, waste, and kerf", () => {
+  assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, densityKgM3: 0 }), RangeError);
+  assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, costPerKg: -1 }), RangeError);
+  assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, wastePercent: 101 }), RangeError);
+  assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, kerfMm: -1 }), RangeError);
+});
+
+test("cut list CSV neutralizes spreadsheet formulas and reports blocked rows", () => {
+  const items = buildManufacturingCutList({ ...model, customParts: [{ ...model.customParts[0], name: "=HYPERLINK(1)" }] });
+  const csv = manufacturingCutListCsv(items);
+  assert.ok(csv.includes("'=HYPERLINK"));
+  assert.ok(csv.includes("estimated"));
+});
+
+test("assembly traveler blocks components without manufacturing geometry", () => {
+  const standard: EngineeringProjectModel = { ...model, kind: "bicycle", customParts: [] };
+  const steps = buildManufacturingAssemblySteps(buildManufacturingCutList(standard));
+  assert.ok(steps.every(step => step.status === "blocked"));
+});

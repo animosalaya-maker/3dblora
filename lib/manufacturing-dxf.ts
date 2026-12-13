@@ -1,0 +1,71 @@
+import type { EngineeringProjectModel } from "./engineering";
+import { buildCadDrawingDxf, type CadExportShape } from "./cad-drawing-export";
+import { buildManufacturingCutList, type ManufacturingOptions, defaultManufacturingOptions } from "./manufacturing";
+
+const safeLabel = (value: string, max = 64) =>
+  value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
+
+function textEntity(x: number, y: number, value: string): string[] {
+  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "10", "1", safeLabel(value)];
+}
+
+/** Flat nominal profiles only. Kerf is documented, not compensated or auto-nested. */
+export function buildManufacturingDxf(
+  model: EngineeringProjectModel,
+  options: ManufacturingOptions = defaultManufacturingOptions
+): string {
+  const items = buildManufacturingCutList(model, options);
+  const shapes: CadExportShape[] = [];
+  const annotations: string[][] = [];
+  const layoutWidth = 5000;
+  const gap = 40;
+  let cursorX = 0;
+  let cursorY = 0;
+  let rowHeight = 0;
+
+  for (const item of items) {
+    if (item.status !== "estimated" || typeof item.quantity !== "number" || item.quantity === 0 ||
+        item.blankWidthMm === null || item.blankHeightMm === null) {
+      annotations.push(textEntity(0, cursorY - 30, "BLOCKED " + item.code + " - COMPLETE GEOMETRY OR QUANTITY"));
+      cursorY -= 35;
+      cursorX = 0;
+      rowHeight = 0;
+      continue;
+    }
+
+    const width = item.blankWidthMm;
+    const height = item.blankHeightMm;
+    if (cursorX > 0 && cursorX + width > layoutWidth) {
+      cursorX = 0;
+      cursorY += rowHeight + gap;
+      rowHeight = 0;
+    }
+    const x = cursorX;
+    const y = cursorY;
+    const layer = "CUT_OUTER";
+
+    if (item.shape === "box") {
+      shapes.push({ id: shapes.length + 1, type: "rect", layer, points: [{ x, y }, { x: x + width, y: y + height }] });
+    } else if (item.shape === "cylinder") {
+      shapes.push({ id: shapes.length + 1, type: "circle", layer, points: [{ x: x + width / 2, y: y + height / 2 }, { x: x + width, y: y + height / 2 }] });
+    } else if (item.shape === "ring") {
+      const outer = { x: x + width / 2, y: y + height / 2 };
+      shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [outer, { x: x + width, y: outer.y }] });
+      const innerRadius = (item.thicknessMm ?? 0) > 0 ? (model.customParts.find(part => part.code === item.code)?.dimensions.depth ?? 0) / 2 : 0;
+      if (innerRadius > 0) shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_INNER", points: [outer, { x: outer.x + innerRadius, y: outer.y }] });
+    }
+
+    annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " THK " + (item.thicknessMm ?? 0) + " MM"));
+    cursorX += width + gap;
+    rowHeight = Math.max(rowHeight, height);
+  }
+
+  annotations.push(textEntity(0, cursorY + rowHeight + 80, "BELORA MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
+  annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + safeLabel(options.materialName, 48) + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
+  annotations.push(textEntity(0, cursorY + rowHeight + 40, "NOT NESTED. NO KERF COMPENSATION. VERIFY STOCK, TOOLPATH, TOLERANCES AND FIXTURES."));
+  const dxf = buildCadDrawingDxf(shapes);
+  const end = "0\r\nENDSEC\r\n0\r\nEOF\r\n";
+  const index = dxf.lastIndexOf(end);
+  if (index < 0) throw new Error("Unable to assemble manufacturing DXF sections.");
+  return dxf.slice(0, index) + annotations.flat().join("\r\n") + "\r\n" + dxf.slice(index);
+}
