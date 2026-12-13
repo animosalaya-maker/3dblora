@@ -7,19 +7,25 @@ export type CabinetSheetOptions = {
   sheetHeightMm: number;
   marginMm: number;
   gapMm: number;
+  /** Allow 90-degree panel rotation when material grain/orientation permits. */
+  allowRotation?: boolean;
 };
 
 export const defaultCabinetSheetOptions: CabinetSheetOptions = {
   sheetWidthMm: 2440,
   sheetHeightMm: 1220,
   marginMm: 10,
-  gapMm: 4
+  gapMm: 4,
+  allowRotation: false
 };
 
 export type PlacedCabinetPart = CutPart & {
   unitIndex: number;
   x: number;
   y: number;
+  placedWidthMm?: number;
+  placedHeightMm?: number;
+  rotated?: boolean;
 };
 
 export type CabinetSheetLayout = {
@@ -32,7 +38,8 @@ function validateSheetOptions(options: CabinetSheetOptions): void {
   if (!Number.isFinite(options.sheetWidthMm) || options.sheetWidthMm < 100 || options.sheetWidthMm > 10000 ||
       !Number.isFinite(options.sheetHeightMm) || options.sheetHeightMm < 100 || options.sheetHeightMm > 10000 ||
       !Number.isFinite(options.marginMm) || options.marginMm < 0 || options.marginMm > 100 ||
-      !Number.isFinite(options.gapMm) || options.gapMm < 0 || options.gapMm > 50) {
+      !Number.isFinite(options.gapMm) || options.gapMm < 0 || options.gapMm > 50 ||
+      (options.allowRotation !== undefined && typeof options.allowRotation !== "boolean")) {
     throw new RangeError("Invalid cabinet sheet layout settings.");
   }
   if (options.sheetWidthMm <= options.marginMm * 2 || options.sheetHeightMm <= options.marginMm * 2) {
@@ -40,16 +47,101 @@ function validateSheetOptions(options: CabinetSheetOptions): void {
   }
 }
 
+type FreeSheetRect = { x: number; y: number; width: number; height: number };
+
+function splitFreeRectangles(freeRects: FreeSheetRect[], used: FreeSheetRect): FreeSheetRect[] {
+  const next: FreeSheetRect[] = [];
+  for (const free of freeRects) {
+    const intersects = used.x < free.x + free.width && used.x + used.width > free.x &&
+      used.y < free.y + free.height && used.y + used.height > free.y;
+    if (!intersects) { next.push(free); continue; }
+    if (used.x > free.x) next.push({ x: free.x, y: free.y, width: used.x - free.x, height: free.height });
+    if (used.x + used.width < free.x + free.width) next.push({ x: used.x + used.width, y: free.y, width: free.x + free.width - (used.x + used.width), height: free.height });
+    if (used.y > free.y) next.push({ x: free.x, y: free.y, width: free.width, height: used.y - free.y });
+    if (used.y + used.height < free.y + free.height) next.push({ x: free.x, y: used.y + used.height, width: free.width, height: free.y + free.height - (used.y + used.height) });
+  }
+  const valid = next.filter(rect => rect.width > 0 && rect.height > 0);
+  return valid.filter((rect, index) => !valid.some((other, otherIndex) =>
+    index !== otherIndex && rect.x >= other.x && rect.y >= other.y &&
+    rect.x + rect.width <= other.x + other.width && rect.y + rect.height <= other.y + other.height
+  ));
+}
+
+/** MaxRects-style best-short-side-fit layout. The kerf gap is reserved between parts. */
+function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOptions): CabinetSheetLayout {
+  const usableWidth = options.sheetWidthMm - options.marginMm * 2;
+  const usableHeight = options.sheetHeightMm - options.marginMm * 2;
+  const items = parts.flatMap((part, partIndex) => Array.from({ length: part.quantity }, (_, index) => ({
+    part, partIndex, unitIndex: index + 1
+  }))).sort((a, b) => {
+    const areaA = a.part.lengthMm * a.part.widthMm;
+    const areaB = b.part.lengthMm * b.part.widthMm;
+    return areaB - areaA || Math.max(b.part.lengthMm, b.part.widthMm) - Math.max(a.part.lengthMm, a.part.widthMm) || a.partIndex - b.partIndex;
+  });
+  const sheets: CabinetSheetLayout["sheets"] = [];
+  const unplaced: CabinetSheetLayout["unplaced"] = [];
+  let freeRects: FreeSheetRect[] = [{ x: options.marginMm, y: options.marginMm, width: usableWidth, height: usableHeight }];
+  let current = { number: 1, parts: [] as PlacedCabinetPart[] };
+  const finishSheet = () => {
+    if (current.parts.length) sheets.push(current);
+    current = { number: current.number + 1, parts: [] };
+    freeRects = [{ x: options.marginMm, y: options.marginMm, width: usableWidth, height: usableHeight }];
+  };
+
+  for (const item of items) {
+    const orientations = options.allowRotation
+      ? [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }, { width: item.part.widthMm, height: item.part.lengthMm, rotated: true }]
+      : [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }];
+    type Placement = { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number };
+    const findBest = (): Placement | null => {
+      let candidate: Placement | null = null;
+      for (const free of freeRects) for (const orientation of orientations) {
+        const packedWidth = orientation.width + options.gapMm;
+        const packedHeight = orientation.height + options.gapMm;
+        if (packedWidth > free.width + 1e-9 || packedHeight > free.height + 1e-9) continue;
+        const leftoverWidth = free.width - packedWidth;
+        const leftoverHeight = free.height - packedHeight;
+        const short = Math.min(leftoverWidth, leftoverHeight);
+        const long = Math.max(leftoverWidth, leftoverHeight);
+        if (!candidate || short < candidate.short || (short === candidate.short && long < candidate.long) ||
+          (short === candidate.short && long === candidate.long && (free.y < candidate.y || (free.y === candidate.y && free.x < candidate.x)))) {
+          candidate = { x: free.x, y: free.y, width: orientation.width, height: orientation.height, rotated: orientation.rotated, short, long };
+        }
+      }
+      return candidate;
+    };
+    let placement = findBest();
+    if (!placement && current.parts.length) {
+      finishSheet();
+      placement = findBest();
+    }
+    if (!placement) {
+      unplaced.push({ code: item.part.part, part: item.part.part, unitIndex: item.unitIndex, reason: "Part exceeds usable sheet dimensions in every allowed orientation." });
+      continue;
+    }
+    current.parts.push({
+      ...item.part, unitIndex: item.unitIndex, x: placement.x, y: placement.y,
+      placedWidthMm: placement.width, placedHeightMm: placement.height, rotated: placement.rotated
+    });
+    freeRects = splitFreeRectangles(freeRects, {
+      x: placement.x, y: placement.y,
+      width: placement.width + options.gapMm, height: placement.height + options.gapMm
+    });
+  }
+  if (current.parts.length) sheets.push(current);
+  return { options, sheets, unplaced };
+}
+
 /**
- * Conservative row-based sheet placement. Parts are not rotated, preserving the
- * modeled length/width orientation and avoiding assumptions about wood grain.
- * This is a layout aid, not an optimized nesting or CNC toolpath.
+ * Conservative row-based placement remains the default to preserve grain direction.
+ * Opt-in rotation uses a MaxRects best-short-side-fit heuristic; neither mode creates CNC toolpaths.
  */
 export function buildCabinetSheetLayout(
   parts: CutPart[],
   options: CabinetSheetOptions = defaultCabinetSheetOptions
 ): CabinetSheetLayout {
   validateSheetOptions(options);
+  if (options.allowRotation) return buildRotatableSheetLayout(parts, options);
   const sheets: CabinetSheetLayout["sheets"] = [];
   const unplaced: CabinetSheetLayout["unplaced"] = [];
   const usableWidth = options.sheetWidthMm - options.marginMm * 2;
@@ -100,7 +192,7 @@ export function buildCabinetSheetLayout(
         continue;
       }
 
-      current.parts.push({ ...part, unitIndex, x, y });
+      current.parts.push({ ...part, unitIndex, x, y, placedWidthMm: width, placedHeightMm: height, rotated: false });
       x += width + options.gapMm;
       rowHeight = Math.max(rowHeight, height);
     }
@@ -141,10 +233,12 @@ export function buildCabinetSheetDxf(
         id: shapes.length + 1,
         type: "rect",
         layer: "CUT_OUTER",
-        points: [{ x: part.x, y: top }, { x: part.x + part.lengthMm, y: top + part.widthMm }]
+        points: [{ x: part.x, y: top }, { x: part.x + (part.placedWidthMm ?? part.lengthMm), y: top + (part.placedHeightMm ?? part.widthMm) }]
       });
-      annotations.push(textEntity(part.x + 3, top + Math.min(part.widthMm - 3, 12),
-        part.part + " #" + part.unitIndex + " " + part.lengthMm + "x" + part.widthMm + "x" + part.thicknessMm + " MM"));
+      const placedWidth = part.placedWidthMm ?? part.lengthMm;
+      const placedHeight = part.placedHeightMm ?? part.widthMm;
+      annotations.push(textEntity(part.x + 3, top + Math.min(placedHeight - 3, 12),
+        part.part + " #" + part.unitIndex + " " + placedWidth + "x" + placedHeight + " MM" + (part.rotated ? " ROTATED" : "") + " THK " + part.thicknessMm + " MM"));
     });
   });
 
@@ -152,7 +246,7 @@ export function buildCabinetSheetDxf(
     annotations.push(textEntity(0, -30 - index * 12, "UNPLACED " + item.part + " #" + item.unitIndex + " - " + item.reason));
   });
   annotations.push(textEntity(0, -12,
-    "BELORA CABINET CUT LAYOUT - ROW PLACEMENT ONLY - NO ROTATION OR CNC TOOLPATH"));
+    options.allowRotation ? "BELORA CABINET CUT LAYOUT - MAXRECTS HEURISTIC WITH ROTATION - NO CNC TOOLPATH" : "BELORA CABINET CUT LAYOUT - ROW PLACEMENT ONLY - NO ROTATION OR CNC TOOLPATH"));
   annotations.push(textEntity(0, -24,
     "GAP " + options.gapMm + " MM - MARGIN " + options.marginMm + " MM - VERIFY KERF, GRAIN AND STOCK"));
 
@@ -193,7 +287,7 @@ export async function buildCabinetManufacturingPdf(
     " | MARGIN: " + options.marginMm + " | GAP: " + options.gapMm, { x: 36, y: 470, size: 8, font: regular, color: muted });
   page.drawText("CUT PART TYPES: " + result.parts.length, { x: 36, y: 438, size: 10, font: bold, color: ink });
   page.drawText("TOTAL PANELS: " + result.parts.reduce((sum, part) => sum + part.quantity, 0), { x: 36, y: 418, size: 10, font: bold, color: ink });
-  page.drawText("SHEETS REQUIRED (ROW LAYOUT): " + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
+  page.drawText((options.allowRotation ? "SHEETS REQUIRED (MAXRECTS ROTATION): " : "SHEETS REQUIRED (ROW LAYOUT): ") + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
   page.drawText("UNPLACED UNITS: " + layout.unplaced.length, { x: 36, y: 378, size: 10, font: bold, color: layout.unplaced.length ? gold : ink });
   page.drawText("ASSUMPTIONS", { x: 36, y: 342, size: 9, font: bold, color: gold });
   result.assumptions.slice(0, 6).forEach((item, index) => {
@@ -203,7 +297,7 @@ export async function buildCabinetManufacturingPdf(
   result.warnings.slice(0, 7).forEach((item, index) => {
     page.drawText("- " + safeLabel(item, 118), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
   });
-  page.drawText("LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+  page.drawText(options.allowRotation ? "MAXRECTS ROTATION HEURISTIC ONLY; NOT AN OPTIMIZED CNC TOOLPATH." : "LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
 
   const rowsPerPage = 24;
   for (let offset = 0; offset < result.parts.length; offset += rowsPerPage) {
@@ -247,13 +341,15 @@ export async function buildCabinetManufacturingPdf(
     page.drawRectangle({ x: originX, y: originY, width, height, borderColor: gold, borderWidth: 1.2 });
     sheet.parts.forEach((part) => {
       const x = originX + part.x * scale;
-      const y = originY + height - (part.y + part.widthMm) * scale;
-      page.drawRectangle({ x, y, width: part.lengthMm * scale, height: part.widthMm * scale, borderColor: ink, borderWidth: 0.8 });
-      if (part.lengthMm * scale > 35 && part.widthMm * scale > 12) {
-        page.drawText(safeLabel(part.part + " #" + part.unitIndex, 28), { x: x + 2, y: y + Math.max(2, part.widthMm * scale / 2 - 3), size: 6, font: regular, color: ink, maxWidth: Math.max(20, part.lengthMm * scale - 4) });
+      const placedWidth = part.placedWidthMm ?? part.lengthMm;
+      const placedHeight = part.placedHeightMm ?? part.widthMm;
+      const y = originY + height - (part.y + placedHeight) * scale;
+      page.drawRectangle({ x, y, width: placedWidth * scale, height: placedHeight * scale, borderColor: ink, borderWidth: 0.8 });
+      if (placedWidth * scale > 35 && placedHeight * scale > 12) {
+        page.drawText(safeLabel(part.part + " #" + part.unitIndex + (part.rotated ? " R" : ""), 28), { x: x + 2, y: y + Math.max(2, placedHeight * scale / 2 - 3), size: 6, font: regular, color: ink, maxWidth: Math.max(20, placedWidth * scale - 4) });
       }
     });
-    page.drawText("ROW LAYOUT ONLY - NO ROTATION, OPTIMIZATION OR CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+    page.drawText(options.allowRotation ? "MAXRECTS HEURISTIC WITH ROTATION - NOT A CNC TOOLPATH." : "ROW LAYOUT ONLY - NO ROTATION OR CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   });
 
   if (layout.unplaced.length) {
