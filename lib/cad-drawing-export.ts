@@ -5,6 +5,11 @@ export type CadExportShape = {
   layer: string;
 };
 
+const safeLayerName = (layer: string): string => {
+  const cleaned = layer.replace(/[\\r\\n\\u0000-\\u001f\\u007f]/g, " ").trim();
+  return cleaned.slice(0, 255) || "0";
+};
+
 const validPoints = (shape: CadExportShape) =>
   shape.points.length >= 2 && shape.points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
 
@@ -14,18 +19,18 @@ export function buildCadDrawingDxf(shapes: CadExportShape[]): string {
     if (!validPoints(shape)) continue;
     const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
     if (shape.type === "line" || shape.type === "dimension") {
-      out.push("0", "LINE", "8", shape.layer, "10", String(a.x), "20", String(-a.y), "30", "0", "11", String(b.x), "21", String(-b.y), "31", "0");
+      out.push("0", "LINE", "8", safeLayerName(shape.layer), "10", String(a.x), "20", String(-a.y), "30", "0", "11", String(b.x), "21", String(-b.y), "31", "0");
       if (shape.type === "dimension") {
-        out.push("0", "TEXT", "8", shape.layer, "10", String((a.x + b.x) / 2), "20", String(-((a.y + b.y) / 2)), "30", "0", "40", "12", "1", Math.hypot(b.x - a.x, b.y - a.y).toFixed(1) + " mm");
+        out.push("0", "TEXT", "8", safeLayerName(shape.layer), "10", String((a.x + b.x) / 2), "20", String(-((a.y + b.y) / 2)), "30", "0", "40", "12", "1", Math.hypot(b.x - a.x, b.y - a.y).toFixed(1) + " mm");
       }
     } else if (shape.type === "rect") {
       const x1 = Math.min(a.x, b.x), x2 = Math.max(a.x, b.x), y1 = Math.min(a.y, b.y), y2 = Math.max(a.y, b.y);
-      out.push("0", "LWPOLYLINE", "8", shape.layer, "90", "4", "70", "1", "10", String(x1), "20", String(-y1), "10", String(x2), "20", String(-y1), "10", String(x2), "20", String(-y2), "10", String(x1), "20", String(-y2));
+      out.push("0", "LWPOLYLINE", "8", safeLayerName(shape.layer), "90", "4", "70", "1", "10", String(x1), "20", String(-y1), "10", String(x2), "20", String(-y1), "10", String(x2), "20", String(-y2), "10", String(x1), "20", String(-y2));
     } else if (shape.type === "circle") {
       const radius = Math.hypot(b.x - a.x, b.y - a.y);
-      if (radius > 0) out.push("0", "CIRCLE", "8", shape.layer, "10", String(a.x), "20", String(-a.y), "30", "0", "40", String(radius));
+      if (radius > 0) out.push("0", "CIRCLE", "8", safeLayerName(shape.layer), "10", String(a.x), "20", String(-a.y), "30", "0", "40", String(radius));
     } else {
-      out.push("0", "LWPOLYLINE", "8", shape.layer, "90", String(shape.points.length), "70", shape.type === "poly" ? "1" : "0");
+      out.push("0", "LWPOLYLINE", "8", safeLayerName(shape.layer), "90", String(shape.points.length), "70", shape.type === "poly" ? "1" : "0");
       for (const point of shape.points) out.push("10", String(point.x), "20", String(-point.y));
     }
   }
