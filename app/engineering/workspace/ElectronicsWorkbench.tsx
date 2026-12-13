@@ -43,7 +43,8 @@ function download(filename: string, content: string) {
 export default function ElectronicsWorkbench({ value, board, onChange }: Props) {
   const [tool, setTool] = useState<ElectronicsComponentType | "select">("resistor");
   const [pendingPin, setPendingPin] = useState<ElectronicsEndpoint | null>(null);
-  const [selectedId, setSelectedId] = useState<string | null>(null);\n  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedWireId, setSelectedWireId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const issues = useMemo(() => validateElectronicsDesign(value, { width: board.width, depth: board.depth }), [value, board.width, board.depth]);
   const errors = issues.filter(item => item.severity === "error");
@@ -156,7 +157,8 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
       </svg>
     </div>
     {notice && <p role="status" style={{ color: "#d9c58e", margin: "10px 0" }}>{notice}</p>}
-    {selectedWireId && <button type="button" onClick={() => { onChange({ ...value, wires: value.wires.filter(wire => wire.id !== selectedWireId) }); setSelectedWireId(null); setNotice("تم حذف السلك المحدد."); }} style={{ marginTop: 10 }}>حذف السلك المحدد</button>}\n    {selected && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginTop: 12 }}>
+    {selectedWireId && <button type="button" onClick={() => { onChange({ ...value, wires: value.wires.filter(wire => wire.id !== selectedWireId) }); setSelectedWireId(null); setNotice("تم حذف السلك المحدد."); }} style={{ marginTop: 10 }}>حذف السلك المحدد</button>}
+    {selected && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 10, marginTop: 12 }}>
       <label>المرجع<input value={selected.ref} maxLength={5} onChange={event => updateSelected({ ref: event.target.value.toUpperCase() })}/></label>
       <label>القيمة / النوع<input value={selected.value} maxLength={80} onChange={event => updateSelected({ value: event.target.value })}/></label>
       <label>X (mm)<input type="number" min="0" max={board.width} value={selected.x} onChange={event => updateSelected({ x: Number(event.target.value) })}/></label>
