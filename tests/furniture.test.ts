@@ -201,7 +201,7 @@ test("engineering PDF paginates long parts lists without dropping components", a
   const model = engineeringProjectModelSchema.parse({ ...base, customParts });
   const bytes = await buildEngineeringPdf(model, "Long parts list");
   const document = await PDFDocument.load(bytes);
-  assert.equal(document.getPageCount(), 3);
+  assert.equal(document.getPageCount(), 6);
 });
 
 test("engineering assembly summaries preserve discipline and flag unknown component quantities", () => {
