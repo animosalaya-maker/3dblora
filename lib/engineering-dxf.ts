@@ -54,22 +54,25 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
  }
  model.customParts.forEach((part,index)=>{
   const {width,height,depth}=part.dimensions;
-  const y=-180-index*2600;
-  const cx=width/2+25,cy=y+Math.max(width,height)/2;
-  entities.push(label(0,y+Math.max(width,height)+45,part.code+" "+part.name+" x"+part.quantity,10));
+  // Explicit assembly coordinates take precedence; unpositioned parts retain the separated fallback layout.
+  const originX=part.position?.x??0;
+  const originY=part.position?.y??(-180-index*2600);
+  const cx=originX+width/2,cy=originY+height/2;
+  entities.push(label(originX,originY+Math.max(width,height)+45,part.code+" "+part.name+" x"+part.quantity,10));
   if(part.shape==="ring"){
    entities.push(circle(cx,cy,width/2,"COMPONENTS"),circle(cx,cy,depth/2,"COMPONENTS"));
-   entities.push(label(0,y-18,"RING OUTER DIA: "+width+" mm | INNER DIA: "+depth+" mm | THICKNESS: "+height+" mm",8));
+   entities.push(label(originX,originY-18,"RING OUTER DIA: "+width+" mm | INNER DIA: "+depth+" mm | THICKNESS: "+height+" mm",8));
   }else if(part.shape==="cylinder"){
-   entities.push(rect(0,y,width,height,"COMPONENTS"));
-   entities.push(line(width/2,y-12,width/2,y+height+12,"ANNOTATION"));
-   entities.push(label(0,y-18,"CYLINDER DIA: "+width+" mm | LENGTH: "+height+" mm",8));
+   entities.push(rect(originX,originY,width,height,"COMPONENTS"));
+   entities.push(line(originX+width/2,originY-12,originX+width/2,originY+height+12,"ANNOTATION"));
+   entities.push(label(originX,originY-18,"CYLINDER DIA: "+width+" mm | LENGTH: "+height+" mm",8));
   }else{
-   entities.push(rect(0,y,width,height,"COMPONENTS"));
-   entities.push(label(0,y-18,"BOX: "+width+" x "+height+" x "+depth+" mm",8));
+   entities.push(rect(originX,originY,width,height,"COMPONENTS"));
+   entities.push(label(originX,originY-18,"BOX: "+width+" x "+height+" x "+depth+" mm",8));
   }
   const specification=part.specification.slice(0,100);
-  if(specification) entities.push(label(0,y-36,"SPEC: "+specification,7));
+  if(specification) entities.push(label(originX,originY-36,"SPEC: "+specification,7));
+  if(part.position?.z!==undefined) entities.push(label(originX,originY-52,"ASSEMBLY Z: "+part.position.z+" mm",7));
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const drawingLayers=(model.cadDrawing?.layers??[]).map(sanitizeCadLayerName);
