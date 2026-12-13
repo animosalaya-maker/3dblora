@@ -44,6 +44,15 @@ export const engineeringProjectModelSchema = z.object({
       }
     }
   }
+  model.customParts.forEach((part, index) => {
+    if (part.shape === "ring" && part.dimensions.depth >= part.dimensions.width) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["customParts", index, "dimensions", "depth"],
+        message: "Ring inner diameter must be smaller than its outer diameter."
+      });
+    }
+  });
 });
 
 export type EngineeringProjectModel = z.infer<typeof engineeringProjectModelSchema>;
