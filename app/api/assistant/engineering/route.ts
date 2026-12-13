@@ -8,6 +8,7 @@ import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
 import { applyEngineeringPartCommands, engineeringPartCommandSchema } from "@/lib/assistant-engineering-commands";
+import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 
 export const runtime = "nodejs";
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
@@ -34,7 +35,8 @@ const outputSchema = z.object({
       depth: z.number().positive().max(10000).optional()
     }).strict().optional(),
     parameters: z.record(z.string(), z.number().finite().positive().max(100000)).optional(),
-    parts: z.array(engineeringPartCommandSchema).max(6).optional()
+    parts: z.array(engineeringPartCommandSchema).max(6).optional(),
+    drawing: z.array(assistantCadDrawingCommandSchema).max(MAX_ASSISTANT_DRAWING_COMMANDS).optional()
   }).strict()
 }).strict();
 
@@ -62,7 +64,8 @@ export async function POST(request: NextRequest) {
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
       "Return JSON only: {reply:string, changes:{dimensions?:{width?:number,height?:number,depth?:number}, parameters?:{...}, parts?:[{type:\"add\",name,quantity,shape,dimensions:{width,height,depth},specification?}|{type:\"remove\",code}]}}.",
-      "You may update requested numeric dimensions and category parameters, and may add or remove custom components only when explicitly requested. Do not change category, units, CAD drawing, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
+      "You may update requested numeric dimensions and category parameters, add or remove custom components, and create or edit the 2D CAD drawing only when explicitly requested. Do not change category, units, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
+      "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000. Preserve all existing geometry unless the user explicitly asks to remove a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
       "Only use parameter names that belong to the current category. electronics: boardThickness, pcbLayers, connectorCount. wheelchair: wheelDiameter, seatWidth, casterDiameter. mechanical: shaftDiameter, flangeDiameter, boltHoleCount. hydraulic-seat: platformTravel, hydraulicStroke, loadCapacity. bicycle: wheelDiameter, wheelbase, frameTube. scooter: wheelDiameter, wheelbase, motorPower. cup: cupVolume, wallThickness. bus-model: passengerCapacity, doorCount, seatCount, windowCount. caravan: sleepingCapacity, doorCount, windowCount, axleCount, bedCount, solarPanelCount, waterTankCapacity. electric-heater: heaterPower, heaterLevels. microwave: microwavePower, microwaveCapacity, turntableDiameter. custom-product has no predefined parameters.",
       "Do not invent engineering safety, load ratings, electrical compliance, material strength, manufacturing tolerances, or hidden mechanisms. If a request is conceptual or outside supported numeric fields, explain what is needed and return empty changes.",
@@ -93,6 +96,7 @@ export async function POST(request: NextRequest) {
     if (!result.success) return NextResponse.json({ error: "نتيجة المساعد لا تطابق صيغة التعديلات الهندسية المعتمدة." }, { status: 502 });
 
     const partCommands = result.data.changes.parts ?? [];
+    const drawingCommands = result.data.changes.drawing ?? [];
     const hasChanges = Boolean(
       (result.data.changes.dimensions && Object.keys(result.data.changes.dimensions).length) ||
       (result.data.changes.parameters && Object.keys(result.data.changes.parameters).length) ||
@@ -135,6 +139,18 @@ export async function POST(request: NextRequest) {
     for (const key of Object.keys(updated.data.parameters) as Array<keyof typeof updated.data.parameters>) {
       if (updated.data.parameters[key] !== current.data.parameters[key]) {
         changes.push(assistantFieldLabel(key, locale) + ": " + current.data.parameters[key] + " → " + updated.data.parameters[key] + (parameterUnits[key] ?? ""));
+      }
+    }
+    for (const command of drawingCommands) {
+      if (command.type === "add_shape") {
+        const label = locale === "ar" ? "إضافة عنصر رسم" : locale === "tr" ? "Çizim öğesi eklendi" : "Added drawing shape";
+        changes.push(label + ": " + command.shape + " #" + (updated.data.cadDrawing?.shapes.at(-1)?.id ?? ""));
+      } else if (command.type === "remove_shape") {
+        const label = locale === "ar" ? "حذف عنصر رسم" : locale === "tr" ? "Çizim öğesi silindi" : "Removed drawing shape";
+        changes.push(label + ": #" + command.id);
+      } else {
+        const label = locale === "ar" ? "إضافة طبقة" : locale === "tr" ? "Katman eklendi" : "Added layer";
+        changes.push(label + ": " + command.name);
       }
     }
     for (const command of partCommands) {
