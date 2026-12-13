@@ -67,12 +67,12 @@ export default function CADDrawingBoard({onShapesChange}:{onShapesChange?:(shape
    if(data.format!=="BELORA-CAD"||data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>10000)throw new Error("Invalid drawing");
    const ids=new Set<number>();
    const valid=data.shapes.every(s=>{
-    if(!s||!Number.isSafeInteger(s.id)||ids.has(s.id)||!["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)||typeof s.layer!=="string"||!s.layer.trim()||s.layer.length>255||/[\\u0000-\\u001f\\u007f]/.test(s.layer)||!Array.isArray(s.points)||s.points.length<2||s.points.length>10000||!s.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e7&&Math.abs(p.y)<=1e7))return false;
+    if(!s||!Number.isSafeInteger(s.id)||ids.has(s.id)||!["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)||typeof s.layer!=="string"||!s.layer.trim()||s.layer.length>255||/[\u0000-\u001f\u007f]/.test(s.layer)||!Array.isArray(s.points)||s.points.length<2||s.points.length>10000||!s.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e7&&Math.abs(p.y)<=1e7))return false;
     ids.add(s.id);return true;
    });
    if(!valid)throw new Error("Invalid geometry");
    const importedLayers=data.layers??[];
-   if(!Array.isArray(importedLayers)||!importedLayers.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=255&&!/[\\u0000-\\u001f\\u007f]/.test(x)))throw new Error("Invalid layers");
+   if(!Array.isArray(importedLayers)||!importedLayers.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=255&&!/[\u0000-\u001f\u007f]/.test(x)))throw new Error("Invalid layers");
    const nextLayers=[...new Set(["0",...importedLayers,...data.shapes.map(s=>s.layer)])];
    setPast(v=>[...v,shapes]);setFuture([]);setShapes(data.shapes);setLayers(nextLayers);setLayer(nextLayers.includes(layer)?layer:nextLayers[0]);setSelectedIds([]);setDraft(null);setActive(null);
   }catch{window.alert("تعذر فتح الملف. تأكد أنه ملف BELORA CAD صالح وألا يتجاوز حجمه 5 MB.");}
