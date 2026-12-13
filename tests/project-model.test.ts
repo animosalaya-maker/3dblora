@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { isProjectModelValidForCategory } from "../lib/project-model";
+import { engineeringProjectModelSchema } from "../lib/engineering";
 
 const cabinet = { width: 2400, height: 2200, depth: 600, doors: 4, shelves: 3, thickness: 18, finish: "oak" };
 const engineering = (kind: "electronics" | "wheelchair" | "mechanical") => ({
@@ -40,4 +41,39 @@ test("project model validation accepts caravan design and rejects unrelated para
   assert.equal(isProjectModelValidForCategory("caravan", caravan), true);
   assert.equal(isProjectModelValidForCategory("caravan", { ...caravan, parameters: { ...caravan.parameters, motorPower: 500 } }), false);
   assert.equal(isProjectModelValidForCategory("bus-model", caravan), false);
+});
+
+test("engineering project versions persist valid CAD drawings", () => {
+  const drawing = {
+    shapes: [{ id: 7, type: "line", points: [{ x: 0, y: 0 }, { x: 25, y: 40 }], layer: "0" }],
+    layers: ["0", "Dimensions"]
+  };
+  const parsed = engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: drawing });
+  assert.equal(parsed.success, true);
+});
+
+test("engineering project validation rejects duplicate CAD IDs and undeclared layers", () => {
+  const drawing = {
+    shapes: [
+      { id: 7, type: "line", points: [{ x: 0, y: 0 }, { x: 25, y: 40 }], layer: "0" },
+      { id: 7, type: "circle", points: [{ x: 10, y: 10 }, { x: 20, y: 20 }], layer: "Missing" }
+    ],
+    layers: ["0"]
+  };
+  const parsed = engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: drawing });
+  assert.equal(parsed.success, false);
+});
+
+test("engineering project validation rejects CAD control characters and excessive point counts", () => {
+  const unsafeLayer = {
+    shapes: [{ id: 1, type: "line", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], layer: "bad\nlayer" }],
+    layers: ["bad\nlayer"]
+  };
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: unsafeLayer }).success, false);
+  const manyPoints = Array.from({ length: 20001 }, (_, index) => ({ x: index, y: index }));
+  const oversized = {
+    shapes: [{ id: 2, type: "pen", points: manyPoints, layer: "0" }],
+    layers: ["0"]
+  };
+  assert.equal(engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: oversized }).success, false);
 });
