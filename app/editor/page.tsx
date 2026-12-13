@@ -260,6 +260,27 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   </div>;
 }
 
+function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (key: keyof CabinetSpec, value: number) => void }) {
+  const doorWidth = Math.max(0, Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors));
+  const doorHeight = Math.max(0, spec.height - 2 * spec.thickness);
+  const shelfGap = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
+  const editable: { key: "width" | "height" | "depth" | "thickness" | "doors" | "shelves"; label: string; unit: string; value: number; min: number; max: number }[] = [
+    { key: "width", label: "العرض الكلي", unit: "سم", value: spec.width / 10, min: 20, max: 600 },
+    { key: "height", label: "الارتفاع الكلي", unit: "سم", value: spec.height / 10, min: 20, max: 400 },
+    { key: "depth", label: "العمق الكلي", unit: "سم", value: spec.depth / 10, min: 10, max: 200 },
+    { key: "thickness", label: "سماكة الألواح", unit: "مم", value: spec.thickness, min: 12, max: 40 },
+    { key: "doors", label: "عدد الأبواب", unit: "باب", value: spec.doors, min: 1, max: 12 },
+    { key: "shelves", label: "عدد الرفوف", unit: "رف", value: spec.shelves, min: 0, max: 20 }
+  ];
+  return <section className="dimension-inspector" aria-label="القياسات التفصيلية">
+    <div className="dimension-inspector-head"><div><b>قياسات المجسم</b><small>اضغط على أي قيمة لتعديلها مباشرة</small></div><span>LIVE DIMENSIONS · MM / CM</span></div>
+    <div className="dimension-inspector-grid">
+      {editable.map((item) => <label className="dimension-edit" key={item.key}><span>{item.label}</span><div><input aria-label={item.label} type="number" min={item.min} max={item.max} step={item.unit === "سم" ? "0.1" : "1"} value={item.value} onChange={(event) => { const value=Number(event.target.value); if(Number.isFinite(value) && value>=item.min && value<=item.max) onUpdate(item.key, item.unit === "سم" && (item.key === "width" || item.key === "height" || item.key === "depth") ? Math.round(value*10) : Math.round(value)); }}/><small>{item.unit}</small></div></label>)}
+    </div>
+    <div className="dimension-derived"><div><span>عرض الباب التقريبي</span><b>{doorWidth} مم</b></div><div><span>ارتفاع الباب التقريبي</span><b>{doorHeight} مم</b></div><div><span>المسافة الصافية بين الرفوف</span><b>{shelfGap} مم</b></div><div><span>عدد الأبواب</span><b>{spec.doors}</b></div></div>
+  </section>;
+}
+
 function CabinetViewport({ spec }: { spec: CabinetSpec }) {
   return <CabinetInteractiveViewport spec={spec}/>;
 }
@@ -373,6 +394,7 @@ export default function EditorPage() {
   });
 
   const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions" | "interactive">("3d");
+  const [show3dMeasurements, setShow3dMeasurements] = useState(false);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
@@ -574,7 +596,7 @@ export default function EditorPage() {
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">أدخل العرض والارتفاع والعمق بالسنتيمتر. تُحفظ الأبعاد داخلياً بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة الإدخال: سم · الرسومات الفنية: مم</span></div>{viewMode === "3d" ? <CabinetViewport spec={spec}/> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <CabinetMeasurementPlan spec={spec}/> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{(spec.width / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>الارتفاع</small><b>{(spec.height / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>العمق</small><b>{(spec.depth / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={show3dMeasurements ? "view-active" : ""} onClick={() => { setViewMode("3d"); setShow3dMeasurements((value) => !value); }}> {show3dMeasurements ? "إخفاء القياسات" : "إظهار القياسات"} </button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة الإدخال: سم · الرسومات الفنية: مم</span></div>{viewMode === "3d" ? <><CabinetViewport spec={spec}/>{show3dMeasurements && <DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/>}</> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <><CabinetMeasurementPlan spec={spec}/><DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/></> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{(spec.width / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>الارتفاع</small><b>{(spec.height / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>العمق</small><b>{(spec.depth / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
     <button className="assistant-fab" type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="فتح مساعد BELORA" aria-expanded={assistantOpen}><MessageCircle size={19}/><span>مساعد BELORA</span></button>
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
