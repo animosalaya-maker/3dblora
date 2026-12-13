@@ -67,7 +67,7 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
    entities.push(...rect(0,y,width,height,"COMPONENTS"));
    entities.push(label(0,y-18,"BOX: "+width+" x "+height+" x "+depth+" mm",8));
   }
-  const specification=part.specification.replace(/[^\\x20-\\x7E]/g,"?").slice(0,100);
+  const specification=part.specification.replace(/[\\r\\n]/g," ").slice(0,100);
   if(specification) entities.push(label(0,y-36,"SPEC: "+specification,7));
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
