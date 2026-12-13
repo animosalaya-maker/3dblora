@@ -37,7 +37,7 @@ export function applyCadCommands(current: unknown, commands: CadCommand[]) {
   return model;
 }
 
-const finishLabels = {
+const finishLabels: Record<Exclude<AssistantLanguage, "auto">, Record<"oak" | "walnut" | "black", string>> = {
   ar: { oak: "سنديان", walnut: "جوز", black: "أسود" },
   en: { oak: "Oak", walnut: "Walnut", black: "Black" },
   tr: { oak: "Meşe", walnut: "Ceviz", black: "Siyah" }
