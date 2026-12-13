@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getBoltHoleAngles } from "@/lib/engineering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"caravan"|"electric-heater"|"microwave"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number;heaterPower?:number;heaterLevels?:number;microwavePower?:number;microwaveCapacity?:number;turntableDiameter?:number};
+type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"caravan"|"electric-heater"|"microwave"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions;position?:{x:number;y:number;z:number}};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number;heaterPower?:number;heaterLevels?:number;microwavePower?:number;microwaveCapacity?:number;turntableDiameter?:number};
 const mat=(c:string,m=.3,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 function beam(g:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);}
 function block(g:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);}
@@ -238,7 +238,7 @@ customParts.forEach((part)=>{
   }else{
    mesh=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),customMaterial);
   }
-  mesh.position.set(x,ph/2,z);
+  if(part.position){mesh.position.set(part.position.x*s,part.position.y*s,part.position.z*s);}else{mesh.position.set(x,ph/2,z);}
   mesh.castShadow=true;mesh.receiveShadow=true;
   mesh.userData.partCode=part.code;
   mesh.userData.partName=part.name;
