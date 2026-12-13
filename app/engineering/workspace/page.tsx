@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
-import { buildEngineeringPartsList, engineeringPartsCsv } from "../../../lib/engineering-parts";
+import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv } from "../../../lib/engineering-parts";
 import { calculateMechanicalHolePattern } from "../../../lib/engineering";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
@@ -52,6 +52,7 @@ export default function EngineeringWorkspace() {
   const [error,setError]=useState("");
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,notes}),[kind,dimensions,parameters,notes]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
+  const assembly=useMemo(()=>buildEngineeringAssemblySummary(model),[model]);
 
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
@@ -166,7 +167,7 @@ export default function EngineeringWorkspace() {
           </>}
         </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
-        <div className="engineering-parts-list"><b>قائمة الأجزاء والمكونات</b><p>قائمة تصورية أولية مستقلة لهذا التخصص؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=><div className="engineering-part-row" key={part.code}><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b></div>)}</div>
+        <div className="engineering-parts-list"><b>قائمة الأجزاء والمكونات</b><p>قائمة تصورية أولية مستقلة لهذا التخصص؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=><div className="engineering-part-row" key={part.code}><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b></div>)}<div className="engineering-part-row"><span><strong>{assembly.name}</strong><small>{assembly.code} · {assembly.componentTypes} أنواع مكونات · {assembly.unspecifiedComponentTypes} كميات غير محددة</small></span><b>{assembly.knownUnitCount} وحدة معروفة</b></div></div>
         <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("ar")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
         <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
