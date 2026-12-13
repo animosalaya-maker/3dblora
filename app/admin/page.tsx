@@ -16,7 +16,8 @@ export default function AdminPage() {
   const router = useRouter();
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);\n  const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/overview", { credentials: "same-origin", cache: "no-store" })
