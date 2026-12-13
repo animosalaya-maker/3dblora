@@ -55,10 +55,10 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const userMovedCamera = useRef(false);
   specRef.current = spec;
   const doorGroupsRef = useRef<THREE.Group[]>([]);
+  const [openDoors, setOpenDoors] = useState<number[]>([]);
   const openDoorsRef = useRef<number[]>([]);
   openDoorsRef.current = openDoors;
   const drawerGroupsRef = useRef<THREE.Group[]>([]);
-  const [openDoors, setOpenDoors] = useState<number[]>([]);
   const [doorsRemoved, setDoorsRemoved] = useState(false);
   const [openDrawers, setOpenDrawers] = useState<number[]>([]);
   const [lightOn, setLightOn] = useState(true);
