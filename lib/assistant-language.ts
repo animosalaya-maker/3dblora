@@ -28,3 +28,38 @@ export function assistantSpeechLocale(language: AssistantLanguage, sampleText: s
   if (/[çğıöşüİı]/i.test(sampleText) || /(?:merhaba|lütfen|teşekkürler|nasılsın|tamam|ölçü|yükseklik|genişlik)/i.test(sampleText)) return "tr-TR";
   return "en-US";
 }
+
+export type AssistantUiKey =
+  | "assistantName" | "engineeringAssistantName" | "language" | "automatic"
+  | "arabic" | "english" | "turkish" | "analyzeImage" | "analyzingImage"
+  | "speak" | "listening" | "voiceOn" | "voiceOff" | "messagePlaceholder"
+  | "engineeringPlaceholder" | "send" | "imageUpload" | "working";
+
+const assistantUiLabels: Record<Exclude<AssistantLanguage, "auto">, Record<AssistantUiKey, string>> = {
+  ar: {
+    assistantName: "مساعد BELORA", engineeringAssistantName: "مساعد BELORA الهندسي",
+    language: "لغة المساعد", automatic: "تلقائي", arabic: "العربية", english: "English", turkish: "Türkçe",
+    analyzeImage: "تحليل صورة", analyzingImage: "جارٍ تحليل الصورة...", speak: "تحدث", listening: "يستمع...",
+    voiceOn: "الصوت مفعّل", voiceOff: "الصوت متوقف", messagePlaceholder: "اكتب العرض أو الارتفاع أو طلبك...",
+    engineeringPlaceholder: "اكتب أمراً لتعديل المنتج الحالي...", send: "إرسال", imageUpload: "إرفاق صورة للتحليل", working: "جارٍ العمل..."
+  },
+  en: {
+    assistantName: "BELORA Assistant", engineeringAssistantName: "BELORA Engineering Assistant",
+    language: "Assistant language", automatic: "Automatic", arabic: "Arabic", english: "English", turkish: "Turkish",
+    analyzeImage: "Analyze image", analyzingImage: "Analyzing image...", speak: "Speak", listening: "Listening...",
+    voiceOn: "Voice on", voiceOff: "Voice off", messagePlaceholder: "Enter a dimension or describe what to change...",
+    engineeringPlaceholder: "Describe a change to the current product...", send: "Send", imageUpload: "Attach image for analysis", working: "Working..."
+  },
+  tr: {
+    assistantName: "BELORA Asistanı", engineeringAssistantName: "BELORA Mühendislik Asistanı",
+    language: "Asistan dili", automatic: "Otomatik", arabic: "Arapça", english: "İngilizce", turkish: "Türkçe",
+    analyzeImage: "Görseli analiz et", analyzingImage: "Görsel analiz ediliyor...", speak: "Konuş", listening: "Dinliyor...",
+    voiceOn: "Ses açık", voiceOff: "Ses kapalı", messagePlaceholder: "Bir ölçü girin veya değişikliği açıklayın...",
+    engineeringPlaceholder: "Mevcut üründe yapılacak değişikliği yazın...", send: "Gönder", imageUpload: "Analiz için görsel ekle", working: "İşleniyor..."
+  }
+};
+
+export function assistantUiText(language: AssistantLanguage, key: AssistantUiKey): string {
+  const locale = language === "auto" ? "ar" : language;
+  return assistantUiLabels[locale][key];
+}
