@@ -242,7 +242,7 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
         const y = 418 - index * 15;
         const values = [
           safeText(item.code + " " + item.name, 27),
-          String(item.quantity),
+          typeof item.quantity === "number" ? String(item.quantity) : "N/A",
           item.blankWidthMm === null ? "-" : item.blankWidthMm.toFixed(1),
           item.blankLengthMm === null ? "-" : item.blankLengthMm.toFixed(1),
           item.innerDiameterMm === null ? "-" : item.innerDiameterMm.toFixed(1),
