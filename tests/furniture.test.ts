@@ -247,3 +247,21 @@ test("engineering assembly CSV escapes commas and embedded quotes", () => {
   assert.ok(csv.includes("\r\n"));
   assert.ok(csv.endsWith('"concept-only"'));
 });
+
+
+test("engineering CSV formula protection covers codes and specifications in both exports", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 100, height: 10, depth: 80 }, notes: "" };
+  const model = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80 } });
+  const parts = buildEngineeringPartsList(model);
+  parts[0] = { ...parts[0], code: "=1+1", specification: "\u00a0@SUM(A1:A2)" };
+  const partsCsv = engineeringPartsCsv(parts);
+  assert.ok(partsCsv.includes('"\'=1+1"'));
+  assert.ok(partsCsv.includes('"\'\u00a0@SUM(A1:A2)"'));
+
+  const assemblyCsv = engineeringAssemblyCsv({
+    code: "+CMD", name: "\t=HYPERLINK(\"https://example.invalid\")", discipline: "mechanical",
+    componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0, status: "concept-only"
+  });
+  assert.ok(assemblyCsv.includes('"\'+CMD"'));
+  assert.ok(assemblyCsv.includes('"\'\t=HYPERLINK(""https://example.invalid"")"'));
+});
