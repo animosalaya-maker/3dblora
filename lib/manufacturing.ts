@@ -28,7 +28,9 @@ export type ManufacturingCutItem = {
   blankHeightMm: number | null;
   thicknessMm: number | null;
   netCutAreaMm2: number | null;
+  stockBlankAreaMm2: number | null;
   netVolumeMm3: number | null;
+  estimatedKerfLossMm3: number | null;
   estimatedGrossVolumeMm3: number | null;
   estimatedMassKg: number | null;
   estimatedCost: number | null;
@@ -108,7 +110,7 @@ export function buildManufacturingCutList(
       return {
         code: part.code, name: part.name, quantity: part.quantity, shape: part.shape ?? "unknown",
         blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
-        netCutAreaMm2: null, netVolumeMm3: null, estimatedGrossVolumeMm3: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
         estimatedMassKg: null, estimatedCost: null, material: options.materialName,
         status: "quantity-required"
       };
@@ -124,8 +126,15 @@ export function buildManufacturingCutList(
       };
     }
     const netArea = geometry.area * part.quantity;
+    const stockBlankArea = geometry.width * (geometry.shape === "box" ? geometry.depth : geometry.width) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
-    const grossVolume = netVolume * (1 + options.wastePercent / 100);
+    const perimeter = geometry.shape === "box"
+      ? 2 * (geometry.width + geometry.depth)
+      : geometry.shape === "cylinder"
+        ? Math.PI * geometry.width
+        : Math.PI * (geometry.width + geometry.depth);
+    const kerfLoss = perimeter * options.kerfMm * geometry.height * part.quantity;
+    const grossVolume = (netVolume + kerfLoss) * (1 + options.wastePercent / 100);
     const mass = grossVolume / 1e9 * options.densityKgM3;
     return {
       code: part.code, name: part.name, quantity: part.quantity, shape: geometry.shape,
@@ -133,7 +142,9 @@ export function buildManufacturingCutList(
       blankHeightMm: geometry.shape === "box" ? geometry.depth : geometry.width,
       thicknessMm: geometry.height,
       netCutAreaMm2: netArea,
+      stockBlankAreaMm2: stockBlankArea,
       netVolumeMm3: netVolume,
+      estimatedKerfLossMm3: kerfLoss,
       estimatedGrossVolumeMm3: grossVolume,
       estimatedMassKg: mass,
       estimatedCost: options.costPerKg === null ? null : mass * options.costPerKg,
@@ -149,7 +160,7 @@ export function buildManufacturingSummary(
 ): ManufacturingSummary {
   validateOptions(options);
   const ready = items.filter(item => item.status === "estimated");
-  const sum = (key: "netCutAreaMm2" | "netVolumeMm3" | "estimatedGrossVolumeMm3" | "estimatedMassKg" | "estimatedCost") =>
+  const sum = (key: "netCutAreaMm2" | "stockBlankAreaMm2" | "netVolumeMm3" | "estimatedKerfLossMm3" | "estimatedGrossVolumeMm3" | "estimatedMassKg" | "estimatedCost") =>
     ready.reduce((total, item) => total + (item[key] ?? 0), 0);
   return {
     material: options.materialName,
@@ -159,7 +170,7 @@ export function buildManufacturingSummary(
     estimatedUnitCount: ready.reduce((total, item) => total + (typeof item.quantity === "number" ? item.quantity : 0), 0),
     unresolvedItemTypes: items.length - ready.length,
     netCutAreaM2: sum("netCutAreaMm2") / 1e6,
-    grossCutAreaM2: sum("netCutAreaMm2") / 1e6 * (1 + options.wastePercent / 100),
+    grossCutAreaM2: sum("stockBlankAreaMm2") / 1e6 * (1 + options.wastePercent / 100),
     netVolumeM3: sum("netVolumeMm3") / 1e9,
     grossVolumeM3: sum("estimatedGrossVolumeMm3") / 1e9,
     estimatedMassKg: sum("estimatedMassKg"),
@@ -176,13 +187,13 @@ function csvCell(value: string | number): string {
 
 export function manufacturingCutListCsv(items: ManufacturingCutItem[]): string {
   const rows = [
-    ["Part code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank height (mm)", "Thickness (mm)", "Net cut area (mm2)", "Net volume (mm3)", "Gross volume incl. waste (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
-    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankHeightMm ?? "", item.thicknessMm ?? "", item.netCutAreaMm2 ?? "", item.netVolumeMm3 ?? "", item.estimatedGrossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
+    ["Part code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank height (mm)", "Thickness (mm)", "Net profile area (mm2)", "Stock blank area (mm2)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume incl. kerf and waste (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
+    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankHeightMm ?? "", item.thicknessMm ?? "", item.netCutAreaMm2 ?? "", item.stockBlankAreaMm2 ?? "", item.netVolumeMm3 ?? "", item.estimatedKerfLossMm3 ?? "", item.estimatedGrossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
   ];
   return "\\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\\r\\n");
 }
 
-export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
+export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): string {\n  const steps = buildManufacturingAssemblySteps(items);\n  const rows = [["Sequence", "Part code", "Part", "Quantity", "Operations", "Status"], ...steps.map(step => [step.sequence, step.code, step.name, step.quantity, step.operations.join("; "), step.status])];\n  return "\\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\\r\\n");\n}\n\nexport function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
   const rows = [
     ["Material", "Waste (%)", "Kerf (mm)", "Cut item types", "Estimated units", "Unresolved types", "Net cut area (m2)", "Gross cut area (m2)", "Net volume (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
     [summary.material, summary.wastePercent, summary.kerfMm, summary.cutItemTypes, summary.estimatedUnitCount, summary.unresolvedItemTypes, summary.netCutAreaM2, summary.grossCutAreaM2, summary.netVolumeM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
