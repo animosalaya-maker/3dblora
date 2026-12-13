@@ -1,3 +1,13 @@
+import { z } from "zod";
+
+export const manufacturingOptionsSchema = z.object({
+  materialName: z.string().trim().min(1).max(80),
+  densityKgM3: z.number().finite().positive().max(30000),
+  costPerKg: z.number().finite().min(0).max(1e7).nullable(),
+  wastePercent: z.number().finite().min(0).max(100),
+  kerfMm: z.number().finite().min(0).max(10)
+}).strict();
+
 import type { EngineeringProjectModel } from "./engineering";
 import { buildEngineeringPartsList, type EngineeringPart } from "./engineering-parts";
 
