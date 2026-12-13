@@ -464,3 +464,26 @@ test("assistant maps Gemini failures to safe messages without leaking key detail
     assert.ok(!result.error.includes("AIza"));
   }
 });
+
+
+test("custom engineering part codes cannot collide with standard parts in the same discipline", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
+  const cases = [
+    { kind: "wheelchair" as const, parameters: { wheelDiameter: 600 }, code: "WC-REAR-WHEEL" },
+    { kind: "electronics" as const, parameters: { boardThickness: 1.6, pcbLayers: 4 }, code: "PCB-BASE" },
+    { kind: "mechanical" as const, parameters: { shaftDiameter: 20, flangeDiameter: 80 }, code: "MECH-SHAFT" }
+  ];
+  for (const item of cases) {
+    const duplicate = engineeringProjectModelSchema.safeParse({
+      ...base, kind: item.kind, parameters: item.parameters,
+      customParts: [{ code: item.code, name: "Duplicate component", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: "" }]
+    });
+    assert.equal(duplicate.success, false, item.kind + " must reject a reserved component code");
+    assert.ok(!duplicate.success && duplicate.error.issues.some(issue => issue.path.join(".") === "customParts.0.code"));
+    const distinct = engineeringProjectModelSchema.safeParse({
+      ...base, kind: item.kind, parameters: item.parameters,
+      customParts: [{ code: "USER-900", name: "Custom component", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: "" }]
+    });
+    assert.equal(distinct.success, true, item.kind + " must allow a distinct custom code");
+  }
+});

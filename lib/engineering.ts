@@ -44,6 +44,21 @@ export const engineeringProjectModelSchema = z.object({
       }
     }
   }
+  const reservedPartCodes: Record<typeof model.kind, string[]> = {
+    wheelchair: ["WC-FRAME", "WC-REAR-WHEEL", "WC-SEAT", "WC-CASTER", "WC-FOOTREST", "WC-BRAKE"],
+    electronics: ["PCB-BASE", "PCB-MCU", "PCB-PASSIVE", "PCB-CONN"],
+    mechanical: ["MECH-SHAFT", "MECH-FLANGE", "MECH-HOLE", "MECH-FASTENER"]
+  };
+  const reservedCodes = new Set(reservedPartCodes[model.kind]);
+  model.customParts.forEach((part, index) => {
+    if (reservedCodes.has(part.code)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["customParts", index, "code"],
+        message: "Custom part codes must not duplicate standard component codes in this discipline."
+      });
+    }
+  });
   const customPartCodes = new Set<string>();
   model.customParts.forEach((part, index) => {
     if (customPartCodes.has(part.code)) {
