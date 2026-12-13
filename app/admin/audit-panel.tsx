@@ -60,7 +60,7 @@ export function AdminAuditPanel() {
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="ابحث بالإجراء أو نوع الهدف أو معرّفه"
+          placeholder="ابحث بالإجراء أو الهدف أو بريد المنفّذ"
           maxLength={120}
           aria-label="بحث في سجل النشاط"
         />
