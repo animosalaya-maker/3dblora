@@ -84,7 +84,8 @@ export default function EngineeringWorkspace() {
   const [customParts,setCustomParts]=useState<CustomPart[]>([]);
   const [cadShapes,setCadShapes]=useState<CadShape[]>([]);
   const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
-  const [cadThickness,setCadThickness]=useState(18);\n  const [cadBoardRevision,setCadBoardRevision]=useState(0);
+  const [cadThickness,setCadThickness]=useState(18);
+  const [cadBoardRevision,setCadBoardRevision]=useState(0);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
   const [newPartSpecification,setNewPartSpecification]=useState("");
