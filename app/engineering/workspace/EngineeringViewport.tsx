@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getBoltHoleAngles } from "@/lib/engineering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number};
+type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number};
 const mat=(c:string,m=.3,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 function beam(g:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);}
 function block(g:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);}
@@ -59,7 +59,7 @@ else if(kind==="bus-model"){
  block(g,bodyW*.96,.08,bodyD*.96,0,floorY+bodyH,0,silver);
  // Panoramic front windscreen and side windows, kept as separate visual panels.
  block(g,bodyW*.72,bodyH*.28,.018,0,floorY+bodyH*.76,bodyD*.505,mat("#263b45",.25,.18));
- const windowCount=Math.max(3,Math.min(10,Math.floor(dim.depth/1200)));
+ const windowCount=Math.max(0,Math.min(40,p.windowCount??Math.floor(dim.depth/1200)));
  for(let side of [-1,1]){
   for(let i=0;i<windowCount;i++){
    const z=-bodyD*.38+i*(bodyD*.76/Math.max(1,windowCount-1));
@@ -80,7 +80,7 @@ else if(kind==="bus-model"){
   }
  }
  // Simplified passenger seats in two rows; concept layout only.
- const seatRows=Math.max(3,Math.min(12,Math.floor(bodyD/.22)));
+ const seatRows=Math.max(1,Math.min(12,Math.ceil((p.seatCount??40)/4)));
  for(let i=0;i<seatRows;i++){
   const z=-bodyD*.35+i*(bodyD*.7/Math.max(1,seatRows-1));
   for(const side of [-1,1]){
