@@ -119,7 +119,7 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
           <i className={user.disabledAt ? "badge off" : "badge on"}>{user.disabledAt ? "معطّل" : "نشط"}</i>
           <i className={user.emailVerifiedAt ? "badge ok" : "badge warn"}>{user.emailVerifiedAt ? "مؤكد" : "غير مؤكد"}</i>
         </span>
-        <span><select className="admin-accounts-role" aria-label={`صلاحية ${user.email}`} value={user.role} disabled={user.id === currentUserId || Boolean(user.disabledAt) || roleBusyId === user.id} onChange={(event) => void setRole(user, event.target.value as "USER" | "ADMIN")}><option value="USER">مستخدم</option><option value="ADMIN">مسؤول</option></select></span>
+        <span><select className="admin-accounts-role" aria-label={`صلاحية ${user.email}`} value={user.role} disabled={user.id === currentUserId || roleBusyId === user.id} onChange={(event) => void setRole(user, event.target.value as "USER" | "ADMIN")}><option value="USER">مستخدم</option><option value="ADMIN">مسؤول</option></select></span>
         <span>{user.signInMethods.map((m) => m === "google" ? "Google" : "كلمة مرور").join(" · ") || "—"}</span>
         <span>{user.projects}</span>
         <span>{fmt(user.lastSeenAt)}<small>انضم {fmt(user.createdAt)}</small></span>
