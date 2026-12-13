@@ -6,6 +6,7 @@ import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 
 export const runtime = "nodejs";
 
@@ -21,7 +22,8 @@ function geminiModel() {
 
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
-  model: z.record(z.string(), z.unknown())
+  model: z.record(z.string(), z.unknown()),
+  language: z.enum(assistantLanguages).optional()
 }).strict();
 
 // The model may return a list of commands (preferred) or the older single `command` field.
@@ -61,14 +63,16 @@ export async function POST(request: NextRequest) {
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: [
-            "You are BELORA's parametric furniture (wardrobe/cabinet) design assistant. Users write in Arabic, often colloquial.",
-            "Return JSON only, with keys reply (short Arabic text) and commands (an array, possibly empty, of at most " + MAX_COMMANDS_PER_REQUEST + " safe CAD commands applied in order).",
+            "You are BELORA's parametric design assistant. Users may write in Arabic, English, or Turkish.",
+            assistantLanguageInstruction(parsed.data.language ?? "auto"),
+            "This endpoint currently applies only the validated cabinet/wardrobe CAD model and the commands listed below. For other product types or disciplines, answer helpfully but return commands = []; never pretend that an unsupported product model was changed.",
+            "Return JSON only, with keys reply (short text in the requested language) and commands (an array, possibly empty, of at most " + MAX_COMMANDS_PER_REQUEST + " safe CAD commands applied in order).",
             "Supported commands: {\"type\":\"set_dimensions\", width?, height?, depth?} integers in millimeters; {\"type\":\"set_doors\",\"count\"}; {\"type\":\"set_shelves\",\"count\"}; {\"type\":\"set_thickness\",\"thickness\"}; {\"type\":\"set_finish\",\"finish\":\"oak\"|\"walnut\"|\"black\"}; {\"type\":\"reset\"}.",
-            "Finish mapping: سنديان/بلوط/خشب فاتح/oak -> oak; جوز/خشب غامق/walnut -> walnut; أسود/black -> black. Other colors or materials are not supported: say so in reply and do not guess.",
+            "Finish mapping: سنديان/بلوط/خشب فاتح/oak -> oak; جوز/خشب غامق/walnut -> walnut; أسود/black -> black. Other colors or materials are not supported: say so and do not guess.",
             "Convert units to millimeters (1 cm = 10 mm, 1 m = 1000 mm). Relative requests (e.g. أعرض بـ 20 سم) are computed from current_model.",
-            "Bounds: width 300-6000, height 300-4000, depth 200-1500 mm; doors 1-12; shelves 0-20; thickness 12-40 mm. If a value is out of bounds, do not send that command; explain the allowed range in reply.",
-            "Only change what the user asked for. Never touch unspecified properties. Never invent unsupported geometry, joinery, hardware, drawers, lighting or manufacturing claims; explain briefly in Arabic and return no command for those.",
-            "If the user asks a question rather than a change, answer briefly in Arabic with commands = [].",
+            "Bounds: width 300-6000, height 300-4000, depth 200-1500 mm; doors 1-12; shelves 0-20; thickness 12-40 mm. If a value is out of bounds, do not send that command; explain the allowed range.",
+            "Only change what the user asked for. Never touch unspecified properties. Never invent unsupported geometry, joinery, hardware, drawers, lighting or manufacturing claims; explain briefly and return no command for those.",
+            "If the user asks a question rather than a change, answer briefly in the requested language with commands = [].",
             "Do not claim a change was applied; the server validates and applies commands."
           ].join("\n") }] },
           contents: [{ role: "user", parts: [{ text: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }) }] }],
