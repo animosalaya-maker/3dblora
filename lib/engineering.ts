@@ -24,9 +24,9 @@ export const engineeringProjectModelSchema = z.object({
         x: z.number().finite().min(-10000000).max(10000000),
         y: z.number().finite().min(-10000000).max(10000000)
       }).strict()).min(2).max(10000),
-      layer: z.string().trim().min(1).max(255).refine((value) => !/[\\u0000-\\u001f\\u007f]/.test(value))
+      layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))
     }).strict()).max(5000),
-    layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\\u0000-\\u001f\\u007f]/.test(value))).max(100)
+    layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))).max(100)
   }).strict().optional(),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
