@@ -12,13 +12,15 @@ if(kind==="wheelchair"){const R=Math.max(.12,Math.min((p.wheelDiameter??600)*s/2
 else if(kind==="electronics"){block(g,w*.92,Math.max(.012,(p.boardThickness??2)*s),d*.92,0,0,0,board);block(g,w*.3,.09,d*.28,0,.07,0,mat("#171b20",.5,.3));for(let row=0;row<Math.min(4,Math.max(1,(p.pcbLayers??2)/2));row++)for(let i=0;i<8;i++)block(g,w*.035,.025,d*.035,(i-3.5)*w*.065,.055,(row?1:-1)*d*.2,silver);for(let i=0;i<Math.min(12,p.connectorCount??4);i++)block(g,w*.035,.035,d*.08,(i-(Math.min(12,p.connectorCount??4)-1)/2)*w*.07,.055,-d*.34,gold);for(let i=0;i<5;i++){const x=(i-2)*w*.11;beam(g,new THREE.Vector3(x,.03,-d*.12),new THREE.Vector3(x*.65,.03,d*.32),.006,gold);}}
 else{const flangeR=Math.max(.08,Math.min(w*.46,(p.flangeDiameter??90)*s/2));const shaftR=Math.max(.025,Math.min(w*.3,(p.shaftDiameter??24)*s/2));const holeRadius=Math.max(.012,Math.min(.035,flangeR*.045));const pitchRadius=Math.min(flangeR-holeRadius*1.5,Math.max(shaftR+holeRadius*2,flangeR*.72));const flangeShape=new THREE.Shape();flangeShape.absarc(0,0,flangeR,0,Math.PI*2,false);for(const a of getBoltHoleAngles(p.boltHoleCount??4)){const holePath=new THREE.Path();holePath.absarc(Math.cos(a)*pitchRadius,Math.sin(a)*pitchRadius,holeRadius,0,Math.PI*2,true);flangeShape.holes.push(holePath);}const flangeGeometry=new THREE.ExtrudeGeometry(flangeShape,{depth:.12,bevelEnabled:false,curveSegments:48});flangeGeometry.rotateX(Math.PI/2);const flange=new THREE.Mesh(flangeGeometry,new THREE.MeshStandardMaterial({color:"#aeb5b4",metalness:.8,roughness:.25,side:THREE.DoubleSide}));flange.position.y=.02;g.add(flange);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,h*.8,32),gold);shaft.position.y=h*.4;g.add(shaft);const cap=new THREE.Mesh(new THREE.CylinderGeometry(w*.2,w*.2,.12,40),dark);cap.position.y=h*.82;g.add(cap);}
 const customMaterial=mat("#c8a45d",.68,.32);
-customParts.forEach((part,index)=>{
+let customPartOffsetZ=-d/2;
+customParts.forEach((part)=>{
  const count=Math.min(8,Math.max(0,part.quantity));
  const pw=Math.max(.025,part.dimensions.width*s),ph=Math.max(.025,part.dimensions.height*s),pd=Math.max(.025,part.dimensions.depth*s);
+ const spacing=Math.max(pw,pd)+.1;
  for(let instance=0;instance<count;instance++){
   const column=instance%4,row=Math.floor(instance/4);
-  const x=w/2+.28+column*(Math.max(pw,pd)+.07);
-  const z=-d/2+row*(Math.max(pw,pd)+.07)+(index%3)*.06;
+  const x=w/2+.35+column*spacing;
+  const z=customPartOffsetZ+row*spacing;
   let mesh:THREE.Mesh;
   if(part.shape==="cylinder"){
    mesh=new THREE.Mesh(new THREE.CylinderGeometry(pw/2,pw/2,ph,32),customMaterial);
@@ -33,8 +35,12 @@ customParts.forEach((part,index)=>{
    mesh=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),customMaterial);
   }
   mesh.position.set(x,ph/2,z);
-  mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh);
+  mesh.castShadow=true;mesh.receiveShadow=true;
+  mesh.userData.partCode=part.code;
+  mesh.userData.partName=part.name;
+  g.add(mesh);
  }
+ customPartOffsetZ+=spacing*2+.25;
 });
 return g;}
 export default function EngineeringViewport({kind,dimensions,parameters,customParts}:{kind:Kind;dimensions:Dimensions;parameters:Parameters;customParts:CustomPart[]}){const host=useRef<HTMLDivElement>(null);useEffect(()=>{const node=host.current;if(!node)return;const scene=new THREE.Scene();scene.background=new THREE.Color("#101310");const camera=new THREE.PerspectiveCamera(38,1,.01,100);camera.position.set(3.2,2.4,3.8);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;node.appendChild(renderer.domElement);scene.add(new THREE.HemisphereLight("#e8e5dc","#34382f",2));const key=new THREE.DirectionalLight("#fff1cf",3);key.position.set(4,6,5);scene.add(key);const fill=new THREE.DirectionalLight("#a7b6c8",1.1);fill.position.set(-4,2,-3);scene.add(fill);const grid=new THREE.GridHelper(4,32,"#625638","#30352e");grid.position.y=-.03;scene.add(grid);scene.add(build(kind,dimensions,parameters,customParts));const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.7,0);const resize=()=>{if(!node.clientWidth||!node.clientHeight)return;camera.aspect=node.clientWidth/node.clientHeight;camera.updateProjectionMatrix();renderer.setSize(node.clientWidth,node.clientHeight);};const observer=new ResizeObserver(resize);observer.observe(node);resize();let active=true,frame=0;const draw=()=>{if(!active)return;frame=requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);};draw();return()=>{active=false;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};},[kind,dimensions.width,dimensions.height,dimensions.depth,parameters.wheelDiameter,parameters.seatWidth,parameters.casterDiameter,parameters.boardThickness,parameters.pcbLayers,parameters.connectorCount,parameters.shaftDiameter,parameters.flangeDiameter,parameters.boltHoleCount,dimensions,parameters,customParts]);return <div className="engineering-viewport-wrap"><div className="engineering-viewport-heading"><b>نموذج ثلاثي الأبعاد تفاعلي</b><small>اسحب للتدوير · مرّر للتقريب</small></div><div className="engineering-viewport" ref={host}/><p className="engineering-viewport-foot">نموذج تصوري أولي، وليس مخطط تصنيع أو اعتماد سلامة.</p></div>;}
