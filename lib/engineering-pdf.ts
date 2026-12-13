@@ -89,5 +89,75 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
   page.drawText("Verify loads, materials, tolerances, clearances, fasteners and applicable standards with a qualified engineer.", {
     x: 40, y: 37, size: 7, font: regular, color: muted
   });
+  if (model.cadDrawing?.shapes.length) {
+    const drawingPage = pdf.addPage([842, 595]);
+    drawingPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
+    drawingPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    drawingPage.drawText("SAVED CAD DRAWING", { x: 40, y: 526, size: 9, font: bold, color: muted });
+    drawingPage.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
+    drawingPage.drawText("2D GEOMETRY  |  UNITS: " + model.units.toUpperCase() + "  |  " + model.cadDrawing.shapes.length + " SHAPES", {
+      x: 40, y: 472, size: 8, font: regular, color: muted
+    });
+    const validShapes = model.cadDrawing.shapes.filter(shape =>
+      shape.points.length >= 2 && shape.points.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))
+    );
+    const allPoints = validShapes.flatMap(shape => shape.points);
+    if (allPoints.length) {
+      const minX = Math.min(...allPoints.map(point => point.x));
+      const maxX = Math.max(...allPoints.map(point => point.x));
+      const minY = Math.min(...allPoints.map(point => point.y));
+      const maxY = Math.max(...allPoints.map(point => point.y));
+      const scale = Math.min(700 / Math.max(1, maxX - minX), 340 / Math.max(1, maxY - minY));
+      const mapPoint = (point: { x: number; y: number }) => ({
+        x: 71 + (point.x - minX) * scale,
+        y: 430 - (point.y - minY) * scale
+      });
+      for (const shape of validShapes) {
+        const points = shape.points.map(mapPoint);
+        if (shape.type === "rect") {
+          const a = points[0], b = points[points.length - 1];
+          drawingPage.drawRectangle({
+            x: Math.min(a.x, b.x), y: Math.min(a.y, b.y),
+            width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y),
+            borderColor: gold, borderWidth: 1.2
+          });
+        } else if (shape.type === "circle") {
+          const a = points[0], b = points[points.length - 1];
+          const radius = Math.hypot(b.x - a.x, b.y - a.y);
+          if (radius > 0) drawingPage.drawCircle({ x: a.x, y: a.y, size: radius, borderColor: gold, borderWidth: 1.2 });
+        } else {
+          for (let index = 1; index < points.length; index++) {
+            drawingPage.drawLine({
+              start: points[index - 1], end: points[index],
+              thickness: shape.type === "dimension" ? 1.4 : 1,
+              color: shape.type === "dimension" ? ink : gold
+            });
+          }
+          if (shape.type === "poly" && points.length > 2) {
+            drawingPage.drawLine({ start: points[points.length - 1], end: points[0], thickness: 1, color: gold });
+          }
+          if (shape.type === "dimension") {
+            const a = points[0], b = points[points.length - 1];
+            const length = Math.hypot(shape.points[shape.points.length - 1].x - shape.points[0].x, shape.points[shape.points.length - 1].y - shape.points[0].y);
+            drawingPage.drawText(length.toFixed(1) + " " + model.units, {
+              x: (a.x + b.x) / 2 + 4, y: (a.y + b.y) / 2 + 4, size: 7, font: regular, color: ink
+            });
+          }
+        }
+      }
+      drawingPage.drawText("CAD layers: " + (model.cadDrawing.layers.map(layer => safeText(layer, 18)).join(", ") || "0"), {
+        x: 40, y: 92, size: 7, font: regular, color: muted
+      });
+    } else {
+      drawingPage.drawText("No valid CAD geometry was available for preview.", {
+        x: 60, y: 300, size: 10, font: regular, color: muted
+      });
+    }
+    drawingPage.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
+    drawingPage.drawText("PRELIMINARY CAD CONCEPT ONLY - VERIFY DIMENSIONS BEFORE MANUFACTURING.", {
+      x: 40, y: 52, size: 7, font: bold, color: muted
+    });
+  }
+
   return pdf.save();
 }
