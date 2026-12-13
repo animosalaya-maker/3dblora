@@ -42,7 +42,7 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 6. Add email verification, password reset, MFA for administrators, session management UI, and security notifications.
 7. Add audit-event writes for authentication, exports, admin actions, and sensitive project operations.
 8. Configure private object storage, malware/type/size validation for uploads, and short-lived signed download URLs.
-9. Add security headers, CSP, HSTS, dependency scanning, secret scanning, and alerting.
+9. Keep the configured security headers and HSTS; add and validate a restrictive Content-Security-Policy, dependency scanning, secret scanning, and alerting.
 10. Perform independent security review and backup restore drills.
 
 ## Load test acceptance
