@@ -1,0 +1,115 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentUser } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import { hasTrustedOrigin } from "@/lib/request-security";
+import { mapGeminiFailure } from "@/lib/assistant-errors";
+import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
+
+export const runtime = "nodejs";
+
+const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
+const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const mimeTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
+function geminiModel() {
+  const configured = (process.env.GEMINI_MODEL || "").trim();
+  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
+}
+
+const inputSchema = z.object({
+  imageData: z.string().min(16).max(7_000_000),
+  mimeType: z.enum(mimeTypes),
+  prompt: z.string().trim().max(1200).optional(),
+  language: z.enum(assistantLanguages).optional()
+}).strict();
+
+const analysisSchema = z.object({
+  summary: z.string().min(1).max(1200),
+  detected_product: z.string().max(200),
+  visible_components: z.array(z.string().max(160)).max(30),
+  approximate_dimensions: z.array(z.object({
+    axis: z.enum(["width", "height", "depth", "diameter", "unknown"]),
+    estimate: z.string().max(100),
+    confidence: z.enum(["low", "medium", "high")
+  }).strict()).max(12),
+  materials_and_finishes: z.array(z.string().max(160)).max(20),
+  missing_information: z.array(z.string().max(200)).max(15),
+  safety_notes: z.array(z.string().max(240)).max(10)
+}).strict();
+
+export async function POST(request: NextRequest) {
+  if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "خدمة تحليل الصور غير مهيأة حالياً." }, { status: 503 });
+
+  try {
+    const limit = await enforceRateLimit(user.id, "projects");
+    if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
+    const raw = await request.text();
+    if (raw.length > 7_200_000) return NextResponse.json({ error: "حجم الصورة أكبر من الحد المسموح." }, { status: 413 });
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
+    const parsed = inputSchema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: "أرسل صورة JPG أو PNG أو WebP صالحة." }, { status: 400 });
+
+    const imageBuffer = Buffer.from(parsed.data.imageData, "base64");
+    if (imageBuffer.length === 0 || imageBuffer.length > MAX_IMAGE_BYTES) {
+      return NextResponse.json({ error: "يجب ألا يتجاوز حجم الصورة 5 ميغابايت." }, { status: 413 });
+    }
+    if (imageBuffer.toString("base64").replace(/=+$/, "") !== parsed.data.imageData.replace(/=+$/, "")) {
+      return NextResponse.json({ error: "بيانات الصورة غير صالحة." }, { status: 400 });
+    }
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent",
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: [
+            "You are BELORA's visual product-design analyst. Analyze the supplied image for visible product structure only.",
+            assistantLanguageInstruction(parsed.data.language ?? "auto"),
+            "Return JSON only with: summary, detected_product, visible_components (array), approximate_dimensions (array of {axis, estimate, confidence}), materials_and_finishes (array), missing_information (array), safety_notes (array).",
+            "Never invent exact measurements from pixels or perspective. State that dimensions are approximate visual estimates and mark confidence low unless a known reference scale is clearly visible. Ask for a reference measurement when scale is unknown.",
+            "Distinguish visible facts from guesses. Do not claim hidden joinery, internal structure, material grade, load capacity, electrical safety, or manufacturing tolerances from appearance alone.",
+            "This endpoint is analysis-only: do not emit CAD commands, do not claim to edit the user's project, and do not infer dimensions that cannot be seen.",
+            "User's additional request: " + (parsed.data.prompt || "Describe the visible product and its design features.")
+          ].join("\n") }] },
+          contents: [{ role: "user", parts: [
+            { text: "Analyze this product/design image and return the requested structured visual report." },
+            { inlineData: { mimeType: parsed.data.mimeType, data: parsed.data.imageData } }
+          ] }],
+          generationConfig: assistantGenerationConfig
+        }),
+        signal: AbortSignal.timeout(assistantRequestTimeoutMs)
+      }
+    );
+
+    if (!response.ok) {
+      const failure = await mapGeminiFailure(response);
+      return NextResponse.json({ error: failure.error, kind: failure.kind }, { status: failure.status });
+    }
+    const payload: unknown = await response.json();
+    if (geminiFinishReason(payload) === "MAX_TOKENS") {
+      return NextResponse.json({ error: "تعذر إكمال تحليل الصورة. جرّب صورة أوضح أو طلباً أقصر." }, { status: 422 });
+    }
+    const outputText = extractGeminiText(payload);
+    if (!outputText) return NextResponse.json({ error: "لم يرجع تحليل قابل للقراءة." }, { status: 502 });
+    let decoded: unknown;
+    try { decoded = JSON.parse(outputText); } catch { return NextResponse.json({ error: "صيغة تحليل الصورة غير صالحة." }, { status: 502 }); }
+    const result = analysisSchema.safeParse(decoded);
+    if (!result.success) return NextResponse.json({ error: "نتيجة تحليل الصورة لا تطابق الصيغة المطلوبة." }, { status: 502 });
+    return NextResponse.json({ analysis: result.data, applied: false, notice: "هذا تحليل بصري أولي فقط؛ لم يتم تعديل التصميم. يجب تأكيد القياسات قبل اعتمادها هندسياً." }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+      return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
+    }
+    const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    return NextResponse.json({ error: timedOut ? "استغرق تحليل الصورة وقتاً أطول من المعتاد." : "حدث خطأ أثناء تحليل الصورة." }, { status: timedOut ? 504 : 502 });
+  }
+}
