@@ -37,3 +37,28 @@ export function engineeringPartsCsv(parts: EngineeringPart[]): string {
   const rows = [["Code", "Part", "Quantity", "Specification", "Status"], ...parts.map(p => [p.code, p.name, p.quantity, p.specification, p.status])];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
+
+
+export type EngineeringAssemblySummary = {
+  code: string;
+  name: string;
+  discipline: EngineeringProjectModel["kind"];
+  componentTypes: number;
+  knownUnitCount: number;
+  unspecifiedComponentTypes: number;
+  status: "concept-only";
+};
+
+/** A lightweight bill-of-components summary, not a verified physical assembly. */
+export function buildEngineeringAssemblySummary(model: EngineeringProjectModel): EngineeringAssemblySummary {
+  const parts = buildEngineeringPartsList(model);
+  return {
+    code: model.kind === "electronics" ? "ASM-PCB-001" : model.kind === "wheelchair" ? "ASM-WC-001" : "ASM-MECH-001",
+    name: model.kind === "electronics" ? "تجميعة اللوحة الإلكترونية" : model.kind === "wheelchair" ? "تجميعة الكرسي المتحرك" : "التجميعة الميكانيكية",
+    discipline: model.kind,
+    componentTypes: parts.length,
+    knownUnitCount: parts.reduce((sum, part) => sum + (typeof part.quantity === "number" ? part.quantity : 0), 0),
+    unspecifiedComponentTypes: parts.filter(part => part.quantity === "غير محدد").length,
+    status: "concept-only"
+  };
+}
