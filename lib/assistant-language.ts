@@ -4,7 +4,7 @@ export type AssistantLanguage = (typeof assistantLanguages)[number];
 /**
  * Keeps assistant replies understandable without changing CAD command semantics.
  * "auto" follows the language of the latest user message; explicit values let the
- * editor add a language selector later without changing this API contract.
+ * editor and engineering workspace share the same language selection contract.
  */
 export function assistantLanguageInstruction(language: AssistantLanguage = "auto"): string {
   switch (language) {
