@@ -19,6 +19,16 @@ export function snapCadPoint(point: CadPoint, gridSize: number): CadPoint {
 }
 
 /** Constrains a drafting endpoint to the dominant horizontal or vertical axis. */
+export function constrainCadAngle(start: CadPoint, end: CadPoint, incrementDegrees = 15): CadPoint {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const length = Math.hypot(dx, dy);
+  const step = Number.isFinite(incrementDegrees) && incrementDegrees > 0 && incrementDegrees <= 180 ? incrementDegrees : 15;
+  const angle = Math.atan2(dy, dx);
+  const snapped = Math.round(angle / (step * Math.PI / 180)) * (step * Math.PI / 180);
+  return { x: start.x + Math.cos(snapped) * length, y: start.y + Math.sin(snapped) * length };
+}
+
 export function constrainCadPoint(start: CadPoint, end: CadPoint): CadPoint {
   const dx = end.x - start.x;
   const dy = end.y - start.y;
