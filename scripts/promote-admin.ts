@@ -6,23 +6,33 @@ async function main() {
     throw new Error("Set BELORA_ADMIN_EMAIL to the already-registered account to promote.");
   }
 
-  const user = await db.user.findUnique({
-    where: { email },
-    select: { id: true, email: true, role: true, disabledAt: true }
-  });
+  const adminEmail = await db.$transaction(async (tx) => {
+    const user = await tx.user.findUnique({
+      where: { email },
+      select: { id: true, email: true, role: true, disabledAt: true }
+    });
 
-  if (!user) {
-    throw new Error("Account not found. Register the account before promoting it.");
-  }
-  if (user.disabledAt) {
-    throw new Error("Disabled accounts cannot be promoted to administrator.");
-  }
+    if (!user) {
+      throw new Error("Account not found. Register the account before promoting it.");
+    }
+    if (user.disabledAt) {
+      throw new Error("Disabled accounts cannot be promoted to administrator.");
+    }
 
-  if (user.role !== "ADMIN") {
-    await db.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
-  }
+    if (user.role !== "ADMIN") {
+      const activeAdmins = await tx.user.count({
+        where: { role: "ADMIN", disabledAt: null }
+      });
+      if (activeAdmins > 0) {
+        throw new Error("An active administrator already exists. This command is only for first-admin setup.");
+      }
+      await tx.user.update({ where: { id: user.id }, data: { role: "ADMIN" } });
+    }
 
-  process.stdout.write(`Administrator role confirmed for ${user.email}.\n`);
+    return user.email;
+  }, { isolationLevel: "Serializable" });
+
+  process.stdout.write(`Administrator role confirmed for ${adminEmail}.\n`);
 }
 
 main()
