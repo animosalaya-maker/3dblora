@@ -95,6 +95,9 @@ export default function EngineeringWorkspace() {
   const [newPartDimensions,setNewPartDimensions]=useState({width:40,height:40,depth:40});
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
+  const [showDeleteConfirm,setShowDeleteConfirm]=useState(false);
+  const [deleteConfirmText,setDeleteConfirmText]=useState("");
+  const [deleting,setDeleting]=useState(false);
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
@@ -132,6 +135,17 @@ export default function EngineeringWorkspace() {
       return true;
     }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");return false;}
     finally{setSaving(false);}
+  }
+
+  async function deleteProject(){
+    if(!projectId||deleteConfirmText.trim()!==name.trim()||deleting)return;
+    setDeleting(true);setError("");setMessage("");
+    try{
+      const response=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"DELETE",credentials:"same-origin"});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(data.error||"تعذر حذف المشروع.");
+      window.location.assign("/engineering");
+    }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء حذف المشروع.");setDeleting(false);}
   }
 
   function exportSpecification(){
@@ -222,7 +236,7 @@ export default function EngineeringWorkspace() {
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error||!modelValidation.success}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error||!modelValidation.success}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button><button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button></div></section>
     {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
@@ -287,5 +301,6 @@ export default function EngineeringWorkspace() {
       </section>
       <section><CADDrawingBoard key={cadBoardRevision} initialShapes={cadShapes} initialLayers={cadLayers} onDrawingChange={handleCadDrawingChange}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
+    {showDeleteConfirm&&<div className="engineering-delete-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!deleting)setShowDeleteConfirm(false);}}><section className="engineering-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-project-title" aria-describedby="delete-project-description"><h2 id="delete-project-title">تأكيد حذف المشروع</h2><p id="delete-project-description">أنت على وشك حذف المشروع <strong>{name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={event=>setDeleteConfirmText(event.target.value)} placeholder={name} disabled={deleting}/></label><div className="engineering-delete-actions"><button type="button" onClick={()=>setShowDeleteConfirm(false)} disabled={deleting}>إلغاء</button><button type="button" onClick={deleteProject} disabled={deleting||deleteConfirmText.trim()!==name.trim()}>{deleting?"جارٍ الحذف...":"تأكيد حذف المشروع"}</button></div></section></div>}
   </main>;
 }
