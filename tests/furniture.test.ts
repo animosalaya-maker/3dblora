@@ -321,3 +321,24 @@ test("custom parametric parts validate shape dimensions and renderable geometry 
   const invalidSize = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-003", name: "Oversize", quantity: 1, shape: "box", dimensions: { width: 2500, height: 20, depth: 20 }, specification: "" }] });
   assert.equal(invalidSize.success, false);
 });
+
+test("engineering DXF includes parametric custom part drawings and dimensions", () => {
+  const model = engineeringProjectModelSchema.parse({
+    schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm",
+    dimensions: { width: 120, height: 80, depth: 60 },
+    parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 },
+    customParts: [
+      { code: "USER-001", name: "Spacer", quantity: 2, shape: "cylinder", dimensions: { width: 30, height: 12, depth: 30 }, specification: "Steel" },
+      { code: "USER-002", name: "Washer", quantity: 4, shape: "ring", dimensions: { width: 40, height: 5, depth: 20 }, specification: "Steel 5mm" },
+      { code: "USER-003", name: "Block", quantity: 1, shape: "box", dimensions: { width: 25, height: 15, depth: 10 }, specification: "Aluminium" }
+    ]
+  });
+  const dxf = buildEngineeringDxf(model);
+  assert.ok(dxf.includes("USER-001 Spacer x2"));
+  assert.ok(dxf.includes("CYLINDER DIA: 30 mm | LENGTH: 12 mm"));
+  assert.ok(dxf.includes("USER-002 Washer x4"));
+  assert.ok(dxf.includes("RING OUTER DIA: 40 mm | INNER DIA: 20 mm"));
+  assert.ok(dxf.includes("USER-003 Block x1"));
+  assert.ok(dxf.includes("BOX: 25 x 15 x 10 mm"));
+  assert.ok(dxf.includes("SPEC: Steel"));
+});

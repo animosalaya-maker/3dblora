@@ -51,6 +51,25 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
   entities.push(label(sideX+shaftWidth+10,shaftLength/2,"LENGTH: "+shaftLength+" mm",9));
   entities.push(label(0,-15,"SHAFT DIA: "+(shaft*2)+" mm"),label(0,-38,"FLANGE DIA: "+(flange*2)+" mm"),label(0,-55,"BOLT HOLES: "+(model.parameters.boltHoleCount??"N/A")),label(0,-72,"HOLE PCD: "+pattern.pitchCircleDiameter.toFixed(1)+" mm | HOLE DIA: "+pattern.holeDiameter.toFixed(1)+" mm",8));
  }
+ model.customParts.forEach((part,index)=>{
+  const {width,height,depth}=part.dimensions;
+  const y=-180-index*2600;
+  const cx=width/2+25,cy=y+Math.max(width,height)/2;
+  entities.push(label(0,y+Math.max(width,height)+45,part.code+" "+part.name+" x"+part.quantity,10));
+  if(part.shape==="ring"){
+   entities.push(circle(cx,cy,width/2,"COMPONENTS"),circle(cx,cy,depth/2,"COMPONENTS"));
+   entities.push(label(0,y-18,"RING OUTER DIA: "+width+" mm | INNER DIA: "+depth+" mm | THICKNESS: "+height+" mm",8));
+  }else if(part.shape==="cylinder"){
+   entities.push(...rect(0,y,width,height,"COMPONENTS"));
+   entities.push(line(width/2,y-12,width/2,y+height+12,"ANNOTATION"));
+   entities.push(label(0,y-18,"CYLINDER DIA: "+width+" mm | LENGTH: "+height+" mm",8));
+  }else{
+   entities.push(...rect(0,y,width,height,"COMPONENTS"));
+   entities.push(label(0,y-18,"BOX: "+width+" x "+height+" x "+depth+" mm",8));
+  }
+  const specification=part.specification.replace(/[^\\x20-\\x7E]/g,"?").slice(0,100);
+  if(specification) entities.push(label(0,y-36,"SPEC: "+specification,7));
+ }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const layers=["0","OUTLINE","COMPONENTS","ANNOTATION"];
  const out=[...pair(0,"SECTION"),...pair(2,"HEADER"),...pair(9,"$ACADVER"),...pair(1,"AC1009"),...pair(9,"$INSUNITS"),...pair(70,4),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"TABLES"),...pair(0,"TABLE"),...pair(2,"LAYER"),...pair(70,layers.length)];
