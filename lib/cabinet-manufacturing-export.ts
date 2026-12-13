@@ -109,7 +109,7 @@ export function buildCabinetSheetLayout(
   return { options, sheets, unplaced };
 }
 
-const safeLabel = (value: string, max = 72) =>
+const safeLabel = (value: string, max = 160) =>
   value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
 
 function textEntity(x: number, y: number, value: string): string[] {
