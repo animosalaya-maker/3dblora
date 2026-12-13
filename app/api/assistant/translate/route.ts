@@ -5,11 +5,11 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
-import { assistantGenerationConfig, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 
 export const runtime = "nodejs";
 
-const GEMINI_TIMEOUT_MS = 25_000;
+const GEMINI_TIMEOUT_MS = assistantRequestTimeoutMs;
 const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
 // Only plain model ids are accepted from the environment so the value cannot alter the request path.
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;

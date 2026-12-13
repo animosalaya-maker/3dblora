@@ -3,6 +3,9 @@
  * LOW keeps Gemini reasoning enabled at a reduced level. Thinking tokens count toward
  * the output cap, so the cap leaves room for both the reasoning and the JSON payload.
  */
+/** Server timeout leaves a small margin before the editor's 40-second client timeout. */
+export const assistantRequestTimeoutMs = 35_000;
+
 export const assistantGenerationConfig = {
   responseMimeType: "application/json",
   maxOutputTokens: 1024,

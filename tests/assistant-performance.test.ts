@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assistantGenerationConfig, extractGeminiText, geminiFinishReason } from "../lib/assistant-generation";
+import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "../lib/assistant-generation";
 
 test("assistant uses low thinking and a bounded JSON response for faster CAD edits", () => {
   assert.equal(assistantGenerationConfig.responseMimeType, "application/json");
+  assert.equal(assistantRequestTimeoutMs, 35_000);
+  assert.ok(assistantRequestTimeoutMs < 40_000, "server timeout must leave room before the editor client timeout");
   assert.equal(assistantGenerationConfig.thinkingConfig.thinkingLevel, "LOW");
   assert.ok(assistantGenerationConfig.maxOutputTokens >= 512 && assistantGenerationConfig.maxOutputTokens <= 2048);
 });
