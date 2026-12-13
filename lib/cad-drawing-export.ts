@@ -1,6 +1,6 @@
 export type CadExportShape = {
   id: number;
-  type: "pen" | "line" | "rect" | "circle" | "dimension" | "poly";
+  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
   points: { x: number; y: number }[];
   layer: string;
 };
