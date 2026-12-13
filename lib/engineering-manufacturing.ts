@@ -44,7 +44,7 @@ export type EngineeringMaterialSummary = {
 };
 
 export const defaultEngineeringMaterialOptions: EngineeringMaterialOptions = {
-  materialName: "Unspecified material",
+  materialName: "Steel (reference density)",
   densityKgM3: 7850,
   costPerKg: null,
   wastePercent: 10,
