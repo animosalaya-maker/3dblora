@@ -35,7 +35,7 @@ export function assistantSpeechLocale(language: AssistantLanguage, sampleText: s
 
 const assistantFieldLabels: Record<Exclude<AssistantLanguage, "auto">, Record<string, string>> = {
   ar: {
-    width: "العرض", height: "الارتفاع", depth: "العمق", wheelDiameter: "قطر العجلة", seatWidth: "عرض المقعد", casterDiameter: "قطر العجلة الأمامية",
+    width: "العرض", height: "الارتفاع", depth: "العمق", doors: "عدد الأبواب", shelves: "عدد الرفوف", thickness: "السماكة", finish: "الخامة", wheelDiameter: "قطر العجلة", seatWidth: "عرض المقعد", casterDiameter: "قطر العجلة الأمامية",
     boardThickness: "سماكة اللوحة", pcbLayers: "طبقات اللوحة", connectorCount: "عدد الموصلات", shaftDiameter: "قطر المحور", flangeDiameter: "قطر القاعدة",
     boltHoleCount: "ثقوب التثبيت", platformTravel: "مشوار المنصة", hydraulicStroke: "شوط الأسطوانة الهيدروليكية", loadCapacity: "سعة التحميل",
     wheelbase: "قاعدة العجلات", frameTube: "أنبوب الهيكل", motorPower: "قدرة المحرك", cupVolume: "سعة الكوب", wallThickness: "سماكة الجدار",
@@ -44,7 +44,7 @@ const assistantFieldLabels: Record<Exclude<AssistantLanguage, "auto">, Record<st
     heaterPower: "قدرة السخان", heaterLevels: "مستويات التسخين", microwavePower: "قدرة الميكروويف", microwaveCapacity: "سعة الميكروويف", turntableDiameter: "قطر الصحن الدوار"
   },
   en: {
-    width: "Width", height: "Height", depth: "Depth", wheelDiameter: "Wheel diameter", seatWidth: "Seat width", casterDiameter: "Caster diameter",
+    width: "Width", height: "Height", depth: "Depth", doors: "Door count", shelves: "Shelf count", thickness: "Thickness", finish: "Finish", wheelDiameter: "Wheel diameter", seatWidth: "Seat width", casterDiameter: "Caster diameter",
     boardThickness: "Board thickness", pcbLayers: "PCB layers", connectorCount: "Connector count", shaftDiameter: "Shaft diameter", flangeDiameter: "Flange diameter",
     boltHoleCount: "Bolt-hole count", platformTravel: "Platform travel", hydraulicStroke: "Hydraulic stroke", loadCapacity: "Load capacity",
     wheelbase: "Wheelbase", frameTube: "Frame tube", motorPower: "Motor power", cupVolume: "Cup volume", wallThickness: "Wall thickness",
@@ -53,7 +53,7 @@ const assistantFieldLabels: Record<Exclude<AssistantLanguage, "auto">, Record<st
     heaterPower: "Heater power", heaterLevels: "Heating levels", microwavePower: "Microwave power", microwaveCapacity: "Microwave capacity", turntableDiameter: "Turntable diameter"
   },
   tr: {
-    width: "Genişlik", height: "Yükseklik", depth: "Derinlik", wheelDiameter: "Tekerlek çapı", seatWidth: "Koltuk genişliği", casterDiameter: "Ön tekerlek çapı",
+    width: "Genişlik", height: "Yükseklik", depth: "Derinlik", doors: "Kapı sayısı", shelves: "Raf sayısı", thickness: "Kalınlık", finish: "Kaplama", wheelDiameter: "Tekerlek çapı", seatWidth: "Koltuk genişliği", casterDiameter: "Ön tekerlek çapı",
     boardThickness: "Kart kalınlığı", pcbLayers: "PCB katmanları", connectorCount: "Konnektör sayısı", shaftDiameter: "Mil çapı", flangeDiameter: "Flanş çapı",
     boltHoleCount: "Cıvata deliği sayısı", platformTravel: "Platform hareket mesafesi", hydraulicStroke: "Hidrolik strok", loadCapacity: "Taşıma kapasitesi",
     wheelbase: "Aks mesafesi", frameTube: "Kadro borusu", motorPower: "Motor gücü", cupVolume: "Bardak hacmi", wallThickness: "Duvar kalınlığı",
