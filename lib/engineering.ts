@@ -13,6 +13,7 @@ export const engineeringProjectModelSchema = z.object({
     depth: z.number().positive().max(10000)
   }).strict(),
   parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional() }).strict().default({}),
+  customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), specification: z.string().trim().max(300).default("") }).strict()).max(100).default([]),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
   const allowed = model.kind === "wheelchair"
