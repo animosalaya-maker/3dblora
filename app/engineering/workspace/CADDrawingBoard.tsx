@@ -20,9 +20,12 @@ export default function CADDrawingBoard(){
  const [draft,setDraft]=useState<Shape|null>(null);
  const [cursor,setCursor]=useState({x:0,y:0});
  const [rotation,setRotation]=useState(15);
+ const [restored,setRestored]=useState(false);
  const svg=useRef<SVGSVGElement>(null);
  const drag=useRef<{id:number;start:{x:number;y:number};before:Shape[];original:{x:number;y:number}[]}|null>(null);
  const all=useMemo(()=>draft?[...shapes,draft]:shapes,[shapes,draft]);
+ useEffect(()=>{try{const raw=window.localStorage.getItem("belora-cad-drawing-v1");if(raw){const saved=JSON.parse(raw) as {shapes?:Shape[];layers?:string[]};if(Array.isArray(saved.shapes))setShapes(saved.shapes.filter(s=>s&&Array.isArray(s.points)&&typeof s.id==="number"));if(Array.isArray(saved.layers)&&saved.layers.every(x=>typeof x==="string"))setLayers(saved.layers);}}catch{}setRestored(true);},[]);
+ useEffect(()=>{if(restored){try{window.localStorage.setItem("belora-cad-drawing-v1",JSON.stringify({shapes,layers}));}catch{}}},[shapes,layers,restored]);
  const point=(e:React.PointerEvent<SVGSVGElement>)=>{const p=svg.current!.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.current!.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse());const step=snap?10:1;return{x:Math.round(q.x/step)*step,y:Math.round(q.y/step)*step};};
  const commit=(shape:Shape)=>{setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,shape]);setActive(shape.id);};
  const down=(e:React.PointerEvent<SVGSVGElement>)=>{if(tool==="poly"){const p=point(e);setDraft(v=>v?{...v,points:[...v.points.slice(0,-1),p,p]}:{id:Date.now(),type:"poly",points:[p,p],layer});return;}if(tool==="select"){const p=point(e);const hit=[...shapes].reverse().find(s=>s.points.some(v=>Math.hypot(v.x-p.x,v.y-p.y)<14)|| (s.type==="rect"&&p.x>=Math.min(s.points[0].x,s.points[1].x)&&p.x<=Math.max(s.points[0].x,s.points[1].x)&&p.y>=Math.min(s.points[0].y,s.points[1].y)&&p.y<=Math.max(s.points[0].y,s.points[1].y)));setActive(hit?.id??null);if(hit){drag.current={id:hit.id,start:p,before:shapes,original:hit.points};e.currentTarget.setPointerCapture(e.pointerId);}return;}const p=point(e);setDraft({id:Date.now(),type:tool==="dimension"?"dimension":tool,points:[p,p],layer});(e.currentTarget as SVGSVGElement).setPointerCapture(e.pointerId);};
