@@ -245,6 +245,8 @@ test("engineering CSV exports neutralize spreadsheet formulas in text cells", ()
   const assemblyCsv = engineeringAssemblyCsv({
     code: "ASM-TEST", name: "@SUM(A1:A2)", discipline: "electronics",
     componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0,
+    customPartUnits: 0,
+    customPartVolumeMm3: 0,
     status: "concept-only"
   });
   assert.ok(assemblyCsv.includes('"\'@SUM(A1:A2)"'));
@@ -279,7 +281,10 @@ test("engineering CSV formula protection covers codes and specifications in both
 
   const assemblyCsv = engineeringAssemblyCsv({
     code: "+CMD", name: "\t=HYPERLINK(\"https://example.invalid\")", discipline: "mechanical",
-    componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0, status: "concept-only"
+    componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0,
+    customPartUnits: 0,
+    customPartVolumeMm3: 0,
+    status: "concept-only"
   });
   assert.ok(assemblyCsv.includes('"\'+CMD"'));
   assert.ok(assemblyCsv.includes('"\'\t=HYPERLINK(""https://example.invalid"")"'));
