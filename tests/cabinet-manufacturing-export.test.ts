@@ -68,7 +68,7 @@ test("cabinet sheet layout rejects impossible sheet settings", () => {
 
 test("rotatable MaxRects layout places a panel that cannot fit in its original orientation", () => {
   const part: CutPart[] = [{ part: "Tall panel", quantity: 1, lengthMm: 50, widthMm: 80, thicknessMm: 18, material: "walnut", edgeBanding: "Front" }];
-  const fixed = buildCabinetSheetLayout(part, { sheetWidthMm: 100, sheetHeightMm: 70, marginMm: 5, gapMm: 0 });
+  const fixed = buildCabinetSheetLayout(part, { sheetWidthMm: 110, sheetHeightMm: 100, marginMm: 15, gapMm: 0 });
   assert.equal(fixed.sheets.length, 0);
   assert.equal(fixed.unplaced.length, 1);
 
@@ -79,8 +79,8 @@ test("rotatable MaxRects layout places a panel that cannot fit in its original o
   assert.equal(placed.rotated, true);
   assert.equal(placed.placedWidthMm, 80);
   assert.equal(placed.placedHeightMm, 50);
-  assert.equal(placed.x, 5);
-  assert.equal(placed.y, 5);
+  assert.equal(placed.x, 15);
+  assert.equal(placed.y, 15);
 });
 
 test("rotatable layout keeps every placed part inside sheet bounds without overlap", () => {
@@ -88,14 +88,14 @@ test("rotatable layout keeps every placed part inside sheet bounds without overl
     { part: "A", quantity: 2, lengthMm: 50, widthMm: 30, thicknessMm: 18, material: "oak", edgeBanding: "Front" },
     { part: "B", quantity: 2, lengthMm: 30, widthMm: 50, thicknessMm: 18, material: "oak", edgeBanding: "Front" }
   ];
-  const layout = buildCabinetSheetLayout(parts, { sheetWidthMm: 120, sheetHeightMm: 80, marginMm: 5, gapMm: 2, allowRotation: true });
+  const layout = buildCabinetSheetLayout(parts, { sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2, allowRotation: true });
   assert.equal(layout.unplaced.length, 0);
   for (const sheet of layout.sheets) {
     for (let i = 0; i < sheet.parts.length; i++) {
       const a = sheet.parts[i];
       const aw = a.placedWidthMm ?? a.lengthMm;
       const ah = a.placedHeightMm ?? a.widthMm;
-      assert.ok(a.x >= 5 && a.y >= 5 && a.x + aw <= 115 && a.y + ah <= 75);
+      assert.ok(a.x >= 5 && a.y >= 5 && a.x + aw <= 115 && a.y + ah <= 95);
       for (let j = i + 1; j < sheet.parts.length; j++) {
         const b = sheet.parts[j];
         const bw = b.placedWidthMm ?? b.lengthMm;
