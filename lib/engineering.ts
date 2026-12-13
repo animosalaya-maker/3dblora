@@ -51,6 +51,10 @@ export const engineeringProjectModelSchema = z.object({
   }
   const reservedPartCodes: Record<typeof model.kind, string[]> = {
     wheelchair: ["WC-FRAME", "WC-REAR-WHEEL", "WC-SEAT", "WC-CASTER", "WC-FOOTREST", "WC-BRAKE"],
+    "hydraulic-seat": ["HS-PLATFORM", "HS-RAIL", "HS-CYLINDER", "HS-PUMP", "HS-CONTROL", "HS-LOCK"],
+    bicycle: ["BI-FRAME", "BI-WHEEL", "BI-FORK", "BI-CRANK", "BI-CHAIN", "BI-BRAKE"],
+    scooter: ["SC-FRAME", "SC-WHEEL", "SC-MOTOR", "SC-BATTERY", "SC-BRAKE"],
+    cup: ["CUP-BODY", "CUP-BASE", "CUP-HANDLE"],
     electronics: ["PCB-BASE", "PCB-MCU", "PCB-PASSIVE", "PCB-CONN"],
     mechanical: ["MECH-SHAFT", "MECH-FLANGE", "MECH-HOLE", "MECH-FASTENER"]
   };
