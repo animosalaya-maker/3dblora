@@ -54,22 +54,30 @@ else if(kind==="cup"){
 }
 else if(kind==="bus-model"){
  const floorY=.22,bodyH=h*.78,bodyD=d*.9,bodyW=w*.88;
- block(g,bodyW,bodyH,bodyD,0,floorY+bodyH/2,0,gold);
+ const shell=new THREE.MeshStandardMaterial({color:"#c8a45d",metalness:.45,roughness:.38,transparent:true,opacity:.3,side:THREE.DoubleSide});
+ block(g,bodyW,bodyH,bodyD,0,floorY+bodyH/2,0,shell);
  block(g,bodyW*.96,.12,bodyD*.96,0,floorY,0,dark);
  block(g,bodyW*.96,.08,bodyD*.96,0,floorY+bodyH,0,silver);
- // Panoramic front windscreen and side windows, kept as separate visual panels.
+ // Panoramic front windscreen and configurable side windows.
  block(g,bodyW*.72,bodyH*.28,.018,0,floorY+bodyH*.76,bodyD*.505,mat("#263b45",.25,.18));
- const windowCount=Math.max(0,Math.min(40,p.windowCount??Math.floor(dim.depth/1200)));
+ const windowCount=Math.max(0,Math.min(40,p.windowCount??10));
  for(const side of [-1,1]){
   for(let i=0;i<windowCount;i++){
-   const z=-bodyD*.38+i*(bodyD*.76/Math.max(1,windowCount-1));
+   const z=windowCount===1?0:-bodyD*.38+i*(bodyD*.76/(windowCount-1));
    block(g,.018,bodyH*.3,bodyD/(windowCount+1)*.72,side*(bodyW/2+.012),floorY+bodyH*.7,z,mat("#263b45",.2,.2));
   }
-  // Passenger door panels.
-  block(g,.025,bodyH*.68,bodyD*.105,side*(bodyW/2+.02),floorY+bodyH*.35,bodyD*.31,dark);
-  block(g,.03,bodyH*.56,bodyD*.08,side*(bodyW/2+.04),floorY+bodyH*.37,bodyD*.31,mat("#32464b",.2,.25));
  }
- // Front and rear axles with six wheels in the default coach concept.
+ // Render exactly the configured number of doors, distributed along the bus sides.
+ const doorCount=Math.max(1,Math.min(6,Math.floor(p.doorCount??2)));
+ for(let i=0;i<doorCount;i++){
+  const side=i%2===0?1:-1;
+  const sideIndex=Math.floor(i/2);
+  const sideDoorCount=Math.ceil((doorCount-(side===-1?1:0))/2);
+  const z=sideDoorCount===1?bodyD*.28:bodyD*.28-sideIndex*(bodyD*.56/Math.max(1,sideDoorCount-1));
+  block(g,.025,bodyH*.68,bodyD*.105,side*(bodyW/2+.02),floorY+bodyH*.35,z,dark);
+  block(g,.03,bodyH*.56,bodyD*.08,side*(bodyW/2+.04),floorY+bodyH*.37,z,mat("#32464b",.2,.25));
+ }
+ // Front and rear axles with four concept wheels.
  const wheelR=Math.max(.11,Math.min(.22,h*.14));
  for(const z of [-bodyD*.31,bodyD*.31]){
   for(const side of [-1,1]){
@@ -79,14 +87,15 @@ else if(kind==="bus-model"){
    hub.rotation.z=Math.PI/2;hub.position.set(side*(bodyW/2+.05),wheelR,z);g.add(hub);
   }
  }
- // Simplified passenger seats in two rows; concept layout only.
- const seatRows=Math.max(1,Math.min(12,Math.ceil((p.seatCount??40)/4)));
- for(let i=0;i<seatRows;i++){
-  const z=-bodyD*.35+i*(bodyD*.7/Math.max(1,seatRows-1));
-  for(const side of [-1,1]){
-   block(g,bodyW*.22,.07,.16,side*bodyW*.19,floorY+.3,z,gold);
-   block(g,bodyW*.22,.2,.045,side*bodyW*.19,floorY+.43,z-bodyD*.035,dark);
-  }
+ // Render exactly the configured seat count in two columns.
+ const seatCount=Math.max(1,Math.min(100,Math.floor(p.seatCount??40)));
+ const seatRows=Math.ceil(seatCount/2);
+ for(let i=0;i<seatCount;i++){
+  const side=i%2===0?-1:1;
+  const row=Math.floor(i/2);
+  const z=seatRows===1?0:-bodyD*.35+row*(bodyD*.7/(seatRows-1));
+  block(g,bodyW*.22,.07,.16,side*bodyW*.19,floorY+.3,z,gold);
+  block(g,bodyW*.22,.2,.045,side*bodyW*.19,floorY+.43,z-bodyD*.035,dark);
  }
  block(g,bodyW*.28,.045,.06,0,floorY+bodyH*.25,bodyD*.515,silver);
 }
