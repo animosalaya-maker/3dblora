@@ -34,6 +34,7 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 
 ## Required before production
 
+- Provision the first administrator only from a trusted server environment after the account has registered: set `BELORA_ADMIN_EMAIL` and run `npm run admin:promote`. No public bootstrap endpoint is provided.
 1. Configure managed PostgreSQL and set DATABASE_URL to its pooled connection endpoint.
 2. Configure AUTH_SECRET, UPSTASH_REDIS_REST_URL, and UPSTASH_REDIS_REST_TOKEN as strong server-side secrets.
 3. Run prisma generate and prisma migrate deploy in the deployment pipeline.

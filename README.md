@@ -15,6 +15,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Export actions save the current editor model first so downloads include the latest unsaved edits.
 - Rate limits on project export and cut-list endpoints; owner checks protect each project.
 - Role-protected administration overview for users, projects, and audit events.
+- Controlled first-admin provisioning through a server-side operator script; there is no public admin bootstrap endpoint.
 - Separate mechanical engineering and electronics engineering workspaces; wheelchair design is a dedicated mechanical project type.
 - Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
 - Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
@@ -46,7 +47,8 @@ The engineering area currently provides separate discipline workspaces and inter
 3. Install dependencies with npm install.
 4. Generate Prisma client with npm run db:generate.
 5. Apply migrations with npm run db:migrate.
-6. Start the app with npm run dev.
+6. Create the first admin safely: register the intended account, then run `BELORA_ADMIN_EMAIL=admin@example.com npm run admin:promote` in a trusted server environment.
+7. Start the app with npm run dev.
 
 ## Capacity and production status
 
