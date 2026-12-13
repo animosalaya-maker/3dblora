@@ -87,8 +87,28 @@ export async function DELETE(request: NextRequest, context: Context) {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
     const { id } = await context.params;
-    const result = await db.project.deleteMany({ where: { id, ownerId: user.id } });
-    if (result.count === 0) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    const deleted = await db.$transaction(async (tx) => {
+      const project = await tx.project.findFirst({
+        where: { id, ownerId: user.id },
+        select: { name: true, category: true }
+      });
+      if (!project) return false;
+
+      const result = await tx.project.deleteMany({ where: { id, ownerId: user.id } });
+      if (result.count === 0) return false;
+
+      await tx.auditEvent.create({
+        data: {
+          actorId: user.id,
+          action: "project.deleted",
+          targetType: "project",
+          targetId: id,
+          metadata: { name: project.name, category: project.category }
+        }
+      });
+      return true;
+    });
+    if (!deleted) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
