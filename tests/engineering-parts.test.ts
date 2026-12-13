@@ -122,7 +122,7 @@ test("parts CSV preserves quoted multiline specifications and neutralizes tab-pr
     code: "CUSTOM-CSV",
     name: "Panel, left",
     quantity: 1,
-    specification: "Revision 2, \"reinforced\"\\nsecond line",
+    specification: "Revision 2, \"reinforced\"\nsecond line",
     status: "concept-only"
   };
   const csv = engineeringPartsCsv([part]);
@@ -131,9 +131,9 @@ test("parts CSV preserves quoted multiline specifications and neutralizes tab-pr
 
   const formulaPart: EngineeringPart = {
     ...part,
-    name: "\\t=IMPORTXML(\"https://example.invalid\",\"//x\")"
+    name: "\t=IMPORTXML(\"https://example.invalid\",\"//x\")"
   };
   const safeCsv = engineeringPartsCsv([formulaPart]);
-  assert.ok(safeCsv.includes("'\\t=IMPORTXML"));
-  assert.equal(safeCsv.includes('"\\t=IMPORTXML'), false);
+  assert.ok(safeCsv.includes("'\t=IMPORTXML"));
+  assert.equal(safeCsv.includes('"\t=IMPORTXML'), false);
 });
