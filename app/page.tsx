@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search, Sparkles,
-  WandSparkles, LogOut, ShieldCheck, Trash2
+  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge
 } from "lucide-react";
 
 type Project = {
@@ -31,6 +31,20 @@ function projectDimensionsLabel(model: Record<string, unknown>): string {
 const categoryNames: Record<string, string> = {
   wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد هيدروليكي", bicycle: "دراجة هوائية", scooter: "سكوتر", cup: "أكواب وأواني", "bus-model": "موديل باص", caravan: "كرفان", "electric-heater": "صوبة كهربائية", microwave: "ميكروويف", "custom-product": "منتج مخصص"
 };
+
+function ProjectArtwork({ category }: { category: string }) {
+  const isEngineering = ["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"].includes(category);
+  if (!isEngineering) {
+    return <ProjectArtwork category={project.category}/>;
+  }
+  const Icon = category === "electronics" ? Cpu
+    : category === "wheelchair" ? Armchair
+    : category === "mechanical" ? Cog
+    : category === "bicycle" ? Bike
+    : category === "cup" ? CupSoda
+    : Gauge;
+  return <div className="project-engineering-artwork"><Icon size={58} strokeWidth={1.25}/><small>ENGINEERING MODEL</small></div>;
+}
 
 export default function Home() {
   const router = useRouter();
