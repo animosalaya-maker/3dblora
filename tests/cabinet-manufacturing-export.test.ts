@@ -25,7 +25,7 @@ const materials: MaterialRequirement[] = [
 
 test("cabinet sheet layout expands quantities and places panels without rotation", () => {
   const layout = buildCabinetSheetLayout(result.parts, {
-    sheetWidthMm: 100, sheetHeightMm: 80, marginMm: 5, gapMm: 2
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
   });
   assert.equal(layout.sheets.length, 1);
   assert.equal(layout.sheets[0].parts.length, 3);
@@ -39,7 +39,7 @@ test("cabinet sheet layout expands quantities and places panels without rotation
 
 test("cabinet sheet DXF exports sheet boundaries, individual panel outlines and blocked parts", () => {
   const dxf = buildCabinetSheetDxf(result.parts, {
-    sheetWidthMm: 100, sheetHeightMm: 80, marginMm: 5, gapMm: 2
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
   });
   assert.ok(dxf.includes("CUT_OUTER"));
   assert.ok(dxf.includes("SHEET"));
@@ -52,7 +52,7 @@ test("cabinet sheet DXF exports sheet boundaries, individual panel outlines and 
 
 test("cabinet manufacturing PDF includes cut list, material requirements, layout and unplaced review", async () => {
   const bytes = await buildCabinetManufacturingPdf("Cabinet test", result, materials, {
-    sheetWidthMm: 100, sheetHeightMm: 80, marginMm: 5, gapMm: 2
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
   });
   const pdf = await PDFDocument.load(bytes);
   assert.equal(pdf.getPageCount(), 5);
