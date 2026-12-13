@@ -107,3 +107,23 @@
 .engineering-delete-actions button:last-child{border-color:#8b5144;background:#672d25;color:#fff0e9}
 .engineering-delete-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.engineering-delete-dialog{padding:19px}.engineering-delete-actions{flex-direction:column}}
+
+
+/* Dashboard project card actions and deletion confirmation */
+.project-card-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.project-delete-button{display:grid;place-items:center;width:29px;height:29px;border:1px solid #68463d;border-radius:6px;background:#241916;color:#d99a8c;cursor:pointer}
+.project-delete-button:hover{background:#3a211c;color:#ffd2c7}
+.project-delete-button:disabled{opacity:.45;cursor:not-allowed}
+.project-delete-modal{width:min(100%,430px);padding:24px;border:1px solid #66513a;border-radius:12px;background:#171a18;color:#eee9dc;box-shadow:0 24px 80px rgba(0,0,0,.55);direction:rtl}
+.project-delete-icon{display:grid;place-items:center;width:42px;height:42px;margin-bottom:13px;border:1px solid #744b42;border-radius:10px;background:#261916;color:#e7a89a}
+.project-delete-modal h2{margin:0 0 10px;font-size:19px;color:#e8c98d}
+.project-delete-modal p{margin:0 0 18px;color:#b9b8ae;font-size:13px;line-height:1.9}
+.project-delete-modal p strong{color:#f0e5ca}
+.project-delete-modal label{display:grid;gap:8px;color:#d7d2c5;font-size:12px}
+.project-delete-modal input{width:100%;padding:11px;border:1px solid #4b514a;border-radius:7px;background:#0e1210;color:#f5f1e8;outline:none}
+.project-delete-modal input:focus{border-color:#c5a15b}
+.project-delete-actions{display:flex;gap:9px;margin-top:20px}
+.project-delete-actions button{flex:1;min-height:40px;border:1px solid #4b514a;border-radius:7px;background:#242a26;color:#e8e7de;padding:8px 12px;cursor:pointer}
+.project-delete-actions button:last-child{border-color:#8b5144;background:#672d25;color:#fff0e9}
+.project-delete-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.project-delete-modal{padding:19px}.project-delete-actions{flex-direction:column}}
