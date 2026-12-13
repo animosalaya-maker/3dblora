@@ -40,6 +40,15 @@ The engineering area currently provides separate discipline workspaces and inter
 - Complete Arabic, English, and Turkish translations.
 - Complete automated tests, security review, deployment, backups, monitoring, and performance tuning.
 
+## Google sign-in configuration
+
+BELORA supports its own email/password accounts and optional Google sign-in. Google sign-in creates a BELORA user account; projects, roles, and sessions remain stored in BELORA. Google identity tokens are verified against Google signing keys, with state, nonce, and PKCE checks. A Google email that already belongs to a password account is not silently linked; the user must use the existing sign-in method until explicit account linking is added.
+
+1. In Google Cloud Console, create an OAuth client ID of type **Web application**.
+2. Add the authorized redirect URI `https://YOUR-BELORA-DOMAIN/api/auth/google/callback` (and the matching local callback for development).
+3. In the BELORA application environment in Coolify, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and the canonical `APP_ORIGIN`. Keep the client secret server-side only.
+4. Restart only BELORA, then test both a new Google account and an existing email/password account.
+
 ## Gemini assistant configuration
 
 The Arabic design assistant calls the Google Gemini API (`generateContent`, JSON response mode) from the server only, using a Google AI Studio key on the free tier.
