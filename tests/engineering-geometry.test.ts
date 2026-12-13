@@ -47,3 +47,21 @@ test("mechanical hole pattern returns a safe invalid result when dimensions cann
   assert.equal(calculateMechanicalHolePattern(Number.NaN, 90).valid, false);
   assert.equal(calculateMechanicalHolePattern(24, 0).valid, false);
 });
+
+
+test("placement analysis expands repeated components like the 3D preview and identifies colliding instance numbers", () => {
+  const repeated = { ...part("A", 0), quantity: 2 };
+  const neighbor = { ...part("B", 50), quantity: 1 };
+  const overlaps = findPotentialPartIntersections([repeated, neighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.equal(overlaps[0].firstCode, "A");
+  assert.equal(overlaps[0].secondCode, "B");
+  assert.equal(overlaps[0].firstInstance, 2);
+  assert.equal(overlaps[0].secondInstance, 1);
+  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 40, z: 40 });
+});
+
+test("placement analysis checks at most the eight instances shown in the viewport", () => {
+  const repeated = { ...part("A", 0), quantity: 100000 };
+  assert.deepEqual(findPotentialPartIntersections([repeated]), []);
+});
