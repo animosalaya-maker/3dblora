@@ -121,7 +121,7 @@ else if(kind==="caravan"){
    block(g,.018,bodyH*.25,bodyD*.72/Math.max(1,windowCount+1),side*(bodyW/2+.012),floorY+bodyH*.68,z,glass);
   }
   // Configurable entry doors are distributed across both sides.
-  const doorCount=Math.max(1,Math.min(4,Math.floor(p.doorCount??1)));
+  const doorCount=Math.max(1,Math.min(6,Math.floor(p.doorCount??1)));
   const sideDoorCount=Math.ceil(doorCount/2);
   for(let door=0;door<doorCount;door++){
    if((door%2===0?1:-1)!==side) continue;
@@ -152,16 +152,18 @@ else if(kind==="caravan"){
  block(g,bodyW*.24,.08,bodyD*.36,-bodyW*.32,floorY+.36,-bodyD*.2,silver);
  block(g,bodyW*.28,bodyH*.65,bodyD*.2,bodyW*.32,floorY+bodyH*.34,bodyD*.28,mat("#b9b3a5",.05,.8));
  // Fresh-water tank: visible cylindrical vessel sized proportionally to entered capacity.
- const tankCapacity=Math.max(0,Math.min(1000,p.waterTankCapacity??100));
- const tankRadius=Math.max(.055,Math.min(bodyW*.11,bodyH*.16));
- const tankLength=Math.max(.12,Math.min(bodyD*.34,.12+Math.sqrt(tankCapacity/1000)*bodyD*.28));
- const tank=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius,tankRadius,tankLength,32),mat("#6d9eaa",.25,.3));
- tank.rotation.x=Math.PI/2;
- tank.position.set(-bodyW*.32,floorY+tankRadius+.035,-bodyD*.02);
- g.add(tank);
- const tankCap=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius*.22,tankRadius*.22,.025,20),gold);
- tankCap.position.set(-bodyW*.32,floorY+tankRadius*2+.04,-bodyD*.02);
- g.add(tankCap);
+ const tankCapacity=Math.max(0,Math.min(2000,Math.floor(p.waterTankCapacity??100)));
+ if(tankCapacity>0){
+  const tankRadius=Math.max(.045,Math.min(bodyW*.11,bodyH*.16)*Math.sqrt(tankCapacity/2000));
+  const tankLength=Math.max(.12,Math.min(bodyD*.34,.12+Math.sqrt(tankCapacity/2000)*bodyD*.28));
+  const tank=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius,tankRadius,tankLength,32),mat("#6d9eaa",.25,.3));
+  tank.rotation.x=Math.PI/2;
+  tank.position.set(-bodyW*.32,floorY+tankRadius+.035,-bodyD*.02);
+  g.add(tank);
+  const tankCap=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius*.22,tankRadius*.22,.025,20),gold);
+  tankCap.position.set(-bodyW*.32,floorY+tankRadius*2+.04,-bodyD*.02);
+  g.add(tankCap);
+ }
  // Axles and wheels on both sides.
  const axleCount=Math.max(1,Math.min(3,p.axleCount??2)),wheelR=Math.max(.12,Math.min(.24,h*.14));
  for(let axle=0;axle<axleCount;axle++){
