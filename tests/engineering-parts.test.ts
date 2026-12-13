@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   buildEngineeringAssemblySummary,
+  buildEngineeringPartsList,
   engineeringAssemblyPartsCsv,
   engineeringPartsCsv,
   type EngineeringPart
@@ -98,4 +99,20 @@ test("custom part assembly positions are persisted and bounded", () => {
   assert.equal(engineeringProjectModelSchema.safeParse(positioned).success, true);
   const outOfRange = { ...positioned, customParts: [{ ...positioned.customParts[0], position: { x: 10001, y: 0, z: 0 } }] };
   assert.equal(engineeringProjectModelSchema.safeParse(outOfRange).success, false);
+});
+
+
+test("parts exports include custom part assembly coordinates", () => {
+  const positionedModel: EngineeringProjectModel = {
+    ...electronicsModel,
+    customParts: [{ ...electronicsModel.customParts[0], position: { x: 125, y: -20, z: 45 } }]
+  };
+  const partsCsv = engineeringPartsCsv(buildEngineeringPartsList(positionedModel));
+  const assemblyCsv = engineeringAssemblyPartsCsv(positionedModel);
+  assert.ok(partsCsv.includes("Position X (mm)"));
+  assert.ok(partsCsv.includes("125"));
+  assert.ok(partsCsv.includes("-20"));
+  assert.ok(partsCsv.includes("45"));
+  assert.ok(assemblyCsv.includes("Position Z (mm)"));
+  assert.ok(assemblyCsv.includes("125"));
 });
