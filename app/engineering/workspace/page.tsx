@@ -84,7 +84,7 @@ export default function EngineeringWorkspace() {
   const [customParts,setCustomParts]=useState<CustomPart[]>([]);
   const [cadShapes,setCadShapes]=useState<CadShape[]>([]);
   const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
-  const [cadThickness,setCadThickness]=useState(18);
+  const [cadThickness,setCadThickness]=useState(18);\n  const [cadBoardRevision,setCadBoardRevision]=useState(0);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
   const [newPartSpecification,setNewPartSpecification]=useState("");
@@ -213,7 +213,7 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));setCadShapes(version.cadDrawing?.shapes??[]);setCadLayers(version.cadDrawing?.layers?.length?version.cadDrawing.layers:["0","Construction","Dimensions"]);
+    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));setCadShapes(version.cadDrawing?.shapes??[]);setCadLayers(version.cadDrawing?.layers?.length?version.cadDrawing.layers:["0","Construction","Dimensions"]);setCadBoardRevision(value=>value+1);
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
@@ -282,7 +282,7 @@ export default function EngineeringWorkspace() {
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}<p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><CADDrawingBoard initialShapes={cadShapes} initialLayers={cadLayers} onDrawingChange={handleCadDrawingChange}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><CADDrawingBoard key={cadBoardRevision} initialShapes={cadShapes} initialLayers={cadLayers} onDrawingChange={handleCadDrawingChange}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
