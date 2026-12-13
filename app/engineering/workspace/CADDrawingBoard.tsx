@@ -4,6 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { createCadLibraryShapes } from "@/lib/cad-library";
+import { parseCadDrawingImport } from "@/lib/cad-drawing-import";
 
 type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"; points:{x:number;y:number}[]; layer:string };
@@ -39,6 +41,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const [draft,setDraft]=useState<Shape|null>(null);
  const [cursor,setCursor]=useState({x:0,y:0});
  const [rotation,setRotation]=useState(15);
+ const [libraryNotice,setLibraryNotice]=useState("");
  const svg=useRef<SVGSVGElement>(null);
  const fileInput=useRef<HTMLInputElement>(null);
  const drag=useRef<{ids:number[];start:{x:number;y:number};before:Shape[];original:Map<number,{x:number;y:number}[]>}|null>(null);
@@ -54,24 +57,23 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const redo=()=>{if(!future.length)return;setPast(v=>[...v,shapes]);setShapes(future[0]);setSelectedIds([]);setActive(null);setFuture(v=>v.slice(1));};
  const remove=()=>{if(!selectedIds.length)return;const ids=new Set(selectedIds);setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>v.filter(s=>!ids.has(s.id)));setSelectedIds([]);setActive(null);};
  const duplicateSelected=()=>{if(!selectedIds.length)return;const selected=shapes.filter(s=>selectedIds.includes(s.id));if(!selected.length)return;const copies=selected.map((s,i)=>({...s,id:Date.now()+i,points:s.points.map(p=>({x:p.x+20,y:p.y+20}))}));setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,...copies]);setSelectedIds(copies.map(s=>s.id));setActive(copies[0].id);};
+ const addLibraryComponent=(kind:"plate"|"flange"|"shaft")=>{
+  const baseId=Math.max(Date.now(),...shapes.map(shape=>shape.id+1));
+  const created=createCadLibraryShapes(kind,baseId,layer);
+  setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,...created]);
+  setSelectedIds(created.map(shape=>shape.id));setActive(created[0]?.id??null);
+  setLibraryNotice(kind==="plate"?"تمت إضافة لوح تثبيت مع أربعة ثقوب.":kind==="flange"?"تمت إضافة فلنجة مع ثقب مركزي وأربعة ثقوب ربط.":"تمت إضافة مخطط محور مع خطوط مرجعية.");
+ };
  const rotateSelected=()=>{if(active===null)return;const targets=shapes.filter(s=>selectedIds.includes(s.id));if(!targets.length)return;const points=targets.flatMap(s=>s.points),cx=points.reduce((n,p)=>n+p.x,0)/points.length,cy=points.reduce((n,p)=>n+p.y,0)/points.length,rad=rotation*Math.PI/180,ids=new Set(selectedIds);setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>v.map(s=>!ids.has(s.id)?s:{...s,points:s.points.map(p=>({x:cx+(p.x-cx)*Math.cos(rad)-(p.y-cy)*Math.sin(rad),y:cy+(p.x-cx)*Math.sin(rad)+(p.y-cy)*Math.cos(rad)}))}));};
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape"){if(draft){e.preventDefault();setDraft(null);}setTool("select");return;}if((e.target as HTMLElement|null)?.matches("input,textarea,select"))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){e.preventDefault();duplicateSelected();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();}else if(e.key==="Delete"||e.key==="Backspace"){remove();}else if(!e.ctrlKey&&!e.metaKey&&!e.altKey){const shortcuts:Record<string,Tool>={v:"select",s:"select",p:"pen",l:"line",r:"rect",c:"circle",a:"arc",g:"poly",d:"dimension"};const next=shortcuts[e.key.toLowerCase()];if(next){e.preventDefault();setTool(next);}}};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);});
  const exportProject=()=>{const data=JSON.stringify({format:"BELORA-CAD",version:1,units:"mm",shapes,layers},null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="belora-drawing.belora.json";a.click();URL.revokeObjectURL(url);};
  const importProject=async(file:File)=>{
   try{
    if(file.size>5*1024*1024)throw new Error("Drawing file is too large");
-   const data=JSON.parse(await file.text()) as {format?:string;version?:number;shapes?:Shape[];layers?:string[]};
-   if(data.format!=="BELORA-CAD"||data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>10000)throw new Error("Invalid drawing");
-   const ids=new Set<number>();
-   const valid=data.shapes.every(s=>{
-    if(!s||!Number.isSafeInteger(s.id)||ids.has(s.id)||!["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)||typeof s.layer!=="string"||!s.layer.trim()||s.layer.length>255||/[\u0000-\u001f\u007f]/.test(s.layer)||!Array.isArray(s.points)||s.points.length<2||s.points.length>10000||!s.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e7&&Math.abs(p.y)<=1e7))return false;
-    ids.add(s.id);return true;
-   });
-   if(!valid)throw new Error("Invalid geometry");
-   const importedLayers=data.layers??[];
-   if(!Array.isArray(importedLayers)||!importedLayers.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=255&&!/[\u0000-\u001f\u007f]/.test(x)))throw new Error("Invalid layers");
-   const nextLayers=[...new Set(["0",...importedLayers,...data.shapes.map(s=>s.layer)])];
-   setPast(v=>[...v,shapes]);setFuture([]);setShapes(data.shapes);setLayers(nextLayers);setLayer(nextLayers.includes(layer)?layer:nextLayers[0]);setSelectedIds([]);setDraft(null);setActive(null);
+   const parsed=parseCadDrawingImport(JSON.parse(await file.text()) as unknown);
+   if(!parsed)throw new Error("Invalid drawing");
+   setPast(v=>[...v,shapes]);setFuture([]);setShapes(parsed.shapes);setLayers(parsed.layers);
+   setLayer(parsed.layers.includes(layer)?layer:parsed.layers[0]);setSelectedIds([]);setDraft(null);setActive(null);
   }catch{window.alert("تعذر فتح الملف. تأكد أنه ملف BELORA CAD صالح وألا يتجاوز حجمه 5 MB.");}
  }
  const downloadDrawing=(content:string,mime:string,filename:string)=>{const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);};
@@ -83,6 +85,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
   <input ref={fileInput} type="file" accept=".json,application/json" hidden onChange={e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)void importProject(file);input.value="";}}/>
   <header className="belora-cad-head"><div><strong>مساحة الرسم الهندسي CAD</strong><small>رسم ثنائي الأبعاد · وحدات mm · التقاط هندسي</small></div><div className="belora-cad-actions"><button onClick={undo} disabled={!past.length} title="تراجع"><Undo2 size={16}/></button><button onClick={redo} disabled={!future.length} title="إعادة"><Redo2 size={16}/></button><button onClick={duplicateSelected} disabled={!selectedIds.length} title="نسخ العناصر المحددة (Ctrl+D)"><Copy size={16}/></button><button onClick={remove} disabled={!selectedIds.length} title="حذف التحديد"><Trash2 size={16}/></button><button onClick={()=>setScale(v=>Math.min(2.5,v*1.2))}><ZoomIn size={16}/></button><button onClick={()=>setScale(v=>Math.max(.4,v/1.2))}><ZoomOut size={16}/></button><button onClick={()=>fileInput.current?.click()}><FileUp size={16}/> فتح ملف</button><button onClick={exportProject}><FileDown size={16}/> تنزيل CAD JSON</button><button onClick={exportDxf}><Download size={16}/> DXF</button><button onClick={exportSvg}><Download size={16}/> SVG</button></div></header>
   <div className="belora-cad-tools">{tools.map(([id,label,Icon])=><button key={id} className={tool===id?"active":""} onClick={()=>setTool(id)}><Icon size={16}/>{label}</button>)}<span className="cad-separator"/><label><input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)}/> الشبكة</label><label><input type="checkbox" checked={snap} onChange={e=>setSnap(e.target.checked)}/> الالتقاط</label><select value={layer} onChange={e=>setLayer(e.target.value)}>{layers.map(l=><option key={l}>{l}</option>)}</select><button onClick={()=>{const n=prompt("اسم الطبقة الجديدة");if(n?.trim()&&!layers.includes(n.trim())){setLayers(v=>[...v,n.trim()]);setLayer(n.trim());}}}><Layers size={15}/> طبقة جديدة</button></div>
+  <div className="belora-cad-tools cad-library"><strong>مكتبة العناصر</strong><button onClick={()=>addLibraryComponent("plate")}>لوح تثبيت</button><button onClick={()=>addLibraryComponent("flange")}>فلنجة</button><button onClick={()=>addLibraryComponent("shaft")}>محور</button>{libraryNotice&&<span role="status">{libraryNotice}</span>}</div>
   <div className="belora-cad-tools cad-transform"><label>تدوير العنصر المحدد (°)<input type="number" min="-360" max="360" value={rotation} onChange={e=>setRotation(Number(e.target.value))}/></label><button disabled={!selectedIds.length||!Number.isFinite(rotation)||rotation===0} onClick={rotateSelected}>تطبيق التدوير</button><span>{tool==="poly"?"انقر لإضافة رؤوس المضلع، وانقر مرتين لإنهائه.":"Shift+نقر لتحديد عدة عناصر · اسحب لتحريك المجموعة · Ctrl+D لنسخها · Escape للإلغاء."}</span></div><div className="belora-cad-canvas"><svg ref={svg} viewBox="0 0 1000 620" style={{transform:"scale("+scale+")"}} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onDoubleClick={finishPolygon}>{grid&&<defs><pattern id="belora-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="#26323a" strokeWidth=".7"/></pattern><pattern id="belora-major" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#belora-grid)"/><path d="M 100 0 L 0 0 0 100" fill="none" stroke="#394751" strokeWidth="1"/></pattern></defs>}{grid&&<rect width="1000" height="620" fill="url(#belora-major)" pointerEvents="none"/>}<line x1="500" y1="0" x2="500" y2="620" stroke="#33414b" strokeWidth="1" pointerEvents="none"/><line x1="0" y1="310" x2="1000" y2="310" stroke="#33414b" strokeWidth="1" pointerEvents="none"/>{all.filter(s=>s.layer===layer).map(render)}{shapes.filter(s=>selectedIds.includes(s.id)).map(s=><circle key={"sel"+s.id} cx={s.points[0].x} cy={s.points[0].y} r="5" fill="#d7b56d"/>)}</svg></div>
   <footer className="belora-cad-status"><span>{tool.toUpperCase()}</span><span>X: {cursor.x.toFixed(0)} mm</span><span>Y: {cursor.y.toFixed(0)} mm</span><span>{shapes.length} عنصر</span><span>{Math.round(scale*100)}%</span></footer>
  </section>;

@@ -1,0 +1,49 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { findPotentialPartIntersections } from "../lib/engineering-geometry";
+import { calculateMechanicalHolePattern } from "../lib/engineering";
+
+const part = (code: string, x: number, width = 40) => ({
+  code,
+  name: code,
+  quantity: 1,
+  shape: "box" as const,
+  dimensions: { width, height: 40, depth: 40 },
+  position: { x, y: 20, z: 0 }
+});
+
+test("placement analysis reports conservative overlaps with measured penetration", () => {
+  const overlaps = findPotentialPartIntersections([
+    part("A", 0, 40),
+    part("B", 25, 40)
+  ]);
+  assert.equal(overlaps.length, 1);
+  assert.deepEqual(overlaps[0].overlapMm, { x: 15, y: 40, z: 40 });
+});
+
+test("placement analysis does not report separated or merely touching parts", () => {
+  assert.deepEqual(findPotentialPartIntersections([part("A", 0), part("B", 40)]), []);
+  assert.deepEqual(findPotentialPartIntersections([part("A", 0), part("B", 41)]), []);
+});
+
+test("placement analysis skips zero-quantity and invalid geometry", () => {
+  const zero = { ...part("ZERO", 0), quantity: 0 };
+  const invalid = { ...part("INVALID", 0), dimensions: { width: Number.NaN, height: 40, depth: 40 } };
+  const outOfRange = { ...part("OUT", 0), position: { x: 10001, y: 20, z: 0 } };
+  const invalidRing = { ...part("RING", 0), shape: "ring" as const, dimensions: { width: 20, height: 40, depth: 20 } };
+  assert.deepEqual(findPotentialPartIntersections([part("A", 0), zero, invalid, outOfRange, invalidRing]), []);
+});
+
+test("cylinders and rings use conservative outer bounds", () => {
+  const cylinder = { ...part("CYL", 0), shape: "cylinder" as const };
+  const ring = { ...part("RING", 10), shape: "ring" as const, dimensions: { width: 40, height: 40, depth: 20 } };
+  assert.equal(findPotentialPartIntersections([cylinder, ring]).length, 1);
+});
+
+
+test("mechanical hole pattern returns a safe invalid result when dimensions cannot fit", () => {
+  assert.equal(calculateMechanicalHolePattern(24, 90).valid, true);
+  assert.equal(calculateMechanicalHolePattern(500, 90).valid, false);
+  assert.equal(calculateMechanicalHolePattern(Number.NaN, 90).valid, false);
+  assert.equal(calculateMechanicalHolePattern(24, 0).valid, false);
+});
