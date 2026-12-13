@@ -72,8 +72,8 @@ export default function AdminPage() {
       {error && <div className="admin-error">{error}</div>}
       <div className="admin-metrics">
         <article><Users/><small>إجمالي المستخدمين</small><strong>{loading ? "—" : data?.metrics.users ?? 0}</strong></article>
-        <article><UserCheck/><small>الحسابات النشطة</small><strong>{loading ? "—" : data?.metrics.activeUsers ?? 0}</strong></article>
-        <article><CheckCircle2/><small>الحسابات المؤكدة</small><strong>{loading ? "—" : data?.metrics.verifiedUsers ?? 0}</strong></article>
+        <article><UserCheck/><small>الحسابات المفعّلة</small><strong>{loading ? "—" : data?.metrics.activeUsers ?? 0}</strong></article>
+        <article><CheckCircle2/><small>البريد الإلكتروني المؤكّد</small><strong>{loading ? "—" : data?.metrics.verifiedUsers ?? 0}</strong></article>
         <article><UserX/><small>الحسابات المعطّلة</small><strong>{loading ? "—" : data?.metrics.disabledUsers ?? 0}</strong></article>
         <article><Activity/><small>مستخدمون جدد خلال 7 أيام</small><strong>{loading ? "—" : data?.metrics.newUsers7d ?? 0}</strong></article>
         <article><Clock3/><small>الجلسات النشطة حالياً</small><strong>{loading ? "—" : data?.metrics.activeSessions ?? 0}</strong></article>
