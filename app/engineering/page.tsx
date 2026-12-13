@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck, Bike, Armchair, CupSoda, Gauge } from "lucide-react";
 
-type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "caravan" | "custom-product";
+type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "caravan" | "electric-heater" | "microwave" | "custom-product";
 const projects: Record<ProjectKind,{title:string;name:string;category:string;dimensions:{width:number;height:number;depth:number}}> = {
   electronics:{title:"مشروع إلكتروني",name:"مشروع إلكتروني جديد",category:"electronics",dimensions:{width:100,height:2,depth:80}},
   wheelchair:{title:"كرسي متحرك",name:"تصميم كرسي متحرك جديد",category:"wheelchair",dimensions:{width:650,height:950,depth:1050}},
@@ -15,7 +15,7 @@ const projects: Record<ProjectKind,{title:string;name:string;category:string;dim
   scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},
   cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}},
   "bus-model":{title:"موديل باص",name:"تصميم موديل باص جديد",category:"bus-model",dimensions:{width:2500,height:3200,depth:12000}},
-  caravan:{title:"كرفان",name:"تصميم كرفان جديد",category:"caravan",dimensions:{width:2300,height:2800,depth:7000}},
+  caravan:{title:"كرفان",name:"تصميم كرفان جديد",category:"caravan",dimensions:{width:2300,height:2800,depth:7000}},\n  "electric-heater":{title:"صوبة كهربائية",name:"تصميم صوبة كهربائية جديدة",category:"electric-heater",dimensions:{width:450,height:650,depth:250}},\n  microwave:{title:"ميكروويف",name:"تصميم ميكروويف جديد",category:"microwave",dimensions:{width:500,height:300,depth:400}},
   "custom-product":{title:"منتج جديد من الصفر",name:"منتج مخصص جديد",category:"custom-product",dimensions:{width:300,height:300,depth:300}}
 };
 
@@ -78,6 +78,12 @@ export default function EngineeringStudio() {
     <article className="engineering-card engineering-department"><div className="engineering-card-icon"><CupSoda size={26}/></div><span className="engineering-card-scope">PRODUCT DESIGN</span><h2>تصميم المنتجات والأواني</h2><p>تصميم منتجات يومية بأبعاد ومواد وأجزاء قابلة للتخصيص.</p><div className="engineering-subprojects"><div><CupSoda size={18}/><span><b>كاسة وأكواب وأوعية</b><small>الحجم، الارتفاع، القطر، سماكة الجدار، القاعدة والمقبض.</small></span><button onClick={()=>startProject("cup")} disabled={busy!==null}>{busy==="cup"?"جارٍ الإنشاء":"مشروع جديد"}</button></div></div></article>
       <article className="engineering-card engineering-department"><div className="engineering-card-icon"><Cog size={26}/></div><span className="engineering-card-scope">VEHICLE & BUS DESIGN</span><h2>تصميم موديلات الباصات</h2><p>أنشئ موديلات باصات نقل وسياحية ومدرسية وميني باص، مع هيكل خارجي وتوزيع داخلي قابل للتطوير.</p><div className="engineering-subprojects"><div><Armchair size={18}/><span><b>موديل باص جديد</b><small>الطول والعرض والارتفاع، الهيكل، الأبواب، النوافذ، المقاعد، المحاور والعجلات.</small></span><button onClick={()=>startProject("bus-model")} disabled={busy!==null}>{busy==="bus-model"?"جارٍ الإنشاء":"ابدأ تصميم الباص"}</button></div></div></article>
     <article className="engineering-card engineering-department"><div className="engineering-card-icon"><Gauge size={26}/></div><span className="engineering-card-scope">CARAVAN & MOTORHOME DESIGN</span><h2>تصميم الكرفانات والمنازل المتنقلة</h2><p>صمّم كرفان سحب أو موتور هوم مع توزيع المساحة الداخلية ومناطق النوم والمطبخ والحمام والتخزين والطاقة.</p><div className="engineering-subprojects"><div><Armchair size={18}/><span><b>مشروع كرفان جديد</b><small>الأبعاد، الشاسيه، المحاور، العجلات، النوافذ، الأبواب، الأسرة، المطبخ، الحمام والخزانات.</small></span><button onClick={()=>startProject("caravan")} disabled={busy!==null}>{busy==="caravan"?"جارٍ الإنشاء":"ابدأ تصميم الكرفان"}</button></div></div></article>
+    <section className="engineering-grid engineering-departments">
+      <article className="engineering-card engineering-department"><div className="engineering-card-icon"><Gauge size={26}/></div><span className="engineering-card-scope">HOME APPLIANCE DESIGN</span><h2>تصميم الأجهزة المنزلية</h2><p>نماذج تصورية قابلة لتعديل الأبعاد والمكونات والإعدادات.</p><div className="engineering-subprojects">
+        <div><Gauge size={18}/><span><b>صوبة كهربائية</b><small>القدرة المستهدفة، مستويات التسخين، الهيكل، عنصر التسخين وشبكة الحماية.</small></span><button onClick={()=>startProject("electric-heater")} disabled={busy!==null}>{busy==="electric-heater"?"جارٍ الإنشاء":"ابدأ تصميم الصوبة"}</button></div>
+        <div><Cpu size={18}/><span><b>ميكروويف</b><small>السعة، القدرة المستهدفة، قطر الصحن، الغلاف، الباب والحجرة الداخلية.</small></span><button onClick={()=>startProject("microwave")} disabled={busy!==null}>{busy==="microwave"?"جارٍ الإنشاء":"ابدأ تصميم الميكروويف"}</button></div>
+      </div></article>
+    </section>
     <section className="engineering-note"><ShieldCheck size={19}/><div><b>السلامة والتحقق الهندسي</b><p>التصاميم الأولية ليست اعتماداً تصنيعياً أو طبياً. الكرسي المتحرك يحتاج إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مهندسين مختصين قبل التصنيع أو الاستخدام.</p></div></section>
   </main>;
 }
