@@ -79,7 +79,8 @@ function geometry(part: EngineeringPart) {
 
 function csvCell(value: string | number): string {
   const raw = String(value);
-  const safe = /^\\s*[=+\\-@]/.test(raw) ? "'" + raw : raw;
+  const firstNonWhitespace = raw.trimStart().charAt(0);
+  const safe = ["=", "+", "-", "@"].includes(firstNonWhitespace) ? "'" + raw : raw;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
