@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical"]);
+export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup"]);
 
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
@@ -12,15 +12,20 @@ export const engineeringProjectModelSchema = z.object({
     height: z.number().positive().max(10000),
     depth: z.number().positive().max(10000)
   }).strict(),
-  parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional() }).strict().default({}),
+  parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional(),\n    platformTravel: z.number().positive().max(2000).optional(), hydraulicStroke: z.number().positive().max(2000).optional(), loadCapacity: z.number().positive().max(1000).optional(), wheelCount: z.number().int().min(2).max(4).optional(), wheelbase: z.number().positive().max(3000).optional(), frameTube: z.number().positive().max(100).optional(), motorPower: z.number().positive().max(20000).optional(), cupVolume: z.number().positive().max(5000).optional(), wallThickness: z.number().positive().max(100).optional() }).strict().default({}),
   customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), shape: z.enum(["box", "cylinder", "ring"]).default("box"), dimensions: z.object({ width: z.number().positive().max(2000).default(40), height: z.number().positive().max(2000).default(40), depth: z.number().positive().max(2000).default(40) }).strict().default({ width: 40, height: 40, depth: 40 }), specification: z.string().trim().max(300).default("") }).strict()).max(100).default([]),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
-  const allowed = model.kind === "wheelchair"
-    ? ["wheelDiameter", "seatWidth", "casterDiameter"]
-    : model.kind === "electronics"
-      ? ["boardThickness", "pcbLayers", "connectorCount"]
-      : ["shaftDiameter", "flangeDiameter", "boltHoleCount"];
+  const allowedByKind: Record<typeof model.kind, string[]> = {
+    wheelchair: ["wheelDiameter", "seatWidth", "casterDiameter"],
+    electronics: ["boardThickness", "pcbLayers", "connectorCount"],
+    mechanical: ["shaftDiameter", "flangeDiameter", "boltHoleCount"],
+    "hydraulic-seat": ["platformTravel", "hydraulicStroke", "loadCapacity"],
+    bicycle: ["wheelDiameter", "wheelbase", "frameTube"],
+    scooter: ["wheelDiameter", "wheelbase", "motorPower"],
+    cup: ["cupVolume", "wallThickness"]
+  };
+  const allowed = allowedByKind[model.kind];
   for (const key of Object.keys(model.parameters)) {
     if (!allowed.includes(key)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["parameters", key], message: "Parameter does not belong to this engineering discipline." });
@@ -82,9 +87,13 @@ export const engineeringProjectModelSchema = z.object({
 export type EngineeringProjectModel = z.infer<typeof engineeringProjectModelSchema>;
 
 export const engineeringKinds = [
-  { id: "electronics", title: "التصميم الإلكتروني", subtitle: "لوحات PCB وتوزيع المكونات والأغلفة", description: "مخططات الدوائر، أبعاد اللوحة، مواقع المكونات، نقاط التوصيل، وغلاف الجهاز." },
-  { id: "wheelchair", title: "كرسي متحرك هندسي", subtitle: "هيكل وعجلات ومقعد وأنظمة حركة", description: "تصميم الهيكل، قاعدة المقعد، العجلات، مساند القدمين واليدين، مع فحص الثبات والخلوص." },
-  { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." }
+  { id: "hydraulic-seat", title: "مقعد رفع هيدروليكي للمركبات", subtitle: "مقعد باص أو سيارة مع رفع وخفض", description: "منصة المقعد، سكك الانزلاق، الأسطوانة والمضخة والصمامات وأقفال الأمان." },
+  { id: "bicycle", title: "دراجة هوائية (سكليت)", subtitle: "هيكل وعجلات ونقل حركة", description: "إطار الدراجة، الشوكة، العجلات، الكرنك والسلسلة والفرامل." },
+  { id: "scooter", title: "سكوتر", subtitle: "هيكل وعجلات ومحرك وبطارية", description: "تصميم هيكل السكوتر والعجلات والمحرك والبطارية والفرامل." },
+  { id: "cup", title: "كاسة وأواني", subtitle: "أكواب وأوعية وأشكال دورانية", description: "حجم الكاسة وقطرها وارتفاعها وسماكة الجدار والقاعدة والمقبض." },
+  { id: "wheelchair", title: "كرسي متحرك يدوي", subtitle: "كرسي تنقل مستقل", description: "هيكل وعجلات ومقعد ومساند وفرامل لكرسي تنقل يدوي." },
+  { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." },
+  { id: "electronics", title: "التصميم الإلكتروني", subtitle: "لوحات PCB وتوزيع المكونات والأغلفة", description: "مخططات الدوائر، أبعاد اللوحة، مواقع المكونات، نقاط التوصيل، وغلاف الجهاز." }
 ] as const;
 
 /** Preliminary geometric estimates only; not a bolt-design calculation. */
