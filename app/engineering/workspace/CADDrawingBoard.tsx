@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { createCadLibraryShapes } from "@/lib/cad-library";
 
 type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"; points:{x:number;y:number}[]; layer:string };
@@ -56,26 +57,8 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const remove=()=>{if(!selectedIds.length)return;const ids=new Set(selectedIds);setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>v.filter(s=>!ids.has(s.id)));setSelectedIds([]);setActive(null);};
  const duplicateSelected=()=>{if(!selectedIds.length)return;const selected=shapes.filter(s=>selectedIds.includes(s.id));if(!selected.length)return;const copies=selected.map((s,i)=>({...s,id:Date.now()+i,points:s.points.map(p=>({x:p.x+20,y:p.y+20}))}));setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,...copies]);setSelectedIds(copies.map(s=>s.id));setActive(copies[0].id);};
  const addLibraryComponent=(kind:"plate"|"flange"|"shaft")=>{
-  const templates:Record<typeof kind,Array<{type:Shape["type"];points:{x:number;y:number}[]}>>={
-   plate:[
-    {type:"rect",points:[{x:380,y:250},{x:620,y:370}]},
-    ...[{x:405,y:275},{x:595,y:275},{x:405,y:345},{x:595,y:345}].map(p=>({type:"circle" as const,points:[p,{x:p.x+9,y:p.y}]}))
-   ],
-   flange:[
-    {type:"circle",points:[{x:500,y:310},{x:580,y:310}]},
-    {type:"circle",points:[{x:500,y:310},{x:525,y:310}]},
-    ...[{x:500,y:260},{x:550,y:310},{x:500,y:360},{x:450,y:310}].map(p=>({type:"circle" as const,points:[p,{x:p.x+7,y:p.y}]}))
-   ],
-   shaft:[
-    {type:"rect",points:[{x:410,y:295},{x:590,y:325}]},
-    {type:"line",points:[{x:390,y:310},{x:610,y:310}]},
-    {type:"line",points:[{x:410,y:285},{x:410,y:335}]},
-    {type:"line",points:[{x:590,y:285},{x:590,y:335}]}
-   ]
-  };
-  const template=templates[kind];
   const baseId=Math.max(Date.now(),...shapes.map(shape=>shape.id+1));
-  const created=template.map((shape,index)=>({...shape,id:baseId+index,layer}));
+  const created=createCadLibraryShapes(kind,baseId,layer);
   setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>[...v,...created]);
   setSelectedIds(created.map(shape=>shape.id));setActive(created[0]?.id??null);
   setLibraryNotice(kind==="plate"?"تمت إضافة لوح تثبيت مع أربعة ثقوب.":kind==="flange"?"تمت إضافة فلنجة مع ثقب مركزي وأربعة ثقوب ربط.":"تمت إضافة مخطط محور مع خطوط مرجعية.");
