@@ -78,7 +78,8 @@ test("engineering DXF export includes saved CAD entities and their declared laye
 });
 
 test("engineering PDF adds a separate page for the custom-parts assembly layout", async () => {
-  const bytes = await buildEngineeringPdf(electronicsModel, "Assembly layout test");
+  const positionedModel = { ...electronicsModel, customParts: [{ ...electronicsModel.customParts[0], position: { x: 125, y: -20, z: 45 } }] };
+  const bytes = await buildEngineeringPdf(positionedModel, "Assembly layout test");
   const document = await PDFDocument.load(bytes);
   assert.equal(document.getPageCount(), 2);
   assert.deepEqual(document.getPages()[1].getSize(), { width: 842, height: 595 });
@@ -87,6 +88,7 @@ test("engineering PDF adds a separate page for the custom-parts assembly layout"
 test("engineering PDF export adds a page for the saved CAD drawing", async () => {
   const model: EngineeringProjectModel = {
     ...electronicsModel,
+    customParts: [{ ...electronicsModel.customParts[0], position: { x: 125, y: -20, z: 45 } }],
     cadDrawing: {
       shapes: [
         { id: 92, type: "rect", points: [{ x: 0, y: 0 }, { x: 120, y: 80 }], layer: "Outline" },
