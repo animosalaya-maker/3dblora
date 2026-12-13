@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import * as THREE from "three";
-import { ArrowRight, Box, ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2 } from "lucide-react";
+import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList } from "@/lib/cutlist";
 import "./editor.css";
@@ -53,7 +53,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     key.position.set(2400, 4200, 2600);
     key.castShadow = true;
     scene.add(key);
-    const fill = new THREE.PointLight(0xffd58a, lightOn ? 1.8 : 0, Math.max(spec.width, spec.height) * 2.2);
+    const fill = new THREE.PointLight(0xffd58a, 1.8, Math.max(spec.width, spec.height) * 2.2);
     fill.position.set(0, spec.height * 0.65, spec.depth * 0.25);
     scene.add(fill);
     fillLightRef.current = fill;

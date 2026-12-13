@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -32,7 +32,7 @@ export default function Home() {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
 
-  async function loadWorkspace() {
+  const loadWorkspace = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
@@ -52,9 +52,9 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [router]);
 
-  useEffect(() => { void loadWorkspace(); }, []);
+  useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
 
   async function createProject(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -90,10 +90,10 @@ export default function Home() {
   return (
     <main className="studio-shell">
       <aside className="sidebar">
-        <a className="brand" href="/"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></a>
+        <Link className="brand" href="/"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></Link>
         <div className="workspace-label">مساحة العمل <ChevronDown size={15} /></div>
         <nav>
-          <a className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</a>
+          <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</a>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
           <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
