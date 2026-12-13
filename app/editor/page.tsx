@@ -12,11 +12,18 @@ import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
 function fitCameraToCabinet(camera: THREE.PerspectiveCamera, controls: OrbitControls, spec: CabinetSpec) {
-  const size = Math.max(spec.width, spec.height * 1.15, spec.depth);
-  const distance = Math.min(10500, Math.max(1600, size * 1.55));
-  const direction = new THREE.Vector3(0.62, 0.42, 0.66).normalize();
+  // Fit both the cabinet height (vertical FOV) and its width/depth footprint (horizontal FOV, which shrinks on tall views).
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * Math.max(0.2, camera.aspect));
+  const footprint = Math.hypot(spec.width, spec.depth);
+  const distForHeight = (spec.height * 0.62) / Math.tan(vFov / 2);
+  const distForWidth = (footprint * 0.58) / Math.tan(hFov / 2);
+  const distance = Math.min(16000, Math.max(1400, distForHeight, distForWidth) * 1.12);
+  const direction = new THREE.Vector3(0.62, 0.38, 0.69).normalize();
   controls.target.set(0, spec.height / 2, 0);
   camera.position.copy(direction.multiplyScalar(distance)).add(new THREE.Vector3(0, spec.height / 2, 0));
+  camera.far = Math.max(30000, distance * 4);
+  camera.updateProjectionMatrix();
   controls.update();
 }
 
@@ -45,6 +52,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const groupRef = useRef<THREE.Group | null>(null);
   const floorRef = useRef<THREE.GridHelper | null>(null);
   const specRef = useRef(spec);
+  const userMovedCamera = useRef(false);
   specRef.current = spec;
   const doorGroupsRef = useRef<THREE.Group[]>([]);
   const drawerGroupsRef = useRef<THREE.Group[]>([]);
@@ -66,12 +74,13 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 700;
-    controls.maxDistance = 14000;
+    controls.maxDistance = 18000;
+    controls.addEventListener("start", () => { userMovedCamera.current = true; });
     controls.maxPolarAngle = Math.PI * 0.49;
     fitCameraToCabinet(camera, controls, initial);
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(host.clientWidth, host.clientHeight);
+    renderer.setSize(host.clientWidth, host.clientHeight, false);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     host.appendChild(renderer.domElement);
@@ -97,7 +106,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     let frame = 0;
     const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); };
     animate();
-    const resize = () => { if (!host.clientWidth || !host.clientHeight) return; camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
+    const resize = () => { if (!host.clientWidth || !host.clientHeight) return; camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight, false); const c = cameraRef.current, ctl = controlsRef.current; if (c && ctl && !userMovedCamera.current) fitCameraToCabinet(c, ctl, specRef.current); };
     window.addEventListener("resize", resize);
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
     observer?.observe(host);
@@ -108,6 +117,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   useEffect(() => {
     const camera = cameraRef.current;
     const controls = controlsRef.current;
+    userMovedCamera.current = false;
     if (camera && controls) fitCameraToCabinet(camera, controls, { ...specRef.current, width: spec.width, height: spec.height, depth: spec.depth });
     const fill = fillLightRef.current;
     if (fill) {
@@ -226,8 +236,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
       <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
       <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
-      <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls)fitCameraToCabinet(camera,controls,spec);}}>إعادة ضبط زاوية الكاميرا</button>
-      <button onClick={()=>{setOpenDoors([]);setDoorsRemoved(false);setOpenDrawers([]);setLightOn(true);setShowMeasures(true);const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls)fitCameraToCabinet(camera,controls,spec);}}>إعادة ضبط جميع إعدادات العرض</button>
+      <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){userMovedCamera.current=false;fitCameraToCabinet(camera,controls,spec);}}}>إعادة ضبط زاوية الكاميرا</button>
+      <button onClick={()=>{setOpenDoors([]);setDoorsRemoved(false);setOpenDrawers([]);setLightOn(true);setShowMeasures(true);const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){userMovedCamera.current=false;fitCameraToCabinet(camera,controls,spec);}}}>إعادة ضبط جميع إعدادات العرض</button>
       <button onClick={downloadViewportImage}>تنزيل صورة المنظور 3D</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
