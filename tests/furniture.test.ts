@@ -296,7 +296,7 @@ test("mechanical viewport bolt-hole positions follow the configured count", asyn
 
 
 test("custom engineering parts are validated, persisted in the model, and included in every discipline BOM", () => {
-  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "", customParts: [{ code: "USER-001", name: "Bearing bracket", quantity: 3, specification: "Aluminium · 4 mm" }] };
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "", customParts: [{ code: "USER-001", name: "Bearing bracket", quantity: 3, shape: "box" as const, dimensions: { width: 20, height: 10, depth: 8 }, specification: "Aluminium · 4 mm" }] };
   for (const kind of ["mechanical", "wheelchair", "electronics"] as const) {
     const parameters = kind === "mechanical" ? { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 }
       : kind === "wheelchair" ? { wheelDiameter: 600, seatWidth: 450, casterDiameter: 100 }
