@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "custom-product"]);
+export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]);
 
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
@@ -14,7 +14,7 @@ export const engineeringProjectModelSchema = z.object({
     depth: z.number().positive().max(10000)
   }).strict(),
   parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional(),
-    platformTravel: z.number().positive().max(2000).optional(), hydraulicStroke: z.number().positive().max(2000).optional(), loadCapacity: z.number().positive().max(1000).optional(), wheelCount: z.number().int().min(2).max(4).optional(), wheelbase: z.number().positive().max(3000).optional(), frameTube: z.number().positive().max(100).optional(), motorPower: z.number().positive().max(20000).optional(), cupVolume: z.number().positive().max(5000).optional(), wallThickness: z.number().positive().max(100).optional(), passengerCapacity: z.number().int().min(1).max(200).optional(), doorCount: z.number().int().min(1).max(6).optional(), seatCount: z.number().int().min(1).max(100).optional(), windowCount: z.number().int().min(0).max(40).optional(), sleepingCapacity: z.number().int().min(1).max(20).optional(), axleCount: z.number().int().min(1).max(3).optional(), bedCount: z.number().int().min(0).max(10).optional(), solarPanelCount: z.number().int().min(0).max(12).optional(), waterTankCapacity: z.number().int().min(0).max(2000).optional() }).strict().default({}),
+    platformTravel: z.number().positive().max(2000).optional(), hydraulicStroke: z.number().positive().max(2000).optional(), loadCapacity: z.number().positive().max(1000).optional(), wheelCount: z.number().int().min(2).max(4).optional(), wheelbase: z.number().positive().max(3000).optional(), frameTube: z.number().positive().max(100).optional(), motorPower: z.number().positive().max(20000).optional(), cupVolume: z.number().positive().max(5000).optional(), wallThickness: z.number().positive().max(100).optional(), passengerCapacity: z.number().int().min(1).max(200).optional(), doorCount: z.number().int().min(1).max(6).optional(), seatCount: z.number().int().min(1).max(100).optional(), windowCount: z.number().int().min(0).max(40).optional(), sleepingCapacity: z.number().int().min(1).max(20).optional(), axleCount: z.number().int().min(1).max(3).optional(), bedCount: z.number().int().min(0).max(10).optional(), solarPanelCount: z.number().int().min(0).max(12).optional(), waterTankCapacity: z.number().int().min(0).max(2000).optional(), heaterPower: z.number().int().min(500).max(5000).optional(), heaterLevels: z.number().int().min(1).max(5).optional(), microwavePower: z.number().int().min(300).max(2000).optional(), microwaveCapacity: z.number().positive().max(60).optional(), turntableDiameter: z.number().positive().max(500).optional() }).strict().default({}),
   customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), shape: z.enum(["box", "cylinder", "ring"]).default("box"), dimensions: z.object({ width: z.number().positive().max(2000).default(40), height: z.number().positive().max(2000).default(40), depth: z.number().positive().max(2000).default(40) }).strict().default({ width: 40, height: 40, depth: 40 }), specification: z.string().trim().max(300).default("") }).strict()).max(100).default([]),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
@@ -28,6 +28,8 @@ export const engineeringProjectModelSchema = z.object({
     cup: ["cupVolume", "wallThickness"],
     "bus-model": ["passengerCapacity", "doorCount", "seatCount", "windowCount"],
     caravan: ["sleepingCapacity", "doorCount", "windowCount", "axleCount", "bedCount", "solarPanelCount", "waterTankCapacity"],
+    "electric-heater": ["heaterPower", "heaterLevels"],
+    microwave: ["microwavePower", "microwaveCapacity", "turntableDiameter"],
     "custom-product": []
   };
   const allowed = allowedByKind[model.kind];
@@ -63,6 +65,8 @@ export const engineeringProjectModelSchema = z.object({
     "custom-product": [],
     "bus-model": ["BUS-BODY", "BUS-CHASSIS", "BUS-AXLE", "BUS-WHEEL", "BUS-DOOR", "BUS-SEAT"],
     caravan: ["RV-BODY", "RV-CHASSIS", "RV-AXLE", "RV-WHEEL", "RV-DOOR", "RV-BED", "RV-KITCHEN", "RV-BATH", "RV-SOLAR", "RV-TANK"],
+    "electric-heater": ["HT-BODY", "HT-ELEMENT", "HT-GUARD", "HT-CONTROL", "HT-BASE"],
+    microwave: ["MW-CABINET", "MW-CAVITY", "MW-DOOR", "MW-TURNTABLE", "MW-MAGNETRON", "MW-CONTROL"],
     electronics: ["PCB-BASE", "PCB-MCU", "PCB-PASSIVE", "PCB-CONN"],
     mechanical: ["MECH-SHAFT", "MECH-FLANGE", "MECH-HOLE", "MECH-FASTENER"]
   };
@@ -105,6 +109,8 @@ export const engineeringKinds = [
   { id: "cup", title: "كاسة وأواني", subtitle: "أكواب وأوعية وأشكال دورانية", description: "حجم الكاسة وقطرها وارتفاعها وسماكة الجدار والقاعدة والمقبض." },
   { id: "bus-model", title: "تصميم موديلات الباصات", subtitle: "باصات نقل، سياحية، مدرسية وميني باص", description: "تصميم هيكل الباص الخارجي والداخلي، الأبواب، المقاعد، النوافذ، المحاور والعجلات." },
   { id: "caravan", title: "تصميم الكرفانات والمنازل المتنقلة", subtitle: "كرفان سحب، موتور هوم، وتخييم", description: "هيكل الكرفان، الشاسيه والمحاور، الأبواب والنوافذ، الأسرة، المطبخ، الحمام، خزانات المياه والطاقة الشمسية." },
+  { id: "electric-heater", title: "تصميم صوبة كهربائية", subtitle: "هيكل وسخان وشبكة حماية وتحكم", description: "تصميم تصوري لجسم الصوبة وعناصر التسخين والحماية ومفاتيح التحكم." },
+  { id: "microwave", title: "تصميم ميكروويف", subtitle: "هيكل وتجويف وباب وصحن دوار", description: "تصميم تصوري لغلاف الميكروويف والتجويف والباب والصحن الدوار ولوحة التحكم." },
   { id: "custom-product", title: "منتج حر من الصفر", subtitle: "أي فكرة أو جهاز أو قطعة تريد تصميمها", description: "مساحة عامة لإنشاء منتجات غير محدودة الاسم والفكرة وإضافة مكوناتها وأبعادها." },
   { id: "wheelchair", title: "كرسي متحرك يدوي", subtitle: "كرسي تنقل مستقل", description: "هيكل وعجلات ومقعد ومساند وفرامل لكرسي تنقل يدوي." },
   { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." },
