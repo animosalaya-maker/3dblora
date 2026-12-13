@@ -286,7 +286,7 @@ export async function buildCabinetManufacturingPdf(
     " | MARGIN: " + options.marginMm + " | GAP: " + options.gapMm, { x: 36, y: 470, size: 8, font: regular, color: muted });
   page.drawText("CUT PART TYPES: " + result.parts.length, { x: 36, y: 438, size: 10, font: bold, color: ink });
   page.drawText("TOTAL PANELS: " + result.parts.reduce((sum, part) => sum + part.quantity, 0), { x: 36, y: 418, size: 10, font: bold, color: ink });
-  page.drawText("SHEETS REQUIRED (ROW LAYOUT): " + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
+  page.drawText((options.allowRotation ? "SHEETS REQUIRED (MAXRECTS ROTATION): " : "SHEETS REQUIRED (ROW LAYOUT): ") + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
   page.drawText("UNPLACED UNITS: " + layout.unplaced.length, { x: 36, y: 378, size: 10, font: bold, color: layout.unplaced.length ? gold : ink });
   page.drawText("ASSUMPTIONS", { x: 36, y: 342, size: 9, font: bold, color: gold });
   result.assumptions.slice(0, 6).forEach((item, index) => {
@@ -296,7 +296,7 @@ export async function buildCabinetManufacturingPdf(
   result.warnings.slice(0, 7).forEach((item, index) => {
     page.drawText("- " + safeLabel(item, 118), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
   });
-  page.drawText("LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+  page.drawText(options.allowRotation ? "MAXRECTS ROTATION HEURISTIC ONLY; NOT AN OPTIMIZED CNC TOOLPATH." : "LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
 
   const rowsPerPage = 24;
   for (let offset = 0; offset < result.parts.length; offset += rowsPerPage) {
