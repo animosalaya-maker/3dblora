@@ -19,12 +19,20 @@ const prefix: Record<ElectronicsComponentType, string> = {
 };
 
 function pinPosition(component: ElectronicsComponent, pin: number) {
-  const isIc = component.type === "ic";
-  const side = pin % 2 === 1 ? -1 : 1;
-  const offset = isIc ? Math.ceil(pin / 2) - 2.5 : 0;
+  let localX = 0;
+  let localY = 0;
+  if (component.type === "ic") {
+    const row = pin <= 4 ? pin - 1 : 8 - pin;
+    localX = pin <= 4 ? -10 : 10;
+    localY = (row - 1.5) * 3;
+  } else if (electronicsPinCounts[component.type] === 3) {
+    if (pin === 1) localX = -7;
+    else if (pin === 2) localX = 7;
+    else localY = 7;
+  } else {
+    localX = pin === 1 ? -7 : 7;
+  }
   const angle = component.rotation * Math.PI / 180;
-  const localX = isIc ? side * 8 : side * 5;
-  const localY = isIc ? offset * 2.5 : 0;
   return {
     x: component.x + localX * Math.cos(angle) - localY * Math.sin(angle),
     y: component.y + localX * Math.sin(angle) + localY * Math.cos(angle)
