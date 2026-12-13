@@ -15,7 +15,7 @@ const validPoints = (shape: CadExportShape) =>
 
 export function buildCadDrawingDxf(shapes: CadExportShape[]): string {
   const layerNames = [...new Set(["0", ...shapes.filter(validPoints).map((shape) => sanitizeCadLayerName(shape.layer))])];
-  const out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+  const out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1015", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
     "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", String(layerNames.length)];
   for (const name of layerNames) out.push("0", "LAYER", "2", name, "70", "0", "62", "7", "6", "CONTINUOUS");
   out.push("0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES");
