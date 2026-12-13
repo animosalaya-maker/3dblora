@@ -258,6 +258,8 @@ test("engineering assembly CSV escapes commas and embedded quotes", () => {
     componentTypes: 2,
     knownUnitCount: 3,
     unspecifiedComponentTypes: 0,
+    customPartUnits: 0,
+    customPartVolumeMm3: 0,
     status: "concept-only"
   });
   assert.ok(csv.includes('"Module, ""A"""'));
@@ -308,6 +310,8 @@ test("custom engineering parts are validated, persisted in the model, and includ
     const assembly = buildEngineeringAssemblySummary(model);
     assert.equal(assembly.componentTypes, parts.length);
     assert.ok(assembly.knownUnitCount >= 3);
+    assert.equal(assembly.customPartUnits, 3);
+    assert.equal(assembly.customPartVolumeMm3, 20 * 10 * 8 * 3);
     const csv = engineeringPartsCsv(parts);
     assert.ok(csv.includes('"USER-001"'));
     assert.ok(csv.includes('"Bearing bracket"'));
