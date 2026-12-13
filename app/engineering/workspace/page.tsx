@@ -96,9 +96,9 @@ export default function EngineeringWorkspace() {
       .finally(()=>setLoading(false));
   },[]);
 
-  async function save(){
-    if(!projectId)return;
-    if(!modelValidation.success){setError("راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.");return;}
+  async function save():Promise<boolean>{
+    if(!projectId)return false;
+    if(!modelValidation.success){setError("راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.");return false;}
     setSaving(true);setMessage("");setError("");
     try{
       const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
@@ -110,7 +110,8 @@ export default function EngineeringWorkspace() {
       const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{credentials:"same-origin",cache:"no-store"});
       if(list.ok){const history=await list.json();setVersions(history.versions||[]);}
       setMessage("تم حفظ التصميم ونسخة من سجل التعديلات.");
-    }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");}
+      return true;
+    }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");return false;}
     finally{setSaving(false);}
   }
 
@@ -150,6 +151,7 @@ export default function EngineeringWorkspace() {
     if(!projectId)return;
     setError("");setMessage("");
     try{
+      if(!await save())return;
       const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/export/engineering-dxf",{credentials:"same-origin",cache:"no-store"});
       if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"تعذر تصدير الرسم الهندسي.");}
       const blob=await response.blob();
@@ -167,6 +169,7 @@ export default function EngineeringWorkspace() {
     if(!projectId)return;
     setError("");setMessage("");
     try{
+      if(!await save())return;
       const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/export/engineering-pdf",{credentials:"same-origin",cache:"no-store"});
       if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"تعذر تصدير ملف PDF.");}
       const blob=await response.blob();
