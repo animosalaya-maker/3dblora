@@ -32,7 +32,7 @@ The engineering area currently provides separate discipline workspaces and inter
 
 ## Product direction / remaining engineering
 
-- Connect and test the OpenAI Responses-based Arabic instruction assistant; configure OPENAI_API_KEY and OPENAI_MODEL in the server environment. The current assistant supports a limited set of validated parametric cabinet edits only.
+- Connect and test the Gemini-based Arabic instruction assistant; configure GEMINI_API_KEY and GEMINI_MODEL in the server environment. The current assistant supports a limited set of validated parametric cabinet edits only.
 - Add image/voice understanding and workflows that transform requests into validated CAD operations.
 - Add full manufacturing constraints, joinery, hardware, assemblies, and material optimization.
 - Add production-grade dimensioning, sections, manufacturing annotations, and PDF export; DWG only after format/licensing validation. Current DXF output is a basic elevation drawing, not a manufacturing-ready drawing.
@@ -40,22 +40,23 @@ The engineering area currently provides separate discipline workspaces and inter
 - Complete Arabic, English, and Turkish translations.
 - Complete automated tests, security review, deployment, backups, monitoring, and performance tuning.
 
-## OpenAI assistant configuration
+## Gemini assistant configuration
 
-The Arabic design assistant uses the OpenAI Responses API from the server only.
+The Arabic design assistant calls the Google Gemini API (`generateContent`, JSON response mode) from the server only, using a Google AI Studio key on the free tier.
 
 ### Coolify production setup
 
-1. Open the **BALORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
-2. Add `OPENAI_API_KEY` as a secret using a key created in the OpenAI API platform. Never paste the key into GitHub, source files, browser settings, chat messages, or deployment logs.
-3. Set `OPENAI_MODEL=gpt-6.2-sol` unless a different model has been verified for the API project.
-4. Save the environment variables and redeploy only the BALORA application so the running server process receives them.
-5. Test the assistant in an authenticated cabinet editor with a simple request such as: "اجعل العرض 2400 مم". Confirm the model changes, the assistant lists the applied changes, and the user can save the project.
-6. Test a request outside the supported CAD command set and confirm that no model change is applied.
+1. Create an API key in Google AI Studio (aistudio.google.com → Get API key). The free tier needs no billing, but it has rate limits and Google may use free-tier prompts to improve its products.
+2. Open the **BALORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
+3. Add `GEMINI_API_KEY` as a runtime-only secret (not available during build). Never paste the key into GitHub, source files, browser settings, chat messages, or deployment logs.
+4. Optionally set `GEMINI_MODEL` (default `gemini-3.7-flash`). Only plain model ids are accepted; anything else falls back to the default.
+5. Save the environment variables and restart or redeploy only the BALORA application so the running server process receives them.
+6. Test in an authenticated cabinet editor with requests such as "خلّي العرض 3 متر وحط 6 أبواب وخامة جوز". Confirm the 3D model changes, the assistant lists the applied changes, and the project saves.
+7. Test a request outside the supported CAD command set and confirm that no model change is applied.
 
-The API key is read only by the server route `/api/assistant/translate`; it must never be exposed to client-side code. The assistant validates every returned command against the server-side CAD schema and currently supports dimensions, door count, shelf count, board thickness, finish (oak/walnut/black), and reset. It does not create unsupported geometry or manufacturing details.
+The key is read only by the server route `/api/assistant/translate` and sent in the `x-goog-api-key` header (never in a URL); it is never exposed to client-side code or logged. Every command returned by the model is validated against the server-side CAD schema; the assistant supports dimensions, door count, shelf count, board thickness, finish (oak/walnut/black), reset, and up to 6 such edits per request. It does not create unsupported geometry or manufacturing details.
 
-If the key is missing or rejected, or the configured model is unavailable, the assistant returns a safe Arabic configuration message. The rest of the editor remains available. API credentials and billing are managed separately from ChatGPT subscriptions.
+If the key is missing or rejected, the configured model is unavailable, or the free-tier limit is reached, the assistant returns a safe Arabic message and the rest of the editor keeps working.
 
 ## Local setup
 

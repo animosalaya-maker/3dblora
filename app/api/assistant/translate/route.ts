@@ -4,11 +4,19 @@ import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
-import { mapOpenAiFailure } from "@/lib/assistant-errors";
+import { mapGeminiFailure } from "@/lib/assistant-errors";
 
 export const runtime = "nodejs";
 
-const OPENAI_TIMEOUT_MS = 25_000;
+const GEMINI_TIMEOUT_MS = 25_000;
+const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
+// Only plain model ids are accepted from the environment so the value cannot alter the request path.
+const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
+
+function geminiModel() {
+  const configured = (process.env.GEMINI_MODEL || "").trim();
+  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
+}
 
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
@@ -20,33 +28,29 @@ const outputSchema = z.object({
   reply: z.string().min(1).max(1000),
   commands: z.array(z.unknown()).max(MAX_COMMANDS_PER_REQUEST).optional(),
   command: z.unknown().nullable().optional()
-}).strict();
+}); // extra keys from the model are ignored; every command is validated separately below
 
 const noStore = { "Cache-Control": "no-store" };
 
 function extractOutputText(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;
-  const output = (payload as { output?: unknown }).output;
-  if (!Array.isArray(output)) return null;
-  for (const item of output) {
-    if (!item || typeof item !== "object") continue;
-    const content = (item as { content?: unknown }).content;
-    if (!Array.isArray(content)) continue;
-    for (const part of content) {
-      if (part && typeof part === "object" && (part as { type?: string }).type === "output_text") {
-        const text = (part as { text?: unknown }).text;
-        if (typeof text === "string") return text;
-      }
-    }
-  }
-  return null;
+  const candidates = (payload as { candidates?: unknown }).candidates;
+  if (!Array.isArray(candidates) || candidates.length === 0) return null;
+  const parts = (candidates[0] as { content?: { parts?: unknown } })?.content?.parts;
+  if (!Array.isArray(parts)) return null;
+  const text = parts
+    .filter((part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string" && !(part as { thought?: unknown }).thought)
+    .map((part) => (part as { text: string }).text)
+    .join("");
+  return text.trim() ? text : null;
 }
 
 export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
-  if (!process.env.OPENAI_API_KEY) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته.", kind: "config" }, { status: 503 });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته.", kind: "config" }, { status: 503 });
 
   try {
     const limit = await enforceRateLimit(user.id, "projects");
@@ -60,15 +64,14 @@ export async function POST(request: NextRequest) {
 
     let response: Response;
     try {
-      response = await fetch("https://api.openai.com/v1/responses", {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent", {
         method: "POST",
         headers: {
-          "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
+          "x-goog-api-key": apiKey,
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          model: process.env.OPENAI_MODEL || "gpt-6.2-sol",
-          instructions: [
+          systemInstruction: { parts: [{ text: [
             "You are BELORA's parametric furniture (wardrobe/cabinet) design assistant. Users write in Arabic, often colloquial.",
             "Return JSON only, with keys reply (short Arabic text) and commands (an array, possibly empty, of at most " + MAX_COMMANDS_PER_REQUEST + " safe CAD commands applied in order).",
             "Supported commands: {\"type\":\"set_dimensions\", width?, height?, depth?} integers in millimeters; {\"type\":\"set_doors\",\"count\"}; {\"type\":\"set_shelves\",\"count\"}; {\"type\":\"set_thickness\",\"thickness\"}; {\"type\":\"set_finish\",\"finish\":\"oak\"|\"walnut\"|\"black\"}; {\"type\":\"reset\"}.",
@@ -78,12 +81,11 @@ export async function POST(request: NextRequest) {
             "Only change what the user asked for. Never touch unspecified properties. Never invent unsupported geometry, joinery, hardware, drawers, lighting or manufacturing claims; explain briefly in Arabic and return no command for those.",
             "If the user asks a question rather than a change, answer briefly in Arabic with commands = [].",
             "Do not claim a change was applied; the server validates and applies commands."
-          ].join("\n"),
-          input: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }),
-          text: { format: { type: "json_object" } },
-          max_output_tokens: 600
+          ].join("\n") }] },
+          contents: [{ role: "user", parts: [{ text: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }) }] }],
+          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 2048 }
         }),
-        signal: AbortSignal.timeout(OPENAI_TIMEOUT_MS)
+        signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
       });
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
@@ -94,7 +96,7 @@ export async function POST(request: NextRequest) {
     }
 
     if (!response.ok) {
-      const failure = await mapOpenAiFailure(response);
+      const failure = await mapGeminiFailure(response);
       return NextResponse.json({ error: failure.error, kind: failure.kind }, { status: failure.status });
     }
     const payload: unknown = await response.json();

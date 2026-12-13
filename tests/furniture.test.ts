@@ -441,22 +441,26 @@ test("assistant multi-command apply rejects empty, oversized, and out-of-bounds 
   assert.throws(() => applyCadCommands(defaultCabinet, [{ type: "set_dimensions", width: 9000 }]));
 });
 
-test("assistant maps OpenAI failures to safe messages without leaking key details", async () => {
-  const { mapOpenAiFailure } = await import("../lib/assistant-errors");
-  const secret = "sk-test-SECRET-should-not-leak";
-  const make = (status: number, code?: string) => new Response(JSON.stringify({ error: { code, message: "Incorrect API key provided: " + secret } }), { status });
-  const badKey = await mapOpenAiFailure(make(401, "invalid_api_key"));
+test("assistant maps Gemini failures to safe messages without leaking key details", async () => {
+  const { mapGeminiFailure } = await import("../lib/assistant-errors");
+  const secret = "AIzaTEST-SECRET-should-not-leak";
+  const make = (httpStatus: number, status: string, reason?: string) => new Response(JSON.stringify({
+    error: { code: httpStatus, status, message: "API key not valid: " + secret, details: reason ? [{ reason }] : [] }
+  }), { status: httpStatus });
+  const badKey = await mapGeminiFailure(make(400, "INVALID_ARGUMENT", "API_KEY_INVALID"));
   assert.equal(badKey.kind, "config");
-  const quota = await mapOpenAiFailure(make(429, "insufficient_quota"));
+  const denied = await mapGeminiFailure(make(403, "PERMISSION_DENIED"));
+  assert.equal(denied.kind, "config");
+  const quota = await mapGeminiFailure(make(429, "RESOURCE_EXHAUSTED"));
   assert.equal(quota.kind, "quota");
-  const busy = await mapOpenAiFailure(make(429, "rate_limit_exceeded"));
-  assert.equal(busy.kind, "busy");
-  const model = await mapOpenAiFailure(make(404, "model_not_found"));
+  const model = await mapGeminiFailure(make(404, "NOT_FOUND"));
   assert.equal(model.kind, "config");
-  const other = await mapOpenAiFailure(new Response("not json", { status: 500 }));
+  const busy = await mapGeminiFailure(make(503, "UNAVAILABLE"));
+  assert.equal(busy.kind, "busy");
+  const other = await mapGeminiFailure(new Response("not json", { status: 500 }));
   assert.equal(other.kind, "upstream");
-  for (const result of [badKey, quota, busy, model, other]) {
+  for (const result of [badKey, denied, quota, model, busy, other]) {
     assert.ok(!result.error.includes(secret));
-    assert.ok(!result.error.includes("sk-"));
+    assert.ok(!result.error.includes("AIza"));
   }
 });
