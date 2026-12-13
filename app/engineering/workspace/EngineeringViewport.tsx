@@ -120,20 +120,48 @@ else if(kind==="caravan"){
    const z=-bodyD*.36+i*(bodyD*.72/Math.max(1,windowCount-1));
    block(g,.018,bodyH*.25,bodyD*.72/Math.max(1,windowCount+1),side*(bodyW/2+.012),floorY+bodyH*.68,z,glass);
   }
-  block(g,.026,bodyH*.72,bodyD*.12,side*(bodyW/2+.02),floorY+bodyH*.38,bodyD*.05,dark);
-  block(g,.03,bodyH*.64,bodyD*.105,side*(bodyW/2+.04),floorY+bodyH*.4,bodyD*.05,bodyMat);
+  // Configurable entry doors are distributed across both sides.
+  const doorCount=Math.max(1,Math.min(4,Math.floor(p.doorCount??1)));
+  const sideDoorCount=Math.ceil(doorCount/2);
+  for(let door=0;door<doorCount;door++){
+   if((door%2===0?1:-1)!==side) continue;
+   const index=Math.floor(door/2);
+   const doorZ=sideDoorCount===1?bodyD*.05:-bodyD*.2+index*(bodyD*.4/Math.max(1,sideDoorCount-1));
+   block(g,.026,bodyH*.72,bodyD*.12,side*(bodyW/2+.02),floorY+bodyH*.38,doorZ,dark);
+   block(g,.03,bodyH*.64,bodyD*.105,side*(bodyW/2+.04),floorY+bodyH*.4,doorZ,bodyMat);
+  }
  }
  // Interior zones: beds at the rear, kitchen counter, and compact washroom enclosure.
- const beds=Math.max(0,Math.min(10,p.bedCount??2));
+ const beds=Math.max(0,Math.min(10,Math.floor(p.bedCount??2)));
+ const sleepingCapacity=Math.max(0,Math.min(20,Math.floor(p.sleepingCapacity??4)));
  for(let i=0;i<beds;i++){
   const z=bodyD*.28-(i%2)*bodyD*.22;
   const x=(i%2===0?1:-1)*bodyW*.22;
   block(g,bodyW*.34,.12,bodyD*.18,x,floorY+.2,z,interior);
   block(g,bodyW*.34,.035,bodyD*.17,x,floorY+.28,z,mat("#e7dfcf",.05,.85));
  }
+ // Visible pillows reflect the configured sleeping capacity, distributed over the beds.
+ for(let i=0;i<sleepingCapacity;i++){
+  if(beds===0) break;
+  const bedIndex=i%beds;
+  const z=bodyD*.28-(bedIndex%2)*bodyD*.22-bodyD*.055;
+  const x=(bedIndex%2===0?1:-1)*bodyW*.22+(i>=beds?((i%2===0)?-1:1)*bodyW*.075:0);
+  block(g,bodyW*.075,.035,bodyD*.055,x,floorY+.325,z,mat("#f2eee4",.02,.9));
+ }
  block(g,bodyW*.22,.28,bodyD*.34,-bodyW*.32,floorY+.18,-bodyD*.2,interior);
  block(g,bodyW*.24,.08,bodyD*.36,-bodyW*.32,floorY+.36,-bodyD*.2,silver);
  block(g,bodyW*.28,bodyH*.65,bodyD*.2,bodyW*.32,floorY+bodyH*.34,bodyD*.28,mat("#b9b3a5",.05,.8));
+ // Fresh-water tank: visible cylindrical vessel sized proportionally to entered capacity.
+ const tankCapacity=Math.max(0,Math.min(1000,p.waterTankCapacity??100));
+ const tankRadius=Math.max(.055,Math.min(bodyW*.11,bodyH*.16));
+ const tankLength=Math.max(.12,Math.min(bodyD*.34,.12+Math.sqrt(tankCapacity/1000)*bodyD*.28));
+ const tank=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius,tankRadius,tankLength,32),mat("#6d9eaa",.25,.3));
+ tank.rotation.x=Math.PI/2;
+ tank.position.set(-bodyW*.32,floorY+tankRadius+.035,-bodyD*.02);
+ g.add(tank);
+ const tankCap=new THREE.Mesh(new THREE.CylinderGeometry(tankRadius*.22,tankRadius*.22,.025,20),gold);
+ tankCap.position.set(-bodyW*.32,floorY+tankRadius*2+.04,-bodyD*.02);
+ g.add(tankCap);
  // Axles and wheels on both sides.
  const axleCount=Math.max(1,Math.min(3,p.axleCount??2)),wheelR=Math.max(.12,Math.min(.24,h*.14));
  for(let axle=0;axle<axleCount;axle++){
