@@ -5,6 +5,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
+import { assistantGenerationConfig } from "@/lib/assistant-generation";
 
 export const runtime = "nodejs";
 
@@ -83,7 +84,7 @@ export async function POST(request: NextRequest) {
             "Do not claim a change was applied; the server validates and applies commands."
           ].join("\n") }] },
           contents: [{ role: "user", parts: [{ text: JSON.stringify({ request: parsed.data.message, current_model: parsed.data.model }) }] }],
-          generationConfig: { responseMimeType: "application/json", maxOutputTokens: 2048 }
+          generationConfig: assistantGenerationConfig
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
       });
