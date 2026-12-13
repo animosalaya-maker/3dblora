@@ -20,10 +20,16 @@ export async function GET(request: NextRequest) {
 
   let origin: URL;
   try {
-    origin = new URL(configuredOrigin || request.nextUrl.origin);
-    if (process.env.NODE_ENV === "production" && origin.protocol !== "https:") throw new Error("HTTPS_REQUIRED");
+    const parsedOrigin = new URL(configuredOrigin || request.nextUrl.origin);
+    if (
+      !["https:", "http:"].includes(parsedOrigin.protocol) ||
+      parsedOrigin.username ||
+      parsedOrigin.password ||
+      (process.env.NODE_ENV === "production" && parsedOrigin.protocol !== "https:")
+    ) throw new Error("INVALID_APP_ORIGIN");
+    origin = new URL(parsedOrigin.origin);
   } catch {
-    return NextResponse.redirect(new URL("/login?error=google_not_configured", request.nextUrl.origin));
+    return NextResponse.json({ error: "GOOGLE_SIGN_IN_NOT_CONFIGURED" }, { status: 503 });
   }
 
   const state = randomBytes(32).toString("base64url");
