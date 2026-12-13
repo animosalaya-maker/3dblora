@@ -69,15 +69,18 @@ export function validateElectronicsDesign(
     ids.add(component.id);
     if (refs.has(component.ref)) issues.push({ code: "duplicate-ref", message: "مرجع مكوّن مكرر: " + component.ref, severity: "error" });
     refs.add(component.ref);
-    const halfW = component.type === "ic" ? 8 : 5;
-    const halfH = component.type === "ic" ? 6 : 4;
+    const halfW = component.type === "ic" ? 10 : 7;
+    const halfH = component.type === "ic" ? 8 : component.type === "regulator" ? 7 : 5;
     if (component.x - halfW < 0 || component.x + halfW > board.width || component.y - halfH < 0 || component.y + halfH > board.depth) {
       issues.push({ code: "outside-board", message: component.ref + " خارج حدود اللوحة.", severity: "error" });
     }
   }
 
+  const wireIds = new Set<string>();
   const connections = new Set<string>();
   for (const wire of design.wires) {
+    if (wireIds.has(wire.id)) issues.push({ code: "duplicate-wire-id", message: "معرّف سلك مكرر: " + wire.id, severity: "error" });
+    wireIds.add(wire.id);
     const from = componentById.get(wire.from.componentId);
     const to = componentById.get(wire.to.componentId);
     if (!from || !to || !electronicsPinExists(design, wire.from) || !electronicsPinExists(design, wire.to)) {
@@ -103,10 +106,15 @@ export function validateElectronicsDesign(
   return issues;
 }
 
+function csvCell(value: string): string {
+  const safe = /^[\\s]*[=+\\-@]/.test(value) ? "'" + value : value;
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
 export function electronicsBomCsv(design: ElectronicsDesign): string {
   const rows = [["Reference", "Type", "Value", "Quantity"]];
   for (const item of design.components) rows.push([item.ref, item.type, item.value, "1"]);
-  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\r\n") + "\r\n";
+  return rows.map(row => row.map(csvCell).join(",")).join("\\r\\n") + "\\r\\n";
 }
 
 export function electronicsNetlistCsv(design: ElectronicsDesign): string {
