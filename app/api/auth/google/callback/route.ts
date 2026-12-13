@@ -49,20 +49,20 @@ export async function GET(request: NextRequest) {
 
   if (providerError || !state || !code) return loginError(origin, "google_cancelled");
   if (!clientId || !clientSecret || (process.env.NODE_ENV === "production" && !process.env.APP_ORIGIN)) {
-    return loginError(request, "google_not_configured");
+    return loginError(origin, "google_not_configured");
   }
 
   const expectedState = request.cookies.get("belora_google_state")?.value;
   const nonce = request.cookies.get("belora_google_nonce")?.value;
   const verifier = request.cookies.get("belora_google_verifier")?.value;
   if (!expectedState || state !== expectedState || !nonce || !verifier) {
-    return loginError(request, "google_session_expired");
+    return loginError(origin, "google_session_expired");
   }
 
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
     const limit = await enforceRateLimit(`ip:${ip}`, "auth");
-    if (!limit.success) return loginError(request, "google_try_later");
+    if (!limit.success) return loginError(origin, "google_try_later");
 
     const callbackUrl = new URL("/api/auth/google/callback", origin).toString();
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
@@ -79,13 +79,13 @@ export async function GET(request: NextRequest) {
       cache: "no-store",
       signal: AbortSignal.timeout(10_000)
     });
-    if (!tokenResponse.ok) return loginError(request, "google_failed");
+    if (!tokenResponse.ok) return loginError(origin, "google_failed");
     const tokenData = await tokenResponse.json() as { id_token?: string };
-    if (!tokenData.id_token) return loginError(request, "google_failed");
+    if (!tokenData.id_token) return loginError(origin, "google_failed");
 
     const identity = await verifyGoogleIdToken(tokenData.id_token, nonce, clientId);
     const accountLimit = await enforceRateLimit(authAccountRateLimitKey(identity.email), "auth");
-    if (!accountLimit.success) return loginError(request, "google_try_later");
+    if (!accountLimit.success) return loginError(origin, "google_try_later");
 
     let user = await db.user.findUnique({ where: { googleSubject: identity.subject } });
     if (!user) {
@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
         where: { email: identity.email },
         select: { id: true }
       });
-      if (existingEmail) return loginError(request, "google_email_exists");
+      if (existingEmail) return loginError(origin, "google_email_exists");
 
       try {
         user = await db.user.create({
@@ -109,10 +109,10 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    if (!user || user.disabledAt) return loginError(request, "google_account_unavailable");
+    if (!user || user.disabledAt) return loginError(origin, "google_account_unavailable");
     await createSession(user.id);
     return clearOAuthCookies(NextResponse.redirect(new URL("/", origin)));
   } catch {
-    return loginError(request, "google_failed");
+    return loginError(origin, "google_failed");
   }
 }
