@@ -60,7 +60,23 @@ export default function CADDrawingBoard({onShapesChange}:{onShapesChange?:(shape
  const rotateSelected=()=>{if(active===null)return;const targets=shapes.filter(s=>selectedIds.includes(s.id));if(!targets.length)return;const points=targets.flatMap(s=>s.points),cx=points.reduce((n,p)=>n+p.x,0)/points.length,cy=points.reduce((n,p)=>n+p.y,0)/points.length,rad=rotation*Math.PI/180,ids=new Set(selectedIds);setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>v.map(s=>!ids.has(s.id)?s:{...s,points:s.points.map(p=>({x:cx+(p.x-cx)*Math.cos(rad)-(p.y-cy)*Math.sin(rad),y:cy+(p.x-cx)*Math.sin(rad)+(p.y-cy)*Math.cos(rad)}))}));};
  useEffect(()=>{const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape"){if(draft){e.preventDefault();setDraft(null);}setTool("select");return;}if((e.target as HTMLElement|null)?.matches("input,textarea,select"))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){e.preventDefault();duplicateSelected();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo();}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="y"){e.preventDefault();redo();}else if(e.key==="Delete"||e.key==="Backspace"){remove();}else if(!e.ctrlKey&&!e.metaKey&&!e.altKey){const shortcuts:Record<string,Tool>={v:"select",s:"select",p:"pen",l:"line",r:"rect",c:"circle",a:"arc",g:"poly",d:"dimension"};const next=shortcuts[e.key.toLowerCase()];if(next){e.preventDefault();setTool(next);}}};window.addEventListener("keydown",onKey);return()=>window.removeEventListener("keydown",onKey);});
  const exportProject=()=>{const data=JSON.stringify({format:"BELORA-CAD",version:1,units:"mm",shapes,layers},null,2);const url=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="belora-drawing.belora.json";a.click();URL.revokeObjectURL(url);};
- const importProject=async(file:File)=>{try{const data=JSON.parse(await file.text()) as {format?:string;version?:number;shapes?:Shape[];layers?:string[]};if(data.format!=="BELORA-CAD"||data.version!==1||!Array.isArray(data.shapes))throw new Error("Invalid drawing");const valid=data.shapes.every(s=>s&&typeof s.id==="number"&&["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)&&typeof s.layer==="string"&&Array.isArray(s.points)&&s.points.length>=2&&s.points.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));if(!valid)throw new Error("Invalid geometry");setPast(v=>[...v,shapes]);setFuture([]);setShapes(data.shapes);if(Array.isArray(data.layers)&&data.layers.every(x=>typeof x==="string"))setLayers(data.layers);setActive(null);}catch{window.alert("تعذر فتح الملف. اختر ملف BELORA CAD صالحاً.");}};
+ const importProject=async(file:File)=>{
+  try{
+   if(file.size>5*1024*1024)throw new Error("Drawing file is too large");
+   const data=JSON.parse(await file.text()) as {format?:string;version?:number;shapes?:Shape[];layers?:string[]};
+   if(data.format!=="BELORA-CAD"||data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>10000)throw new Error("Invalid drawing");
+   const ids=new Set<number>();
+   const valid=data.shapes.every(s=>{
+    if(!s||!Number.isSafeInteger(s.id)||ids.has(s.id)||!["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)||typeof s.layer!=="string"||!s.layer.trim()||s.layer.length>255||/[\\u0000-\\u001f\\u007f]/.test(s.layer)||!Array.isArray(s.points)||s.points.length<2||s.points.length>10000||!s.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e7&&Math.abs(p.y)<=1e7))return false;
+    ids.add(s.id);return true;
+   });
+   if(!valid)throw new Error("Invalid geometry");
+   const importedLayers=data.layers??[];
+   if(!Array.isArray(importedLayers)||!importedLayers.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=255&&!/[\\u0000-\\u001f\\u007f]/.test(x)))throw new Error("Invalid layers");
+   const nextLayers=[...new Set(["0",...importedLayers,...data.shapes.map(s=>s.layer)])];
+   setPast(v=>[...v,shapes]);setFuture([]);setShapes(data.shapes);setLayers(nextLayers);setLayer(nextLayers.includes(layer)?layer:nextLayers[0]);setSelectedIds([]);setDraft(null);setActive(null);
+  }catch{window.alert("تعذر فتح الملف. تأكد أنه ملف BELORA CAD صالح وألا يتجاوز حجمه 5 MB.");}
+ }
  const downloadDrawing=(content:string,mime:string,filename:string)=>{const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);};
  const exportDxf=()=>downloadDrawing(buildCadDrawingDxf(shapes),"application/dxf","belora-drawing.dxf");
  const exportSvg=()=>downloadDrawing(buildCadDrawingSvg(shapes),"image/svg+xml","belora-drawing.svg");
