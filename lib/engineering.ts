@@ -26,7 +26,8 @@ export const engineeringProjectModelSchema = z.object({
     bicycle: ["wheelDiameter", "wheelbase", "frameTube"],
     scooter: ["wheelDiameter", "wheelbase", "motorPower"],
     cup: ["cupVolume", "wallThickness"],
-    "bus-model": ["passengerCapacity", "doorCount", "seatCount", "windowCount"],\n    caravan: ["sleepingCapacity", "doorCount", "windowCount", "axleCount", "bedCount", "solarPanelCount", "waterTankCapacity"],
+    "bus-model": ["passengerCapacity", "doorCount", "seatCount", "windowCount"],
+    caravan: ["sleepingCapacity", "doorCount", "windowCount", "axleCount", "bedCount", "solarPanelCount", "waterTankCapacity"],
     "custom-product": []
   };
   const allowed = allowedByKind[model.kind];
@@ -60,7 +61,8 @@ export const engineeringProjectModelSchema = z.object({
     scooter: ["SC-FRAME", "SC-WHEEL", "SC-MOTOR", "SC-BATTERY", "SC-BRAKE"],
     cup: ["CUP-BODY", "CUP-BASE", "CUP-HANDLE"],
     "custom-product": [],
-    "bus-model": ["BUS-BODY", "BUS-CHASSIS", "BUS-AXLE", "BUS-WHEEL", "BUS-DOOR", "BUS-SEAT"],\n    caravan: ["RV-BODY", "RV-CHASSIS", "RV-AXLE", "RV-WHEEL", "RV-DOOR", "RV-BED", "RV-KITCHEN", "RV-BATH", "RV-SOLAR", "RV-TANK"],
+    "bus-model": ["BUS-BODY", "BUS-CHASSIS", "BUS-AXLE", "BUS-WHEEL", "BUS-DOOR", "BUS-SEAT"],
+    caravan: ["RV-BODY", "RV-CHASSIS", "RV-AXLE", "RV-WHEEL", "RV-DOOR", "RV-BED", "RV-KITCHEN", "RV-BATH", "RV-SOLAR", "RV-TANK"],
     electronics: ["PCB-BASE", "PCB-MCU", "PCB-PASSIVE", "PCB-CONN"],
     mechanical: ["MECH-SHAFT", "MECH-FLANGE", "MECH-HOLE", "MECH-FASTENER"]
   };
@@ -101,7 +103,8 @@ export const engineeringKinds = [
   { id: "bicycle", title: "دراجة هوائية (سكليت)", subtitle: "هيكل وعجلات ونقل حركة", description: "إطار الدراجة، الشوكة، العجلات، الكرنك والسلسلة والفرامل." },
   { id: "scooter", title: "سكوتر", subtitle: "هيكل وعجلات ومحرك وبطارية", description: "تصميم هيكل السكوتر والعجلات والمحرك والبطارية والفرامل." },
   { id: "cup", title: "كاسة وأواني", subtitle: "أكواب وأوعية وأشكال دورانية", description: "حجم الكاسة وقطرها وارتفاعها وسماكة الجدار والقاعدة والمقبض." },
-  { id: "bus-model", title: "تصميم موديلات الباصات", subtitle: "باصات نقل، سياحية، مدرسية وميني باص", description: "تصميم هيكل الباص الخارجي والداخلي، الأبواب، المقاعد، النوافذ، المحاور والعجلات." },\n  { id: "caravan", title: "تصميم الكرفانات والمنازل المتنقلة", subtitle: "كرفان سحب، موتور هوم، وتخييم", description: "هيكل الكرفان، الشاسيه والمحاور، الأبواب والنوافذ، الأسرة، المطبخ، الحمام، خزانات المياه والطاقة الشمسية." },
+  { id: "bus-model", title: "تصميم موديلات الباصات", subtitle: "باصات نقل، سياحية، مدرسية وميني باص", description: "تصميم هيكل الباص الخارجي والداخلي، الأبواب، المقاعد، النوافذ، المحاور والعجلات." },
+  { id: "caravan", title: "تصميم الكرفانات والمنازل المتنقلة", subtitle: "كرفان سحب، موتور هوم، وتخييم", description: "هيكل الكرفان، الشاسيه والمحاور، الأبواب والنوافذ، الأسرة، المطبخ، الحمام، خزانات المياه والطاقة الشمسية." },
   { id: "custom-product", title: "منتج حر من الصفر", subtitle: "أي فكرة أو جهاز أو قطعة تريد تصميمها", description: "مساحة عامة لإنشاء منتجات غير محدودة الاسم والفكرة وإضافة مكوناتها وأبعادها." },
   { id: "wheelchair", title: "كرسي متحرك يدوي", subtitle: "كرسي تنقل مستقل", description: "هيكل وعجلات ومقعد ومساند وفرامل لكرسي تنقل يدوي." },
   { id: "mechanical", title: "قطع ميكانيكية", subtitle: "محاور وتروس ووصلات وتجميعات", description: "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات." },
