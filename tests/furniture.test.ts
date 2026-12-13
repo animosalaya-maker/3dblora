@@ -218,6 +218,13 @@ test("engineering CSV exports neutralize spreadsheet formulas in text cells", ()
   parts[0] = { ...parts[0], name: "=HYPERLINK(\"https://example.invalid\",\"open\")" };
   const partsCsv = engineeringPartsCsv(parts);
   assert.ok(partsCsv.includes('"\'=HYPERLINK(""https://example.invalid"",""open"")"'));
+  parts[1] = { ...parts[1], name: "\t=1+1" };
+  parts[2] = { ...parts[2], name: " +SUM(A1:A2)" };
+  parts[3] = { ...parts[3], name: "-1+2" };
+  const guardedPartsCsv = engineeringPartsCsv(parts);
+  assert.ok(guardedPartsCsv.includes("\"'\t=1+1\""));
+  assert.ok(guardedPartsCsv.includes("\"' +SUM(A1:A2)\""));
+  assert.ok(guardedPartsCsv.includes("\"'-1+2\""));
   const assemblyCsv = engineeringAssemblyCsv({
     code: "ASM-TEST", name: "@SUM(A1:A2)", discipline: "electronics",
     componentTypes: 1, knownUnitCount: 1, unspecifiedComponentTypes: 0,
