@@ -9,6 +9,15 @@ import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineering
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../../../lib/engineering";
 import { buildEngineeringAssemblyGroups, buildEngineeringAssemblyTree, validateEngineeringAssemblyTree } from "../../../lib/engineering-assembly-tree";
 import { findPotentialPartIntersections } from "../../../lib/engineering-geometry";
+import {
+  buildManufacturingCutList,
+  buildManufacturingSummary,
+  buildManufacturingAssemblySteps,
+  manufacturingCutListCsv,
+  manufacturingSummaryCsv,
+  manufacturingAssemblyStepsCsv,
+  defaultManufacturingOptions
+} from "../../../lib/manufacturing";
 
 type Kind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "caravan" | "electric-heater" | "microwave" | "custom-product";
 type CustomPart = { code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring"; dimensions: { width: number; height: number; depth: number }; position?: { x: number; y: number; z: number }; specification: string };
@@ -89,6 +98,11 @@ export default function EngineeringWorkspace() {
   const [cadShapes,setCadShapes]=useState<CadShape[]>([]);
   const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
   const [cadThickness,setCadThickness]=useState(18);
+  const [manufacturingMaterial,setManufacturingMaterial]=useState("Steel");
+  const [manufacturingDensity,setManufacturingDensity]=useState(defaultManufacturingOptions.densityKgM3);
+  const [manufacturingCostPerKg,setManufacturingCostPerKg]=useState<number|null>(null);
+  const [manufacturingWaste,setManufacturingWaste]=useState(defaultManufacturingOptions.wastePercent);
+  const [manufacturingKerf,setManufacturingKerf]=useState(defaultManufacturingOptions.kerfMm);
   const [cadBoardRevision,setCadBoardRevision]=useState(0);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
@@ -113,6 +127,16 @@ export default function EngineeringWorkspace() {
   const assemblyTree=useMemo(()=>buildEngineeringAssemblyTree(kind,parts),[kind,parts]);
   const assemblyTreeIssues=useMemo(()=>validateEngineeringAssemblyTree(assemblyTree),[assemblyTree]);
   const placementIntersections=useMemo(()=>findPotentialPartIntersections(customParts),[customParts]);
+  const manufacturingOptions=useMemo(()=>({
+    materialName:manufacturingMaterial.trim()||"Unspecified material",
+    densityKgM3:manufacturingDensity,
+    costPerKg:manufacturingCostPerKg,
+    wastePercent:manufacturingWaste,
+    kerfMm:manufacturingKerf
+  }),[manufacturingMaterial,manufacturingDensity,manufacturingCostPerKg,manufacturingWaste,manufacturingKerf]);
+  const manufacturingCutList=useMemo(()=>buildManufacturingCutList(model,manufacturingOptions),[model,manufacturingOptions]);
+  const manufacturingSummary=useMemo(()=>buildManufacturingSummary(manufacturingCutList,manufacturingOptions),[manufacturingCutList,manufacturingOptions]);
+  const manufacturingSteps=useMemo(()=>buildManufacturingAssemblySteps(manufacturingCutList),[manufacturingCutList]);
 
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
@@ -234,6 +258,36 @@ export default function EngineeringWorkspace() {
     }catch(e){setError(e instanceof Error?e.message:"تعذر تصدير PDF.");}
   }
 
+  function downloadManufacturingCsv(filename:string,csv:string){
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=(name.trim()||"belora-manufacturing").replace(/[^a-zA-Z0-9-_\\u0600-\\u06FF]+/g,"-")+"-"+filename+".csv";
+    link.click();
+    window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function exportManufacturingFile(format:"pdf"|"dxf"){
+    if(!projectId)return;
+    setError("");setMessage("");
+    try{
+      if(!await save())return;
+      const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/export/manufacturing-"+format,{
+        method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",
+        body:JSON.stringify({options:manufacturingOptions})
+      });
+      if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"تعذر تصدير ملف التصنيع.");}
+      const blob=await response.blob();
+      const url=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=url;
+      link.download=(name.trim()||"belora-manufacturing").replace(/[^a-zA-Z0-9-_\\u0600-\\u06FF]+/g,"-")+(format==="pdf"?"-manufacturing.pdf":"-cut-profiles.dxf");
+      link.click();
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+      setMessage(format==="pdf"?"تم إنشاء ملف التصنيع PDF. راجع البنود غير المكتملة قبل الإنتاج.":"تم إنشاء مخطط القص DXF الاسمي. لا يتضمن تعويض مسار أداة أو ترتيب قص محسّناً.");
+    }catch(e){setError(e instanceof Error?e.message:"تعذر تصدير ملف التصنيع.");}
+  }
+
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
@@ -302,6 +356,37 @@ export default function EngineeringWorkspace() {
         </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
         <div className="engineering-parts-list"><b>إضافة مكوّن مخصص</b><p>تظهر القطع في قائمة المواد والتصدير والمعاينة ثلاثية الأبعاد بشكل تصوري. تعرض المعاينة حتى 8 نسخ لكل مكوّن، بينما تحتفظ قائمة المواد بالكمية الكاملة.</p><label>اسم المكوّن<input value={newPartName} maxLength={100} onChange={e=>setNewPartName(e.target.value)} placeholder="مثلاً: حامل محمل"/></label><label>الكمية<input type="number" min="0" max="100000" value={newPartQuantity} onChange={e=>setNewPartQuantity(Number(e.target.value))}/></label><label>المواصفات<input value={newPartSpecification} maxLength={300} onChange={e=>setNewPartSpecification(e.target.value)} placeholder="المادة أو المقاس أو ملاحظات"/></label><label>شكل المكوّن<select value={newPartShape} onChange={e=>setNewPartShape(e.target.value as CustomPart["shape"])}><option value="box">صندوق / متوازي مستطيلات</option><option value="cylinder">أسطوانة</option><option value="ring">حلقة</option></select></label><div className="engineering-dimensions"><b>أبعاد المكوّن (mm)</b>{(["width","height","depth"] as const).map(key=><label key={key}>{key==="width"?"العرض / القطر الخارجي":key==="height"?"الارتفاع / السماكة":"العمق / القطر الداخلي"}<input type="number" min="1" max="2000" value={newPartDimensions[key]} onChange={e=>setNewPartDimensions(current=>({...current,[key]:Number(e.target.value)}))}/></label>)}</div><button type="button" disabled={!newPartName.trim()||!Number.isInteger(newPartQuantity)||newPartQuantity<0||customParts.length>=100||Object.values(newPartDimensions).some(value=>!Number.isFinite(value)||value<=0||value>2000)||(newPartShape==="ring"&&newPartDimensions.depth>=newPartDimensions.width)} onClick={()=>{let index=customParts.length+1;let code="USER-"+String(index).padStart(3,"0");while(customParts.some(part=>part.code===code)){index++;code="USER-"+String(index).padStart(3,"0");}setCustomParts(current=>[...current,{code,name:newPartName.trim(),quantity:newPartQuantity,shape:newPartShape,dimensions:newPartDimensions,position:{x:0,y:newPartDimensions.height/2,z:0},specification:newPartSpecification.trim()}]);setNewPartName("");setNewPartQuantity(1);setNewPartSpecification("");}}>إضافة المكوّن للقائمة</button><div className="engineering-part-row"><strong>قائمة الأجزاء والمكونات</strong><span>{parts.length} مكوّن</span></div><p>قائمة تصورية أولية؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=>{const custom=customParts.find(item=>item.code===part.code);return <div className="engineering-part-row" key={part.code}>{custom?<><span><strong>{custom.code}</strong><small>مكوّن مخصص قابل للتعديل</small></span><input aria-label="اسم المكوّن" value={custom.name} maxLength={100} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,name:e.target.value}:item))}/><input aria-label="كمية المكوّن" type="number" min="0" max="100000" value={custom.quantity} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,quantity:Number(e.target.value)}:item))}/><input aria-label="مواصفات المكوّن" value={custom.specification} maxLength={300} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,specification:e.target.value}:item))}/><select aria-label="شكل المكوّن" value={custom.shape} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,shape:e.target.value as CustomPart["shape"]}:item))}><option value="box">صندوق</option><option value="cylinder">أسطوانة</option><option value="ring">حلقة</option></select><input aria-label="عرض المكوّن" type="number" min="1" max="2000" value={custom.dimensions.width} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,width:Number(e.target.value)}}:item))}/><input aria-label="ارتفاع المكوّن" type="number" min="1" max="2000" value={custom.dimensions.height} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,height:Number(e.target.value)}}:item))}/><input aria-label="عمق المكوّن" type="number" min="1" max="2000" value={custom.dimensions.depth} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,depth:Number(e.target.value)}}:item))}/><div className="engineering-dimensions"><b>موضع القطعة داخل التجميعة (mm)</b>{(["x","y","z"] as const).map(axis=><label key={axis}>{axis.toUpperCase()}<input aria-label={"موضع "+axis+" للمكوّن"} type="number" min="-10000" max="10000" step="1" value={custom.position?.[axis] ?? 0} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,position:{x:item.position?.x??0,y:item.position?.y??0,z:item.position?.z??0,[axis]:Number(e.target.value)}}:item))}/></label>)}</div><button type="button" onClick={()=>setCustomParts(current=>current.filter(item=>item.code!==custom.code))}>حذف</button></>:<><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b></>}</div>})}<div className="engineering-assembly-groups"><div className="engineering-part-row"><strong>هيكل التجميعة حسب التخصص</strong><span>{assemblyGroups.length} مجموعات فرعية</span></div>{assemblyGroups.map(group=><section className="engineering-part-row" key={group.id}><span><strong>{group.name}</strong><small>{group.componentTypes} أنواع مكونات · {group.unspecifiedComponentTypes} كميات غير محددة</small><small>{group.parts.map(part=>`${part.name} × ${part.quantity}`).join(" · ")}</small></span><b>{group.knownUnitCount} وحدة معروفة</b></section>)}</div>{assemblyTreeIssues.length===0?<small className="engineering-hint">روابط شجرة المكونات سليمة من حيث الترابط فقط · {assemblyTree.length} عقدة ضمن الهيكل الهرمي.</small>:<p className="engineering-error" role="status">يوجد خلل في روابط التجميعة: {assemblyTreeIssues.join(" · ")}</p>}<div className="engineering-part-row"><span><strong>{assembly.name}</strong><small>{assembly.code} · {assembly.componentTypes} أنواع مكونات · {assembly.unspecifiedComponentTypes} كميات غير محددة</small></span><b>{assembly.knownUnitCount} وحدة معروفة</b></div></div>
+        <section className="engineering-parts-list engineering-manufacturing">
+          <div className="engineering-part-row"><strong>التصنيع والتصدير</strong><span>تقديرات أولية بالملليمتر</span></div>
+          <p>أدخل خصائص المادة لحساب الكمية والوزن والتكلفة. تُحسب القطع المخصصة ذات الأبعاد فقط؛ المكونات القياسية التي لا تملك رسماً تفصيلياً تظهر كعناصر تحتاج استكمالاً ولا نخترع لها أبعاد قص.</p>
+          <div className="engineering-dimensions">
+            <label>المادة المشتركة للقطع المحسوبة<input value={manufacturingMaterial} maxLength={80} onChange={e=>setManufacturingMaterial(e.target.value)}/></label>
+            <label>الكثافة (kg/m³)<input type="number" min="1" max="30000" step="1" value={manufacturingDensity} onChange={e=>setManufacturingDensity(Math.max(1,Math.min(30000,Number(e.target.value)||1)))}/></label>
+            <label>سعر الكيلو (اختياري)<input type="number" min="0" max="10000000" step="0.01" value={manufacturingCostPerKg??""} onChange={e=>setManufacturingCostPerKg(e.target.value===""?null:Math.max(0,Math.min(10000000,Number(e.target.value)||0)))}/></label>
+            <label>هدر المادة (%)<input type="number" min="0" max="100" step="0.5" value={manufacturingWaste} onChange={e=>setManufacturingWaste(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
+            <label>عرض القطع المفقود من المنشار Kerf (mm)<input type="number" min="0" max="10" step="0.1" value={manufacturingKerf} onChange={e=>setManufacturingKerf(Math.max(0,Math.min(10,Number(e.target.value)||0)))}/></label>
+          </div>
+          <div className="engineering-part-row"><span><strong>المادة الصافية</strong><small>مع إضافة الهدر وعرض القطع في التقدير الإجمالي</small></span><b>{manufacturingSummary.estimatedMassKg.toFixed(3)} kg</b></div>
+          <div className="engineering-part-row"><span><strong>مساحة خامات القص التقديرية</strong></span><b>{manufacturingSummary.grossCutAreaM2.toFixed(4)} m²</b></div>
+          <div className="engineering-part-row"><span><strong>الحجم الإجمالي</strong></span><b>{manufacturingSummary.grossVolumeM3.toFixed(6)} m³</b></div>
+          <div className="engineering-part-row"><span><strong>التكلفة التقديرية</strong></span><b>{manufacturingSummary.estimatedCost===null?"أدخل سعر الكيلو":manufacturingSummary.estimatedCost.toFixed(2)}</b></div>
+          <div className="engineering-part-row"><span><strong>قطع جاهزة للتقدير</strong></span><b>{manufacturingSummary.cutItemTypes} أنواع · {manufacturingSummary.estimatedUnitCount} قطعة</b></div>
+          <div className="engineering-part-row"><span><strong>تحتاج أبعاداً أو كميات</strong></span><b>{manufacturingSummary.unresolvedItemTypes} أنواع</b></div>
+          <div className="engineering-work-actions">
+            <button type="button" onClick={()=>downloadManufacturingCsv("cut-list",manufacturingCutListCsv(manufacturingCutList))}>تصدير قائمة القص CSV</button>
+            <button type="button" onClick={()=>downloadManufacturingCsv("material-summary",manufacturingSummaryCsv(manufacturingSummary))}>تصدير حساب المواد CSV</button>
+            <button type="button" onClick={()=>downloadManufacturingCsv("assembly-traveler",manufacturingAssemblyStepsCsv(manufacturingCutList))}>تصدير خطوات التجميع CSV</button>
+            <button type="button" onClick={()=>exportManufacturingFile("pdf")} disabled={loading||saving||!!error}>ملف التصنيع PDF</button>
+            <button type="button" onClick={()=>exportManufacturingFile("dxf")} disabled={loading||saving||!!error}>مخططات القص DXF</button>
+          </div>
+          <div className="engineering-part-row"><strong>قائمة القص والتجميع</strong><span>{manufacturingCutList.length} أنواع</span></div>
+          {manufacturingCutList.map(item=><div className="engineering-part-row" key={item.code}>
+            <span><strong>{item.code} · {item.name}</strong><small>{item.shape==="unknown"?"الشكل غير محدد":item.shape} · {item.status==="estimated"?"تقدير أولي":item.status==="quantity-required"?"الكمية غير محددة":"يلزم رسم وأبعاد تصنيع"}</small>
+            <small>{item.blankWidthMm===null?"الأبعاد: غير متاحة":"خام القص: "+item.blankWidthMm+" × "+item.blankHeightMm+" mm · سماكة "+item.thicknessMm+" mm"}</small></span>
+            <b>{item.quantity==="غير محدد"?"؟":"× "+item.quantity}</b>
+          </div>)}
+          <p className="engineering-hint">هذه الحسابات تقديرية لقطعة خام واحدة من المادة المختارة وتطبق عليها سماحية الهدر والـ Kerf. لا يوجد حالياً تعشيق أوتوماتيكي للألواح، ولا تعويض مسار أداة CNC، ولا تسلسل تجميع معتمد. راجع نوع المادة واتجاه الألياف والتفاوتات والتثبيتات مع مختص قبل التصنيع.</p>
+        </section>
         <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("en-US")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}{placementIntersections.length>0&&<div className="engineering-error" role="status"><strong>تنبيه تداخل هندسي تقريبي:</strong> {placementIntersections.map(item=>item.firstCode+" ↔ "+item.secondCode+" ("+item.overlapMm.x.toFixed(1)+" × "+item.overlapMm.y.toFixed(1)+" × "+item.overlapMm.z.toFixed(1)+" mm)").join(" · ")}. هذا فحص صناديق إحاطة محافظ وليس تحليلاً دقيقاً للأجسام أو اعتماداً للتصنيع.</div>}<p className="engineering-hint">تتضمن مساحة العمل رسماً ثنائي الأبعاد CAD ومكتبة مكونات أولية وتجميعات مترابطة حسب التخصص وفحوصاً هندسية تقريبية. النتائج تصورية وليست بديلاً عن CAD ثلاثي الأبعاد احترافي أو تحليل عناصر محددة أو اعتماد تصنيع. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
