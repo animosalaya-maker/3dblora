@@ -43,7 +43,8 @@ function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
   const halfY = part.shape === "ring"
     ? Math.max(height / 2, (width - depth) / 4)
     : height / 2;
-  const halfZ = width / 2;
+  const ringDepthScale = part.shape === "ring" ? Math.max(0.2, Math.min(2, height / width)) : 1;
+  const halfZ = (width / 2) * ringDepthScale;
   const count = Math.min(8, part.quantity);
   return Array.from({ length: count }, (_, index) => {
     const column = index % 4;
