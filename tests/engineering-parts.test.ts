@@ -69,8 +69,8 @@ test("engineering DXF export includes saved CAD entities and their declared laye
     }
   };
   const dxf = buildEngineeringDxf(model);
-  assert.ok(dxf.includes("0\\r\\nLAYER\\r\\n2\\r\\nDetail\\r\\n"));
-  assert.ok(dxf.includes("0\\r\\nLINE\\r\\n8\\r\\nDetail\\r\\n"));
+  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nDetail\r\n"));
+  assert.ok(dxf.includes("0\r\nLINE\r\n8\r\nDetail\r\n"));
   assert.ok(dxf.includes("110"));
 });
 
