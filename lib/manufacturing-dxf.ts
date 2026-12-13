@@ -3,7 +3,7 @@ import { buildCadDrawingDxf, type CadExportShape } from "./cad-drawing-export";
 import { buildManufacturingCutList, type ManufacturingOptions, defaultManufacturingOptions } from "./manufacturing";
 
 const safeLabel = (value: string, max = 64) =>
-  value.replace(/[^\\x20-\\x7E]/g, " ").replace(/[\\r\\n]+/g, " ").slice(0, max);
+  value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
 
 function textEntity(x: number, y: number, value: string): string[] {
   return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "10", "1", safeLabel(value)];
@@ -64,8 +64,8 @@ export function buildManufacturingDxf(
   annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + safeLabel(options.materialName, 48) + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
   annotations.push(textEntity(0, cursorY + rowHeight + 40, "NOT NESTED. NO KERF COMPENSATION. VERIFY STOCK, TOOLPATH, TOLERANCES AND FIXTURES."));
   const dxf = buildCadDrawingDxf(shapes);
-  const end = "0\\r\\nENDSEC\\r\\n0\\r\\nEOF\\r\\n";
+  const end = "0\r\nENDSEC\r\n0\r\nEOF\r\n";
   const index = dxf.lastIndexOf(end);
   if (index < 0) throw new Error("Unable to assemble manufacturing DXF sections.");
-  return dxf.slice(0, index) + annotations.flat().join("\\r\\n") + "\\r\\n" + dxf.slice(index);
+  return dxf.slice(0, index) + annotations.flat().join("\r\n") + "\r\n" + dxf.slice(index);
 }
