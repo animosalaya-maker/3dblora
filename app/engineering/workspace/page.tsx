@@ -8,7 +8,8 @@ import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineering
 import { calculateMechanicalHolePattern } from "../../../lib/engineering";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
-type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number}; notes: string };
+type CustomPart = { code: string; name: string; quantity: number; specification: string };
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number}; customParts: CustomPart[]; notes: string };
 const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك هندسي", mechanical: "قطع ميكانيكية" };
 function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["parameters"] {
   if (kind === "wheelchair") return { wheelDiameter: source?.wheelDiameter ?? 600, seatWidth: source?.seatWidth ?? 450, casterDiameter: source?.casterDiameter ?? 100 };
@@ -45,12 +46,16 @@ export default function EngineeringWorkspace() {
   const [dimensions,setDimensions]=useState({width:100,height:100,depth:100});
   const [notes,setNotes]=useState("");
   const [parameters,setParameters]=useState<Model["parameters"]>({shaftDiameter:24,flangeDiameter:90});
+  const [customParts,setCustomParts]=useState<CustomPart[]>([]);
+  const [newPartName,setNewPartName]=useState("");
+  const [newPartQuantity,setNewPartQuantity]=useState(1);
+  const [newPartSpecification,setNewPartSpecification]=useState("");
   const [loading,setLoading]=useState(true);
   const [saving,setSaving]=useState(false);
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,notes}),[kind,dimensions,parameters,notes]);
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,notes}),[kind,dimensions,parameters,customParts,notes]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
   const assembly=useMemo(()=>buildEngineeringAssemblySummary(model),[model]);
 
@@ -60,7 +65,7 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));setCustomParts(Array.isArray(m.customParts)?m.customParts:[]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
@@ -94,7 +99,7 @@ export default function EngineeringWorkspace() {
   }
 
   function exportPartsList(){
-    const csv=engineeringPartsCsv(buildEngineeringPartsList(model));
+    const csv=engineeringPartsCsv(parts);
     const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob);
     const link=document.createElement("a");
@@ -151,7 +156,7 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));
+    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(Array.isArray(version.customParts)?version.customParts:[]);
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
@@ -181,7 +186,7 @@ export default function EngineeringWorkspace() {
           </>}
         </div>
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
-        <div className="engineering-parts-list"><b>قائمة الأجزاء والمكونات</b><p>قائمة تصورية أولية مستقلة لهذا التخصص؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=><div className="engineering-part-row" key={part.code}><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b></div>)}<div className="engineering-part-row"><span><strong>{assembly.name}</strong><small>{assembly.code} · {assembly.componentTypes} أنواع مكونات · {assembly.unspecifiedComponentTypes} كميات غير محددة</small></span><b>{assembly.knownUnitCount} وحدة معروفة</b></div></div>
+        <div className="engineering-parts-list"><b>إضافة مكوّن مخصص</b><p>أضف قطعاً إلى قائمة المواد والتجميعة. هذه الإضافات تظهر في BOM والتصدير، ولا تنشئ شكلاً ثلاثي الأبعاد تلقائياً.</p><label>اسم المكوّن<input value={newPartName} maxLength={100} onChange={e=>setNewPartName(e.target.value)} placeholder="مثلاً: حامل محمل"/></label><label>الكمية<input type="number" min="0" max="100000" value={newPartQuantity} onChange={e=>setNewPartQuantity(Number(e.target.value))}/></label><label>المواصفات<input value={newPartSpecification} maxLength={300} onChange={e=>setNewPartSpecification(e.target.value)} placeholder="المادة أو المقاس أو ملاحظات"/></label><button type="button" disabled={!newPartName.trim()||!Number.isInteger(newPartQuantity)||newPartQuantity<0||customParts.length>=100} onClick={()=>{let index=customParts.length+1;let code="USER-"+String(index).padStart(3,"0");while(customParts.some(part=>part.code===code)){index++;code="USER-"+String(index).padStart(3,"0");}setCustomParts(current=>[...current,{code,name:newPartName.trim(),quantity:newPartQuantity,specification:newPartSpecification.trim()}]);setNewPartName("");setNewPartQuantity(1);setNewPartSpecification("");}}>إضافة المكوّن للقائمة</button><div className="engineering-part-row"><strong>قائمة الأجزاء والمكونات</strong><span>{parts.length} مكوّن</span></div><p>قائمة تصورية أولية؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=><div className="engineering-part-row" key={part.code}><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b>{customParts.some(item=>item.code===part.code)&&<button type="button" onClick={()=>setCustomParts(current=>current.filter(item=>item.code!==part.code))}>حذف</button>}</div>)}<div className="engineering-part-row"><span><strong>{assembly.name}</strong><small>{assembly.code} · {assembly.componentTypes} أنواع مكونات · {assembly.unspecifiedComponentTypes} كميات غير محددة</small></span><b>{assembly.knownUnitCount} وحدة معروفة</b></div></div>
         <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("ar")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
         <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
