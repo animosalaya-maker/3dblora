@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
       return NextResponse.json({ error: "تعذر إنشاء الحساب بهذه البيانات." }, { status: 409 });
     }
-    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+    if (error instanceof Error && (error.message === "RATE_LIMIT_NOT_CONFIGURED" || error.message === "AUTH_SECRET_NOT_CONFIGURED")) {
       return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     }
     return NextResponse.json({ error: "تعذر إكمال التسجيل حالياً." }, { status: 500 });

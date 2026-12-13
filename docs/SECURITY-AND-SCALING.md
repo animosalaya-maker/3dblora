@@ -35,7 +35,7 @@ Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed r
 ## Required before production
 
 1. Configure managed PostgreSQL and set DATABASE_URL to its pooled connection endpoint.
-2. Configure UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN as server-side secrets.
+2. Configure AUTH_SECRET, UPSTASH_REDIS_REST_URL, and UPSTASH_REDIS_REST_TOKEN as strong server-side secrets.
 3. Run prisma generate and prisma migrate deploy in the deployment pipeline.
 4. Put the app behind a trusted CDN/WAF/proxy and configure trusted client IP forwarding; never trust arbitrary client-supplied forwarding headers.
 5. Retain the same-origin checks and add a synchronizer CSRF token if cross-origin workflows are ever introduced; retain strict CORS allowlists.

@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
       user: { id: user.id, email: user.email, displayName: user.displayName, role: user.role }
     }, { status: 200, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
+    if (error instanceof Error && (error.message === "RATE_LIMIT_NOT_CONFIGURED" || error.message === "AUTH_SECRET_NOT_CONFIGURED")) {
       return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     }
     return NextResponse.json({ error: "تعذر تسجيل الدخول حالياً." }, { status: 500 });
