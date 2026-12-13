@@ -2,54 +2,57 @@
 
 ## Capacity target
 
-Initial planning target: 1,000 concurrent authenticated users performing normal dashboard and project CRUD actions. This is not a measured guarantee. Validate with realistic load tests before launch.
+Initial planning target: 1,000 concurrent authenticated users performing normal dashboard and project CRUD actions. This is a target, not a measured guarantee. No load-test result in this repository certifies that capacity.
 
 ## Architecture
 
-Browser -> CDN/WAF -> stateless Next.js replicas -> Upstash Redis (distributed rate limits)
-                                            -> pooled PostgreSQL
-                                            -> private object storage
-                                            -> background workers for AI and CAD exports
+Browser -> CDN/WAF -> stateless Next.js application -> PostgreSQL
+                                             -> Redis-compatible REST rate-limit service
+                                             -> email delivery provider
+                                             -> (future) private object storage and background workers
 
-- PostgreSQL is the system of record. Use managed hosting, TLS, encrypted backups, point-in-time recovery, monitoring, and private networking.
-- Use the provider's pooled runtime URL. Keep a separate direct connection for migrations when required.
-- Never open one DB connection per user. Size the pool and app replicas together against the database connection budget.
-- Large CAD files and exports belong in private object storage; keep metadata and object keys in PostgreSQL.
-- Run long AI/CAD tasks in background workers, not in web request handlers.
+- PostgreSQL is the system of record. Keep the database private, use encrypted backups, point-in-time recovery where available, monitoring, and a documented restore procedure.
+- The application uses Prisma. Configure a pooled runtime database URL where appropriate and a separate direct connection for migrations when the hosting provider requires it.
+- Rate limiting uses the Upstash Redis REST-compatible interface. A self-hosted Redis deployment requires a compatible HTTP bridge; alternatively use a managed Upstash endpoint. Keep all tokens server-side.
+- Large CAD files and generated artifacts should move to private object storage as the product grows; do not expose permanent public object URLs for private projects.
+- Long-running AI/CAD operations should move to background workers when their duration or resource use exceeds safe request limits. Current assistant requests are bounded synchronous HTTP requests.
 
 ## Implemented in this repository
 
-- PostgreSQL Prisma schema and initial SQL migration.
-- Argon2id password hashing in registration/login handlers.
-- Random opaque session tokens; only SHA-256 token hashes are stored in the database.
-- HttpOnly, SameSite=Lax session cookie; Secure is enabled in production.
-- Session expiry and server-side revocation on logout.
-- Authenticated project API with owner-scoped reads, updates, and deletes.
-- Zod request validation and bounded project list results.
+- PostgreSQL Prisma schema and migrations.
+- Argon2id password hashing and server-side session validation.
+- Opaque session tokens with SHA-256 token hashes stored in the database; HttpOnly, SameSite=Lax cookies and Secure in production.
+- Session expiry, logout, per-device session revocation, and sign-out-other-devices controls.
+- Email verification and password-reset flows using single-use, SHA-256-hashed tokens with expiry; password reset revokes existing sessions.
+- Account profile and password-management endpoints.
+- Owner-scoped project reads, writes, deletes, and version history.
+- Zod request validation, bounded request bodies, and bounded project list results.
 - Same-origin checks on cookie-authenticated state-changing endpoints; production requires the canonical APP_ORIGIN value.
-- Role-protected administrator overview endpoint.
-- Distributed Upstash sliding-window rate limits for authentication, project APIs, and administrator account changes (30 admin actions/minute per admin account).
-- Production auth, project, and administrator writes fail closed if Redis rate-limit credentials are missing.
-- Environment template contains placeholders only.
+- Distributed Redis-backed rate limits for authentication, project operations, exports, and administrator reads/writes. Sensitive production operations fail closed when rate-limit credentials are missing.
+- Role-protected administrator user listing, search, pagination, account disable/enable controls, and searchable/paginated audit-event history.
+- Controlled first-admin provisioning through a trusted server-side operator script; there is no public admin bootstrap endpoint.
+- Server-side Gemini engineering commands and image analysis with input validation, request limits, timeouts, and no-store responses.
+- Health endpoint and production-container healthcheck script.
 
-## Required before production
+## Required before production acceptance
 
-- Provision the first administrator only from a trusted server environment after the account has registered: set `BELORA_ADMIN_EMAIL` and run `npm run admin:promote`. No public bootstrap endpoint is provided.
-1. Configure managed PostgreSQL and set DATABASE_URL to its pooled connection endpoint.
-2. Configure AUTH_SECRET, UPSTASH_REDIS_REST_URL, and UPSTASH_REDIS_REST_TOKEN as strong server-side secrets.
-3. Run prisma generate and prisma migrate deploy in the deployment pipeline.
-4. Put the app behind a trusted CDN/WAF/proxy and configure trusted client IP forwarding; never trust arbitrary client-supplied forwarding headers.
-5. Retain the same-origin checks and add a synchronizer CSRF token if cross-origin workflows are ever introduced; retain strict CORS allowlists.
-6. Add email verification, password reset, MFA for administrators, session management UI, and security notifications.
-7. Add audit-event writes for authentication, exports, admin actions, and sensitive project operations.
-8. Configure private object storage, malware/type/size validation for uploads, and short-lived signed download URLs.
-9. Keep the configured security headers and HSTS; add and validate a restrictive Content-Security-Policy, dependency scanning, secret scanning, and alerting.
-10. Perform independent security review and backup restore drills.
+1. Configure and verify private PostgreSQL connectivity, automated encrypted backups, retention, and a successful restore drill.
+2. Configure AUTH_SECRET, APP_ORIGIN, DATABASE_URL, and the Redis-compatible REST URL/token as strong server-side secrets. Never commit production values.
+3. Configure a verified email sender and test verification, resend, password reset, and delivery-failure behavior end to end.
+4. Confirm Redis availability, rate-limit behavior, and safe fail-closed behavior during Redis outages.
+5. Put the app behind a trusted CDN/WAF/proxy and validate trusted client IP forwarding; never trust arbitrary client-supplied forwarding headers.
+6. Add MFA for administrators and security notifications for sensitive account events.
+7. Add and validate a restrictive Content-Security-Policy, dependency and secret scanning, alerting, and an incident-response procedure.
+8. Add private object storage, malware/type/size validation, and short-lived signed download URLs before accepting large user files or storing generated artifacts outside the database.
+9. Move long-running AI/CAD work to a durable queue/worker architecture before allowing workloads that can exceed request timeouts.
+10. Perform an independent security review and test backup restoration and account recovery procedures.
+11. Run realistic load tests before making any concurrency claim. Test login, dashboard, project reads/writes, version history, autosave, exports, and assistant calls; track p50/p95/p99 latency, error rate, DB pool saturation, CPU, memory, Redis latency, and queue depth.
+12. Include burst traffic, slow queries, DB connection exhaustion, Redis failure, provider timeouts, and worker retry behavior in acceptance tests.
 
-## Load test acceptance
+## Load-test acceptance
 
-Test 1,000 concurrent virtual users using realistic login, dashboard, project reads/writes, and autosave traffic. Track p50/p95/p99 latency, error rate, DB pool saturation, CPU, memory, Redis latency, and queue depth. Include burst traffic, slow queries, DB connection exhaustion, Redis failure, and worker retry tests.
+Test the 1,000-concurrent-user target using realistic virtual-user journeys rather than a single endpoint benchmark. Define pass/fail thresholds for p95/p99 latency, error rate, database saturation, memory, and recovery after dependency failures before running the test. Record the test date, deployment revision, environment sizing, and results.
 
 ## Important status
 
-The code contains a starter authentication and owner-isolated project API, but deployment services are not provisioned from this repository. No production database, Redis instance, domain deployment, load test, or penetration test has been run. Do not represent the 1,000-user target as certified until those tests pass.
+Repository code implements application-level authentication, account management, owner isolation, administration, rate limiting, and bounded assistant endpoints. These code features do not prove that production infrastructure is correctly provisioned or that the deployment has passed load, penetration, or disaster-recovery testing. No 1,000-user capacity certification, independent penetration test, or production backup-restore certification is claimed here.
