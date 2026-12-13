@@ -43,3 +43,11 @@ test("rejects sessions belonging to disabled users", () => {
     userDisabledAt: new Date("2026-12-13T10:00:00.000Z")
   }, now), false);
 });
+
+test("rejects a session with an invalid expiry timestamp", () => {
+  assert.equal(isSessionActive({
+    expiresAt: new Date(Number.NaN),
+    revokedAt: null,
+    userDisabledAt: null
+  }, now), false);
+});
