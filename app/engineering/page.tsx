@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck, Bike, Armchair, CupSoda, Gauge } from "lucide-react";
 
-type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "custom-product";
+type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "custom-product";
 const projects: Record<ProjectKind,{title:string;name:string;category:string;dimensions:{width:number;height:number;depth:number}}> = {
   electronics:{title:"مشروع إلكتروني",name:"مشروع إلكتروني جديد",category:"electronics",dimensions:{width:100,height:2,depth:80}},
   wheelchair:{title:"كرسي متحرك",name:"تصميم كرسي متحرك جديد",category:"wheelchair",dimensions:{width:650,height:950,depth:1050}},
@@ -14,6 +14,7 @@ const projects: Record<ProjectKind,{title:string;name:string;category:string;dim
   bicycle:{title:"دراجة هوائية",name:"تصميم دراجة هوائية جديدة",category:"bicycle",dimensions:{width:600,height:1050,depth:1700}},
   scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},
   cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}},
+  "bus-model":{title:"موديل باص",name:"تصميم موديل باص جديد",category:"bus-model",dimensions:{width:2500,height:3200,depth:12000}},
   "custom-product":{title:"منتج جديد من الصفر",name:"منتج مخصص جديد",category:"custom-product",dimensions:{width:300,height:300,depth:300}}
 };
 
@@ -74,6 +75,7 @@ export default function EngineeringStudio() {
       </article>
     </section>
     <article className="engineering-card engineering-department"><div className="engineering-card-icon"><CupSoda size={26}/></div><span className="engineering-card-scope">PRODUCT DESIGN</span><h2>تصميم المنتجات والأواني</h2><p>تصميم منتجات يومية بأبعاد ومواد وأجزاء قابلة للتخصيص.</p><div className="engineering-subprojects"><div><CupSoda size={18}/><span><b>كاسة وأكواب وأوعية</b><small>الحجم، الارتفاع، القطر، سماكة الجدار، القاعدة والمقبض.</small></span><button onClick={()=>startProject("cup")} disabled={busy!==null}>{busy==="cup"?"جارٍ الإنشاء":"مشروع جديد"}</button></div></div></article>
+      <article className="engineering-card engineering-department"><div className="engineering-card-icon"><Cog size={26}/></div><span className="engineering-card-scope">VEHICLE & BUS DESIGN</span><h2>تصميم موديلات الباصات</h2><p>أنشئ موديلات باصات نقل وسياحية ومدرسية وميني باص، مع هيكل خارجي وتوزيع داخلي قابل للتطوير.</p><div className="engineering-subprojects"><div><Armchair size={18}/><span><b>موديل باص جديد</b><small>الطول والعرض والارتفاع، الهيكل، الأبواب، النوافذ، المقاعد، المحاور والعجلات.</small></span><button onClick={()=>startProject("bus-model")} disabled={busy!==null}>{busy==="bus-model"?"جارٍ الإنشاء":"ابدأ تصميم الباص"}</button></div></div></article>
     <section className="engineering-note"><ShieldCheck size={19}/><div><b>السلامة والتحقق الهندسي</b><p>التصاميم الأولية ليست اعتماداً تصنيعياً أو طبياً. الكرسي المتحرك يحتاج إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مهندسين مختصين قبل التصنيع أو الاستخدام.</p></div></section>
   </main>;
 }
