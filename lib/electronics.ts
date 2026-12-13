@@ -96,9 +96,6 @@ export function validateElectronicsDesign(
     pinUse.set(b, (pinUse.get(b) ?? 0) + 1);
   }
 
-  for (const [pin, count] of pinUse) {
-    if (count > 1) issues.push({ code: "branched-pin", message: "الطرف " + pin + " موصول بأكثر من سلك؛ استخدم نقطة شبكة/Net مشتركة.", severity: "warning" });
-  }
   for (const component of design.components) {
     const connected = Array.from({ length: electronicsPinCounts[component.type] }, (_, index) => pinUse.has(component.id + ":" + (index + 1))).some(Boolean);
     if (!connected) issues.push({ code: "unconnected", message: component.ref + " غير متصل بأي شبكة.", severity: "warning" });
@@ -113,8 +110,41 @@ export function electronicsBomCsv(design: ElectronicsDesign): string {
 }
 
 export function electronicsNetlistCsv(design: ElectronicsDesign): string {
-  const rows = [["Wire", "From reference", "From pin", "To reference", "To pin"]];
+  const parent = new Map<string, string>();
+  const find = (value: string): string => {
+    const current = parent.get(value);
+    if (!current) { parent.set(value, value); return value; }
+    if (current === value) return value;
+    const root = find(current);
+    parent.set(value, root);
+    return root;
+  };
+  const union = (a: string, b: string) => {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA !== rootB) parent.set(rootB, rootA);
+  };
+  for (const wire of design.wires) {
+    if (!electronicsPinExists(design, wire.from) || !electronicsPinExists(design, wire.to)) continue;
+    union(wire.from.componentId + ":" + wire.from.pin, wire.to.componentId + ":" + wire.to.pin);
+  }
   const refs = new Map(design.components.map(item => [item.id, item.ref]));
-  for (const wire of design.wires) rows.push([wire.id, refs.get(wire.from.componentId) ?? "UNKNOWN", String(wire.from.pin), refs.get(wire.to.componentId) ?? "UNKNOWN", String(wire.to.pin)]);
-  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\r\n") + "\r\n";
+  const groups = new Map<string, Array<{ ref: string; pin: number }>>();
+  for (const key of parent.keys()) {
+    const [componentId, pinText] = key.split(":");
+    const ref = refs.get(componentId);
+    if (!ref) continue;
+    const root = find(key);
+    const group = groups.get(root) ?? [];
+    group.push({ ref, pin: Number(pinText) });
+    groups.set(root, group);
+  }
+  const rows = [["Net", "Reference", "Pin"]];
+  let netNumber = 1;
+  for (const members of groups.values()) {
+    members.sort((a, b) => a.ref.localeCompare(b.ref) || a.pin - b.pin);
+    for (const member of members) rows.push(["N" + netNumber, member.ref, String(member.pin)]);
+    netNumber++;
+  }
+  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\\r\\n") + "\\r\\n";
 }
