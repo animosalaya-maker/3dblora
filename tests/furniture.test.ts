@@ -208,3 +208,18 @@ test("engineering assembly summaries preserve discipline and flag unknown compon
   assert.ok(assemblyCsv.includes('"electronics"'));
   assert.ok(assemblyCsv.includes('"1"'));
 });
+
+test("engineering assembly CSV escapes commas and embedded quotes", () => {
+  const csv = engineeringAssemblyCsv({
+    code: "ASM-TEST-001",
+    name: 'Module, "A"',
+    discipline: "electronics",
+    componentTypes: 2,
+    knownUnitCount: 3,
+    unspecifiedComponentTypes: 0,
+    status: "concept-only"
+  });
+  assert.ok(csv.includes('"Module, ""A"""'));
+  assert.ok(csv.includes("\r\n"));
+  assert.ok(csv.endsWith('"concept-only"'));
+});
