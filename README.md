@@ -47,10 +47,10 @@ The Arabic design assistant calls the Google Gemini API (`generateContent`, JSON
 ### Coolify production setup
 
 1. Create an API key in Google AI Studio (aistudio.google.com → Get API key). The free tier needs no billing, but it has rate limits and Google may use free-tier prompts to improve its products.
-2. Open the **BALORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
+2. Open the **BELORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
 3. Add `GEMINI_API_KEY` as a runtime-only secret (not available during build). Never paste the key into GitHub, source files, browser settings, chat messages, or deployment logs.
 4. Optionally set `GEMINI_MODEL` (default `gemini-3.7-flash`). Only plain model ids are accepted; anything else falls back to the default.
-5. Save the environment variables and restart or redeploy only the BALORA application so the running server process receives them.
+5. Save the environment variables and restart or redeploy only the BELORA application so the running server process receives them.
 6. Test in an authenticated cabinet editor with requests such as "خلّي العرض 3 متر وحط 6 أبواب وخامة جوز". Confirm the 3D model changes, the assistant lists the applied changes, and the project saves.
 7. Test a request outside the supported CAD command set and confirm that no model change is applied.
 
