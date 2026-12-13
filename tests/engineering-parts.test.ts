@@ -10,6 +10,7 @@ import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
 import { PDFDocument } from "pdf-lib";
+import { engineeringProjectModelSchema } from "../lib/engineering";
 
 const electronicsModel: EngineeringProjectModel = {
   schemaVersion: 1,
@@ -89,4 +90,12 @@ test("engineering PDF export adds a page for the saved CAD drawing", async () =>
   const bytes = await buildEngineeringPdf(model, "CAD export test");
   const document = await PDFDocument.load(bytes);
   assert.equal(document.getPageCount(), 2);
+});
+
+
+test("custom part assembly positions are persisted and bounded", () => {
+  const positioned = { ...electronicsModel, customParts: [{ ...electronicsModel.customParts[0], position: { x: 120, y: 35, z: -40 } }] };
+  assert.equal(engineeringProjectModelSchema.safeParse(positioned).success, true);
+  const outOfRange = { ...positioned, customParts: [{ ...positioned.customParts[0], position: { x: 10001, y: 0, z: 0 } }] };
+  assert.equal(engineeringProjectModelSchema.safeParse(outOfRange).success, false);
 });
