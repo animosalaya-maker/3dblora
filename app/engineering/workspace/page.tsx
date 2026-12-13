@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
 import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv } from "../../../lib/engineering-parts";
-import { calculateMechanicalHolePattern } from "../../../lib/engineering";
+import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../../../lib/engineering";
 
 type Kind = "electronics" | "wheelchair" | "mechanical";
 type CustomPart = { code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring"; dimensions: { width: number; height: number; depth: number }; specification: string };
@@ -15,6 +15,29 @@ function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["par
   if (kind === "wheelchair") return { wheelDiameter: source?.wheelDiameter ?? 600, seatWidth: source?.seatWidth ?? 450, casterDiameter: source?.casterDiameter ?? 100 };
   if (kind === "electronics") return { boardThickness: source?.boardThickness ?? 2, pcbLayers: source?.pcbLayers ?? 2, connectorCount: source?.connectorCount ?? 4 };
   return { shaftDiameter: source?.shaftDiameter ?? 24, flangeDiameter: source?.flangeDiameter ?? 90, boltHoleCount: source?.boltHoleCount ?? 4 };
+}
+function normalizeCustomParts(value: unknown): CustomPart[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null).slice(0, 100).map((item, index) => {
+    const rawDimensions = typeof item.dimensions === "object" && item.dimensions !== null ? item.dimensions as Record<string, unknown> : {};
+    const dimension = (key: "width" | "height" | "depth", fallback: number) => {
+      const candidate = rawDimensions[key];
+      return typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0 && candidate <= 2000 ? candidate : fallback;
+    };
+    const width = dimension("width", 40);
+    const height = dimension("height", 40);
+    let depth = dimension("depth", 40);
+    const shape = item.shape === "cylinder" || item.shape === "ring" ? item.shape : "box";
+    if (shape === "ring" && depth >= width) depth = Math.max(1, width * 0.6);
+    return {
+      code: typeof item.code === "string" && /^[A-Z0-9_-]{2,24}$/.test(item.code) ? item.code : "USER-" + String(index + 1).padStart(3, "0"),
+      name: typeof item.name === "string" && item.name.trim() ? item.name.slice(0, 100) : "مكوّن مخصص",
+      quantity: typeof item.quantity === "number" && Number.isInteger(item.quantity) ? Math.max(0, Math.min(100000, item.quantity)) : 1,
+      shape,
+      dimensions: { width, height, depth },
+      specification: typeof item.specification === "string" ? item.specification.slice(0, 300) : ""
+    };
+  });
 }
 
 function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensions"]}) {
@@ -60,6 +83,7 @@ export default function EngineeringWorkspace() {
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,notes}),[kind,dimensions,parameters,customParts,notes]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
   const assembly=useMemo(()=>buildEngineeringAssemblySummary(model),[model]);
+  const modelValidation=useMemo(()=>engineeringProjectModelSchema.safeParse(model),[model]);
 
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
@@ -67,13 +91,14 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));setCustomParts(Array.isArray(m.customParts)?m.customParts:[]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));setCustomParts(normalizeCustomParts(m.customParts));}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
 
   async function save(){
     if(!projectId)return;
+    if(!modelValidation.success){setError("راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.");return;}
     setSaving(true);setMessage("");setError("");
     try{
       const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
@@ -158,13 +183,13 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(Array.isArray(version.customParts)?version.customParts:[]);
+    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error||!modelValidation.success}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button></div></section>
     {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
@@ -190,7 +215,7 @@ export default function EngineeringWorkspace() {
         <label>ملاحظات ومتطلبات التصميم<textarea rows={6} value={notes} maxLength={4000} onChange={e=>setNotes(e.target.value)} placeholder="اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام..."/></label>
         <div className="engineering-parts-list"><b>إضافة مكوّن مخصص</b><p>أضف قطعاً إلى قائمة المواد والتجميعة. هذه الإضافات تظهر في BOM والتصدير، ولا تنشئ شكلاً ثلاثي الأبعاد تلقائياً.</p><label>اسم المكوّن<input value={newPartName} maxLength={100} onChange={e=>setNewPartName(e.target.value)} placeholder="مثلاً: حامل محمل"/></label><label>الكمية<input type="number" min="0" max="100000" value={newPartQuantity} onChange={e=>setNewPartQuantity(Number(e.target.value))}/></label><label>المواصفات<input value={newPartSpecification} maxLength={300} onChange={e=>setNewPartSpecification(e.target.value)} placeholder="المادة أو المقاس أو ملاحظات"/></label><label>شكل المكوّن<select value={newPartShape} onChange={e=>setNewPartShape(e.target.value as CustomPart["shape"])}><option value="box">صندوق / متوازي مستطيلات</option><option value="cylinder">أسطوانة</option><option value="ring">حلقة</option></select></label><div className="engineering-dimensions"><b>أبعاد المكوّن (mm)</b>{(["width","height","depth"] as const).map(key=><label key={key}>{key==="width"?"العرض / القطر الخارجي":key==="height"?"الارتفاع / السماكة":"العمق / القطر الداخلي"}<input type="number" min="1" max="2000" value={newPartDimensions[key]} onChange={e=>setNewPartDimensions(current=>({...current,[key]:Number(e.target.value)}))}/></label>)}</div><button type="button" disabled={!newPartName.trim()||!Number.isInteger(newPartQuantity)||newPartQuantity<0||customParts.length>=100||Object.values(newPartDimensions).some(value=>!Number.isFinite(value)||value<=0||value>2000)||(newPartShape==="ring"&&newPartDimensions.depth>=newPartDimensions.width)} onClick={()=>{let index=customParts.length+1;let code="USER-"+String(index).padStart(3,"0");while(customParts.some(part=>part.code===code)){index++;code="USER-"+String(index).padStart(3,"0");}setCustomParts(current=>[...current,{code,name:newPartName.trim(),quantity:newPartQuantity,shape:newPartShape,dimensions:newPartDimensions,specification:newPartSpecification.trim()}]);setNewPartName("");setNewPartQuantity(1);setNewPartSpecification("");}}>إضافة المكوّن للقائمة</button><div className="engineering-part-row"><strong>قائمة الأجزاء والمكونات</strong><span>{parts.length} مكوّن</span></div><p>قائمة تصورية أولية؛ ليست قائمة تصنيع معتمدة.</p>{parts.map(part=>{const custom=customParts.find(item=>item.code===part.code);return <div className="engineering-part-row" key={part.code}>{custom?<><span><strong>{custom.code}</strong><small>مكوّن مخصص قابل للتعديل</small></span><input aria-label="اسم المكوّن" value={custom.name} maxLength={100} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,name:e.target.value}:item))}/><input aria-label="كمية المكوّن" type="number" min="0" max="100000" value={custom.quantity} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,quantity:Number(e.target.value)}:item))}/><input aria-label="مواصفات المكوّن" value={custom.specification} maxLength={300} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,specification:e.target.value}:item))}/><select aria-label="شكل المكوّن" value={custom.shape} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,shape:e.target.value as CustomPart["shape"]}:item))}><option value="box">صندوق</option><option value="cylinder">أسطوانة</option><option value="ring">حلقة</option></select><input aria-label="عرض المكوّن" type="number" min="1" max="2000" value={custom.dimensions.width} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,width:Number(e.target.value)}}:item))}/><input aria-label="ارتفاع المكوّن" type="number" min="1" max="2000" value={custom.dimensions.height} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,height:Number(e.target.value)}}:item))}/><input aria-label="عمق المكوّن" type="number" min="1" max="2000" value={custom.dimensions.depth} onChange={e=>setCustomParts(current=>current.map(item=>item.code===custom.code?{...item,dimensions:{...item.dimensions,depth:Number(e.target.value)}}:item))}/><button type="button" onClick={()=>setCustomParts(current=>current.filter(item=>item.code!==custom.code))}>حذف</button></>:<><span><strong>{part.name}</strong><small>{part.code} · {part.specification}</small></span><b>× {part.quantity}</b></>}</div>})}<div className="engineering-part-row"><span><strong>{assembly.name}</strong><small>{assembly.code} · {assembly.componentTypes} أنواع مكونات · {assembly.unspecifiedComponentTypes} كميات غير محددة</small></span><b>{assembly.knownUnitCount} وحدة معروفة</b></div></div>
         <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("ar")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
-        <p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
+        {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}<p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
       <section><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
