@@ -6,13 +6,13 @@ import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
+import { assistantImageMimeTypes, MAX_ASSISTANT_IMAGE_BYTES, hasMatchingImageSignature } from "@/lib/assistant-image";
 
 export const runtime = "nodejs";
 
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
 const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const mimeTypes = ["image/jpeg", "image/png", "image/webp"] as const;
+
 
 function geminiModel() {
   const configured = (process.env.GEMINI_MODEL || "").trim();
@@ -21,7 +21,7 @@ function geminiModel() {
 
 const inputSchema = z.object({
   imageData: z.string().min(16).max(7_000_000),
-  mimeType: z.enum(mimeTypes),
+  mimeType: z.enum(assistantImageMimeTypes),
   prompt: z.string().trim().max(1200).optional(),
   language: z.enum(assistantLanguages).optional()
 }).strict();
@@ -58,11 +58,14 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "أرسل صورة JPG أو PNG أو WebP صالحة." }, { status: 400 });
 
     const imageBuffer = Buffer.from(parsed.data.imageData, "base64");
-    if (imageBuffer.length === 0 || imageBuffer.length > MAX_IMAGE_BYTES) {
+    if (imageBuffer.length === 0 || imageBuffer.length > MAX_ASSISTANT_IMAGE_BYTES) {
       return NextResponse.json({ error: "يجب ألا يتجاوز حجم الصورة 5 ميغابايت." }, { status: 413 });
     }
     if (imageBuffer.toString("base64").replace(/=+$/, "") !== parsed.data.imageData.replace(/=+$/, "")) {
       return NextResponse.json({ error: "بيانات الصورة غير صالحة." }, { status: 400 });
+    }
+    if (!hasMatchingImageSignature(imageBuffer, parsed.data.mimeType)) {
+      return NextResponse.json({ error: "نوع الصورة لا يطابق محتوى الملف. أعد اختيار صورة JPG أو PNG أو WebP صحيحة." }, { status: 415 });
     }
 
     const response = await fetch(
