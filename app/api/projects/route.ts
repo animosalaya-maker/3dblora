@@ -5,13 +5,13 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { isProjectModelValidForCategory } from "@/lib/project-model";
+import { isProjectModelValidForCategory, projectCategorySchema } from "@/lib/project-model";
 
 export const runtime = "nodejs";
 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]).default("wardrobe"),
+  category: projectCategorySchema.default("wardrobe"),
   model: z.record(z.string(), z.unknown()).optional()
 }).strict();
 
