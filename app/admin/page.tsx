@@ -16,7 +16,7 @@ export default function AdminPage() {
   const router = useRouter();
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);\n  const [busyUserId, setBusyUserId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/overview", { credentials: "same-origin", cache: "no-store" })
@@ -30,6 +30,31 @@ export default function AdminPage() {
       .finally(() => setLoading(false));
   }, [router]);
 
+  async function setUserEnabled(userId: string, enabled: boolean) {
+    setBusyUserId(userId);
+    setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${userId}/status`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled })
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || "تعذر تحديث حالة الحساب.");
+      setData((current) => current ? {
+        ...current,
+        recentUsers: current.recentUsers.map((user) =>
+          user.id === userId ? { ...user, disabledAt: body.user.disabledAt } : user
+        )
+      } : current);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحديث الحساب.");
+    } finally {
+      setBusyUserId(null);
+    }
+  }
+
   return <main className="admin-shell" dir="rtl">
     <header className="admin-header"><Link href="/" className="admin-brand">BELORA <span>ADMIN</span></Link><Link href="/" className="admin-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link></header>
     <section className="admin-content">
@@ -41,7 +66,7 @@ export default function AdminPage() {
         <article><Box/><small>المشاريع النشطة</small><strong>{loading ? "—" : data?.metrics.activeProjects ?? 0}</strong></article>
       </div>
       <div className="admin-columns">
-        <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
+        <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span><button type="button" className="admin-user-toggle" disabled={busyUserId === u.id} onClick={() => setUserEnabled(u.id, Boolean(u.disabledAt))}>{busyUserId === u.id ? "جارٍ..." : u.disabledAt ? "تفعيل" : "تعطيل"}</button></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
         <section className="admin-panel"><h2>أحدث المشاريع</h2>{data?.recentProjects.map((p)=><div className="admin-row" key={p.id}><div><b>{p.name}</b><small>{p.owner.email}</small></div><span>{p.status}</span></div>)}{!loading && !data?.recentProjects.length && <p className="admin-empty">لا توجد مشاريع بعد.</p>}</section>
       </div>
       <section className="admin-panel admin-audit"><h2>سجل النشاط</h2>{data?.auditEvents.map((event)=><div className="admin-row" key={event.id}><div><b>{event.action}</b><small>{event.targetType || "حدث"} {event.targetId || ""}</small></div><time>{new Date(event.createdAt).toLocaleString("ar")}</time></div>)}{!loading && !data?.auditEvents.length && <p className="admin-empty">لا توجد أحداث مسجلة.</p>}</section>
