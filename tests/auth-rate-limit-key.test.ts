@@ -26,6 +26,21 @@ test("different secrets produce unlinkable account rate-limit keys", () => {
   }
 });
 
+test("production requires an explicit AUTH_SECRET", () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousSecret = process.env.AUTH_SECRET;
+  try {
+    process.env.NODE_ENV = "production";
+    delete process.env.AUTH_SECRET;
+    assert.throws(() => authAccountRateLimitKey("user@example.com"), /AUTH_SECRET_NOT_CONFIGURED/);
+  } finally {
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previousNodeEnv;
+    if (previousSecret === undefined) delete process.env.AUTH_SECRET;
+    else process.env.AUTH_SECRET = previousSecret;
+  }
+});
+
 test("different accounts receive different rate-limit keys", () => {
   assert.notEqual(authAccountRateLimitKey("one@example.com"), authAccountRateLimitKey("two@example.com"));
 });
