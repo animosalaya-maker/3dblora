@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { hasTrustedOrigin } from "@/lib/request-security";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -9,7 +10,8 @@ import type { ManufacturingOptions } from "@/lib/manufacturing";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
-async function loadManufacturingProject(request: Request, context: Context) {
+async function loadManufacturingProject(request: NextRequest, context: Context) {
+  if (!hasTrustedOrigin(request)) return { response: NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 }) };
   const user = await getCurrentUser();
   if (!user) return { response: NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 }) };
   try {
@@ -22,8 +24,10 @@ async function loadManufacturingProject(request: Request, context: Context) {
     return { response: NextResponse.json({ error: "تعذر التحقق من حدّ الطلبات." }, { status: 503 }) };
   }
 
+  const raw = await request.text();
+  if (raw.length > 10_000) return { response: NextResponse.json({ error: "حجم إعدادات التصنيع أكبر من الحد المسموح." }, { status: 413 }) };
   let body: unknown;
-  try { body = await request.json(); }
+  try { body = JSON.parse(raw); }
   catch { return { response: NextResponse.json({ error: "بيانات إعدادات التصنيع غير صالحة." }, { status: 400 }) }; }
   const bodyRecord = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
   const options = manufacturingOptionsSchema.safeParse(bodyRecord.options);
@@ -47,7 +51,7 @@ async function loadManufacturingProject(request: Request, context: Context) {
 
 import { buildManufacturingPdf } from "@/lib/manufacturing-pdf";
 
-export async function POST(request: Request, context: Context) {
+export async function POST(request: NextRequest, context: Context) {
   const loaded = await loadManufacturingProject(request, context);
   if ("response" in loaded) return loaded.response;
   try {
