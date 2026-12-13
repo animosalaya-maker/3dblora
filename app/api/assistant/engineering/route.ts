@@ -144,7 +144,7 @@ export async function POST(request: NextRequest) {
     for (const command of drawingCommands) {
       if (command.type === "add_shape") {
         const label = locale === "ar" ? "إضافة عنصر رسم" : locale === "tr" ? "Çizim öğesi eklendi" : "Added drawing shape";
-        changes.push(label + ": " + command.shape + " #" + (updated.data.cadDrawing?.shapes.at(-1)?.id ?? ""));
+        changes.push(label + ": " + command.shape + " #" + ((updated.data.cadDrawing?.shapes ?? [])[((updated.data.cadDrawing?.shapes.length ?? 1) - 1)]?.id ?? ""));
       } else if (command.type === "remove_shape") {
         const label = locale === "ar" ? "حذف عنصر رسم" : locale === "tr" ? "Çizim öğesi silindi" : "Removed drawing shape";
         changes.push(label + ": #" + command.id);
