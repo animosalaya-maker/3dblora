@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
 
 export const runtime = "nodejs";
 
@@ -17,7 +18,7 @@ export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const limit = await enforceRateLimit(ip, "auth");
+    const limit = await enforceRateLimit(`ip:${ip}`, "auth");
     if (!limit.success) return NextResponse.json({ error: "محاولات كثيرة، حاول لاحقاً." }, { status: 429 });
 
     const rawBody = await request.text();
@@ -26,6 +27,9 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات الدخول غير صالحة." }, { status: 400 });
+
+    const accountLimit = await enforceRateLimit(authAccountRateLimitKey(parsed.data.email), "auth");
+    if (!accountLimit.success) return NextResponse.json({ error: "محاولات كثيرة لهذا الحساب، حاول لاحقاً." }, { status: 429 });
 
     const user = await db.user.findUnique({ where: { email: parsed.data.email } });
     const valid = user && !user.disabledAt && await argon2.verify(user.passwordHash, parsed.data.password);

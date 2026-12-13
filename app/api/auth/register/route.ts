@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
 
 export const runtime = "nodejs";
 
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-    const limit = await enforceRateLimit(ip, "auth");
+    const limit = await enforceRateLimit(`ip:${ip}`, "auth");
     if (!limit.success) return NextResponse.json({ error: "محاولات كثيرة، حاول لاحقاً." }, { status: 429 });
 
     const rawBody = await request.text();
@@ -27,6 +28,9 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات التسجيل غير صالحة. كلمة المرور يجب أن تكون 12 حرفاً على الأقل." }, { status: 400 });
+
+    const accountLimit = await enforceRateLimit(authAccountRateLimitKey(parsed.data.email), "auth");
+    if (!accountLimit.success) return NextResponse.json({ error: "محاولات كثيرة لهذا الحساب، حاول لاحقاً." }, { status: 429 });
 
     const existing = await db.user.findUnique({ where: { email: parsed.data.email }, select: { id: true } });
     if (existing) return NextResponse.json({ error: "تعذر إنشاء الحساب بهذه البيانات." }, { status: 409 });
@@ -44,6 +48,9 @@ export async function POST(request: NextRequest) {
     await createSession(user.id);
     return NextResponse.json({ user }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (typeof error === "object" && error !== null && "code" in error && error.code === "P2002") {
+      return NextResponse.json({ error: "تعذر إنشاء الحساب بهذه البيانات." }, { status: 409 });
+    }
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
       return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     }
