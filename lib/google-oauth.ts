@@ -45,7 +45,9 @@ export async function verifyGoogleIdToken(idToken: string, expectedNonce: string
   const audienceMatches = claims.aud === clientId ||
     (Array.isArray(claims.aud) && claims.aud.includes(clientId));
   const issuerMatches = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
-  const authorizedPartyMatches = !Array.isArray(claims.aud) || claims.aud.length <= 1 || claims.azp === clientId;
+  const authorizedPartyMatches =
+    (claims.azp === undefined || claims.azp === clientId) &&
+    (!Array.isArray(claims.aud) || claims.aud.length <= 1 || claims.azp === clientId);
 
   if (
     !validSignature ||
@@ -53,12 +55,16 @@ export async function verifyGoogleIdToken(idToken: string, expectedNonce: string
     !audienceMatches ||
     !authorizedPartyMatches ||
     typeof claims.exp !== "number" ||
+    !Number.isFinite(claims.exp) ||
     claims.exp <= now ||
     typeof claims.iat !== "number" ||
+    !Number.isFinite(claims.iat) ||
     claims.iat > now + 60 ||
     claims.nonce !== expectedNonce ||
     typeof claims.sub !== "string" ||
+    claims.sub.length === 0 ||
     typeof claims.email !== "string" ||
+    claims.email.trim().length === 0 ||
     !(claims.email_verified === true || claims.email_verified === "true")
   ) {
     throw new Error("GOOGLE_TOKEN_INVALID");
