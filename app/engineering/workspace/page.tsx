@@ -200,6 +200,11 @@ export default function EngineeringWorkspace() {
         setDimensions(data.model.dimensions);
         setParameters(data.model.parameters);
         setCustomParts(normalizeCustomParts(data.model.customParts));
+        if(data.model.cadDrawing){
+          setCadShapes(Array.isArray(data.model.cadDrawing.shapes)?data.model.cadDrawing.shapes:[]);
+          setCadLayers(Array.isArray(data.model.cadDrawing.layers)&&data.model.cadDrawing.layers.length?data.model.cadDrawing.layers:["0","Construction","Dimensions"]);
+          setCadBoardRevision(value=>value+1);
+        }
         setMessage("تم تطبيق التعديلات على مساحة العمل. احفظ المشروع لتثبيتها.");
       }
       const report=[data.reply,...(data.changes?.length?["التغييرات:",...data.changes]:[]),data.applied?"احفظ المشروع لتثبيت التعديلات.":"لم يتم تغيير النموذج."].join("\n");
