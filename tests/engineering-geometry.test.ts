@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { findPotentialPartIntersections } from "../lib/engineering-geometry";
+import { calculateMechanicalHolePattern } from "../lib/engineering";
 
 const part = (code: string, x: number, width = 40) => ({
   code,
@@ -37,4 +38,12 @@ test("cylinders and rings use conservative outer bounds", () => {
   const cylinder = { ...part("CYL", 0), shape: "cylinder" as const };
   const ring = { ...part("RING", 10), shape: "ring" as const, dimensions: { width: 40, height: 40, depth: 20 } };
   assert.equal(findPotentialPartIntersections([cylinder, ring]).length, 1);
+});
+
+
+test("mechanical hole pattern returns a safe invalid result when dimensions cannot fit", () => {
+  assert.equal(calculateMechanicalHolePattern(24, 90).valid, true);
+  assert.equal(calculateMechanicalHolePattern(500, 90).valid, false);
+  assert.equal(calculateMechanicalHolePattern(Number.NaN, 90).valid, false);
+  assert.equal(calculateMechanicalHolePattern(24, 0).valid, false);
 });
