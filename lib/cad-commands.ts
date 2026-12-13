@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { cabinetModelSchema } from "@/lib/cutlist";
+import { assistantDetectedLanguage, assistantFieldLabel, type AssistantLanguage } from "@/lib/assistant-language";
 
 export const cadCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("set_dimensions"), width: z.number().int().min(300).max(6000).optional(), height: z.number().int().min(300).max(4000).optional(), depth: z.number().int().min(200).max(1500).optional() }).strict(),
@@ -36,29 +37,26 @@ export function applyCadCommands(current: unknown, commands: CadCommand[]) {
   return model;
 }
 
-const finishLabels: Record<"oak" | "walnut" | "black", string> = { oak: "سنديان", walnut: "جوز", black: "أسود" };
-const fieldLabels: Record<"width" | "height" | "depth" | "doors" | "shelves" | "thickness" | "finish", { label: string; unit: string }> = {
-  width: { label: "العرض", unit: "مم" },
-  height: { label: "الارتفاع", unit: "مم" },
-  depth: { label: "العمق", unit: "مم" },
-  doors: { label: "عدد الأبواب", unit: "" },
-  shelves: { label: "عدد الرفوف", unit: "" },
-  thickness: { label: "السماكة", unit: "مم" },
-  finish: { label: "الخامة", unit: "" }
+const finishLabels: Record<Exclude<AssistantLanguage, "auto">, Record<"oak" | "walnut" | "black", string>> = {
+  ar: { oak: "سنديان", walnut: "جوز", black: "أسود" },
+  en: { oak: "Oak", walnut: "Walnut", black: "Black" },
+  tr: { oak: "Meşe", walnut: "Ceviz", black: "Siyah" }
 };
 
-/** Human-readable Arabic list of what changed between two valid cabinet models. */
-export function describeModelChanges(before: unknown, after: unknown): string[] {
+/** Human-readable list of changes in the selected language. */
+export function describeModelChanges(before: unknown, after: unknown, language: AssistantLanguage = "ar", sampleText = ""): string[] {
   const a = cabinetModelSchema.parse(before);
   const b = cabinetModelSchema.parse(after);
+  const locale = language === "auto" ? assistantDetectedLanguage(language, sampleText) : language;
+  const keys = ["width", "height", "depth", "doors", "shelves", "thickness", "finish"] as const;
   const changes: string[] = [];
-  for (const key of Object.keys(fieldLabels) as (keyof typeof fieldLabels)[]) {
+  for (const key of keys) {
     if (a[key] === b[key]) continue;
-    const { label, unit } = fieldLabels[key];
-    const from = key === "finish" ? finishLabels[a.finish] : String(a[key]);
-    const to = key === "finish" ? finishLabels[b.finish] : String(b[key]);
-    const suffix = unit ? " " + unit : "";
-    changes.push(`${label}: من ${from}${suffix} إلى ${to}${suffix}`);
+    const label = assistantFieldLabel(key, locale);
+    const from = key === "finish" ? finishLabels[locale][a.finish] : String(a[key]);
+    const to = key === "finish" ? finishLabels[locale][b.finish] : String(b[key]);
+    const suffix = key === "width" || key === "height" || key === "depth" || key === "thickness" ? " mm" : "";
+    changes.push(locale === "ar" ? label + ": من " + from + " إلى " + to + suffix : label + ": " + from + " → " + to + suffix);
   }
   return changes;
 }
