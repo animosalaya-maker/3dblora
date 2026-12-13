@@ -9,7 +9,7 @@ export const runtime = "nodejs";
 
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
-  model: z.record(z.unknown())
+  model: z.record(z.string(), z.unknown())
 }).strict();
 
 const outputSchema = z.object({

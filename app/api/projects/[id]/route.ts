@@ -13,7 +13,7 @@ const updateSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
   category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical"]).optional(),
   status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
-  model: z.record(z.unknown()).optional()
+  model: z.record(z.string(), z.unknown()).optional()
 }).strict().refine((data) => Object.keys(data).length > 0);
 
 type Context = { params: Promise<{ id: string }> };

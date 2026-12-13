@@ -12,7 +12,7 @@ export const runtime = "nodejs";
 const createSchema = z.object({
   name: z.string().trim().min(1).max(120),
   category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical"]).default("wardrobe"),
-  model: z.record(z.unknown()).optional()
+  model: z.record(z.string(), z.unknown()).optional()
 }).strict();
 
 export async function GET() {

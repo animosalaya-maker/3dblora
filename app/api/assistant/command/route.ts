@@ -8,7 +8,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 export const runtime = "nodejs";
 
 const requestSchema = z.object({
-  model: z.record(z.unknown()),
+  model: z.record(z.string(), z.unknown()),
   command: z.unknown()
 }).strict();
 

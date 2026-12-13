@@ -10,7 +10,7 @@ import { isProjectModelValidForCategory } from "@/lib/project-model";
 export const runtime = "nodejs";
 
 const saveSchema = z.object({
-  model: z.record(z.unknown()),
+  model: z.record(z.string(), z.unknown()),
   note: z.string().trim().max(240).optional()
 }).strict();
 
