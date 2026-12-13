@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 
 const createSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "custom-product"]).default("wardrobe"),
+  category: z.enum(["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "custom-product", "hydraulic-seat", "bicycle", "scooter", "cup", "custom-product"]).default("wardrobe"),
   model: z.record(z.string(), z.unknown()).optional()
 }).strict();
 
