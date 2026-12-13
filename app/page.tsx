@@ -15,6 +15,19 @@ type Project = {
 };
 type User = { id: string; email: string; displayName: string | null; role: string };
 
+function projectDimensionsLabel(model: Record<string, unknown>): string {
+  const nested = typeof model.dimensions === "object" && model.dimensions !== null
+    ? model.dimensions as Record<string, unknown>
+    : model;
+  const width = nested.width;
+  const height = nested.height;
+  const depth = nested.depth;
+  if (![width, height, depth].every((value) => typeof value === "number" && Number.isFinite(value) && value > 0)) {
+    return "افتح المشروع لمتابعة التصميم";
+  }
+  return [width, height, depth].map((value) => (value as number).toLocaleString("en-US")).join(" × ") + " mm";
+}
+
 const categoryNames: Record<string, string> = {
   wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد هيدروليكي", bicycle: "دراجة هوائية", scooter: "سكوتر", cup: "أكواب وأواني", "bus-model": "موديل باص", caravan: "كرفان", "electric-heater": "صوبة كهربائية", microwave: "ميكروويف", "custom-product": "منتج مخصص"
 };
@@ -150,7 +163,7 @@ export default function Home() {
 
           <section className="project-grid">
             {loading && <div className="empty-state">جارٍ تحميل مشاريعك...</div>}
-            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link><button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button></div></div><p>{project.model && typeof project.model.width === "number" ? (project.model.width as number).toLocaleString("en-US") + " × " + (project.model.height as number).toLocaleString("en-US") + " × " + (project.model.depth as number).toLocaleString("en-US") + " mm" : "افتح المشروع لمتابعة التصميم"}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span><small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
+            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)}><div className="cabinet-illustration"><div className="cabinet-top"/><div className="cabinet-body"><i/><i/><i/></div><div className="cabinet-base"/></div><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link><button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button></div></div><p>{projectDimensionsLabel(project.model || {})}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span><small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
             {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
