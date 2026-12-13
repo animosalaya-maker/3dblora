@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  Box, ChevronDown, CircleHelp, Clock3, FilePlus2, FolderOpen,
-  Globe2, LayoutDashboard, Plus, Search, Settings2, Sparkles,
-  Users, WandSparkles, LogOut, ShieldCheck
+  Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
+  Globe2, LayoutDashboard, Plus, Search, Sparkles,
+  WandSparkles, LogOut, ShieldCheck
 } from "lucide-react";
 
 type Project = {
@@ -21,7 +21,6 @@ const categoryNames: Record<string, string> = {
 
 export default function Home() {
   const router = useRouter();
-  const [language, setLanguage] = useState("العربية");
   const [query, setQuery] = useState("");
   const [showNew, setShowNew] = useState(false);
   const [projectName, setProjectName] = useState("");
@@ -85,7 +84,7 @@ export default function Home() {
     project.name.toLowerCase().includes(query.toLowerCase()) ||
     (categoryNames[project.category] || project.category).includes(query)
   ), [projects, query]);
-  const completed = projects.filter((project) => project.status === "ACTIVE").length;
+  const inProgress = projects.filter((project) => project.status !== "ARCHIVED").length;
 
   return (
     <main className="studio-shell">
@@ -97,12 +96,9 @@ export default function Home() {
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
           <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
-          <a className="nav-link" href="#team"><Users size={18}/> الفريق</a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
         </nav>
         <div className="sidebar-bottom">
-          <a className="nav-link" href="#settings"><Settings2 size={18}/> الإعدادات</a>
-          <a className="nav-link" href="#help"><CircleHelp size={18}/> مركز المساعدة</a>
           <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BELORA Studio"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>
         </div>
       </aside>
@@ -111,7 +107,7 @@ export default function Home() {
         <header className="topbar">
           <div className="breadcrumbs">مساحة العمل <span>/</span> <b>لوحة التحكم</b></div>
           <div className="top-actions">
-            <button className="language-button" onClick={() => setLanguage(language === "العربية" ? "English" : language === "English" ? "Türkçe" : "العربية")}><Globe2 size={16}/>{language}</button>
+            <span className="language-button" aria-label="لغة الواجهة الحالية"><Globe2 size={16}/>العربية</span>
             <div className="avatar small">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div>
           </div>
         </header>
@@ -125,7 +121,7 @@ export default function Home() {
           {error && <div className="workspace-error" role="alert">{error}</div>}
           <section className="stats-grid">
             <article className="stat-card"><div className="stat-icon gold"><FolderOpen size={19}/></div><span>إجمالي المشاريع</span><strong>{loading ? "—" : projects.length.toLocaleString("en-US")}</strong><small>مشاريع محفوظة</small></article>
-            <article className="stat-card"><div className="stat-icon"><Box size={19}/></div><span>التصاميم النشطة</span><strong>{loading ? "—" : completed.toLocaleString("en-US")}</strong><small>مشاريع قيد التنفيذ</small></article>
+            <article className="stat-card"><div className="stat-icon"><Box size={19}/></div><span>المشاريع قيد العمل</span><strong>{loading ? "—" : inProgress.toLocaleString("en-US")}</strong><small>مشاريع غير مؤرشفة</small></article>
             <article className="stat-card"><div className="stat-icon"><Clock3 size={19}/></div><span>آخر نشاط</span><strong className="stat-word">{loading ? "..." : projects.length ? new Date(projects[0].updatedAt).toLocaleDateString("ar") : "—"}</strong><small>آخر تعديل محفوظ</small></article>
           </section>
 
