@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
+import CADDrawingBoard from "./CADDrawingBoard";
 import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv, engineeringAssemblyPartsCsv } from "../../../lib/engineering-parts";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../../../lib/engineering";
 
@@ -275,7 +276,7 @@ export default function EngineeringWorkspace() {
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}<p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><CADDrawingBoard/><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
