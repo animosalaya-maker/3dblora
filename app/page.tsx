@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search, Sparkles,
-  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge
-} from "lucide-react";
+  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog } from "lucide-react";
 
 type Project = {
   id: string; name: string; category: string; status: string;
@@ -145,6 +144,7 @@ export default function Home() {
           <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
+          <Link className="nav-link" href="/account"><UserCog size={18}/> حسابي</Link>
         </nav>
         <div className="sidebar-bottom">
           <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BELORA Studio"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>

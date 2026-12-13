@@ -4,6 +4,8 @@ import argon2 from "argon2";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { dummyPasswordHash, recordAudit } from "@/lib/account-service";
+import { sessionMetaFrom } from "@/lib/api-helpers";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
 
@@ -32,10 +34,15 @@ export async function POST(request: NextRequest) {
     if (!accountLimit.success) return NextResponse.json({ error: "محاولات كثيرة لهذا الحساب، حاول لاحقاً." }, { status: 429 });
 
     const user = await db.user.findUnique({ where: { email: parsed.data.email } });
-    const valid = user && !user.disabledAt && typeof user.passwordHash === "string" && await argon2.verify(user.passwordHash, parsed.data.password);
+    // Always run one Argon2 verification so response time does not reveal whether the account exists.
+    const hashToCheck = user && !user.disabledAt && typeof user.passwordHash === "string" ? user.passwordHash : await dummyPasswordHash();
+    const matches = await argon2.verify(hashToCheck, parsed.data.password);
+    const valid = matches && user && !user.disabledAt && typeof user.passwordHash === "string";
     if (!valid || !user) return NextResponse.json({ error: "البريد الإلكتروني أو كلمة المرور غير صحيحة." }, { status: 401 });
 
-    await createSession(user.id);
+    const meta = sessionMetaFrom(request);
+    await createSession(user.id, meta);
+    await recordAudit(user.id, "USER_LOGIN", user.id, { method: "password" }, meta.ipHash);
     return NextResponse.json({
       user: { id: user.id, email: user.email, displayName: user.displayName, role: user.role }
     }, { status: 200, headers: { "Cache-Control": "no-store" } });
