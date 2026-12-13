@@ -66,7 +66,7 @@ export default function AdminPage() {
   }
 
   return <main className="admin-shell" dir="rtl">
-    <header className="admin-header"><Link href="/" className="admin-brand">BELORA <span>ADMIN</span></Link><div className="admin-projects-header-links"><Link href="/admin/projects" className="admin-back">إدارة المشاريع</Link><Link href="/" className="admin-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link></div></header>
+    <header className="admin-header"><Link href="/" className="admin-brand">BELORA <span>ADMIN</span></Link><div className="admin-projects-header-links"><Link href="/admin/projects" className="admin-back">إدارة المشاريع</Link><Link href="/admin/audit" className="admin-back">سجل النشاط</Link><Link href="/" className="admin-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link></div></header>
     <section className="admin-content">
       <div className="admin-heading"><div><span>CONTROL CENTER</span><h1>لوحة الإدارة</h1><p>نظرة عامة على الحسابات والمشاريع ونشاط المنصة.</p></div><ShieldCheck size={30}/></div>
       {error && <div className="admin-error">{error}</div>}
