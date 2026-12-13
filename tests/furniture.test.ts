@@ -5,7 +5,7 @@ import { buildCabinetCutList, buildCabinetCutListDetailed, buildCabinetMaterials
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../lib/engineering";
-import { buildEngineeringPartsList, engineeringPartsCsv } from "../lib/engineering-parts";
+import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv } from "../lib/engineering-parts";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
 
@@ -184,4 +184,22 @@ test("engineering PDF export creates a valid PDF document for each discipline", 
     assert.equal(Buffer.from(bytes).subarray(0, 5).toString("ascii"), "%PDF-");
     assert.ok(bytes.byteLength > 1000);
   }
+});
+
+
+test("engineering assembly summaries preserve discipline and flag unknown component quantities", () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
+  const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600 } });
+  const electronics = engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4 } });
+  const mechanical = engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 24, flangeDiameter: 90, boltHoleCount: 4 } });
+  const wcAssembly = buildEngineeringAssemblySummary(wheelchair);
+  const pcbAssembly = buildEngineeringAssemblySummary(electronics);
+  const mechAssembly = buildEngineeringAssemblySummary(mechanical);
+  assert.equal(wcAssembly.discipline, "wheelchair");
+  assert.equal(pcbAssembly.code, "ASM-PCB-001");
+  assert.equal(mechAssembly.discipline, "mechanical");
+  assert.equal(wcAssembly.componentTypes, buildEngineeringPartsList(wheelchair).length);
+  assert.equal(pcbAssembly.unspecifiedComponentTypes, 1);
+  assert.equal(mechAssembly.unspecifiedComponentTypes, 1);
+  assert.equal(pcbAssembly.status, "concept-only");
 });
