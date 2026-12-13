@@ -103,7 +103,7 @@ export function buildEngineeringCutList(
     }
     const g = geometry(part);
     if (!g) {
-      return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "geometry-required" };
+      return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, innerDiameterMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "geometry-required" };
     }
     const netVolumeMm3 = g.volume * part.quantity;
     const cutLengthMm = g.cutLength * part.quantity;
