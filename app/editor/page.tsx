@@ -261,6 +261,19 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
 }
 
 function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (key: keyof CabinetSpec, value: number) => void }) {
+  const [drafts, setDrafts] = useState({ width: String(spec.width / 10), height: String(spec.height / 10), depth: String(spec.depth / 10), thickness: String(spec.thickness), doors: String(spec.doors), shelves: String(spec.shelves) });
+  useEffect(() => {
+    setDrafts({ width: String(spec.width / 10), height: String(spec.height / 10), depth: String(spec.depth / 10), thickness: String(spec.thickness), doors: String(spec.doors), shelves: String(spec.shelves) });
+  }, [spec.width, spec.height, spec.depth, spec.thickness, spec.doors, spec.shelves]);
+  const commit = (key: "width" | "height" | "depth" | "thickness" | "doors" | "shelves", unit: string, min: number, max: number) => {
+    const raw = drafts[key].trim().replace(",", ".");
+    const value = Number(raw);
+    if (!raw || !Number.isFinite(value) || value < min || value > max) {
+      setDrafts((current) => ({ ...current, [key]: String(key === "width" ? spec.width / 10 : key === "height" ? spec.height / 10 : key === "depth" ? spec.depth / 10 : spec[key]) }));
+      return;
+    }
+    onUpdate(key, unit === "سم" ? Math.round(value * 10) : Math.round(value));
+  };
   const doorWidth = Math.max(0, Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors));
   const doorHeight = Math.max(0, spec.height - 2 * spec.thickness);
   const shelfGap = Math.round((spec.height - 2 * spec.thickness) / (spec.shelves + 1));
@@ -275,7 +288,7 @@ function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (
   return <section className="dimension-inspector" aria-label="القياسات التفصيلية">
     <div className="dimension-inspector-head"><div><b>قياسات المجسم</b><small>اضغط على أي قيمة لتعديلها مباشرة</small></div><span>LIVE DIMENSIONS · MM / CM</span></div>
     <div className="dimension-inspector-grid">
-      {editable.map((item) => <label className="dimension-edit" key={item.key}><span>{item.label}</span><div><input aria-label={item.label} type="number" min={item.min} max={item.max} step={item.unit === "سم" ? "0.1" : "1"} value={item.value} onChange={(event) => { const value=Number(event.target.value); if(Number.isFinite(value) && value>=item.min && value<=item.max) onUpdate(item.key, item.unit === "سم" && (item.key === "width" || item.key === "height" || item.key === "depth") ? Math.round(value*10) : Math.round(value)); }}/><small>{item.unit}</small></div></label>)}
+      {editable.map((item) => <label className="dimension-edit" key={item.key}><span>{item.label}</span><div><input aria-label={item.label} type="number" min={item.min} max={item.max} step={item.unit === "سم" ? "0.1" : "1"} value={drafts[item.key]} onChange={(event) => setDrafts((current) => ({ ...current, [item.key]: event.target.value }))} onBlur={() => commit(item.key, item.unit, item.min, item.max)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }}/><small>{item.unit}</small></div></label>)}
     </div>
     <div className="dimension-derived"><div><span>عرض الباب التقريبي</span><b>{doorWidth} مم</b></div><div><span>ارتفاع الباب التقريبي</span><b>{doorHeight} مم</b></div><div><span>المسافة الصافية بين الرفوف</span><b>{shelfGap} مم</b></div><div><span>عدد الأبواب</span><b>{spec.doors}</b></div></div>
   </section>;
