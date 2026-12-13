@@ -34,13 +34,14 @@ export async function GET(request: NextRequest, context: Context) {
     const format = request.nextUrl.searchParams.get("format");
     const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-cabinet";
     if (format === "pdf") {
-      return buildCabinetManufacturingPdf(project.name, result, materials).then(bytes => new NextResponse(Buffer.from(bytes), {
+      const bytes = await buildCabinetManufacturingPdf(project.name, result, materials);
+      return new NextResponse(Buffer.from(bytes), {
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": 'attachment; filename="' + filename + '-manufacturing.pdf"',
           "Cache-Control": "no-store"
         }
-      }));
+      });
     }
     if (format === "dxf") {
       const layout = buildCabinetSheetLayout(parts, defaultCabinetSheetOptions);
