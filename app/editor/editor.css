@@ -28,3 +28,13 @@
 .editor-actions>*{flex-shrink:0}
 @media(max-width:1280px){.editor-actions button{font-size:0;padding:0 9px}.editor-actions button svg{font-size:initial}}
 @media(max-width:650px){.interactive-viewport{height:clamp(340px,58vh,520px)}}
+
+/* Keep primary editing actions visible; move secondary actions into a compact menu. */
+.editor-actions{overflow:visible;align-items:center}
+.editor-more-actions{position:relative;flex-shrink:0}
+.editor-more-trigger{white-space:nowrap}
+.editor-more-menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:205px;padding:6px;background:#191b18;border:1px solid #5a4b31;border-radius:7px;box-shadow:0 14px 36px #0009;display:grid;gap:3px}
+.editor-more-menu button{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:8px 10px;border:0;border-radius:4px;background:transparent;color:#d5d0c3;text-align:right;font-size:11px;white-space:nowrap;cursor:pointer}
+.editor-more-menu button:hover:not(:disabled){background:#30291d;color:#e8d2a0}
+.editor-more-menu button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:800px){.editor-topbar{overflow:visible}.editor-actions{overflow:visible;flex-shrink:0;gap:5px}.editor-actions>.editor-ghost{font-size:0;padding:0 8px}.editor-actions>.editor-ghost svg{margin:0}.editor-more-trigger{font-size:10px!important;padding:0 8px!important}.editor-more-menu{left:0;right:auto}}
