@@ -226,7 +226,7 @@ export default function EngineeringWorkspace() {
             <label>القدرة الاسمية المستهدفة (W)<input type="number" min="300" max="2000" step="50" value={parameters.microwavePower ?? 900} onChange={e=>setParameters(p=>({...parametersForKind("microwave",p),microwavePower:Number(e.target.value)}))}/></label>
             <label>السعة المستهدفة (لتر)<input type="number" min="10" max="60" step="0.5" value={parameters.microwaveCapacity ?? 25} onChange={e=>setParameters(p=>({...parametersForKind("microwave",p),microwaveCapacity:Number(e.target.value)}))}/></label>
             <label>قطر الصحن الدوار (mm)<input type="number" min="100" max="500" value={parameters.turntableDiameter ?? 270} onChange={e=>setParameters(p=>({...parametersForKind("microwave",p),turntableDiameter:Number(e.target.value)}))}/></label>
-          </> : {kind==="wheelchair" ? <>
+          </> : kind==="wheelchair" ? <>
             <label>قطر العجلة (mm)<input type="number" min="100" max="1000" value={parameters.wheelDiameter ?? 600} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),wheelDiameter:Number(e.target.value)}))}/></label>
             <label>عرض المقعد (mm)<input type="number" min="250" max="700" value={parameters.seatWidth ?? 450} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),seatWidth:Number(e.target.value)}))}/></label>
             <label>قطر العجلة الأمامية (mm)<input type="number" min="40" max="300" value={parameters.casterDiameter ?? 100} onChange={(e)=>setParameters((p)=>({...parametersForKind("wheelchair",p),casterDiameter:Number(e.target.value)}))}/></label>
