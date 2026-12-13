@@ -103,6 +103,8 @@ export default function EngineeringWorkspace() {
   const [error,setError]=useState("");
   const [assistantInput,setAssistantInput]=useState("");
   const [assistantBusy,setAssistantBusy]=useState(false);
+  const [assistantListening,setAssistantListening]=useState(false);
+  const [assistantVoice,setAssistantVoice]=useState(true);
   const [assistantLanguage,setAssistantLanguage]=useState<"auto"|"ar"|"en"|"tr">("auto");
   const [assistantMessages,setAssistantMessages]=useState<Array<{role:"user"|"assistant";text:string}>>([]);
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,cadDrawing:{shapes:cadShapes,layers:cadLayers},notes}),[kind,dimensions,parameters,customParts,cadShapes,cadLayers,notes]);
@@ -141,6 +143,25 @@ export default function EngineeringWorkspace() {
     finally{setSaving(false);}
   }
 
+  function toggleEngineeringVoiceInput() {
+    type RecognitionResult = { 0: { transcript: string } };
+    type RecognitionEvent = { results: { 0: RecognitionResult } };
+    type Recognition = { lang: string; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void };
+    type RecognitionConstructor = new () => Recognition;
+    const browserWindow = window as Window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
+    const RecognitionApi = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
+    if(assistantListening)return;
+    if(!RecognitionApi){setAssistantMessages(items=>[...items,{role:"assistant",text:"الإدخال الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو اكتب طلبك."}]);return;}
+    const recognition=new RecognitionApi();
+    recognition.lang=assistantLanguage==="auto"?(navigator.language||"ar-SA"):assistantLanguage==="ar"?"ar-SA":assistantLanguage==="tr"?"tr-TR":"en-US";
+    recognition.interimResults=false;
+    recognition.onresult=event=>setAssistantInput(current=>(current?current+" ":"")+event.results[0][0].transcript);
+    recognition.onend=()=>setAssistantListening(false);
+    recognition.onerror=()=>setAssistantListening(false);
+    setAssistantListening(true);
+    recognition.start();
+  }
+
   async function sendEngineeringAssistant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const prompt=assistantInput.trim();
@@ -159,6 +180,7 @@ export default function EngineeringWorkspace() {
       }
       const report=[data.reply,...(data.changes?.length?["التغييرات:",...data.changes]:[]),data.applied?"احفظ المشروع لتثبيت التعديلات.":"لم يتم تغيير النموذج."].join("\n");
       setAssistantMessages(items=>[...items,{role:"assistant",text:report}]);
+      if(assistantVoice&&data.reply&&"speechSynthesis" in window){window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(data.reply);utterance.lang=assistantLanguage==="auto"?(navigator.language||"ar"):assistantLanguage==="ar"?"ar-SA":assistantLanguage==="tr"?"tr-TR":"en-US";window.speechSynthesis.speak(utterance);}
     } catch(e) {
       setAssistantMessages(items=>[...items,{role:"assistant",text:e instanceof Error?e.message:"حدث خطأ أثناء تنفيذ الطلب."}]);
     } finally { setAssistantBusy(false); }
@@ -264,7 +286,7 @@ export default function EngineeringWorkspace() {
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
     <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error||!modelValidation.success}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button><button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button></div></section>
-    {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<><section className="engineering-assistant"><div className="engineering-assistant-head"><div><b>مساعد BELORA الهندسي</b><small>يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة</small></div><select value={assistantLanguage} onChange={e=>setAssistantLanguage(e.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></div><div className="engineering-assistant-log" aria-live="polite">{assistantMessages.length===0?<p>مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.</p>:assistantMessages.map((item,index)=><div key={index} className={"engineering-assistant-message "+item.role}><b>{item.role==="user"?"أنت":"مساعد BELORA"}</b><span>{item.text}</span></div>)}</div><form onSubmit={sendEngineeringAssistant}><input value={assistantInput} onChange={e=>setAssistantInput(e.target.value)} maxLength={2000} placeholder="اكتب أمراً لتعديل المنتج الحالي..." disabled={assistantBusy||!modelValidation.success}/><button type="submit" disabled={assistantBusy||!assistantInput.trim()||!modelValidation.success}>{assistantBusy?"جارٍ العمل...":"إرسال"}</button></form><small>المساعد يطبق الأبعاد والمعاملات المدعومة فقط. لا تعتمد مواصفات السلامة أو التحميل للتصنيع دون مراجعة هندسية.</small></section><div className="engineering-work-grid">
+    {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<><section className="engineering-assistant"><div className="engineering-assistant-head"><div><b>مساعد BELORA الهندسي</b><small>يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة</small></div><select value={assistantLanguage} onChange={e=>setAssistantLanguage(e.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></div><div className="engineering-assistant-log" aria-live="polite">{assistantMessages.length===0?<p>مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.</p>:assistantMessages.map((item,index)=><div key={index} className={"engineering-assistant-message "+item.role}><b>{item.role==="user"?"أنت":"مساعد BELORA"}</b><span>{item.text}</span></div>)}</div><form onSubmit={sendEngineeringAssistant}><button type="button" onClick={toggleEngineeringVoiceInput} disabled={assistantBusy||assistantListening}>{assistantListening?"يستمع...":"تحدث"}</button><button type="button" onClick={()=>setAssistantVoice(value=>!value)} aria-pressed={assistantVoice}>{assistantVoice?"إيقاف الرد الصوتي":"تفعيل الرد الصوتي"}</button><input value={assistantInput} onChange={e=>setAssistantInput(e.target.value)} maxLength={2000} placeholder="اكتب أمراً لتعديل المنتج الحالي..." disabled={assistantBusy||!modelValidation.success}/><button type="submit" disabled={assistantBusy||!assistantInput.trim()||!modelValidation.success}>{assistantBusy?"جارٍ العمل...":"إرسال"}</button></form><small>المساعد يطبق الأبعاد والمعاملات المدعومة فقط. لا تعتمد مواصفات السلامة أو التحميل للتصنيع دون مراجعة هندسية.</small></section><div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
         <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
