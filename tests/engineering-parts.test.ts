@@ -72,6 +72,7 @@ test("engineering DXF export includes saved CAD entities and their declared laye
   assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nDetail\r\n"));
   assert.ok(dxf.includes("0\r\nLINE\r\n8\r\nDetail\r\n"));
   assert.ok(dxf.includes("110"));
+  assert.ok(dxf.includes("$ACADVER\\r\\n1\\r\\nAC1015"));
 });
 
 test("engineering PDF export adds a page for the saved CAD drawing", async () => {
