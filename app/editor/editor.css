@@ -112,3 +112,13 @@
 .manufacturing-warning span{font-size:9px;color:#b8b4a6;line-height:1.8}
 @media(max-width:760px){.manufacturing-panel{padding:12px}.manufacturing-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.manufacturing-grid{grid-template-columns:1fr}.manufacturing-heading>span{display:none}}
 @media(max-width:460px){.manufacturing-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.manufacturing-row{grid-template-columns:minmax(78px,1fr) 30px minmax(125px,1.2fr);gap:5px;font-size:9px}.manufacturing-facts{grid-template-columns:1fr 1fr}}
+
+
+.assistant-compose-tools{display:flex;gap:7px;align-items:center}
+.assistant-compose-tools button,.assistant-run-controls button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #514630;background:#201f19;color:#d9c28e;border-radius:6px;padding:7px 10px;font-size:10px;cursor:pointer}
+.assistant-compose-tools button:disabled,.assistant-run-controls button:disabled{opacity:.5;cursor:not-allowed}
+.assistant-run-controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:2px}
+.assistant-run-controls small{flex:1;min-width:120px;color:#d3b978;font-size:10px}
+.assistant-run-controls button:last-child{border-color:#71443d;color:#e4aaa0}
+.assistant-drawer{width:min(420px,calc(100vw - 36px));height:min(640px,calc(100dvh - 100px));}
+@media(max-width:650px){.assistant-fab{left:12px;bottom:12px}.assistant-drawer{left:10px;right:10px;bottom:66px;width:auto;height:min(76dvh,640px)}}
