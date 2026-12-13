@@ -29,9 +29,11 @@ export async function POST(request: NextRequest, context: Context) {
     const limit = await enforceRateLimit(`admin-project:${actor.id}`, "admin");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
     const result = await db.$transaction(async (tx) => {
+      const currentActor = await tx.user.findUnique({ where: { id: actor.id }, select: { role: true, disabledAt: true } });
+      if (!currentActor || currentActor.role !== "ADMIN" || currentActor.disabledAt) return { kind: "NOT_AUTHORIZED" as const };
       const project = await tx.project.findUnique({ where: { id }, select: { id: true, name: true, status: true, ownerId: true } });
-      if (!project) return null;
-      if (project.status === parsed.data.status) return { ...project, changed: false };
+      if (!project) return { kind: "NOT_FOUND" as const };
+      if (project.status === parsed.data.status) return { kind: "UNCHANGED" as const, project };
       const updated = await tx.project.update({ where: { id }, data: { status: parsed.data.status }, select: { id: true, name: true, status: true, ownerId: true } });
       await tx.auditEvent.create({
         data: {
@@ -39,10 +41,11 @@ export async function POST(request: NextRequest, context: Context) {
           metadata: { name: project.name, ownerId: project.ownerId, previousStatus: project.status, nextStatus: parsed.data.status }
         }
       });
-      return { ...updated, changed: true };
+      return { kind: "UPDATED" as const, project: updated };
     });
-    if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
-    return NextResponse.json({ project: result, message: result.changed ? "تم تحديث حالة المشروع." : "المشروع على الحالة المطلوبة بالفعل." }, { headers: { "Cache-Control": "no-store" } });
+    if (result.kind === "NOT_AUTHORIZED") return NextResponse.json({ error: "لم تعد تملك صلاحية الإدارة." }, { status: 403 });
+    if (result.kind === "NOT_FOUND") return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    return NextResponse.json({ project: result.project, message: result.kind === "UPDATED" ? "تم تحديث حالة المشروع." : "المشروع على الحالة المطلوبة بالفعل." }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     return NextResponse.json({ error: "تعذر تحديث حالة المشروع." }, { status: 500 });
