@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { EngineeringProjectModel } from "../lib/engineering";
+import { engineeringProjectModelSchema, type EngineeringProjectModel } from "../lib/engineering";
 import {
   buildEngineeringCutList,
   buildEngineeringMaterialSummary,
@@ -72,4 +72,24 @@ test("cut list CSV neutralizes spreadsheet formulas", () => {
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes("\r\n"));
   assert.equal(csv.includes("\\uFEFF"), false);
+});
+
+test("furniture panels longer than 2000 mm remain valid and estimable", () => {
+  const panelModel: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      ...model.customParts[0],
+      name: "Wardrobe side panel",
+      quantity: 2,
+      dimensions: { width: 2400, height: 18, depth: 600 }
+    }]
+  };
+  const validation = engineeringProjectModelSchema.safeParse(panelModel);
+  assert.equal(validation.success, true);
+  const [panel] = buildEngineeringCutList(panelModel);
+  assert.equal(panel.status, "estimated");
+  assert.equal(panel.blankWidthMm, 2400);
+  assert.equal(panel.blankLengthMm, 600);
+  assert.equal(panel.thicknessMm, 18);
+  assert.equal(panel.netVolumeMm3, 2400 * 18 * 600 * 2);
 });
