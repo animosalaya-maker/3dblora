@@ -129,3 +129,101 @@ export function buildEngineeringAssemblyGroups(
     ).length
   }));
 }
+
+
+export type EngineeringAssemblyNode = {
+  id: string;
+  parentId: string | null;
+  nodeType: "assembly" | "subassembly" | "component";
+  name: string;
+  code?: string;
+  quantity?: number | "غير محدد";
+  specification?: string;
+};
+
+/** Builds explicit parent-child relationships for the derived bill of components. */
+export function buildEngineeringAssemblyTree(
+  kind: EngineeringProjectModel["kind"],
+  parts: EngineeringPart[]
+): EngineeringAssemblyNode[] {
+  const groups = buildEngineeringAssemblyGroups(kind, parts);
+  const rootId = `assembly:${kind}`;
+  const nodes: EngineeringAssemblyNode[] = [{
+    id: rootId,
+    parentId: null,
+    nodeType: "assembly",
+    name: "التجميعة الرئيسية"
+  }];
+
+  groups.forEach((group, groupIndex) => {
+    const groupId = `${rootId}:subassembly:${groupIndex + 1}`;
+    nodes.push({
+      id: groupId,
+      parentId: rootId,
+      nodeType: "subassembly",
+      name: group.name
+    });
+    group.parts.forEach((part, partIndex) => {
+      nodes.push({
+        id: `${groupId}:component:${partIndex + 1}`,
+        parentId: groupId,
+        nodeType: "component",
+        name: part.name,
+        code: part.code,
+        quantity: part.quantity,
+        specification: part.specification
+      });
+    });
+  });
+
+  return nodes;
+}
+
+/** Checks structural relationships only; it does not certify physical fit or safety. */
+export function validateEngineeringAssemblyTree(nodes: EngineeringAssemblyNode[]): string[] {
+  const issues: string[] = [];
+  const byId = new Map<string, EngineeringAssemblyNode>();
+
+  for (const node of nodes) {
+    if (byId.has(node.id)) issues.push(`duplicate-id:${node.id}`);
+    else byId.set(node.id, node);
+  }
+
+  const roots = nodes.filter(node => node.parentId === null);
+  if (roots.length !== 1 || roots[0]?.nodeType !== "assembly") {
+    issues.push("invalid-root");
+  }
+
+  for (const node of nodes) {
+    if (node.nodeType === "assembly" && node.parentId !== null) {
+      issues.push(`assembly-has-parent:${node.id}`);
+    }
+    if (node.parentId === null) continue;
+    const parent = byId.get(node.parentId);
+    if (!parent) {
+      issues.push(`missing-parent:${node.id}`);
+      continue;
+    }
+    if (node.nodeType === "subassembly" && parent.nodeType !== "assembly") {
+      issues.push(`invalid-subassembly-parent:${node.id}`);
+    }
+    if (node.nodeType === "component" && parent.nodeType !== "subassembly") {
+      issues.push(`invalid-component-parent:${node.id}`);
+    }
+  }
+
+  for (const node of nodes) {
+    const visited = new Set<string>([node.id]);
+    let parentId = node.parentId;
+    while (parentId) {
+      if (visited.has(parentId)) {
+        issues.push(`cycle:${node.id}`);
+        break;
+      }
+      visited.add(parentId);
+      parentId = byId.get(parentId)?.parentId ?? null;
+    }
+  }
+
+  return [...new Set(issues)];
+}
