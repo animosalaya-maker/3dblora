@@ -57,7 +57,12 @@ export async function POST(request: NextRequest, context: Context) {
       });
       if (!target) return null;
 
-      if (!parsed.data.enabled && target.role === "ADMIN") {\n        const activeAdmins = await tx.user.count({ where: { role: "ADMIN", disabledAt: null } });\n        if (activeAdmins <= 1) throw new Error("LAST_ACTIVE_ADMIN");\n      }\n\n      const disabledAt = parsed.data.enabled ? null : (target.disabledAt ?? new Date());
+      if (!parsed.data.enabled && target.role === "ADMIN") {
+        const activeAdmins = await tx.user.count({ where: { role: "ADMIN", disabledAt: null } });
+        if (activeAdmins <= 1) throw new Error("LAST_ACTIVE_ADMIN");
+      }
+
+      const disabledAt = parsed.data.enabled ? null : (target.disabledAt ?? new Date());
       await tx.user.update({
         where: { id },
         data: { disabledAt }
@@ -85,7 +90,10 @@ export async function POST(request: NextRequest, context: Context) {
       user: result,
       message: parsed.data.enabled ? "تم تفعيل الحساب." : "تم تعطيل الحساب وإنهاء جلساته."
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof Error && error.message === "LAST_ACTIVE_ADMIN") {
+      return NextResponse.json({ error: "لا يمكن تعطيل آخر حساب إداري نشط." }, { status: 409 });
+    }
     return NextResponse.json({ error: "تعذر تحديث حالة الحساب." }, { status: 500 });
   }
 }
