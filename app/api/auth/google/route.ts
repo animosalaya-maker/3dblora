@@ -14,8 +14,8 @@ const COOKIE_OPTIONS = {
 export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const configuredOrigin = process.env.APP_ORIGIN;
-  if (!clientId || (process.env.NODE_ENV === "production" && !configuredOrigin)) {
-    return NextResponse.redirect(new URL("/login?error=google_not_configured", request.nextUrl.origin));
+  if (process.env.NODE_ENV === "production" && !configuredOrigin) {
+    return NextResponse.json({ error: "GOOGLE_SIGN_IN_NOT_CONFIGURED" }, { status: 503 });
   }
 
   let origin: URL;
@@ -31,6 +31,8 @@ export async function GET(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "GOOGLE_SIGN_IN_NOT_CONFIGURED" }, { status: 503 });
   }
+
+  if (!clientId) return NextResponse.redirect(new URL("/login?error=google_not_configured", origin));
 
   const state = randomBytes(32).toString("base64url");
   const nonce = randomBytes(32).toString("base64url");
