@@ -80,6 +80,7 @@ export default function AdminPage() {
         <article><FolderOpen/><small>إجمالي المشاريع</small><strong>{loading ? "—" : data?.metrics.projects ?? 0}</strong></article>
         <article><Box/><small>المشاريع النشطة</small><strong>{loading ? "—" : data?.metrics.activeProjects ?? 0}</strong></article>
         <article><Archive/><small>المسودات / المؤرشفة</small><strong>{loading ? "—" : (data?.metrics.draftProjects ?? 0) + " / " + (data?.metrics.archivedProjects ?? 0)}</strong></article>
+        <article><Activity/><small>مشاريع جديدة خلال 7 أيام</small><strong>{loading ? "—" : data?.metrics.newProjects7d ?? 0}</strong></article>
       </div>
       <div className="admin-columns">
         <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span><button type="button" className="admin-user-toggle" disabled={busyUserId === u.id} onClick={() => setUserEnabled(u.id, Boolean(u.disabledAt))}>{busyUserId === u.id ? "جارٍ..." : u.disabledAt ? "تفعيل" : "تعطيل"}</button></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
