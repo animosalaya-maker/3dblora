@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download } from "lucide-react";
 import EngineeringViewport from "./EngineeringViewport";
@@ -10,7 +10,9 @@ import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from ".
 
 type Kind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "bus-model" | "caravan" | "electric-heater" | "microwave" | "custom-product";
 type CustomPart = { code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring"; dimensions: { width: number; height: number; depth: number }; specification: string };
-type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; productName?: string; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number;heaterPower?:number;heaterLevels?:number;microwavePower?:number;microwaveCapacity?:number;turntableDiameter?:number}; customParts: CustomPart[]; notes: string };
+type CadShape = { id: number; type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly"; points: { x: number; y: number }[]; layer: string };
+type CadDrawing = { shapes: CadShape[]; layers: string[] };
+type Model = { schemaVersion: 1; domain: "engineering"; kind: Kind; productName?: string; units: "mm"; dimensions: { width: number; height: number; depth: number }; parameters: {wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number;heaterPower?:number;heaterLevels?:number;microwavePower?:number;microwaveCapacity?:number;turntableDiameter?:number}; customParts: CustomPart[]; cadDrawing?: CadDrawing; notes: string };
 const titles: Record<Kind,string> = { electronics: "التصميم الإلكتروني", wheelchair: "كرسي متحرك يدوي", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد رفع هيدروليكي للمركبات", bicycle: "دراجة هوائية (سكليت)", scooter: "سكوتر", cup: "تصميم كاسة وأواني", "bus-model": "تصميم موديل باص", caravan: "تصميم كرفان وموتور هوم", "electric-heater": "تصميم صوبة كهربائية", microwave: "تصميم ميكروويف", "custom-product": "تصميم منتج حر من الصفر" };
 function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["parameters"] {
   if (kind === "custom-product") return {};
@@ -80,7 +82,7 @@ export default function EngineeringWorkspace() {
   const [notes,setNotes]=useState("");
   const [parameters,setParameters]=useState<Model["parameters"]>({shaftDiameter:24,flangeDiameter:90});
   const [customParts,setCustomParts]=useState<CustomPart[]>([]);
-  const [cadShapes,setCadShapes]=useState<Array<{id:number;type:string;points:{x:number;y:number}[];layer:string}>>([]);
+  const [cadShapes,setCadShapes]=useState<CadShape[]>([]);\n  const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
   const [cadThickness,setCadThickness]=useState(18);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
@@ -92,7 +94,7 @@ export default function EngineeringWorkspace() {
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,notes}),[kind,dimensions,parameters,customParts,notes]);
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,cadDrawing:{shapes:cadShapes,layers:cadLayers},notes}),[kind,dimensions,parameters,customParts,cadShapes,cadLayers,notes]);\n  const handleCadDrawingChange=useCallback((shapes:CadShape[],layers:string[])=>{setCadShapes(shapes);setCadLayers(layers);},[]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
   const assembly=useMemo(()=>buildEngineeringAssemblySummary(model),[model]);
   const modelValidation=useMemo(()=>engineeringProjectModelSchema.safeParse(model),[model]);
@@ -103,7 +105,7 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));setCustomParts(normalizeCustomParts(m.customParts));}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const m=p.model as Partial<Model>;if(m?.domain==="engineering"){const loadedKind=m.kind||"mechanical";setKind(loadedKind);setDimensions(m.dimensions||{width:100,height:100,depth:100});setNotes(m.notes||"");setParameters(parametersForKind(loadedKind,m.parameters));setCustomParts(normalizeCustomParts(m.customParts));setCadShapes(Array.isArray(m.cadDrawing?.shapes)?m.cadDrawing.shapes:[]);setCadLayers(Array.isArray(m.cadDrawing?.layers)&&m.cadDrawing.layers.length?m.cadDrawing.layers:["0","Construction","Dimensions"]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
@@ -209,7 +211,7 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));
+    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));setCadShapes(version.cadDrawing?.shapes??[]);setCadLayers(version.cadDrawing?.layers?.length?version.cadDrawing.layers:["0","Construction","Dimensions"]);
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
@@ -278,7 +280,7 @@ export default function EngineeringWorkspace() {
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}<p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><CADDrawingBoard onShapesChange={setCadShapes}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><CADDrawingBoard initialShapes={cadShapes} initialLayers={cadLayers} onDrawingChange={handleCadDrawingChange}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
