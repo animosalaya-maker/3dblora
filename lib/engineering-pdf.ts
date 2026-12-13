@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { EngineeringProjectModel } from "./engineering";
 import { buildEngineeringPartsList } from "./engineering-parts";
+import { buildEngineeringCutList, buildEngineeringMaterialSummary, defaultEngineeringMaterialOptions } from "./engineering-manufacturing";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
@@ -217,6 +218,57 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
     drawingPage.drawText("PRELIMINARY CAD CONCEPT ONLY - VERIFY DIMENSIONS BEFORE MANUFACTURING.", {
       x: 40, y: 52, size: 7, font: bold, color: muted
     });
+  }
+
+  if (model.customParts.length) {
+    const cutItems = buildEngineeringCutList(model, defaultEngineeringMaterialOptions);
+    const materialSummary = buildEngineeringMaterialSummary(cutItems, defaultEngineeringMaterialOptions);
+    const rowsPerPage = 20;
+    const pageCount = Math.max(1, Math.ceil(cutItems.length / rowsPerPage));
+    for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+      const manufacturingPage = pdf.addPage([842, 595]);
+      manufacturingPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
+      manufacturingPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+      manufacturingPage.drawText("PRELIMINARY MANUFACTURING CUT LIST", { x: 40, y: 526, size: 9, font: bold, color: muted });
+      manufacturingPage.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
+      manufacturingPage.drawText("MATERIAL: " + safeText(materialSummary.material, 30) + " | DENSITY: " + materialSummary.densityKgM3 + " kg/m3 | WASTE: " + materialSummary.wastePercent + "% | KERF: " + materialSummary.kerfMm + " mm", {
+        x: 40, y: 472, size: 7, font: regular, color: muted
+      });
+      const columnX = [40, 145, 330, 405, 480, 555, 630, 710];
+      const headings = ["CODE / PART", "QTY", "BLANK W", "BLANK L", "THICK", "CUT LEN", "MASS KG", "STATUS"];
+      headings.forEach((heading, index) => manufacturingPage.drawText(heading, { x: columnX[index], y: 438, size: 7, font: bold, color: gold }));
+      const rows = cutItems.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
+      rows.forEach((item, index) => {
+        const y = 418 - index * 15;
+        const values = [
+          safeText(item.code + " " + item.name, 27),
+          String(item.quantity),
+          item.blankWidthMm === null ? "-" : item.blankWidthMm.toFixed(1),
+          item.blankLengthMm === null ? "-" : item.blankLengthMm.toFixed(1),
+          item.thicknessMm === null ? "-" : item.thicknessMm.toFixed(1),
+          item.cutLengthMm === null ? "-" : item.cutLengthMm.toFixed(1),
+          item.estimatedMassKg === null ? "-" : item.estimatedMassKg.toFixed(4),
+          item.status === "estimated" ? "ESTIMATE" : item.status === "quantity-required" ? "QTY NEEDED" : "GEOMETRY NEEDED"
+        ];
+        values.forEach((value, column) => manufacturingPage.drawText(value, {
+          x: columnX[column], y, size: 6.5, font: regular, color: ink
+        }));
+      });
+      if (pageIndex === 0) {
+        const summaryY = Math.max(105, 400 - rows.length * 15 - 24);
+        manufacturingPage.drawText("ESTIMATED MASS: " + materialSummary.estimatedMassKg.toFixed(4) + " kg", {
+          x: 40, y: summaryY, size: 8, font: bold, color: ink
+        });
+        manufacturingPage.drawText("GROSS MATERIAL VOLUME: " + materialSummary.grossVolumeM3.toFixed(6) + " m3 | UNRESOLVED COMPONENT TYPES: " + materialSummary.unresolvedTypes, {
+          x: 300, y: summaryY, size: 7, font: regular, color: muted
+        });
+      }
+      manufacturingPage.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
+      manufacturingPage.drawText("PRELIMINARY ESTIMATE ONLY. Confirm stock sizes, grain direction, machining allowance, tolerances, material grade and process with the workshop.", {
+        x: 40, y: 52, size: 6.5, font: bold, color: muted
+      });
+      manufacturingPage.drawText("PAGE " + (pageIndex + 1) + " OF " + pageCount, { x: 740, y: 30, size: 7, font: regular, color: muted });
+    }
   }
 
   return pdf.save();
