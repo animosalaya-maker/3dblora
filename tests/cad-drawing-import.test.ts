@@ -41,7 +41,7 @@ test("CAD import enforces shape, point, and layer resource limits", () => {
   assert.equal(parseCadDrawingImport(tooManyLayers), null);
 
   const tooManyPoints = validPayload();
-  tooManyPoints.shapes[0].points = Array.from({ length: 20001 }, (_, index) => ({ x: index, y: 0 }));
+  tooManyPoints.shapes = Array.from({ length: 3 }, (_, shapeIndex) => ({ ...tooManyPoints.shapes[0], id: shapeIndex, points: Array.from({ length: 7000 }, (_, index) => ({ x: index, y: shapeIndex })) }));
   assert.equal(parseCadDrawingImport(tooManyPoints), null);
 
   const tooManyShapes = validPayload();
