@@ -21,19 +21,32 @@ function clearOAuthCookies(response: NextResponse) {
   return response;
 }
 
-function loginError(request: NextRequest, code: string) {
-  return clearOAuthCookies(NextResponse.redirect(new URL(`/login?error=${code}`, request.nextUrl.origin)));
+function loginError(origin: string, code: string) {
+  return clearOAuthCookies(NextResponse.redirect(new URL(`/login?error=${code}`, origin)));
+}
+
+function resolveAppOrigin(request: NextRequest): string | null {
+  if (!process.env.APP_ORIGIN && process.env.NODE_ENV === "production") return null;
+  try {
+    const parsed = new URL(process.env.APP_ORIGIN || request.nextUrl.origin);
+    if (!["https:", "http:"].includes(parsed.protocol) || parsed.username || parsed.password) return null;
+    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") return null;
+    return parsed.origin;
+  } catch {
+    return null;
+  }
 }
 
 export async function GET(request: NextRequest) {
-  const origin = process.env.APP_ORIGIN || request.nextUrl.origin;
+  const origin = resolveAppOrigin(request);
+  if (!origin) return new NextResponse("Google sign-in is not configured.", { status: 503 });
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
   const state = request.nextUrl.searchParams.get("state");
   const code = request.nextUrl.searchParams.get("code");
   const providerError = request.nextUrl.searchParams.get("error");
 
-  if (providerError || !state || !code) return loginError(request, "google_cancelled");
+  if (providerError || !state || !code) return loginError(origin, "google_cancelled");
   if (!clientId || !clientSecret || (process.env.NODE_ENV === "production" && !process.env.APP_ORIGIN)) {
     return loginError(request, "google_not_configured");
   }
