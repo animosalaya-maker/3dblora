@@ -1,0 +1,47 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { applyEngineeringPartCommands, engineeringPartCommandSchema, type EngineeringCustomPart } from "../lib/assistant-engineering-commands";
+
+const basePart: EngineeringCustomPart = {
+  code: "USER-001", name: "Support bracket", quantity: 2, shape: "box",
+  dimensions: { width: 40, height: 80, depth: 30 },
+  position: { x: 0, y: 40, z: 0 }, specification: "Steel concept part"
+};
+
+test("assistant can add a validated custom component without mutating the project parts", () => {
+  const result = applyEngineeringPartCommands([basePart], [{
+    type: "add", name: "Wheel guard", quantity: 2, shape: "box",
+    dimensions: { width: 120, height: 80, depth: 4 }, specification: "Concept only"
+  }]);
+  assert.equal(result.length, 2);
+  assert.equal(result[1].code, "USER-002");
+  assert.equal(result[1].position?.y, 40);
+  assert.equal(result[1].quantity, 2);
+  assert.equal(basePart.name, "Support bracket");
+});
+
+test("assistant assigns the first unused component code and removes only an exact code", () => {
+  const result = applyEngineeringPartCommands([basePart], [
+    { type: "add", name: "Spacer", quantity: 4, shape: "cylinder", dimensions: { width: 20, height: 5, depth: 20 } },
+    { type: "remove", code: "USER-001" }
+  ]);
+  assert.equal(result.length, 1);
+  assert.equal(result[0].code, "USER-002");
+  assert.equal(result[0].name, "Spacer");
+});
+
+test("assistant rejects invalid ring dimensions, missing codes, and too many operations", () => {
+  assert.throws(() => applyEngineeringPartCommands([], [{
+    type: "add", name: "Ring", quantity: 1, shape: "ring",
+    dimensions: { width: 20, height: 5, depth: 20 }
+  }]));
+  assert.throws(() => applyEngineeringPartCommands([basePart], [{ type: "remove", code: "USER-999" }]));
+  assert.throws(() => applyEngineeringPartCommands([], Array.from({ length: 7 }, () => ({
+    type: "add" as const, name: "Part", quantity: 1, shape: "box" as const,
+    dimensions: { width: 10, height: 10, depth: 10 }
+  }))));
+  assert.equal(engineeringPartCommandSchema.safeParse({
+    type: "add", name: "Part", quantity: 1, shape: "ring",
+    dimensions: { width: 20, height: 5, depth: 5 }, extra: true
+  }).success, false);
+});
