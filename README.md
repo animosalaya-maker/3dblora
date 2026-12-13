@@ -49,6 +49,18 @@ BELORA supports its own email/password accounts and optional Google sign-in. Goo
 3. In the BELORA application environment in Coolify, set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and the canonical `APP_ORIGIN`. Keep the client secret server-side only.
 4. Restart only BELORA, then test both a new Google account and an existing email/password account.
 
+## Accounts and authentication
+
+- Email + password registration (Argon2id, 12+ characters, weak/personal passwords rejected), login, logout, and Google sign-in.
+- Email verification and password reset use single-use, SHA-256-hashed tokens (24 h / 30 min). Reset signs the account out everywhere; changing the password signs out other devices.
+- `/account`: profile, email verification status and resend, password change, active sessions with per-device sign-out and "sign out other devices".
+- `/admin`: searchable, paginated account list with enable / disable (disabling revokes all sessions; the last active admin cannot be disabled).
+- `middleware.ts` redirects signed-out visitors away from `/editor`, `/engineering`, `/account` and `/admin`; every API still validates the session server-side.
+
+### Email delivery (required for verification and password reset)
+
+Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified in Resend) as runtime secrets in Coolify. Without them the app keeps working, but verification and reset emails are reported as "not configured". `EMAIL_DELIVERY=log` prints emails to the server log and only works when `APP_ORIGIN` is a localhost origin (development / CI).
+
 ## Gemini assistant configuration
 
 The Arabic design assistant calls the Google Gemini API (`generateContent`, JSON response mode) from the server only, using a Google AI Studio key on the free tier.

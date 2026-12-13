@@ -87,6 +87,7 @@ jobs:
             -e AUTH_SECRET=ci-auth-secret-ci-auth-secret-ci-auth-secret \
             -e UPSTASH_REDIS_REST_URL=http://127.0.0.1:8079 \
             -e UPSTASH_REDIS_REST_TOKEN=ci-srh-token \
+            -e EMAIL_DELIVERY=log \
             belora:ci
           for i in $(seq 1 60); do
             if curl -fsS http://localhost:3000/api/health; then echo; break; fi
@@ -107,6 +108,8 @@ jobs:
           test "$code" = "201"
       - name: First-admin script runs with plain Node
         run: docker exec -e BELORA_ADMIN_EMAIL=ci-admin@example.com belora node dist-scripts/promote-admin.cjs
+      - name: Account flows end-to-end (register, verify, sessions, password change/reset, admin)
+        run: bash .github/scripts/auth-e2e.sh
       - name: Container logs
         if: always()
         run: docker logs belora 2>&1 | tail -60

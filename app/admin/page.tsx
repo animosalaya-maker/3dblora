@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Box, FolderOpen, ShieldCheck, Users } from "lucide-react";
+import { AdminAccountsPanel } from "./accounts-panel";
 
 type Overview = {
   metrics: { users: number; projects: number; activeProjects: number };
@@ -18,6 +19,14 @@ export default function AdminPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
+      .then((response) => response.ok ? response.json() : null)
+      .then((body) => setCurrentUserId(body?.user?.id ?? null))
+      .catch(() => setCurrentUserId(null));
+  }, []);
 
   useEffect(() => {
     fetch("/api/admin/overview", { credentials: "same-origin", cache: "no-store" })
@@ -70,6 +79,7 @@ export default function AdminPage() {
         <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span><button type="button" className="admin-user-toggle" disabled={busyUserId === u.id} onClick={() => setUserEnabled(u.id, Boolean(u.disabledAt))}>{busyUserId === u.id ? "جارٍ..." : u.disabledAt ? "تفعيل" : "تعطيل"}</button></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
         <section className="admin-panel"><h2>أحدث المشاريع</h2>{data?.recentProjects.map((p)=><div className="admin-row" key={p.id}><div><b>{p.name}</b><small>{p.owner.email}</small></div><span>{p.status}</span></div>)}{!loading && !data?.recentProjects.length && <p className="admin-empty">لا توجد مشاريع بعد.</p>}</section>
       </div>
+      {data && <AdminAccountsPanel currentUserId={currentUserId}/>}
       <section className="admin-panel admin-audit"><h2>سجل النشاط</h2>{data?.auditEvents.map((event)=><div className="admin-row" key={event.id}><div><b>{event.action}</b><small>{event.targetType || "حدث"} {event.targetId || ""}</small></div><time>{new Date(event.createdAt).toLocaleString("en-US")}</time></div>)}{!loading && !data?.auditEvents.length && <p className="admin-empty">لا توجد أحداث مسجلة.</p>}</section>
     </section>
   </main>;

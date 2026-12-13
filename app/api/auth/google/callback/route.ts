@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { recordAudit } from "@/lib/account-service";
+import { sessionMetaFrom } from "@/lib/api-helpers";
 import { verifyGoogleIdToken } from "@/lib/google-oauth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
@@ -100,7 +102,8 @@ export async function GET(request: NextRequest) {
           data: {
             email: identity.email,
             googleSubject: identity.subject,
-            displayName: identity.displayName
+            displayName: identity.displayName,
+            emailVerifiedAt: new Date()
           }
         });
       } catch (error) {
@@ -110,7 +113,12 @@ export async function GET(request: NextRequest) {
     }
 
     if (!user || user.disabledAt) return loginError(origin, "google_account_unavailable");
-    await createSession(user.id);
+    if (!user.emailVerifiedAt) {
+      await db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
+    }
+    const meta = sessionMetaFrom(request);
+    await createSession(user.id, meta);
+    await recordAudit(user.id, "USER_LOGIN", user.id, { method: "google" }, meta.ipHash);
     return clearOAuthCookies(NextResponse.redirect(new URL("/", origin)));
   } catch {
     return loginError(origin, "google_failed");

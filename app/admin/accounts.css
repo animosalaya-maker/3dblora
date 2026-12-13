@@ -1,0 +1,19 @@
+.admin-accounts{margin-top:14px}
+.admin-accounts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.admin-accounts-head h2{margin:0}.admin-accounts-head h2 small{color:#888c82;font-size:11px}
+.admin-accounts-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#a3a59b}
+.admin-accounts-search input,.admin-accounts-search select{height:36px;border:1px solid #3a3d35;border-radius:7px;background:#10110f;color:#eeeae0;padding:0 10px;font:inherit;font-size:12px}
+.admin-accounts-search input{width:220px}
+.admin-accounts-search button,.admin-accounts-pager button{height:36px;padding:0 14px;border:1px solid #5b4c2d;border-radius:7px;background:#2a2418;color:#e5cb90;cursor:pointer;font:inherit;font-size:12px}
+.admin-accounts-search button:disabled,.admin-accounts-pager button:disabled{opacity:.45;cursor:not-allowed}
+.admin-accounts-table{display:grid;overflow-x:auto}
+.admin-accounts-row{display:grid;grid-template-columns:minmax(200px,2fr) 150px 120px 70px 130px 100px;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #2b2d29;font-size:12px;min-width:820px}
+.admin-accounts-row.head{color:#888c82;font-size:10px;border-top:0;padding-top:0}
+.admin-accounts-row b{display:flex;align-items:center;gap:6px;font-weight:500;font-size:12px}.admin-accounts-row b em{font-style:normal;font-size:9px;color:#d0b477;background:#30291d;padding:2px 6px;border-radius:4px}
+.admin-accounts-row small{display:block;color:#888c82;font-size:10px;margin-top:3px}
+.admin-accounts-row .badge{display:inline-block;font-style:normal;font-size:9px;padding:3px 7px;border-radius:4px;margin-left:4px}
+.badge.on{color:#a6d9a0;background:#1f2d20}.badge.off{color:#e8a69a;background:#39211e}.badge.ok{color:#c5d6b6;background:#252b20}.badge.warn{color:#e9c47c;background:#33291a}
+.admin-accounts-action{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:6px;cursor:pointer;font:inherit;font-size:11px}
+.admin-accounts-action.disable{border:1px solid #6b3f3a;background:#2b1a17;color:#efb3a6}.admin-accounts-action.enable{border:1px solid #3f6b45;background:#1b281c;color:#b9e0b3}
+.admin-accounts-action:disabled{opacity:.5}
+.admin-accounts-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;font-size:12px;color:#a3a59b}
