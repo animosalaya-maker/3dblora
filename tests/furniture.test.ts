@@ -265,3 +265,14 @@ test("engineering CSV formula protection covers codes and specifications in both
   assert.ok(assemblyCsv.includes('"\'+CMD"'));
   assert.ok(assemblyCsv.includes('"\'\t=HYPERLINK(""https://example.invalid"")"'));
 });
+
+
+test("mechanical viewport bolt-hole positions follow the configured count", async () => {
+  const { getBoltHoleAngles } = await import("../lib/engineering");
+  assert.equal(getBoltHoleAngles(4).length, 4);
+  assert.equal(getBoltHoleAngles(6).length, 6);
+  assert.equal(getBoltHoleAngles(0).length, 0);
+  assert.equal(getBoltHoleAngles(100).length, 64);
+  assert.equal(getBoltHoleAngles(Number.NaN).length, 0);
+  assert.ok(Math.abs(getBoltHoleAngles(4)[1] - Math.PI / 2) < 1e-12);
+});
