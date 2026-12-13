@@ -120,7 +120,7 @@ export function buildManufacturingCutList(
       return {
         code: part.code, name: part.name, quantity: part.quantity, shape: part.shape ?? "unknown",
         blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
-        netCutAreaMm2: null, netVolumeMm3: null, estimatedGrossVolumeMm3: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
         estimatedMassKg: null, estimatedCost: null, material: options.materialName,
         status: "geometry-required"
       };
