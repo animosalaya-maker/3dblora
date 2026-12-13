@@ -60,19 +60,3 @@ export function describeModelChanges(before: unknown, after: unknown, language: 
   }
   return changes;
 }
-
-/** Human-readable Arabic list of what changed between two valid cabinet models. */
-export function describeModelChanges(before: unknown, after: unknown): string[] {
-  const a = cabinetModelSchema.parse(before);
-  const b = cabinetModelSchema.parse(after);
-  const changes: string[] = [];
-  for (const key of Object.keys(fieldLabels) as (keyof typeof fieldLabels)[]) {
-    if (a[key] === b[key]) continue;
-    const { label, unit } = fieldLabels[key];
-    const from = key === "finish" ? finishLabels[a.finish] : String(a[key]);
-    const to = key === "finish" ? finishLabels[b.finish] : String(b[key]);
-    const suffix = unit ? " " + unit : "";
-    changes.push(`${label}: من ${from}${suffix} إلى ${to}${suffix}`);
-  }
-  return changes;
-}
