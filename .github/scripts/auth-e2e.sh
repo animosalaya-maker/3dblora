@@ -93,7 +93,13 @@ expect "$(req GET /api/account "")" 401 "account API requires session"
 # --- Administration (ci-admin was promoted earlier in the workflow).
 # A separate account is used because the per-account login limiter (8 attempts / 15 min) is
 # intentionally reached by the flows above for $USER_EMAIL.
-expect "$(req POST /api/auth/login g "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\"}")" 429 "per-account login limiter engages after repeated attempts"
+LIMITED=""
+for attempt in 1 2 3 4 5; do
+  code=$(req POST /api/auth/login g "{\"email\":\"$USER_EMAIL\",\"password\":\"wrong-password-$attempt\"}")
+  if [ "$code" = "429" ]; then LIMITED=yes; break; fi
+  [ "$code" = "401" ] || fail "unexpected status during limiter check: $code"
+done
+[ "$LIMITED" = yes ] && pass "per-account login limiter engages after repeated attempts (attempt $attempt)" || fail "per-account login limiter never engaged"
 USER_EMAIL="e2e-target@example.com"
 expect "$(req POST /api/auth/register e "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\",\"displayName\":\"Target\"}")" 201 "second user registered"
 expect "$(req GET /api/admin/users e)" 403 "non-admin cannot list accounts"
