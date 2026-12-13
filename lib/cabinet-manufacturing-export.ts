@@ -92,8 +92,9 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
     const orientations = options.allowRotation
       ? [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }, { width: item.part.widthMm, height: item.part.lengthMm, rotated: true }]
       : [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }];
-    let best: { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number } | null = null;
-    const findBest = () => {
+    type Placement = { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number };
+    const findBest = (): Placement | null => {
+      let candidate: Placement | null = null;
       for (const free of freeRects) for (const orientation of orientations) {
         const packedWidth = orientation.width + options.gapMm;
         const packedHeight = orientation.height + options.gapMm;
@@ -102,22 +103,22 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
         const leftoverHeight = free.height - packedHeight;
         const short = Math.min(leftoverWidth, leftoverHeight);
         const long = Math.max(leftoverWidth, leftoverHeight);
-        if (!best || short < best.short || (short === best.short && long < best.long) ||
-          (short === best.short && long === best.long && (free.y < best.y || (free.y === best.y && free.x < best.x)))) {
-          best = { x: free.x, y: free.y, width: orientation.width, height: orientation.height, rotated: orientation.rotated, short, long };
+        if (!candidate || short < candidate.short || (short === candidate.short && long < candidate.long) ||
+          (short === candidate.short && long === candidate.long && (free.y < candidate.y || (free.y === candidate.y && free.x < candidate.x)))) {
+          candidate = { x: free.x, y: free.y, width: orientation.width, height: orientation.height, rotated: orientation.rotated, short, long };
         }
       }
+      return candidate;
     };
-    findBest();
-    if (!best && current.parts.length) {
+    let placement = findBest();
+    if (!placement && current.parts.length) {
       finishSheet();
-      findBest();
+      placement = findBest();
     }
-    if (!best) {
+    if (!placement) {
       unplaced.push({ code: item.part.part, part: item.part.part, unitIndex: item.unitIndex, reason: "Part exceeds usable sheet dimensions in every allowed orientation." });
       continue;
     }
-    const placement = best as NonNullable<typeof best>;
     current.parts.push({
       ...item.part, unitIndex: item.unitIndex, x: placement.x, y: placement.y,
       placedWidthMm: placement.width, placedHeightMm: placement.height, rotated: placement.rotated
