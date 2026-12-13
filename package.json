@@ -36,5 +36,8 @@
     "typescript": "^5.7.3",
     "prisma": "^6.2.1",
     "tsx": "^4.19.2"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
   }
 }
