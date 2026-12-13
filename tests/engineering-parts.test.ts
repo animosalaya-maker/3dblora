@@ -90,7 +90,7 @@ test("engineering PDF export adds a page for the saved CAD drawing", async () =>
   };
   const bytes = await buildEngineeringPdf(model, "CAD export test");
   const document = await PDFDocument.load(bytes);
-  assert.equal(document.getPageCount(), 2);
+  assert.equal(document.getPageCount(), 3);
 });
 
 
