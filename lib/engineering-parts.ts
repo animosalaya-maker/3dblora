@@ -24,12 +24,14 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "PCB-PASSIVE", name: "مكونات سلبية", quantity: 1, specification: "القيم والكميات الفعلية تحتاج مخطط دائرة", status: "concept-only" },
     { code: "PCB-CONN", name: "موصلات", quantity: parameters.connectorCount ?? "غير محدد", specification: "العدد مأخوذ من إعداد المشروع؛ النوع والبصمة غير محددين", status: "concept-only" }
   ];
-  return [
+  const standardParts: EngineeringPart[] = kind === "mechanical" ? [
     { code: "MECH-SHAFT", name: "محور", quantity: 1, specification: `قطر مدخل ${parameters.shaftDiameter ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "MECH-FLANGE", name: "قاعدة تثبيت دائرية", quantity: 1, specification: `قطر مدخل ${parameters.flangeDiameter ?? "غير محدد"} mm · ثقوب التثبيت: ${parameters.boltHoleCount ?? "غير محدد"}`, status: "concept-only" },
     { code: "MECH-HOLE", name: "ثقوب تثبيت في القاعدة", quantity: parameters.boltHoleCount ?? "غير محدد", specification: "عدد الثقوب مأخوذ من إعداد المشروع؛ القطر والتباعد يحتاجان إلى تصميم تفصيلي", status: "concept-only" },
     { code: "MECH-FASTENER", name: "عناصر تثبيت", quantity: "غير محدد", specification: `عدد ثقوب القاعدة: ${parameters.boltHoleCount ?? "غير محدد"} · لا يعني ذلك عدد أو مواصفات البراغي المطلوبة`, status: "concept-only" }
-  ];
+  ] : [];
+  const customParts: EngineeringPart[] = (model.customParts ?? []).map(part => ({ ...part, status: "concept-only" }));
+  return [...standardParts, ...customParts];
 }
 
 function csvCell(value: string | number): string {
