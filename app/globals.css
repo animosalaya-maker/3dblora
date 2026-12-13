@@ -88,3 +88,22 @@
 .belora-cad .cad-transform label{display:flex;align-items:center;gap:8px;font-size:12px;color:#c1cbd0}
 .belora-cad .cad-transform input{width:76px;background:#0c1216;border:1px solid #394750;border-radius:6px;color:#edf1f3;padding:6px}
 .belora-cad .cad-transform span{font-size:11px;color:#93a1a8}
+
+
+/* BELORA project deletion confirmation */
+.engineering-delete-project{border:1px solid #744b42!important;background:#261916!important;color:#e7a89a!important}
+.engineering-delete-project:hover{background:#3a211c!important}
+.engineering-delete-project:disabled{opacity:.45;cursor:not-allowed}
+.engineering-delete-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(5px)}
+.engineering-delete-dialog{width:min(100%,440px);padding:24px;border:1px solid #66513a;border-radius:12px;background:#171a18;color:#eee9dc;box-shadow:0 24px 80px rgba(0,0,0,.55);direction:rtl}
+.engineering-delete-dialog h2{margin:0 0 12px;font-size:19px;color:#e8c98d}
+.engineering-delete-dialog p{margin:0 0 18px;color:#b9b8ae;font-size:13px;line-height:1.9}
+.engineering-delete-dialog p strong{color:#f0e5ca}
+.engineering-delete-dialog label{display:grid;gap:8px;color:#d7d2c5;font-size:12px}
+.engineering-delete-dialog input{width:100%;padding:11px;border:1px solid #4b514a;border-radius:7px;background:#0e1210;color:#f5f1e8;outline:none}
+.engineering-delete-dialog input:focus{border-color:#c5a15b}
+.engineering-delete-actions{display:flex;gap:9px;margin-top:20px}
+.engineering-delete-actions button{flex:1;min-height:40px;border:1px solid #4b514a;border-radius:7px;background:#242a26;color:#e8e7de;padding:8px 12px;cursor:pointer}
+.engineering-delete-actions button:last-child{border-color:#8b5144;background:#672d25;color:#fff0e9}
+.engineering-delete-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.engineering-delete-dialog{padding:19px}.engineering-delete-actions{flex-direction:column}}
