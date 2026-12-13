@@ -291,6 +291,10 @@ test("custom engineering parts are validated, persisted in the model, and includ
     const assembly = buildEngineeringAssemblySummary(model);
     assert.equal(assembly.componentTypes, parts.length);
     assert.ok(assembly.knownUnitCount >= 3);
+    const csv = engineeringPartsCsv(parts);
+    assert.ok(csv.includes('"USER-001"'));
+    assert.ok(csv.includes('"Bearing bracket"'));
+    assert.ok(engineeringAssemblyCsv(assembly).includes(String(parts.length)));
   }
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: {}, customParts: [{ code: "bad code!", name: "Invalid", quantity: 1, specification: "" }] }).success, false);
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: {}, customParts: [{ code: "USER-001", name: "", quantity: 1, specification: "" }] }).success, false);
