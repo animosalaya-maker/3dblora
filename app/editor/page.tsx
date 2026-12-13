@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X, Mic, Pause, Play, Square, Volume2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
+import { assistantSpeechLocale } from "@/lib/assistant-language";
 import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
@@ -541,7 +542,7 @@ export default function EditorPage() {
       if (assistantVoice && reply && "speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(reply);
-        utterance.lang = assistantLanguage === "auto" ? (navigator.language || "ar") : assistantLanguage === "ar" ? "ar-SA" : assistantLanguage === "tr" ? "tr-TR" : "en-US";
+        utterance.lang = assistantSpeechLocale(assistantLanguage, cleanMessage);
         window.speechSynthesis.speak(utterance);
       }
     } catch (error) {
