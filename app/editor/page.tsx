@@ -487,10 +487,13 @@ export default function EditorPage() {
   function commitDimension(key: "width" | "height" | "depth") {
     const raw = dimensionDraft[key].trim().replace(",", ".");
     const centimeters = Number(raw);
-    if (!raw || !Number.isFinite(centimeters) || centimeters <= 0) {
+    const limits = key === "width" ? { min: 20, max: 600 } : key === "height" ? { min: 20, max: 400 } : { min: 10, max: 200 };
+    if (!raw || !Number.isFinite(centimeters) || centimeters < limits.min || centimeters > limits.max) {
       setDimensionDraft((current) => ({ ...current, [key]: String(spec[key] / 10) }));
+      setSaveMessage(`قيمة ${key === "width" ? "العرض" : key === "height" ? "الارتفاع" : "العمق"} يجب أن تكون بين ${limits.min} و${limits.max} سم.`);
       return;
     }
+    setSaveMessage("");
     update(key, Math.round(centimeters * 10));
   }
 
