@@ -23,9 +23,9 @@ customParts.forEach((part,index)=>{
   if(part.shape==="cylinder"){
    mesh=new THREE.Mesh(new THREE.CylinderGeometry(pw/2,pw/2,ph,32),customMaterial);
   }else if(part.shape==="ring"){
-   const outer=Math.max(.03,Math.min(pw,pd)/2);
-   const inner=Math.max(.01,Math.min(outer*.85,Math.min(pw,pd)/2-ph*.5));
-   const tube=Math.max(.006,(outer-inner)/2);
+   const outer=pw/2;
+   const inner=pd/2;
+   const tube=Math.max(.004,(outer-inner)/2);
    mesh=new THREE.Mesh(new THREE.TorusGeometry((outer+inner)/2,tube,12,40),customMaterial);
    mesh.rotation.x=Math.PI/2;
    mesh.scale.y=Math.max(.2,Math.min(2,ph/Math.max(.01,pw)));
