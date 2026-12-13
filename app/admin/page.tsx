@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Box, FolderOpen, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Activity, Archive, Box, CheckCircle2, Clock3, FolderOpen, ShieldCheck, UserCheck, UserX, Users } from "lucide-react";
 import { AdminAccountsPanel } from "./accounts-panel";
 
 type Overview = {
-  metrics: { users: number; projects: number; activeProjects: number };
+  metrics: { users: number; activeUsers: number; verifiedUsers: number; disabledUsers: number; newUsers7d: number; projects: number; activeProjects: number; draftProjects: number; archivedProjects: number; newProjects7d: number; activeSessions: number };
   recentUsers: { id: string; email: string; displayName: string | null; role: string; createdAt: string; disabledAt: string | null }[];
   recentProjects: { id: string; name: string; category: string; status: string; updatedAt: string; owner: { email: string } }[];
   auditEvents: { id: string; action: string; targetType: string | null; targetId: string | null; createdAt: string }[];
@@ -72,8 +72,14 @@ export default function AdminPage() {
       {error && <div className="admin-error">{error}</div>}
       <div className="admin-metrics">
         <article><Users/><small>إجمالي المستخدمين</small><strong>{loading ? "—" : data?.metrics.users ?? 0}</strong></article>
+        <article><UserCheck/><small>الحسابات النشطة</small><strong>{loading ? "—" : data?.metrics.activeUsers ?? 0}</strong></article>
+        <article><CheckCircle2/><small>الحسابات المؤكدة</small><strong>{loading ? "—" : data?.metrics.verifiedUsers ?? 0}</strong></article>
+        <article><UserX/><small>الحسابات المعطّلة</small><strong>{loading ? "—" : data?.metrics.disabledUsers ?? 0}</strong></article>
+        <article><Activity/><small>مستخدمون جدد خلال 7 أيام</small><strong>{loading ? "—" : data?.metrics.newUsers7d ?? 0}</strong></article>
+        <article><Clock3/><small>الجلسات النشطة حالياً</small><strong>{loading ? "—" : data?.metrics.activeSessions ?? 0}</strong></article>
         <article><FolderOpen/><small>إجمالي المشاريع</small><strong>{loading ? "—" : data?.metrics.projects ?? 0}</strong></article>
         <article><Box/><small>المشاريع النشطة</small><strong>{loading ? "—" : data?.metrics.activeProjects ?? 0}</strong></article>
+        <article><Archive/><small>المسودات / المؤرشفة</small><strong>{loading ? "—" : (data?.metrics.draftProjects ?? 0) + " / " + (data?.metrics.archivedProjects ?? 0)}</strong></article>
       </div>
       <div className="admin-columns">
         <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span><button type="button" className="admin-user-toggle" disabled={busyUserId === u.id} onClick={() => setUserEnabled(u.id, Boolean(u.disabledAt))}>{busyUserId === u.id ? "جارٍ..." : u.disabledAt ? "تفعيل" : "تعطيل"}</button></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
