@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
 import type { EngineeringProjectModel } from "./engineering";
 import {
   buildManufacturingAssemblySteps,
@@ -29,7 +29,7 @@ export async function buildManufacturingPdf(
   const muted = rgb(0.38, 0.39, 0.36);
   const gold = rgb(0.72, 0.58, 0.32);
   const paper = rgb(0.98, 0.975, 0.95);
-  const addHeader = (page: ReturnType<typeof pdf.addPage>, title: string) => {
+  const addHeader = (page: PDFPage, title: string) => {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
     page.drawText("BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
     page.drawText(title, { x: 36, y: 529, size: 9, font: bold, color: muted });
@@ -88,6 +88,37 @@ export async function buildManufacturingPdf(
       continuation.drawText(item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
       continuation.drawText(item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
     });
+  }
+
+  const profileItems = items.filter(item => item.status === "estimated" && item.quantity !== 0 && item.blankWidthMm !== null && item.blankHeightMm !== null);
+  for (let offset = 0; offset < profileItems.length; offset += 6) {
+    const profilePage = pdf.addPage([842, 595]);
+    addHeader(profilePage, "NOMINAL 2D CUT PROFILES - NOT NESTED");
+    profileItems.slice(offset, offset + 6).forEach((item, index) => {
+      const column = index % 2;
+      const row = Math.floor(index / 2);
+      const cellX = 48 + column * 390;
+      const cellY = 410 - row * 125;
+      const boxW = 300;
+      const boxH = 82;
+      const scale = Math.min(boxW / Math.max(1, item.blankWidthMm ?? 1), boxH / Math.max(1, item.blankHeightMm ?? 1));
+      const width = (item.blankWidthMm ?? 0) * scale;
+      const height = (item.blankHeightMm ?? 0) * scale;
+      const x = cellX + (boxW - width) / 2;
+      const y = cellY - height / 2;
+      if (item.shape === "box") {
+        profilePage.drawRectangle({ x, y, width, height, borderColor: gold, borderWidth: 1.2 });
+      } else {
+        profilePage.drawCircle({ x: cellX + boxW / 2, y: cellY, size: width / 2, borderColor: gold, borderWidth: 1.2 });
+        if (item.shape === "ring") {
+          const source = model.customParts.find(part => part.code === item.code);
+          if (source) profilePage.drawCircle({ x: cellX + boxW / 2, y: cellY, size: source.dimensions.depth / 2 * scale, borderColor: ink, borderWidth: 1 });
+        }
+      }
+      profilePage.drawText(safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
+      profilePage.drawText("BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | THK " + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
+    });
+    profilePage.drawText("PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
 
   const assembly = pdf.addPage([842, 595]);
