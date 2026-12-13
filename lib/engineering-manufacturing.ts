@@ -16,6 +16,7 @@ export type EngineeringCutItem = {
   shape: "box" | "cylinder" | "ring" | "unknown";
   blankWidthMm: number | null;
   blankLengthMm: number | null;
+  innerDiameterMm: number | null;
   thicknessMm: number | null;
   cutLengthMm: number | null;
   netVolumeMm3: number | null;
@@ -72,9 +73,12 @@ function geometry(part: EngineeringPart) {
   const cutLength = part.shape === "box"
     ? 2 * (width + depth)
     : part.shape === "cylinder"
-      ? Math.PI * width
+      ? height
       : Math.PI * (width + depth);
-  return { width, height, depth, volume, cutLength, shape: part.shape };
+  const kerfLossPerUnit = part.shape === "cylinder"
+    ? Math.PI * (width / 2) ** 2
+    : cutLength * height;
+  return { width, height, depth, volume, cutLength, kerfLossPerUnit, shape: part.shape };
 }
 
 function csvCell(value: string | number): string {
@@ -95,7 +99,7 @@ export function buildEngineeringCutList(
   return buildEngineeringPartsList(model).map((part) => {
     const shape = part.shape ?? "unknown";
     if (typeof part.quantity !== "number") {
-      return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "quantity-required" };
+      return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, innerDiameterMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "quantity-required" };
     }
     const g = geometry(part);
     if (!g) {
@@ -103,13 +107,13 @@ export function buildEngineeringCutList(
     }
     const netVolumeMm3 = g.volume * part.quantity;
     const cutLengthMm = g.cutLength * part.quantity;
-    const kerfLossMm3 = cutLengthMm * options.kerfMm * g.height;
+    const kerfLossMm3 = g.kerfLossPerUnit * options.kerfMm * part.quantity;
     const grossVolumeMm3 = (netVolumeMm3 + kerfLossMm3) * (1 + options.wastePercent / 100);
     const estimatedMassKg = grossVolumeMm3 / 1e9 * options.densityKgM3;
     return {
       code: part.code, name: part.name, quantity: part.quantity, shape: g.shape,
-      blankWidthMm: g.width, blankLengthMm: g.shape === "box" ? g.depth : g.width,
-      thicknessMm: g.height, cutLengthMm, netVolumeMm3, kerfLossMm3, grossVolumeMm3,
+      blankWidthMm: g.width, blankLengthMm: g.shape === "box" ? g.depth : g.shape === "cylinder" ? g.height : g.width,
+      innerDiameterMm: g.shape === "ring" ? g.depth : null, thicknessMm: g.shape === "cylinder" ? null : g.height, cutLengthMm, netVolumeMm3, kerfLossMm3, grossVolumeMm3,
       estimatedMassKg, estimatedCost: options.costPerKg === null ? null : estimatedMassKg * options.costPerKg,
       material: options.materialName, status: "estimated"
     };
@@ -136,8 +140,8 @@ export function buildEngineeringMaterialSummary(
 
 export function engineeringCutListCsv(items: EngineeringCutItem[]): string {
   const rows = [
-    ["Code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank length (mm)", "Thickness (mm)", "Cut length (mm)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
-    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankLengthMm ?? "", item.thicknessMm ?? "", item.cutLengthMm ?? "", item.netVolumeMm3 ?? "", item.kerfLossMm3 ?? "", item.grossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
+    ["Code", "Part", "Quantity", "Shape", "Blank width / outer diameter (mm)", "Blank length (mm)", "Inner diameter (mm)", "Thickness (mm)", "Cut length (mm)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
+    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankLengthMm ?? "", item.innerDiameterMm ?? "", item.thicknessMm ?? "", item.cutLengthMm ?? "", item.netVolumeMm3 ?? "", item.kerfLossMm3 ?? "", item.grossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
   ];
   return "\\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\\r\\n");
 }
