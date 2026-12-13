@@ -5,6 +5,7 @@ import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Re
 import type { LucideIcon } from "lucide-react";
 import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
 import { createCadLibraryShapes } from "@/lib/cad-library";
+import { parseCadDrawingImport } from "@/lib/cad-drawing-import";
 
 type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"; points:{x:number;y:number}[]; layer:string };
@@ -69,18 +70,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const importProject=async(file:File)=>{
   try{
    if(file.size>5*1024*1024)throw new Error("Drawing file is too large");
-   const data=JSON.parse(await file.text()) as {format?:string;version?:number;shapes?:Shape[];layers?:string[]};
-   if(data.format!=="BELORA-CAD"||data.version!==1||!Array.isArray(data.shapes)||data.shapes.length>10000)throw new Error("Invalid drawing");
-   const ids=new Set<number>();
-   const valid=data.shapes.every(s=>{
-    if(!s||!Number.isSafeInteger(s.id)||ids.has(s.id)||!["pen","line","rect","circle","arc","dimension","poly"].includes(s.type)||typeof s.layer!=="string"||!s.layer.trim()||s.layer.length>255||/[\u0000-\u001f\u007f]/.test(s.layer)||!Array.isArray(s.points)||s.points.length<2||s.points.length>10000||!s.points.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<=1e7&&Math.abs(p.y)<=1e7))return false;
-    ids.add(s.id);return true;
-   });
-   if(!valid)throw new Error("Invalid geometry");
-   const importedLayers=data.layers??[];
-   if(!Array.isArray(importedLayers)||!importedLayers.every(x=>typeof x==="string"&&x.trim().length>0&&x.length<=255&&!/[\u0000-\u001f\u007f]/.test(x)))throw new Error("Invalid layers");
-   const nextLayers=[...new Set(["0",...importedLayers,...data.shapes.map(s=>s.layer)])];
-   setPast(v=>[...v,shapes]);setFuture([]);setShapes(data.shapes);setLayers(nextLayers);setLayer(nextLayers.includes(layer)?layer:nextLayers[0]);setSelectedIds([]);setDraft(null);setActive(null);
+   const parsed=parseCadDrawingImport(JSON.parse(await file.text()) as unknown);
+   if(!parsed)throw new Error("Invalid drawing");
+   setPast(v=>[...v,shapes]);setFuture([]);setShapes(parsed.shapes);setLayers(parsed.layers);
+   setLayer(parsed.layers.includes(layer)?layer:parsed.layers[0]);setSelectedIds([]);setDraft(null);setActive(null);
   }catch{window.alert("تعذر فتح الملف. تأكد أنه ملف BELORA CAD صالح وألا يتجاوز حجمه 5 MB.");}
  }
  const downloadDrawing=(content:string,mime:string,filename:string)=>{const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);};
