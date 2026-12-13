@@ -60,14 +60,14 @@ export function buildEngineeringDxf(model: EngineeringProjectModel): string {
    entities.push(circle(cx,cy,width/2,"COMPONENTS"),circle(cx,cy,depth/2,"COMPONENTS"));
    entities.push(label(0,y-18,"RING OUTER DIA: "+width+" mm | INNER DIA: "+depth+" mm | THICKNESS: "+height+" mm",8));
   }else if(part.shape==="cylinder"){
-   entities.push(...rect(0,y,width,height,"COMPONENTS"));
+   entities.push(rect(0,y,width,height,"COMPONENTS"));
    entities.push(line(width/2,y-12,width/2,y+height+12,"ANNOTATION"));
    entities.push(label(0,y-18,"CYLINDER DIA: "+width+" mm | LENGTH: "+height+" mm",8));
   }else{
-   entities.push(...rect(0,y,width,height,"COMPONENTS"));
+   entities.push(rect(0,y,width,height,"COMPONENTS"));
    entities.push(label(0,y-18,"BOX: "+width+" x "+height+" x "+depth+" mm",8));
   }
-  const specification=part.specification.replace(/[\\r\\n]/g," ").slice(0,100);
+  const specification=part.specification.slice(0,100);
   if(specification) entities.push(label(0,y-36,"SPEC: "+specification,7));
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
