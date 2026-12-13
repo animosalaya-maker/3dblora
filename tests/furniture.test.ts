@@ -311,6 +311,7 @@ test("custom engineering parts are validated, persisted in the model, and includ
     const csv = engineeringPartsCsv(parts);
     assert.ok(csv.includes('"USER-001"'));
     assert.ok(csv.includes('"Bearing bracket"'));
+    assert.ok(csv.includes('"box","20","10","8"'));
     assert.ok(engineeringAssemblyCsv(assembly).includes(String(parts.length)));
   }
   assert.equal(engineeringProjectModelSchema.safeParse({ ...base, kind: "mechanical", parameters: {}, customParts: [{ code: "bad code!", name: "Invalid", quantity: 1, specification: "" }] }).success, false);

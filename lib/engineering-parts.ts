@@ -6,6 +6,8 @@ export type EngineeringPart = {
   quantity: number | "غير محدد";
   specification: string;
   status: "concept-only";
+  shape?: "box" | "cylinder" | "ring";
+  dimensions?: { width: number; height: number; depth: number };
 };
 
 export function buildEngineeringPartsList(model: EngineeringProjectModel): EngineeringPart[] {
@@ -43,7 +45,7 @@ function csvCell(value: string | number): string {
 
 export function engineeringPartsCsv(parts: EngineeringPart[]): string {
   const quote = csvCell;
-  const rows = [["Code", "Part", "Quantity", "Specification", "Status"], ...parts.map(p => [p.code, p.name, p.quantity, p.specification, p.status])];
+  const rows = [["Code", "Part", "Quantity", "Specification", "Status", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)"], ...parts.map(p => [p.code, p.name, p.quantity, p.specification, p.status, p.shape ?? "", p.dimensions?.width ?? "", p.dimensions?.height ?? "", p.dimensions?.depth ?? ""])];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
 
