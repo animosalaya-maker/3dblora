@@ -16,8 +16,37 @@ export const engineeringProjectModelSchema = z.object({
   parameters: z.object({ wheelDiameter: z.number().positive().max(1000).optional(), seatWidth: z.number().positive().max(2000).optional(), casterDiameter: z.number().positive().max(300).optional(), boardThickness: z.number().positive().max(100).optional(), pcbLayers: z.number().int().min(1).max(32).optional(), connectorCount: z.number().int().min(0).max(100).optional(), shaftDiameter: z.number().positive().max(1000).optional(), flangeDiameter: z.number().positive().max(3000).optional(), boltHoleCount: z.number().int().min(0).max(64).optional(),
     platformTravel: z.number().positive().max(2000).optional(), hydraulicStroke: z.number().positive().max(2000).optional(), loadCapacity: z.number().positive().max(1000).optional(), wheelCount: z.number().int().min(2).max(4).optional(), wheelbase: z.number().positive().max(3000).optional(), frameTube: z.number().positive().max(100).optional(), motorPower: z.number().positive().max(20000).optional(), cupVolume: z.number().positive().max(5000).optional(), wallThickness: z.number().positive().max(100).optional(), passengerCapacity: z.number().int().min(1).max(200).optional(), doorCount: z.number().int().min(1).max(6).optional(), seatCount: z.number().int().min(1).max(100).optional(), windowCount: z.number().int().min(0).max(40).optional(), sleepingCapacity: z.number().int().min(1).max(20).optional(), axleCount: z.number().int().min(1).max(3).optional(), bedCount: z.number().int().min(0).max(10).optional(), solarPanelCount: z.number().int().min(0).max(12).optional(), waterTankCapacity: z.number().int().min(0).max(2000).optional(), heaterPower: z.number().int().min(500).max(5000).optional(), heaterLevels: z.number().int().min(1).max(5).optional(), microwavePower: z.number().int().min(300).max(2000).optional(), microwaveCapacity: z.number().positive().max(60).optional(), turntableDiameter: z.number().positive().max(500).optional() }).strict().default({}),
   customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), shape: z.enum(["box", "cylinder", "ring"]).default("box"), dimensions: z.object({ width: z.number().positive().max(2000).default(40), height: z.number().positive().max(2000).default(40), depth: z.number().positive().max(2000).default(40) }).strict().default({ width: 40, height: 40, depth: 40 }), specification: z.string().trim().max(300).default("") }).strict()).max(100).default([]),
+  cadDrawing: z.object({
+    shapes: z.array(z.object({
+      id: z.number().int().safe(),
+      type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly"]),
+      points: z.array(z.object({
+        x: z.number().finite().min(-10000000).max(10000000),
+        y: z.number().finite().min(-10000000).max(10000000)
+      }).strict()).min(2).max(10000),
+      layer: z.string().trim().min(1).max(255).refine((value) => !/[\\u0000-\\u001f\\u007f]/.test(value))
+    }).strict()).max(5000),
+    layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\\u0000-\\u001f\\u007f]/.test(value))).max(100)
+  }).strict().optional(),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
+  if (model.cadDrawing) {
+    const ids = new Set<number>();
+    let pointCount = 0;
+    model.cadDrawing.shapes.forEach((shape, index) => {
+      pointCount += shape.points.length;
+      if (ids.has(shape.id)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "id"], message: "CAD shape IDs must be unique." });
+      }
+      ids.add(shape.id);
+      if (!model.cadDrawing!.layers.includes(shape.layer)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "layer"], message: "Every CAD shape must reference a declared layer." });
+      }
+    });
+    if (pointCount > 20000) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes"], message: "CAD drawing contains too many points to save." });
+    }
+  }
   const allowedByKind: Record<typeof model.kind, string[]> = {
     wheelchair: ["wheelDiameter", "seatWidth", "casterDiameter"],
     electronics: ["boardThickness", "pcbLayers", "connectorCount"],
