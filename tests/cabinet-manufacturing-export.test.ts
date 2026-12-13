@@ -72,7 +72,7 @@ test("rotatable MaxRects layout places a panel that cannot fit in its original o
   assert.equal(fixed.sheets.length, 0);
   assert.equal(fixed.unplaced.length, 1);
 
-  const rotated = buildCabinetSheetLayout(part, { sheetWidthMm: 100, sheetHeightMm: 70, marginMm: 5, gapMm: 0, allowRotation: true });
+  const rotated = buildCabinetSheetLayout(part, { sheetWidthMm: 110, sheetHeightMm: 100, marginMm: 15, gapMm: 0, allowRotation: true });
   assert.equal(rotated.sheets.length, 1);
   assert.equal(rotated.unplaced.length, 0);
   const placed = rotated.sheets[0].parts[0];
@@ -109,7 +109,7 @@ test("rotatable layout keeps every placed part inside sheet bounds without overl
 
 test("rotatable DXF records rotated placements and heuristic disclaimer", () => {
   const part: CutPart[] = [{ part: "Tall panel", quantity: 1, lengthMm: 50, widthMm: 80, thicknessMm: 18, material: "walnut", edgeBanding: "Front" }];
-  const dxf = buildCabinetSheetDxf(part, { sheetWidthMm: 100, sheetHeightMm: 70, marginMm: 5, gapMm: 0, allowRotation: true });
+  const dxf = buildCabinetSheetDxf(part, { sheetWidthMm: 110, sheetHeightMm: 100, marginMm: 15, gapMm: 0, allowRotation: true });
   assert.ok(dxf.includes("80x50 MM ROTATED"));
   assert.ok(dxf.includes("MAXRECTS HEURISTIC WITH ROTATION"));
 });
