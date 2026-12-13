@@ -12,7 +12,6 @@ import { findPotentialPartIntersections } from "../../../lib/engineering-geometr
 import {
   buildManufacturingCutList,
   buildManufacturingSummary,
-  buildManufacturingAssemblySteps,
   manufacturingCutListCsv,
   manufacturingSummaryCsv,
   manufacturingAssemblyStepsCsv,
@@ -136,7 +135,6 @@ export default function EngineeringWorkspace() {
   }),[manufacturingMaterial,manufacturingDensity,manufacturingCostPerKg,manufacturingWaste,manufacturingKerf]);
   const manufacturingCutList=useMemo(()=>buildManufacturingCutList(model,manufacturingOptions),[model,manufacturingOptions]);
   const manufacturingSummary=useMemo(()=>buildManufacturingSummary(manufacturingCutList,manufacturingOptions),[manufacturingCutList,manufacturingOptions]);
-  const manufacturingSteps=useMemo(()=>buildManufacturingAssemblySteps(manufacturingCutList),[manufacturingCutList]);
 
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
