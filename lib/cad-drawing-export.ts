@@ -6,7 +6,7 @@ export type CadExportShape = {
 };
 
 const safeLayerName = (layer: string): string => {
-  const cleaned = layer.replace(/[\\r\\n\\u0000-\\u001f\\u007f]/g, " ").trim();
+  const cleaned = layer.replace(/[\r\n\u0000-\u001f\u007f]/g, " ").trim();
   return cleaned.slice(0, 255) || "0";
 };
 
