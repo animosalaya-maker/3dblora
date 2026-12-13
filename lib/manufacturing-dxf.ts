@@ -6,7 +6,7 @@ const safeLabel = (value: string, max = 64) =>
   value.replace(/[^\\x20-\\x7E]/g, " ").replace(/[\\r\\n]+/g, " ").slice(0, max);
 
 function textEntity(x: number, y: number, value: string): string[] {
-  return ["0", "TEXT", "8", "CUT_OUTER", "10", String(x), "20", String(-y), "30", "0", "40", "10", "1", safeLabel(value)];
+  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "10", "1", safeLabel(value)];
 }
 
 /** Flat nominal profiles only. Kerf is documented, not compensated or auto-nested. */
