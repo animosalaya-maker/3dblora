@@ -89,6 +89,66 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
   page.drawText("Verify loads, materials, tolerances, clearances, fasteners and applicable standards with a qualified engineer.", {
     x: 40, y: 37, size: 7, font: regular, color: muted
   });
+  if (model.customParts.length) {
+    const assemblyPage = pdf.addPage([842, 595]);
+    assemblyPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
+    assemblyPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    assemblyPage.drawText("CUSTOM PARTS ASSEMBLY LAYOUT", { x: 40, y: 526, size: 9, font: bold, color: muted });
+    assemblyPage.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
+    assemblyPage.drawText("TOP VIEW · " + model.units.toUpperCase() + " · CONCEPT ONLY", {
+      x: 40, y: 472, size: 8, font: regular, color: muted
+    });
+
+    const positionedParts = model.customParts.map((part, index) => ({
+      ...part,
+      originX: part.position?.x ?? 0,
+      originY: part.position?.y ?? (-180 - index * 2600)
+    }));
+    const minX = Math.min(...positionedParts.map(part => part.originX));
+    const minY = Math.min(...positionedParts.map(part => part.originY));
+    const maxX = Math.max(...positionedParts.map(part => part.originX + part.dimensions.width));
+    const maxY = Math.max(...positionedParts.map(part => part.originY + part.dimensions.height));
+    const scale = Math.min(690 / Math.max(1, maxX - minX), 300 / Math.max(1, maxY - minY));
+    const layoutWidth = (maxX - minX) * scale;
+    const layoutHeight = (maxY - minY) * scale;
+    const offsetX = 76 + (690 - layoutWidth) / 2;
+    const offsetY = 125 + (300 - layoutHeight) / 2;
+
+    positionedParts.forEach(part => {
+      const x = offsetX + (part.originX - minX) * scale;
+      const y = offsetY + (part.originY - minY) * scale;
+      const width = part.dimensions.width * scale;
+      const height = part.dimensions.height * scale;
+      if (part.shape === "ring") {
+        assemblyPage.drawCircle({ x: x + width / 2, y: y + height / 2, size: width / 2, borderColor: gold, borderWidth: 1.4 });
+        assemblyPage.drawCircle({ x: x + width / 2, y: y + height / 2, size: part.dimensions.depth * scale / 2, borderColor: ink, borderWidth: 1 });
+      } else {
+        assemblyPage.drawRectangle({ x, y, width, height, borderColor: gold, borderWidth: 1.4 });
+        if (part.shape === "cylinder") {
+          assemblyPage.drawLine({
+            start: { x: x + width / 2, y: y - 4 },
+            end: { x: x + width / 2, y: y + height + 4 },
+            thickness: 0.8, color: ink
+          });
+        }
+      }
+      const labelY = Math.min(448, y + height + 8);
+      assemblyPage.drawText(safeText(part.code + " · " + part.name + " ×" + part.quantity, 46), {
+        x: Math.max(45, Math.min(740, x)), y: labelY, size: 7, font: bold, color: ink
+      });
+      const details = part.position?.z !== undefined
+        ? "Z: " + part.position.z + " " + model.units
+        : part.dimensions.width + " × " + part.dimensions.height + " × " + part.dimensions.depth + " " + model.units;
+      assemblyPage.drawText(safeText(details, 48), {
+        x: Math.max(45, Math.min(740, x)), y: Math.max(96, y - 12), size: 6, font: regular, color: muted
+      });
+    });
+    assemblyPage.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
+    assemblyPage.drawText("POSITIONS USE SAVED X/Y COORDINATES; UNPOSITIONED PARTS USE THE DEFAULT SEPARATED LAYOUT.", {
+      x: 40, y: 52, size: 7, font: regular, color: muted
+    });
+  }
+
   if (model.cadDrawing?.shapes.length) {
     const drawingPage = pdf.addPage([842, 595]);
     drawingPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
