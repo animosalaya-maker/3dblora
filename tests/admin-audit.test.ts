@@ -6,12 +6,13 @@ test("admin audit search is empty when the query is blank", () => {
   assert.deepEqual(buildAdminAuditWhere("   "), {});
 });
 
-test("admin audit search matches action and target fields case-insensitively", () => {
-  assert.deepEqual(buildAdminAuditWhere(" USER_DISABLED "), {
+test("admin audit search matches action, target, and actor email case-insensitively", () => {
+  assert.deepEqual(buildAdminAuditWhere(" ADMIN@EXAMPLE.COM "), {
     OR: [
-      { action: { contains: "USER_DISABLED", mode: "insensitive" } },
-      { targetType: { contains: "USER_DISABLED", mode: "insensitive" } },
-      { targetId: { contains: "USER_DISABLED", mode: "insensitive" } }
+      { action: { contains: "ADMIN@EXAMPLE.COM", mode: "insensitive" } },
+      { targetType: { contains: "ADMIN@EXAMPLE.COM", mode: "insensitive" } },
+      { targetId: { contains: "ADMIN@EXAMPLE.COM", mode: "insensitive" } },
+      { actor: { is: { email: { contains: "ADMIN@EXAMPLE.COM", mode: "insensitive" } } } }
     ]
   });
 });
