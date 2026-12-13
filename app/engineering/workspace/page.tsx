@@ -360,14 +360,14 @@ export default function EngineeringWorkspace() {
           <div className="engineering-dimensions">
             <label>المادة المشتركة للقطع المحسوبة<input value={manufacturingMaterial} maxLength={80} onChange={e=>setManufacturingMaterial(e.target.value)}/></label>
             <label>الكثافة (kg/m³)<input type="number" min="1" max="30000" step="1" value={manufacturingDensity} onChange={e=>setManufacturingDensity(Math.max(1,Math.min(30000,Number(e.target.value)||1)))}/></label>
-            <label>سعر الكيلو (اختياري)<input type="number" min="0" max="10000000" step="0.01" value={manufacturingCostPerKg??""} onChange={e=>setManufacturingCostPerKg(e.target.value===""?null:Math.max(0,Math.min(10000000,Number(e.target.value)||0)))}/></label>
+            <label>سعر الكيلو (اختياري، بالعملة التي تعتمدها)<input type="number" min="0" max="10000000" step="0.01" value={manufacturingCostPerKg??""} onChange={e=>setManufacturingCostPerKg(e.target.value===""?null:Math.max(0,Math.min(10000000,Number(e.target.value)||0)))}/></label>
             <label>هدر المادة (%)<input type="number" min="0" max="100" step="0.5" value={manufacturingWaste} onChange={e=>setManufacturingWaste(Math.max(0,Math.min(100,Number(e.target.value)||0)))}/></label>
             <label>عرض القطع المفقود من المنشار Kerf (mm)<input type="number" min="0" max="10" step="0.1" value={manufacturingKerf} onChange={e=>setManufacturingKerf(Math.max(0,Math.min(10,Number(e.target.value)||0)))}/></label>
           </div>
-          <div className="engineering-part-row"><span><strong>المادة الصافية</strong><small>مع إضافة الهدر وعرض القطع في التقدير الإجمالي</small></span><b>{manufacturingSummary.estimatedMassKg.toFixed(3)} kg</b></div>
+          <div className="engineering-part-row"><span><strong>الكتلة التقديرية مع الهدر والـ Kerf</strong><small>تشمل الحجم المفقود من القطع وسماحية الهدر</small></span><b>{manufacturingSummary.estimatedMassKg.toFixed(3)} kg</b></div>
           <div className="engineering-part-row"><span><strong>مساحة خامات القص التقديرية</strong></span><b>{manufacturingSummary.grossCutAreaM2.toFixed(4)} m²</b></div>
           <div className="engineering-part-row"><span><strong>الحجم الإجمالي</strong></span><b>{manufacturingSummary.grossVolumeM3.toFixed(6)} m³</b></div>
-          <div className="engineering-part-row"><span><strong>التكلفة التقديرية</strong></span><b>{manufacturingSummary.estimatedCost===null?"أدخل سعر الكيلو":manufacturingSummary.estimatedCost.toFixed(2)}</b></div>
+          <div className="engineering-part-row"><span><strong>التكلفة التقديرية</strong></span><b>{manufacturingSummary.estimatedCost===null?"أدخل سعر الكيلو":manufacturingSummary.estimatedCost.toFixed(2)+" وحدة نقدية"}</b></div>
           <div className="engineering-part-row"><span><strong>قطع جاهزة للتقدير</strong></span><b>{manufacturingSummary.cutItemTypes} أنواع · {manufacturingSummary.estimatedUnitCount} قطعة</b></div>
           <div className="engineering-part-row"><span><strong>تحتاج أبعاداً أو كميات</strong></span><b>{manufacturingSummary.unresolvedItemTypes} أنواع</b></div>
           <div className="engineering-work-actions">
