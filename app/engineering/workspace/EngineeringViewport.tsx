@@ -238,7 +238,7 @@ customParts.forEach((part)=>{
   }else{
    mesh=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),customMaterial);
   }
-  if(part.position){mesh.position.set(part.position.x*s,part.position.y*s,part.position.z*s);}else{mesh.position.set(x,ph/2,z);}
+  if(part.position){mesh.position.set((part.position.x+column*(part.dimensions.width+10))*s,part.position.y*s,(part.position.z+row*(part.dimensions.depth+10))*s);}else{mesh.position.set(x,ph/2,z);}
   mesh.castShadow=true;mesh.receiveShadow=true;
   mesh.userData.partCode=part.code;
   mesh.userData.partName=part.name;
