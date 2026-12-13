@@ -386,6 +386,6 @@ test("assembly component CSV neutralizes spreadsheet formulas in custom part fie
     customParts: [{ code: "USER-010", name: "=1+1", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: " +SUM(A1:A2)" }]
   });
   const csv = engineeringAssemblyPartsCsv(model);
-  assert.ok(csv.includes('"\'=HYPERLINK(""https://example.invalid"")"'));
+  assert.ok(csv.includes('"\'=1+1"'));
   assert.ok(csv.includes('"\' +SUM(A1:A2)"'));
 });
