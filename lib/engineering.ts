@@ -44,7 +44,16 @@ export const engineeringProjectModelSchema = z.object({
       }
     }
   }
+  const customPartCodes = new Set<string>();
   model.customParts.forEach((part, index) => {
+    if (customPartCodes.has(part.code)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["customParts", index, "code"],
+        message: "Custom part codes must be unique within an assembly."
+      });
+    }
+    customPartCodes.add(part.code);
     if (part.shape === "ring" && part.dimensions.depth >= part.dimensions.width) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
