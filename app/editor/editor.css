@@ -38,3 +38,20 @@
 .editor-more-menu button:hover:not(:disabled){background:#30291d;color:#e8d2a0}
 .editor-more-menu button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:800px){.editor-topbar{overflow:visible}.editor-actions{overflow:visible;flex-shrink:0;gap:5px}.editor-actions>.editor-ghost{font-size:0;padding:0 8px}.editor-actions>.editor-ghost svg{margin:0}.editor-more-trigger{font-size:10px!important;padding:0 8px!important}.editor-more-menu{left:0;right:auto}}
+
+
+/* Persistent assistant drawer: reachable without scrolling the properties panel. */
+.assistant-fab{position:fixed;left:18px;bottom:18px;z-index:45;display:flex;align-items:center;gap:9px;padding:12px 16px;border:1px solid #b99a5e;border-radius:999px;background:#c5a66b;color:#17140e;font-weight:700;font-size:12px;box-shadow:0 8px 28px #0008;cursor:pointer}
+.assistant-drawer{position:fixed;left:18px;bottom:76px;z-index:44;width:min(390px,calc(100vw - 36px));height:min(620px,calc(100dvh - 110px));display:flex;flex-direction:column;gap:10px;padding:14px;background:#171916;border:1px solid #6b5835;border-radius:12px;box-shadow:0 18px 60px #000b}
+.assistant-drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #39372e}
+.assistant-drawer-head b{display:flex;align-items:center;gap:7px;color:#e3c78d;font-size:13px}
+.assistant-drawer-head small{display:block;margin-top:5px;color:#96988e;font-size:10px}
+.assistant-drawer-head>button{display:grid;place-items:center;width:30px;height:30px;border:1px solid #494538;border-radius:6px;background:#22241f;color:#d7d1c3}
+.assistant-drawer .assistant-mini-log{flex:1;min-height:0;max-height:none;overflow:auto;align-content:start;padding:8px 2px}
+.assistant-drawer .assistant-bubble{max-width:94%;font-size:12px;padding:10px 12px}
+.assistant-speaker{font-size:10px;color:#d9bd80}
+.assistant-drawer form{display:flex;gap:7px}
+.assistant-drawer form input{flex:1;min-width:0;background:#101211;border:1px solid #494538;border-radius:7px;padding:12px;color:#eeeae0;font-size:12px;outline:0}
+.assistant-drawer form button{width:44px;border:1px solid #927747;background:#c5a66b;color:#17140e;border-radius:7px;display:grid;place-items:center}
+.assistant-drawer form button:disabled{opacity:.5}
+@media(max-width:650px){.assistant-fab{left:12px;bottom:12px;padding:11px 13px}.assistant-drawer{left:10px;right:10px;bottom:66px;width:auto;height:min(70dvh,600px)}}
