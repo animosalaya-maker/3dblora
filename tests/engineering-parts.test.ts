@@ -127,7 +127,7 @@ test("parts CSV preserves quoted multiline specifications and neutralizes tab-pr
   };
   const csv = engineeringPartsCsv([part]);
   assert.ok(csv.includes('"Panel, left"'));
-  assert.ok(csv.includes('"Revision 2, ""reinforced""\\nsecond line"'));
+  assert.ok(csv.includes('"Revision 2, ""reinforced""\nsecond line"'));
 
   const formulaPart: EngineeringPart = {
     ...part,
