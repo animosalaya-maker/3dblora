@@ -197,8 +197,7 @@ export function manufacturingCutListCsv(items: ManufacturingCutItem[]): string {
 export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): string {
   const steps = buildManufacturingAssemblySteps(items);
   const rows = [["Sequence", "Part code", "Part", "Quantity", "Operations", "Status"], ...steps.map(step => [step.sequence, step.code, step.name, step.quantity, step.operations.join("; "), step.status])];
-  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r
-");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
 }
 
 export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
