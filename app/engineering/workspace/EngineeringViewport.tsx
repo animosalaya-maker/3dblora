@@ -60,7 +60,7 @@ else if(kind==="bus-model"){
  // Panoramic front windscreen and side windows, kept as separate visual panels.
  block(g,bodyW*.72,bodyH*.28,.018,0,floorY+bodyH*.76,bodyD*.505,mat("#263b45",.25,.18));
  const windowCount=Math.max(0,Math.min(40,p.windowCount??Math.floor(dim.depth/1200)));
- for(let side of [-1,1]){
+ for(const side of [-1,1]){
   for(let i=0;i<windowCount;i++){
    const z=-bodyD*.38+i*(bodyD*.76/Math.max(1,windowCount-1));
    block(g,.018,bodyH*.3,bodyD/(windowCount+1)*.72,side*(bodyW/2+.012),floorY+bodyH*.7,z,mat("#263b45",.2,.2));
