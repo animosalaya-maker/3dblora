@@ -2,7 +2,7 @@ import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { EngineeringProjectModel } from "./engineering";
 import { buildEngineeringPartsList } from "./engineering-parts";
 
-const safeText = (value: string, max = 48) => value.replace(/[^\\x20-\\x7E]/g, "?").slice(0, max);
+const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
 export async function buildEngineeringPdf(model: EngineeringProjectModel, projectName: string): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
