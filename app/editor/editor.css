@@ -55,3 +55,26 @@
 .assistant-drawer form button{width:44px;border:1px solid #927747;background:#c5a66b;color:#17140e;border-radius:7px;display:grid;place-items:center}
 .assistant-drawer form button:disabled{opacity:.5}
 @media(max-width:650px){.assistant-fab{left:12px;bottom:12px;padding:11px 13px}.assistant-drawer{left:10px;right:10px;bottom:66px;width:auto;height:min(70dvh,600px)}}
+
+
+/* Engineering-style live dimension inspector */
+.dimension-inspector{margin-top:12px;padding:14px 16px;border:1px solid #4a4435;border-radius:8px;background:linear-gradient(145deg,#1b1e1a,#141714);box-shadow:0 8px 24px #0003}
+.dimension-inspector-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #34372f}
+.dimension-inspector-head b,.dimension-inspector-head small{display:block}
+.dimension-inspector-head b{font-size:12px;color:#e5d2a5;font-weight:600}
+.dimension-inspector-head small{font-size:9px;color:#898d81;margin-top:4px}
+.dimension-inspector-head>span{font:8px 'DM Sans',sans-serif;letter-spacing:1px;color:#8f805e}
+.dimension-inspector-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dimension-edit{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:8px 10px;border:1px solid #343a31;border-radius:5px;background:#111411;color:#aeb1a5;font-size:10px}
+.dimension-edit>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dimension-edit>div{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.dimension-edit input{width:62px;min-width:0;border:0;border-bottom:1px solid #9a8050;background:transparent;color:#f0dfb8;text-align:left;font:600 12px 'DM Sans',sans-serif;outline:0}
+.dimension-edit input:focus{border-bottom-color:#e2c27d}
+.dimension-edit small{font-size:9px;color:#9a8b69}
+.dimension-derived{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:9px}
+.dimension-derived>div{padding:8px 9px;border-right:1px solid #4b4434;background:#1c201b}
+.dimension-derived span,.dimension-derived b{display:block}
+.dimension-derived span{font-size:9px;color:#898e82;line-height:1.5}
+.dimension-derived b{margin-top:4px;color:#d9c99f;font:600 11px 'DM Sans',sans-serif}
+@media(max-width:800px){.dimension-inspector-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dimension-derived{grid-template-columns:repeat(2,minmax(0,1fr))}.dimension-inspector-head>span{display:none}}
+@media(max-width:480px){.dimension-edit{padding:7px}.dimension-edit input{width:48px}.dimension-inspector{padding:11px}}
