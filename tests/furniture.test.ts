@@ -7,6 +7,7 @@ import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../lib/engineering";
 import { buildEngineeringPartsList, engineeringPartsCsv } from "../lib/engineering-parts";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
+import { buildEngineeringPdf } from "../lib/engineering-pdf";
 
 test("default cabinet dimensions stay within engineering limits", () => {
   assert.equal(defaultCabinet.width, 2400);
@@ -168,4 +169,19 @@ test("project materials takeoff lists panels and estimated hardware quantities",
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes('"HW-SCREW-HINGE"'));
   assert.ok(csv.includes('"Quantity"'));
+});
+
+
+test("engineering PDF export creates a valid PDF document for each discipline", async () => {
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "" };
+  const models = [
+    engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600, seatWidth: 450, casterDiameter: 125 } }),
+    engineeringProjectModelSchema.parse({ ...base, kind: "electronics", parameters: { boardThickness: 1.6, pcbLayers: 4, connectorCount: 6 } }),
+    engineeringProjectModelSchema.parse({ ...base, kind: "mechanical", parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 6 } })
+  ];
+  for (const model of models) {
+    const bytes = await buildEngineeringPdf(model, "BELORA test project");
+    assert.equal(Buffer.from(bytes).subarray(0, 5).toString("ascii"), "%PDF-");
+    assert.ok(bytes.byteLength > 1000);
+  }
 });
