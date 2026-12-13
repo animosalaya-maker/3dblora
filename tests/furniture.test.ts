@@ -187,6 +187,23 @@ test("engineering PDF export creates a valid PDF document for each discipline", 
 });
 
 
+test("engineering PDF paginates long parts lists without dropping components", async () => {
+  const { PDFDocument } = await import("pdf-lib");
+  const base = { schemaVersion: 1 as const, domain: "engineering" as const, kind: "mechanical" as const, units: "mm" as const, dimensions: { width: 120, height: 80, depth: 60 }, notes: "", parameters: { shaftDiameter: 20, flangeDiameter: 80 } };
+  const customParts = Array.from({ length: 40 }, (_, index) => ({
+    code: "USER-" + String(index + 1).padStart(3, "0"),
+    name: "Custom component " + (index + 1),
+    quantity: index + 1,
+    shape: "box" as const,
+    dimensions: { width: 20, height: 10, depth: 8 },
+    specification: "Concept component"
+  }));
+  const model = engineeringProjectModelSchema.parse({ ...base, customParts });
+  const bytes = await buildEngineeringPdf(model, "Long parts list");
+  const document = await PDFDocument.load(bytes);
+  assert.equal(document.getPageCount(), 3);
+});
+
 test("engineering assembly summaries preserve discipline and flag unknown component quantities", () => {
   const base = { schemaVersion: 1 as const, domain: "engineering" as const, units: "mm" as const, dimensions: { width: 650, height: 950, depth: 1050 }, notes: "" };
   const wheelchair = engineeringProjectModelSchema.parse({ ...base, kind: "wheelchair", parameters: { wheelDiameter: 600 } });

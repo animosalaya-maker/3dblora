@@ -51,12 +51,36 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
   const parts = buildEngineeringPartsList(model);
   const columns = [500, 585, 770];
   ["PART CODE", "QTY", "STATUS"].forEach((label, i) => page.drawText(label, { x: columns[i], y: 345, size: 7, font: bold, color: gold }));
-  parts.forEach((part, i) => {
-    const y = 327 - i * 16;
-    page.drawText(safeText(part.code, 14), { x: columns[0], y, size: 7, font: regular, color: ink });
-    page.drawText(typeof part.quantity === "number" ? String(part.quantity) : "N/A", { x: columns[1], y, size: 7, font: regular, color: ink });
-    page.drawText("CONCEPT", { x: columns[2], y, size: 7, font: regular, color: muted });
-  });
+  const firstPagePartLimit = 15;
+  const continuationPagePartLimit = 25;
+  const drawPartRow = (target: typeof page, part: typeof parts[number], index: number, startY: number) => {
+    const y = startY - index * 16;
+    target.drawText(safeText(part.code, 14), { x: columns[0], y, size: 7, font: regular, color: ink });
+    target.drawText(typeof part.quantity === "number" ? String(part.quantity) : "N/A", { x: columns[1], y, size: 7, font: regular, color: ink });
+    target.drawText("CONCEPT", { x: columns[2], y, size: 7, font: regular, color: muted });
+  };
+
+  parts.slice(0, firstPagePartLimit).forEach((part, index) => drawPartRow(page, part, index, 327));
+
+  const remainingParts = parts.slice(firstPagePartLimit);
+  const continuationPageCount = Math.ceil(remainingParts.length / continuationPagePartLimit);
+  for (let pageIndex = 0; pageIndex < continuationPageCount; pageIndex++) {
+    const continuation = pdf.addPage([842, 595]);
+    continuation.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
+    continuation.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    continuation.drawText("ENGINEERING CONCEPT SHEET - PARTS LIST CONTINUED", { x: 40, y: 526, size: 9, font: bold, color: muted });
+    continuation.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
+    continuation.drawText("DISCIPLINE: " + model.kind.toUpperCase() + "  |  PAGE " + (pageIndex + 2) + " OF " + (continuationPageCount + 1), { x: 40, y: 472, size: 9, font: bold, color: muted });
+    continuation.drawText("PART CODE", { x: columns[0], y: 435, size: 7, font: bold, color: gold });
+    continuation.drawText("QTY", { x: columns[1], y: 435, size: 7, font: bold, color: gold });
+    continuation.drawText("STATUS", { x: columns[2], y: 435, size: 7, font: bold, color: gold });
+    const start = pageIndex * continuationPagePartLimit;
+    remainingParts.slice(start, start + continuationPagePartLimit).forEach((part, index) => drawPartRow(continuation, part, index, 414));
+    continuation.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
+    continuation.drawText("PRELIMINARY CONCEPT ONLY - NOT CERTIFIED FOR MANUFACTURING, MEDICAL USE OR SAFETY-CRITICAL APPLICATIONS.", {
+      x: 40, y: 52, size: 7, font: bold, color: muted
+    });
+  }
 
   page.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
   page.drawText("PRELIMINARY CONCEPT ONLY - NOT CERTIFIED FOR MANUFACTURING, MEDICAL USE OR SAFETY-CRITICAL APPLICATIONS.", {
