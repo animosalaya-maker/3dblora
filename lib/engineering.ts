@@ -43,3 +43,11 @@ export function calculateMechanicalHolePattern(shaftDiameter = 24, flangeDiamete
   const holeRadius = Math.max(2, Math.min(5, flangeRadius * 0.045));
   return { pitchCircleRadius, pitchCircleDiameter: pitchCircleRadius * 2, holeDiameter: holeRadius * 2 };
 }
+
+
+/** Evenly spaced visual positions for a flange's configured bolt-hole count. */
+export function getBoltHoleAngles(count = 4): number[] {
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(64, Math.floor(count))) : 0;
+  if (safeCount === 0) return [];
+  return Array.from({ length: safeCount }, (_, index) => index * Math.PI * 2 / safeCount);
+}
