@@ -5,7 +5,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
-import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
+import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
 
 export const runtime = "nodejs";
@@ -109,11 +109,22 @@ export async function POST(request: NextRequest) {
     }, { headers: noStore });
 
     const changes: string[] = [];
+    const locale = assistantDetectedLanguage(parsed.data.language ?? "auto", parsed.data.message);
     for (const key of ["width", "height", "depth"] as const) {
-      if (updated.data.dimensions[key] !== current.data.dimensions[key]) changes.push(key + ": " + current.data.dimensions[key] + " → " + updated.data.dimensions[key] + " mm");
+      if (updated.data.dimensions[key] !== current.data.dimensions[key]) {
+        changes.push(assistantFieldLabel(key, locale) + ": " + current.data.dimensions[key] + " → " + updated.data.dimensions[key] + " mm");
+      }
     }
+    const parameterUnits: Partial<Record<keyof typeof updated.data.parameters, string>> = {
+      wheelDiameter: " mm", seatWidth: " mm", casterDiameter: " mm", boardThickness: " mm", shaftDiameter: " mm", flangeDiameter: " mm",
+      platformTravel: " mm", hydraulicStroke: " mm", wheelbase: " mm", frameTube: " mm", turntableDiameter: " mm",
+      cupVolume: " mL", waterTankCapacity: " L", microwaveCapacity: " L", loadCapacity: " kg",
+      motorPower: " W", heaterPower: " W", microwavePower: " W"
+    };
     for (const key of Object.keys(updated.data.parameters) as Array<keyof typeof updated.data.parameters>) {
-      if (updated.data.parameters[key] !== current.data.parameters[key]) changes.push(key + ": " + current.data.parameters[key] + " → " + updated.data.parameters[key]);
+      if (updated.data.parameters[key] !== current.data.parameters[key]) {
+        changes.push(assistantFieldLabel(key, locale) + ": " + current.data.parameters[key] + " → " + updated.data.parameters[key] + (parameterUnits[key] ?? ""));
+      }
     }
     return NextResponse.json({ reply: result.data.reply, model: updated.data, changes, applied: changes.length > 0 }, { headers: noStore });
   } catch (error) {
