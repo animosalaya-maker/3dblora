@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     if (!accountLimit.success) return NextResponse.json({ error: "محاولات كثيرة لهذا الحساب، حاول لاحقاً." }, { status: 429 });
 
     const user = await db.user.findUnique({ where: { email: parsed.data.email } });
-    const valid = user && !user.disabledAt && await argon2.verify(user.passwordHash, parsed.data.password);
+    const valid = user && !user.disabledAt && typeof user.passwordHash === "string" && await argon2.verify(user.passwordHash, parsed.data.password);
     if (!valid || !user) return NextResponse.json({ error: "البريد الإلكتروني أو كلمة المرور غير صحيحة." }, { status: 401 });
 
     await createSession(user.id);
