@@ -5,7 +5,7 @@ import { buildCabinetCutList, buildCabinetCutListDetailed, buildCabinetMaterials
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../lib/engineering";
-import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv } from "../lib/engineering-parts";
+import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv } from "../lib/engineering-parts";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
 
@@ -202,4 +202,9 @@ test("engineering assembly summaries preserve discipline and flag unknown compon
   assert.equal(pcbAssembly.unspecifiedComponentTypes, 1);
   assert.equal(mechAssembly.unspecifiedComponentTypes, 1);
   assert.equal(pcbAssembly.status, "concept-only");
+  const assemblyCsv = engineeringAssemblyCsv(pcbAssembly);
+  assert.ok(assemblyCsv.startsWith("\\uFEFF"));
+  assert.ok(assemblyCsv.includes('"ASM-PCB-001"'));
+  assert.ok(assemblyCsv.includes('"electronics"'));
+  assert.ok(assemblyCsv.includes('"1"'));
 });
