@@ -43,10 +43,10 @@ test("CAD exporters skip malformed geometry instead of writing NaN coordinates",
 
 test("CAD DXF export neutralizes control characters in layer names", () => {
   const unsafeLayer: CadExportShape = {
-    id: 5, type: "line", layer: "parts\\r\\n0\\nSECTION",
+    id: 5, type: "line", layer: "parts\r\n0\nSECTION",
     points: [{ x: 0, y: 0 }, { x: 20, y: 10 }]
   };
   const dxf = buildCadDrawingDxf([unsafeLayer]);
-  assert.equal(dxf.includes("parts\\r\\n0\\nSECTION"), false);
-  assert.ok(dxf.includes("8\\r\\nparts 0 SECTION\\r\\n"));
+  assert.equal(dxf.includes("parts\r\n0\nSECTION"), false);
+  assert.ok(dxf.includes("8\r\nparts 0 SECTION\r\n"));
 });
