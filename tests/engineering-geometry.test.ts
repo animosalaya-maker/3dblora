@@ -65,3 +65,26 @@ test("placement analysis checks at most the eight instances shown in the viewpor
   const repeated = { ...part("A", 0), quantity: 100000 };
   assert.deepEqual(findPotentialPartIntersections([repeated]), []);
 });
+
+
+test("cylinder collision bounds use the outer diameter on both horizontal axes", () => {
+  const cylinder = { ...part("CYL", 0, 40), shape: "cylinder" as const, dimensions: { width: 40, height: 20, depth: 10 } };
+  const neighbor = { ...part("BOX", 0, 40), position: { x: 0, y: 20, z: 35 } };
+  const overlaps = findPotentialPartIntersections([cylinder, neighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 20, z: 5 });
+});
+
+test("ring collision bounds use the outer diameter, not the inner diameter", () => {
+  const ring = { ...part("RING", 0, 40), shape: "ring" as const, dimensions: { width: 40, height: 8, depth: 20 } };
+  const neighbor = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 8, depth: 10 }, position: { x: 0, y: 4, z: 18 } };
+  const overlaps = findPotentialPartIntersections([ring, neighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.deepEqual(overlaps[0].overlapMm, { x: 10, y: 8, z: 2 });
+});
+
+test("legacy custom parts without explicit positions are skipped instead of assigned guessed coordinates", () => {
+  const legacy = { ...part("LEGACY", 0) };
+  delete (legacy as { position?: { x: number; y: number; z: number } }).position;
+  assert.deepEqual(findPotentialPartIntersections([legacy, part("PLACED", 0)]), []);
+});
