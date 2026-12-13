@@ -40,6 +40,7 @@ test("exports BOM and netlist CSV with quoted values", () => {
   assert.match(electronicsBomCsv(base), /"R1","resistor","10k","1"/);
   assert.match(electronicsNetlistCsv(base), /"N1","R1","2"/);
   assert.match(electronicsNetlistCsv(base), /"N1","D1","1"/);
+  assert.equal(electronicsNetlistCsv(base).split("\r\n").length, 4);
   assert.equal(electronicsBomCsv(emptyElectronicsDesign).split("\r\n")[0], '"Reference","Type","Value","Quantity"');
 });
 
