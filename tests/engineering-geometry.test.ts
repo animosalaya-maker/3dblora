@@ -28,7 +28,9 @@ test("placement analysis does not report separated or merely touching parts", ()
 test("placement analysis skips zero-quantity and invalid geometry", () => {
   const zero = { ...part("ZERO", 0), quantity: 0 };
   const invalid = { ...part("INVALID", 0), dimensions: { width: Number.NaN, height: 40, depth: 40 } };
-  assert.deepEqual(findPotentialPartIntersections([part("A", 0), zero, invalid]), []);
+  const outOfRange = { ...part("OUT", 0), position: { x: 10001, y: 20, z: 0 } };
+  const invalidRing = { ...part("RING", 0), shape: "ring" as const, dimensions: { width: 20, height: 40, depth: 20 } };
+  assert.deepEqual(findPotentialPartIntersections([part("A", 0), zero, invalid, outOfRange, invalidRing]), []);
 });
 
 test("cylinders and rings use conservative outer bounds", () => {
