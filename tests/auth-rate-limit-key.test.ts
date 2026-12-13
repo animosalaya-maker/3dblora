@@ -21,7 +21,7 @@ test("different secrets produce unlinkable account rate-limit keys", () => {
     const second = authAccountRateLimitKey("user@example.com");
     assert.notEqual(first, second);
   } finally {
-    if (previous === undefined) delete process.env.AUTH_SECRET;
+    if (previous === undefined) Reflect.deleteProperty(process.env, "AUTH_SECRET");
     else process.env.AUTH_SECRET = previous;
   }
 });
@@ -30,14 +30,14 @@ test("production requires an explicit AUTH_SECRET", () => {
   const previousNodeEnv = process.env.NODE_ENV;
   const previousSecret = process.env.AUTH_SECRET;
   try {
-    process.env.NODE_ENV = "production";
+    Reflect.set(process.env, "NODE_ENV", "production");
     delete process.env.AUTH_SECRET;
     assert.throws(() => authAccountRateLimitKey("user@example.com"), /AUTH_SECRET_NOT_CONFIGURED/);
   } finally {
-    if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = previousNodeEnv;
-    if (previousSecret === undefined) delete process.env.AUTH_SECRET;
-    else process.env.AUTH_SECRET = previousSecret;
+    if (previousNodeEnv === undefined) Reflect.deleteProperty(process.env, "NODE_ENV");
+    else Reflect.set(process.env, "NODE_ENV", previousNodeEnv);
+    if (previousSecret === undefined) Reflect.deleteProperty(process.env, "AUTH_SECRET");
+    else Reflect.set(process.env, "AUTH_SECRET", previousSecret);
   }
 });
 
