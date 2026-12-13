@@ -90,11 +90,15 @@ LOC=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' $BASE/account)
 case "$LOC" in 307*"/login?next=%2Faccount"*) pass "signed-out /account redirects to login ($LOC)";; *) fail "middleware redirect: $LOC";; esac
 expect "$(req GET /api/account "")" 401 "account API requires session"
 
-# --- Administration (ci-admin was promoted earlier in the workflow)
-expect "$(req POST /api/auth/login e "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\"}")" 200 "user login"
+# --- Administration (ci-admin was promoted earlier in the workflow).
+# A separate account is used because the per-account login limiter (8 attempts / 15 min) is
+# intentionally reached by the flows above for $USER_EMAIL.
+expect "$(req POST /api/auth/login g "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\"}")" 429 "per-account login limiter engages after repeated attempts"
+USER_EMAIL="e2e-target@example.com"
+expect "$(req POST /api/auth/register e "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\",\"displayName\":\"Target\"}")" 201 "second user registered"
 expect "$(req GET /api/admin/users e)" 403 "non-admin cannot list accounts"
 expect "$(req POST /api/auth/login admin '{"email":"ci-admin@example.com","password":"ci-password-123456"}')" 200 "admin login"
-expect "$(req GET "/api/admin/users?q=e2e-user" admin)" 200 "admin searches accounts"
+expect "$(req GET "/api/admin/users?q=e2e-target" admin)" 200 "admin searches accounts"
 USER_ID=$(json 'd.users.find(u=>u.email==="'$USER_EMAIL'").id')
 expect "$(json 'd.users[0].signInMethods.join(",")')" password "sign-in methods listed"
 expect "$(req POST /api/admin/users/$USER_ID/status admin '{"enabled":false}')" 200 "admin disables account"
