@@ -1,0 +1,104 @@
+import { NextRequest, NextResponse } from "next/server";
+import { db } from "@/lib/db";
+import { createSession } from "@/lib/auth";
+import { verifyGoogleIdToken } from "@/lib/google-oauth";
+import { enforceRateLimit } from "@/lib/rate-limit";
+
+export const runtime = "nodejs";
+
+const COOKIE_PATH = "/api/auth/google";
+
+function clearOAuthCookies(response: NextResponse) {
+  for (const name of ["belora_google_state", "belora_google_nonce", "belora_google_verifier"]) {
+    response.cookies.set(name, "", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: COOKIE_PATH,
+      expires: new Date(0)
+    });
+  }
+  return response;
+}
+
+function loginError(request: NextRequest, code: string) {
+  return clearOAuthCookies(NextResponse.redirect(new URL(`/login?error=${code}`, request.nextUrl.origin)));
+}
+
+export async function GET(request: NextRequest) {
+  const origin = process.env.APP_ORIGIN || request.nextUrl.origin;
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const state = request.nextUrl.searchParams.get("state");
+  const code = request.nextUrl.searchParams.get("code");
+  const providerError = request.nextUrl.searchParams.get("error");
+
+  if (providerError || !state || !code) return loginError(request, "google_cancelled");
+  if (!clientId || !clientSecret || (process.env.NODE_ENV === "production" && !process.env.APP_ORIGIN)) {
+    return loginError(request, "google_not_configured");
+  }
+
+  const expectedState = request.cookies.get("belora_google_state")?.value;
+  const nonce = request.cookies.get("belora_google_nonce")?.value;
+  const verifier = request.cookies.get("belora_google_verifier")?.value;
+  if (!expectedState || state !== expectedState || !nonce || !verifier) {
+    return loginError(request, "google_session_expired");
+  }
+
+  try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+    const limit = await enforceRateLimit(`ip:${ip}`, "auth");
+    if (!limit.success) return loginError(request, "google_try_later");
+
+    const callbackUrl = new URL("/api/auth/google/callback", origin).toString();
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: callbackUrl,
+        grant_type: "authorization_code",
+        code_verifier: verifier
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000)
+    });
+    if (!tokenResponse.ok) return loginError(request, "google_failed");
+    const tokenData = await tokenResponse.json() as { id_token?: string };
+    if (!tokenData.id_token) return loginError(request, "google_failed");
+
+    const identity = await verifyGoogleIdToken(tokenData.id_token, nonce, clientId);
+    const accountLimit = await enforceRateLimit(`account:${identity.email}`, "auth");
+    if (!accountLimit.success) return loginError(request, "google_try_later");
+
+    let user = await db.user.findUnique({ where: { googleSubject: identity.subject } });
+    if (!user) {
+      const existingEmail = await db.user.findUnique({
+        where: { email: identity.email },
+        select: { id: true }
+      });
+      if (existingEmail) return loginError(request, "google_email_exists");
+
+      try {
+        user = await db.user.create({
+          data: {
+            email: identity.email,
+            googleSubject: identity.subject,
+            displayName: identity.displayName
+          }
+        });
+      } catch (error) {
+        if (!(typeof error === "object" && error !== null && "code" in error && error.code === "P2002")) throw error;
+        user = await db.user.findUnique({ where: { googleSubject: identity.subject } });
+      }
+    }
+
+    if (!user || user.disabledAt) return loginError(request, "google_account_unavailable");
+    await createSession(user.id);
+    return clearOAuthCookies(NextResponse.redirect(new URL("/", origin)));
+  } catch {
+    return loginError(request, "google_failed");
+  }
+}
