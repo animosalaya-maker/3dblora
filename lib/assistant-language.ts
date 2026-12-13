@@ -33,7 +33,7 @@ export type AssistantUiKey =
   | "assistantName" | "engineeringAssistantName" | "language" | "automatic"
   | "arabic" | "english" | "turkish" | "analyzeImage" | "analyzingImage"
   | "speak" | "listening" | "voiceOn" | "voiceOff" | "messagePlaceholder"
-  | "engineeringPlaceholder" | "send" | "imageUpload" | "working";
+  | "engineeringPlaceholder" | "send" | "imageUpload" | "working" | "engineeringExample" | "engineeringDisclaimer";
 
 const assistantUiLabels: Record<Exclude<AssistantLanguage, "auto">, Record<AssistantUiKey, string>> = {
   ar: {
@@ -41,21 +41,21 @@ const assistantUiLabels: Record<Exclude<AssistantLanguage, "auto">, Record<Assis
     language: "لغة المساعد", automatic: "تلقائي", arabic: "العربية", english: "English", turkish: "Türkçe",
     analyzeImage: "تحليل صورة", analyzingImage: "جارٍ تحليل الصورة...", speak: "تحدث", listening: "يستمع...",
     voiceOn: "الصوت مفعّل", voiceOff: "الصوت متوقف", messagePlaceholder: "اكتب العرض أو الارتفاع أو طلبك...",
-    engineeringPlaceholder: "اكتب أمراً لتعديل المنتج الحالي...", send: "إرسال", imageUpload: "إرفاق صورة للتحليل", working: "جارٍ العمل..."
+    engineeringPlaceholder: "اكتب أمراً لتعديل المنتج الحالي...", send: "إرسال", imageUpload: "إرفاق صورة للتحليل", working: "جارٍ العمل...", engineeringExample: "مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.", engineeringDisclaimer: "المساعد يطبق الأبعاد والمعاملات المدعومة فقط. لا تعتمد مواصفات السلامة أو التحميل للتصنيع دون مراجعة هندسية."
   },
   en: {
     assistantName: "BELORA Assistant", engineeringAssistantName: "BELORA Engineering Assistant",
     language: "Assistant language", automatic: "Automatic", arabic: "Arabic", english: "English", turkish: "Turkish",
     analyzeImage: "Analyze image", analyzingImage: "Analyzing image...", speak: "Speak", listening: "Listening...",
     voiceOn: "Voice on", voiceOff: "Voice off", messagePlaceholder: "Enter a dimension or describe what to change...",
-    engineeringPlaceholder: "Describe a change to the current product...", send: "Send", imageUpload: "Attach image for analysis", working: "Working..."
+    engineeringPlaceholder: "Describe a change to the current product...", send: "Send", imageUpload: "Attach image for analysis", working: "Working...", engineeringExample: "Example: Set the chair width to 480 mm or the wheel diameter to 650 mm.", engineeringDisclaimer: "Only supported dimensions and parameters are applied. Safety and load specifications require engineering review before manufacturing."
   },
   tr: {
     assistantName: "BELORA Asistanı", engineeringAssistantName: "BELORA Mühendislik Asistanı",
     language: "Asistan dili", automatic: "Otomatik", arabic: "Arapça", english: "İngilizce", turkish: "Türkçe",
     analyzeImage: "Görseli analiz et", analyzingImage: "Görsel analiz ediliyor...", speak: "Konuş", listening: "Dinliyor...",
     voiceOn: "Ses açık", voiceOff: "Ses kapalı", messagePlaceholder: "Bir ölçü girin veya değişikliği açıklayın...",
-    engineeringPlaceholder: "Mevcut üründe yapılacak değişikliği yazın...", send: "Gönder", imageUpload: "Analiz için görsel ekle", working: "İşleniyor..."
+    engineeringPlaceholder: "Mevcut üründe yapılacak değişikliği yazın...", send: "Gönder", imageUpload: "Analiz için görsel ekle", working: "İşleniyor...", engineeringExample: "Örnek: Sandalye genişliğini 480 mm veya tekerlek çapını 650 mm yap.", engineeringDisclaimer: "Yalnızca desteklenen ölçüler ve parametreler uygulanır. Güvenlik ve yük değerleri üretimden önce mühendislik incelemesi gerektirir."
   }
 };
 
