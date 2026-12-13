@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getBoltHoleAngles } from "@/lib/engineering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"caravan"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number};
+type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"caravan"|"electric-heater"|"microwave"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number;heaterPower?:number;heaterLevels?:number;microwavePower?:number;microwaveCapacity?:number;turntableDiameter?:number};
 const mat=(c:string,m=.3,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 function beam(g:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);}
 function block(g:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);}
@@ -181,6 +181,33 @@ else if(kind==="caravan"){
   const x=(i-(panels-1)/2)*bodyW*.16;
   block(g,bodyW*.14,.025,bodyD*.2,x,floorY+bodyH+.045,0,mat("#1d3342",.55,.25));
  }
+}
+else if(kind==="electric-heater"){
+ const bodyW=w*.72,bodyH=h*.88,bodyD=d*.42,baseY=.08;
+ const casing=mat("#303633",.42,.32),reflector=mat("#b9a16d",.72,.25),glow=mat("#9b3d20",.25,.38);
+ block(g,bodyW,bodyH,bodyD,0,baseY+bodyH/2,0,casing);
+ block(g,bodyW*.82,bodyH*.68,.025,0,baseY+bodyH*.53,bodyD*.51,reflector);
+ const levels=Math.max(1,Math.min(5,p.heaterLevels??3));
+ for(let i=0;i<levels;i++){const y=baseY+bodyH*.25+i*(bodyH*.48/Math.max(1,levels-1));block(g,bodyW*.68,.035,.035,0,y,bodyD*.54,glow);}
+ for(let i=0;i<9;i++) block(g,bodyW*.86,.012,.025,0,baseY+bodyH*.16+i*bodyH*.075,bodyD*.57,silver);
+ block(g,bodyW*.25,.12,.08,0,baseY+bodyH*.9,bodyD*.05,dark);
+ for(let side of [-1,1]) block(g,.1,.08,bodyD*.7,side*bodyW*.34,.06,0,silver);
+ block(g,bodyW*.22,.06,.12,0,.035,0,gold);
+}
+else if(kind==="microwave"){
+ const caseW=w*.9,caseH=h*.78,caseD=d*.72,doorW=caseW*.62;
+ const shell=mat("#b7b9b7",.72,.24),glass=mat("#17252a",.28,.18);
+ block(g,caseW,caseH,caseD,0,caseH/2+.08,0,shell);
+ block(g,doorW,caseH*.78,.035,-caseW*.12,caseH*.52+.08,caseD*.51,glass);
+ block(g,doorW*.88,caseH*.68,.012,-caseW*.12,caseH*.52+.08,caseD*.535,dark);
+ block(g,.045,caseH*.74,.055,caseW*.31,caseH*.52+.08,caseD*.54,gold);
+ const cavityW=caseW*.68,cavityH=caseH*.62,cavityD=caseD*.68;
+ block(g,cavityW,cavityH,cavityD,0,cavityH/2+.12,0,dark);
+ const plateR=Math.max(.08,Math.min(cavityW*.38,(p.turntableDiameter??270)*s/2));
+ const plate=new THREE.Mesh(new THREE.CylinderGeometry(plateR,plateR,.025,48),silver);plate.position.set(0,.16,0);g.add(plate);
+ const controlW=caseW*.22;block(g,controlW,caseH*.7,.04,caseW*.38,caseH*.52+.08,caseD*.51,dark);
+ for(let i=0;i<2;i++){const knob=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.035,24),gold);knob.rotation.x=Math.PI/2;knob.position.set(caseW*.38,caseH*(.7-i*.18)+.08,caseD*.55);g.add(knob);}
+ block(g,caseW*.28,.035,.08,0,.08,0,dark);
 }
 else if(kind==="custom-product"){
  // Universal blank product base: users add and size their own components in the parts editor.
