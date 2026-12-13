@@ -49,14 +49,10 @@ export const engineeringProjectModelSchema = z.object({
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes"], message: "CAD drawing contains too many points to save." });
     }
   }
-  if (model.kind === "electronics") {
-    if (!model.electronicsDesign) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["electronicsDesign"], message: "Electronics design data is required for electronics projects." });
-    } else {
-      for (const issue of validateElectronicsDesign(model.electronicsDesign, { width: model.dimensions.width, depth: model.dimensions.depth })) {
-        if (issue.severity === "error") {
-          ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["electronicsDesign"], message: issue.message });
-        }
+  if (model.kind === "electronics" && model.electronicsDesign !== undefined) {
+    for (const issue of validateElectronicsDesign(model.electronicsDesign, { width: model.dimensions.width, depth: model.dimensions.depth })) {
+      if (issue.severity === "error") {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["electronicsDesign"], message: issue.message });
       }
     }
   } else if (model.electronicsDesign !== undefined) {
