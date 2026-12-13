@@ -137,3 +137,16 @@ test("parts CSV preserves quoted multiline specifications and neutralizes tab-pr
   assert.ok(safeCsv.includes("'\t=IMPORTXML"));
   assert.equal(safeCsv.includes('"\t=IMPORTXML'), false);
 });
+
+test("engineering DXF export preserves explicit custom-part assembly coordinates", () => {
+  const positionedModel: EngineeringProjectModel = {
+    ...electronicsModel,
+    customParts: [{
+      ...electronicsModel.customParts[0],
+      position: { x: 125, y: -20, z: 45 }
+    }]
+  };
+  const dxf = buildEngineeringDxf(positionedModel);
+  assert.ok(dxf.includes("10\\r\\n125\\r\\n20\\r\\n-20\\r\\n30\\r\\n0\\r\\n11\\r\\n135\\r\\n21\\r\\n-20\\r\\n"));
+  assert.ok(dxf.includes("ASSEMBLY Z: 45 mm"));
+});
