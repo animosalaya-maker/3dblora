@@ -14,7 +14,11 @@ const validPoints = (shape: CadExportShape) =>
   shape.points.length >= 2 && shape.points.every((point) => Number.isFinite(point.x) && Number.isFinite(point.y));
 
 export function buildCadDrawingDxf(shapes: CadExportShape[]): string {
-  const out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES"];
+  const layerNames = [...new Set(["0", ...shapes.filter(validPoints).map((shape) => safeLayerName(shape.layer))])];
+  const out = ["0", "SECTION", "2", "HEADER", "9", "$INSUNITS", "70", "4", "0", "ENDSEC",
+    "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LAYER", "70", String(layerNames.length)];
+  for (const name of layerNames) out.push("0", "LAYER", "2", name, "70", "0", "62", "7", "6", "CONTINUOUS");
+  out.push("0", "ENDTAB", "0", "ENDSEC", "0", "SECTION", "2", "ENTITIES");
   for (const shape of shapes) {
     if (!validPoints(shape)) continue;
     const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
