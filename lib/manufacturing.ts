@@ -1,4 +1,7 @@
 import { z } from "zod";
+import type { EngineeringProjectModel } from "./engineering";
+import { buildEngineeringPartsList, type EngineeringPart } from "./engineering-parts";
+
 
 export const manufacturingOptionsSchema = z.object({
   materialName: z.string().trim().min(1).max(80),
@@ -8,8 +11,6 @@ export const manufacturingOptionsSchema = z.object({
   kerfMm: z.number().finite().min(0).max(10)
 }).strict();
 
-import type { EngineeringProjectModel } from "./engineering";
-import { buildEngineeringPartsList, type EngineeringPart } from "./engineering-parts";
 
 export type ManufacturingOptions = {
   materialName: string;
