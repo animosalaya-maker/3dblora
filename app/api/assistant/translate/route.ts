@@ -76,6 +76,7 @@ export async function POST(request: NextRequest) {
         }),
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
     };
+    try {
       response = await fetch(geminiUrl, geminiRequest);
       // Gemini occasionally returns 503 during a brief capacity spike; retry once before reporting it as busy.
       if (response.status === 503) {
