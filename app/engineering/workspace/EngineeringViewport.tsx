@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getBoltHoleAngles } from "@/lib/engineering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number};
+type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup"|"bus-model"|"caravan"|"custom-product";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number;passengerCapacity?:number;doorCount?:number;seatCount?:number;windowCount?:number;sleepingCapacity?:number;axleCount?:number;bedCount?:number;solarPanelCount?:number;waterTankCapacity?:number};
 const mat=(c:string,m=.3,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 function beam(g:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);}
 function block(g:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);}
@@ -89,6 +89,56 @@ else if(kind==="bus-model"){
   }
  }
  block(g,bodyW*.28,.045,.06,0,floorY+bodyH*.25,bodyD*.515,silver);
+}
+else if(kind==="caravan"){
+ const floorY=.16,bodyH=h*.82,bodyD=d*.9,bodyW=w*.9;
+ const bodyMat=mat("#d8d4c8",.18,.38),glass=mat("#263e49",.25,.18),interior=mat("#92744d",.12,.72);
+ // Main living pod and raised roof cap.
+ block(g,bodyW,bodyH,bodyD,0,floorY+bodyH/2,0,bodyMat);
+ block(g,bodyW*.94,.08,bodyD*.94,0,floorY,0,dark);
+ block(g,bodyW*.92,.055,bodyD*.92,0,floorY+bodyH,0,silver);
+ // Front towing A-frame and hitch for a towable caravan.
+ beam(g,new THREE.Vector3(-bodyW*.34,floorY,-bodyD*.48),new THREE.Vector3(0,floorY,-bodyD*.72),.035,silver);
+ beam(g,new THREE.Vector3(bodyW*.34,floorY,-bodyD*.48),new THREE.Vector3(0,floorY,-bodyD*.72),.035,silver);
+ block(g,.12,.12,.18,0,floorY,-bodyD*.74,silver);
+ // Side windows and entry door.
+ const windowCount=Math.max(0,Math.min(40,p.windowCount??4));
+ for(const side of [-1,1]){
+  for(let i=0;i<windowCount;i++){
+   const z=-bodyD*.36+i*(bodyD*.72/Math.max(1,windowCount-1));
+   block(g,.018,bodyH*.25,bodyD*.72/Math.max(1,windowCount+1),side*(bodyW/2+.012),floorY+bodyH*.68,z,glass);
+  }
+  block(g,.026,bodyH*.72,bodyD*.12,side*(bodyW/2+.02),floorY+bodyH*.38,bodyD*.05,dark);
+  block(g,.03,bodyH*.64,bodyD*.105,side*(bodyW/2+.04),floorY+bodyH*.4,bodyD*.05,bodyMat);
+ }
+ // Interior zones: beds at the rear, kitchen counter, and compact washroom enclosure.
+ const beds=Math.max(0,Math.min(10,p.bedCount??2));
+ for(let i=0;i<beds;i++){
+  const z=bodyD*.28-(i%2)*bodyD*.22;
+  const x=(i%2===0?1:-1)*bodyW*.22;
+  block(g,bodyW*.34,.12,bodyD*.18,x,floorY+.2,z,interior);
+  block(g,bodyW*.34,.035,bodyD*.17,x,floorY+.28,z,mat("#e7dfcf",.05,.85));
+ }
+ block(g,bodyW*.22,.28,bodyD*.34,-bodyW*.32,floorY+.18,-bodyD*.2,interior);
+ block(g,bodyW*.24,.08,bodyD*.36,-bodyW*.32,floorY+.36,-bodyD*.2,silver);
+ block(g,bodyW*.28,bodyH*.65,bodyD*.2,bodyW*.32,floorY+bodyH*.34,bodyD*.28,mat("#b9b3a5",.05,.8));
+ // Axles and wheels on both sides.
+ const axleCount=Math.max(1,Math.min(3,p.axleCount??2)),wheelR=Math.max(.12,Math.min(.24,h*.14));
+ for(let axle=0;axle<axleCount;axle++){
+  const z=-bodyD*.28+axle*(bodyD*.56/Math.max(1,axleCount-1));
+  for(const side of [-1,1]){
+   const wheel=new THREE.Mesh(new THREE.CylinderGeometry(wheelR,wheelR,.12,32),rubber);
+   wheel.rotation.z=Math.PI/2;wheel.position.set(side*(bodyW/2+.055),wheelR,z);g.add(wheel);
+   const hub=new THREE.Mesh(new THREE.CylinderGeometry(wheelR*.42,wheelR*.42,.13,24),silver);
+   hub.rotation.z=Math.PI/2;hub.position.set(side*(bodyW/2+.06),wheelR,z);g.add(hub);
+  }
+ }
+ // Solar panels on roof.
+ const panels=Math.max(0,Math.min(12,p.solarPanelCount??2));
+ for(let i=0;i<panels;i++){
+  const x=(i-(panels-1)/2)*bodyW*.16;
+  block(g,bodyW*.14,.025,bodyD*.2,x,floorY+bodyH+.045,0,mat("#1d3342",.55,.25));
+ }
 }
 else if(kind==="custom-product"){
  // Universal blank product base: users add and size their own components in the parts editor.
