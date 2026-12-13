@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assistantLanguageInstruction } from "../lib/assistant-language";
+import { assistantLanguageInstruction, assistantSpeechLocale } from "../lib/assistant-language";
 
 test("assistant follows the user's language automatically by default", () => {
   const instruction = assistantLanguageInstruction();
@@ -20,7 +20,6 @@ test("unknown language values are excluded by the TypeScript contract", () => {
 });
 
 test("speech locale follows the selected language or detects the latest message", async () => {
-  const { assistantSpeechLocale } = await import("../lib/assistant-language");
   assert.equal(assistantSpeechLocale("ar", "Hello"), "ar-SA");
   assert.equal(assistantSpeechLocale("tr", "Hello"), "tr-TR");
   assert.equal(assistantSpeechLocale("en", "مرحبا"), "en-US");
