@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isProjectModelValidForCategory } from "../lib/project-model";
+import { isProjectModelValidForCategory, projectCategorySchema } from "../lib/project-model";
 import { engineeringProjectModelSchema } from "../lib/engineering";
 
 const cabinet = { width: 2400, height: 2200, depth: 600, doors: 4, shelves: 3, thickness: 18, finish: "oak" };
@@ -76,4 +76,13 @@ test("engineering project validation rejects CAD control characters and excessiv
     layers: ["0"]
   };
   assert.equal(engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: oversized }).success, false);
+});
+
+
+test("project category schema accepts every supported category and rejects unknown values", () => {
+  for (const category of ["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]) {
+    assert.equal(projectCategorySchema.safeParse(category).success, true, category);
+  }
+  assert.equal(projectCategorySchema.safeParse("unknown").success, false);
+  assert.equal(isProjectModelValidForCategory("unknown", cabinet), false);
 });
