@@ -10,6 +10,31 @@ import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { buildCabinetMaterialsList } from "@/lib/cutlist";
 import "./editor.css";
 
+/** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
+function fitCameraToCabinet(camera: THREE.PerspectiveCamera, controls: OrbitControls, spec: CabinetSpec) {
+  const size = Math.max(spec.width, spec.height * 1.15, spec.depth);
+  const distance = Math.min(10500, Math.max(1600, size * 1.55));
+  const direction = new THREE.Vector3(0.62, 0.42, 0.66).normalize();
+  controls.target.set(0, spec.height / 2, 0);
+  camera.position.copy(direction.multiplyScalar(distance)).add(new THREE.Vector3(0, spec.height / 2, 0));
+  controls.update();
+}
+
+/** Frees GPU memory for meshes removed from the scene. */
+function disposeGroupChildren(group: THREE.Group) {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  group.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    geometries.add(mesh.geometry);
+    (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((material) => materials.add(material));
+  });
+  group.clear();
+  geometries.forEach((geometry) => geometry.dispose());
+  materials.forEach((material) => material.dispose());
+}
+
 function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const mountRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
@@ -18,6 +43,9 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   const fillLightRef = useRef<THREE.PointLight | null>(null);
   const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
   const groupRef = useRef<THREE.Group | null>(null);
+  const floorRef = useRef<THREE.GridHelper | null>(null);
+  const specRef = useRef(spec);
+  specRef.current = spec;
   const doorGroupsRef = useRef<THREE.Group[]>([]);
   const drawerGroupsRef = useRef<THREE.Group[]>([]);
   const [openDoors, setOpenDoors] = useState<number[]>([]);
@@ -31,17 +59,16 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     if (!host) return;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#20231f");
-    const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 1, 20000);
-    camera.position.set(3300, 2600, 3900);
+    const initial = specRef.current;
+    const camera = new THREE.PerspectiveCamera(38, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 1, 30000);
     const controls = new OrbitControls(camera, host);
     controlsRef.current = controls;
-    controls.target.set(0, spec.height / 2, 0);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.minDistance = 700;
-    controls.maxDistance = 11000;
+    controls.maxDistance = 14000;
     controls.maxPolarAngle = Math.PI * 0.49;
-    controls.update();
+    fitCameraToCabinet(camera, controls, initial);
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight);
@@ -53,13 +80,14 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     key.position.set(2400, 4200, 2600);
     key.castShadow = true;
     scene.add(key);
-    const fill = new THREE.PointLight(0xffd58a, 1.8, Math.max(spec.width, spec.height) * 2.2);
-    fill.position.set(0, spec.height * 0.65, spec.depth * 0.25);
+    const fill = new THREE.PointLight(0xffd58a, 1.8, Math.max(initial.width, initial.height) * 2.2);
+    fill.position.set(0, initial.height * 0.65, initial.depth * 0.25);
     scene.add(fill);
     fillLightRef.current = fill;
     const floor = new THREE.GridHelper(7000, 28, 0x55594e, 0x383c35);
     floor.position.y = -2;
     scene.add(floor);
+    floorRef.current = floor;
     const group = new THREE.Group();
     scene.add(group);
     sceneRef.current = scene;
@@ -69,10 +97,27 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     let frame = 0;
     const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); };
     animate();
-    const resize = () => { camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
+    const resize = () => { if (!host.clientWidth || !host.clientHeight) return; camera.aspect = host.clientWidth / host.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(host.clientWidth, host.clientHeight); };
     window.addEventListener("resize", resize);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); controls.dispose(); controlsRef.current = null; fillLightRef.current = null; renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
-  }, [spec.height, spec.width, spec.depth]);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    observer?.observe(host);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", resize); observer?.disconnect(); disposeGroupChildren(group); floor.geometry.dispose(); (Array.isArray(floor.material) ? floor.material : [floor.material]).forEach((m) => m.dispose()); controls.dispose(); controlsRef.current = null; fillLightRef.current = null; renderer.dispose(); if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement); };
+  }, []);
+
+  // When the overall size changes, keep the same scene and only re-frame camera, light and floor.
+  useEffect(() => {
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    if (camera && controls) fitCameraToCabinet(camera, controls, { ...specRef.current, width: spec.width, height: spec.height, depth: spec.depth });
+    const fill = fillLightRef.current;
+    if (fill) {
+      fill.distance = Math.max(spec.width, spec.height) * 2.2;
+      fill.position.set(0, spec.height * 0.65, spec.depth * 0.25);
+    }
+    const floor = floorRef.current;
+    const gridSize = Math.max(7000, spec.width * 2);
+    if (floor) floor.scale.setScalar(gridSize / 7000);
+  }, [spec.width, spec.height, spec.depth]);
 
   useEffect(() => {
     if (fillLightRef.current) fillLightRef.current.intensity = lightOn ? 1.8 : 0;
@@ -81,10 +126,11 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
   useEffect(() => {
     const group = groupRef.current;
     if (!group) return;
-    group.clear();
+    disposeGroupChildren(group);
     const wood = spec.finish === "walnut" ? 0x75513a : spec.finish === "black" ? 0x292b2b : 0xc7ad82;
     const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.72 });
-    const edgeMaterial = new THREE.MeshStandardMaterial({ color: spec.finish === "black" ? 0x454747 : 0xe0cfaa, roughness: 0.62 });
+    // Fronts (doors / drawer faces) share the selected finish, slightly lighter so panels stay readable.
+    const edgeMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(wood).lerp(new THREE.Color(0xffffff), spec.finish === "black" ? 0.08 : 0.12), roughness: 0.62 });
     const metal = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.7, roughness: 0.3 });
     const addBox = (parent: THREE.Group, w: number, h: number, d: number, x: number, y: number, z: number, mat = material) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -180,8 +226,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     <div className="interactive-controls" aria-label="أدوات التحكم بالمجسم">
       <button onClick={()=>setOpenDoors(v=>v.length===spec.doors?[]:Array.from({length:spec.doors},(_,i)=>i))}>{openDoors.length===spec.doors?"إغلاق كل الأبواب":"فتح كل الأبواب"}</button>
       <button onClick={()=>setOpenDrawers(v=>v.length===3?[]:[0,1,2])}>{openDrawers.length===3?"إغلاق كل السحّابات":"فتح كل السحّابات"}</button>
-      <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط زاوية الكاميرا</button>
-      <button onClick={()=>{setOpenDoors([]);setDoorsRemoved(false);setOpenDrawers([]);setLightOn(true);setShowMeasures(true);const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls){camera.position.set(3300,2600,3900);controls.target.set(0,spec.height/2,0);controls.update();}}}>إعادة ضبط جميع إعدادات العرض</button>
+      <button onClick={()=>{const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls)fitCameraToCabinet(camera,controls,spec);}}>إعادة ضبط زاوية الكاميرا</button>
+      <button onClick={()=>{setOpenDoors([]);setDoorsRemoved(false);setOpenDrawers([]);setLightOn(true);setShowMeasures(true);const camera=cameraRef.current;const controls=controlsRef.current;if(camera&&controls)fitCameraToCabinet(camera,controls,spec);}}>إعادة ضبط جميع إعدادات العرض</button>
       <button onClick={downloadViewportImage}>تنزيل صورة المنظور 3D</button>
       {Array.from({length:spec.doors},(_,i)=><button key={"door-control-"+i} className={openDoors.includes(i)?"control-active":""} onClick={()=>setOpenDoors(v=>v.includes(i)?v.filter(x=>x!==i):[...v,i])}>{openDoors.includes(i)?"إغلاق":"فتح"} الباب {i+1}</button>)}
       <button className={doorsRemoved?"control-active":""} onClick={()=>setDoorsRemoved(v=>!v)}>{doorsRemoved?"إرجاع الأبواب":"إزالة الأبواب"}</button>
@@ -320,6 +366,15 @@ export default function EditorPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantElapsed, setAssistantElapsed] = useState(0);
+
+  useEffect(() => {
+    if (!assistantBusy) return;
+    setAssistantElapsed(0);
+    const started = Date.now();
+    const timer = window.setInterval(() => setAssistantElapsed(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => window.clearInterval(timer);
+  }, [assistantBusy]);
   const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string; status?: "applied" | "info" | "error"; changes?: string[] }[]>([]);
 
   useEffect(() => {
@@ -349,7 +404,8 @@ export default function EditorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ message, model: spec })
+        body: JSON.stringify({ message, model: spec }),
+        signal: AbortSignal.timeout(40_000)
       });
       let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
       try { data = await response.json(); } catch { /* non-JSON error page */ }
@@ -364,7 +420,10 @@ export default function EditorPage() {
         changes: applied ? changes : undefined
       }]);
     } catch (error) {
-      setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ.", status: "error" }]);
+      const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      const offline = error instanceof TypeError;
+      const text = timedOut ? "استغرق المساعد وقتاً طويلاً. حاول مرة أخرى بطلب أقصر." : offline ? "تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى." : error instanceof Error ? error.message : "حدث خطأ.";
+      setAssistantMessages((items) => [...items, { role: "assistant", text, status: "error" }]);
     } finally {
       setAssistantBusy(false);
     }
@@ -478,7 +537,7 @@ export default function EditorPage() {
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>
-        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك بالعربي، مثلاً: خلّي العرض 3 متر وحط 6 أبواب وخامة جوز.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> مساعد التصميم يعالج طلبك...</small>}</section>
+        <section className="property-section"><h3>احتياجات المشروع <span>مواد وقطع</span></h3><div className="materials-takeoff">{materials.map((item)=><div className="materials-takeoff-row" key={item.code}><span><b>{item.item}</b><small>{item.specification}</small></span><strong>{item.quantity} <i>{item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</i></strong></div>)}</div><small className="materials-note">الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.</small></section><section className="assistant-mini"><div className="assistant-mini-title"><Sparkles size={15}/><b>مساعد BELORA الذكي</b></div><div className="assistant-mini-log">{assistantMessages.length === 0 ? <p>اكتب طلبك بالعربي، مثلاً: خلّي العرض 3 متر وحط 6 أبواب وخامة جوز.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div><form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب تعديلك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={15}/></button></form>{assistantBusy && <small className="assistant-wait" role="status" aria-live="polite"><span className="assistant-dots" aria-hidden="true"><i/><i/><i/></span> {assistantElapsed < 8 ? "مساعد التصميم يعالج طلبك..." : "ما زال المساعد يعمل على طلبك..."} <span className="assistant-elapsed">{assistantElapsed} ث</span></small>}</section>
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">المقاسات بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>

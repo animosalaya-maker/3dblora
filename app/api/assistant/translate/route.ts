@@ -5,7 +5,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
-import { assistantGenerationConfig } from "@/lib/assistant-generation";
+import { assistantGenerationConfig, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 
 export const runtime = "nodejs";
 
@@ -33,18 +33,6 @@ const outputSchema = z.object({
 
 const noStore = { "Cache-Control": "no-store" };
 
-function extractOutputText(payload: unknown): string | null {
-  if (!payload || typeof payload !== "object") return null;
-  const candidates = (payload as { candidates?: unknown }).candidates;
-  if (!Array.isArray(candidates) || candidates.length === 0) return null;
-  const parts = (candidates[0] as { content?: { parts?: unknown } })?.content?.parts;
-  if (!Array.isArray(parts)) return null;
-  const text = parts
-    .filter((part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string" && !(part as { thought?: unknown }).thought)
-    .map((part) => (part as { text: string }).text)
-    .join("");
-  return text.trim() ? text : null;
-}
 
 export async function POST(request: NextRequest) {
   if (!hasTrustedOrigin(request)) return NextResponse.json({ error: "مصدر الطلب غير موثوق." }, { status: 403 });
@@ -101,7 +89,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: failure.error, kind: failure.kind }, { status: failure.status });
     }
     const payload: unknown = await response.json();
-    const outputText = extractOutputText(payload);
+    if (geminiFinishReason(payload) === "MAX_TOKENS") {
+      return NextResponse.json({ error: "طلبك طويل أو متشعّب. اكتبه بجملة أقصر أو قسّمه إلى طلبين.", kind: "too_long" }, { status: 422 });
+    }
+    const outputText = extractGeminiText(payload);
     if (!outputText) return NextResponse.json({ error: "لم يرجع المساعد نتيجة قابلة للقراءة، حاول مرة أخرى." }, { status: 502 });
     let decoded: unknown;
     try { decoded = JSON.parse(outputText); } catch { return NextResponse.json({ error: "صيغة نتيجة المساعد غير صالحة، حاول مرة أخرى." }, { status: 502 }); }

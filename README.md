@@ -65,7 +65,7 @@ If the key is missing or rejected, the configured model is unavailable, or the f
 3. Install dependencies with npm install.
 4. Generate Prisma client with npm run db:generate.
 5. Apply migrations with npm run db:migrate.
-6. Create the first admin safely: register the intended account, then run `BELORA_ADMIN_EMAIL=admin@example.com npm run admin:promote` in a trusted server environment.
+6. Create the first admin safely: register the intended account, then run `BELORA_ADMIN_EMAIL=admin@example.com npm run admin:promote` in a trusted server environment. Inside the production container (Coolify terminal) use `BELORA_ADMIN_EMAIL=admin@example.com node dist-scripts/promote-admin.cjs`.
 7. Start the app with npm run dev.
 
 ## Capacity and production status

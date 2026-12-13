@@ -47,3 +47,66 @@ jobs:
         run: npm test
       - name: Production build
         run: npm run build
+
+  docker-image:
+    name: Production image smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: belora
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d belora" --health-interval 5s --health-timeout 5s --health-retries 20
+      redis:
+        image: redis:8
+        ports: ["6379:6379"]
+      srh:
+        image: hiett/serverless-redis-http:latest
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: ci-srh-token
+          SRH_CONNECTION_STRING: redis://redis:6379
+        ports: ["8079:80"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build production image
+        run: docker build -t belora:ci .
+      - name: Report image size
+        run: docker image ls belora:ci --format '{{.Repository}}:{{.Tag}} {{.Size}}'
+      - name: Start container (runs migrations, then the server)
+        run: |
+          docker run -d --name belora --network host \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/belora \
+            -e APP_ORIGIN=http://localhost:3000 \
+            -e AUTH_SECRET=ci-auth-secret-ci-auth-secret-ci-auth-secret \
+            -e UPSTASH_REDIS_REST_URL=http://127.0.0.1:8079 \
+            -e UPSTASH_REDIS_REST_TOKEN=ci-srh-token \
+            belora:ci
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:3000/api/health; then echo; break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:3000/api/health
+      - name: Container healthcheck script
+        run: docker exec belora node scripts/healthcheck.mjs
+      - name: Pages render
+        run: |
+          curl -fsS -o /dev/null -w "login %{http_code}\n" http://localhost:3000/login
+      - name: Register an account (argon2 + Prisma + rate limit)
+        run: |
+          code=$(curl -s -o /tmp/register.json -w "%{http_code}" -X POST http://localhost:3000/api/auth/register \
+            -H "Content-Type: application/json" -H "Origin: http://localhost:3000" \
+            -d '{"email":"ci-admin@example.com","password":"ci-password-123456","displayName":"CI"}')
+          cat /tmp/register.json; echo
+          test "$code" = "201"
+      - name: First-admin script runs with plain Node
+        run: docker exec -e BELORA_ADMIN_EMAIL=ci-admin@example.com belora node dist-scripts/promote-admin.cjs
+      - name: Container logs
+        if: always()
+        run: docker logs belora 2>&1 | tail -60

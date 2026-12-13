@@ -9,6 +9,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Standalone output keeps the production Docker image small (only traced runtime files).
+  output: "standalone",
   async headers() {
     const headers = [...securityHeaders];
     if (process.env.NODE_ENV === "production") {
