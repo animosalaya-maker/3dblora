@@ -463,6 +463,7 @@ export default function EditorPage() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [assistantInput, setAssistantInput] = useState("");
   const [assistantBusy, setAssistantBusy] = useState(false);
+  const [assistantImageBusy, setAssistantImageBusy] = useState(false);
   const assistantAbortRef = useRef<AbortController | null>(null);
   const [assistantPausedPrompt, setAssistantPausedPrompt] = useState<string | null>(null);
   const [assistantListening, setAssistantListening] = useState(false);
@@ -595,6 +596,57 @@ export default function EditorPage() {
     recognition.start();
   }
 
+  async function analyzeAssistantImage(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setAssistantMessages((items) => [...items, { role: "assistant", text: "اختر صورة JPG أو PNG أو WebP.", status: "error" }]);
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setAssistantMessages((items) => [...items, { role: "assistant", text: "حجم الصورة يجب ألا يتجاوز 5 ميغابايت.", status: "error" }]);
+      return;
+    }
+    setAssistantImageBusy(true);
+    setAssistantMessages((items) => [...items, { role: "user", text: "تحليل الصورة: " + file.name }]);
+    try {
+      const imageData = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = typeof reader.result === "string" ? reader.result : "";
+          const comma = result.indexOf(",");
+          if (comma < 0) reject(new Error("تعذر قراءة الصورة."));
+          else resolve(result.slice(comma + 1));
+        };
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة."));
+        reader.readAsDataURL(file);
+      });
+      const response = await fetch("/api/assistant/image", {
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ imageData, mimeType: file.type, language: assistantLanguage })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر تحليل الصورة.");
+      const analysis = data.analysis;
+      const report = [
+        analysis.summary,
+        "المنتج الظاهر: " + analysis.detected_product,
+        "المكونات: " + (analysis.visible_components || []).join("، "),
+        "الأبعاد التقريبية: " + (analysis.approximate_dimensions || []).map((item: { axis: string; estimate: string; confidence: string }) => item.axis + ": " + item.estimate + " (الثقة: " + item.confidence + ")").join("؛ "),
+        "الخامات والتشطيبات: " + (analysis.materials_and_finishes || []).join("، "),
+        "معلومات نحتاجها: " + (analysis.missing_information || []).join("، "),
+        "ملاحظات السلامة: " + (analysis.safety_notes || []).join("، "),
+        data.notice || "تحليل بصري أولي فقط؛ لم يتم تعديل التصميم."
+      ].filter(Boolean).join("\n");
+      setAssistantMessages((items) => [...items, { role: "assistant", text: report, status: "info" }]);
+    } catch (error) {
+      setAssistantMessages((items) => [...items, { role: "assistant", text: error instanceof Error ? error.message : "حدث خطأ أثناء تحليل الصورة.", status: "error" }]);
+    } finally {
+      setAssistantImageBusy(false);
+    }
+  }
+
   async function openHistory() {
     if (!projectId) return;
     setHistoryOpen(true);
@@ -714,7 +766,7 @@ export default function EditorPage() {
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
       <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BELORA الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
       <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BELORA"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
-      <div className="assistant-compose-tools"><label className="assistant-language-picker">لغة المساعد<select value={assistantLanguage} onChange={(event)=>setAssistantLanguage(event.target.value as "auto" | "ar" | "en" | "tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? "يستمع..." : "تحدث"}</button><button type="button" onClick={() => setAssistantVoice((value) => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? "الصوت مفعّل" : "الصوت متوقف"}</button></div>
+      <div className="assistant-compose-tools"><label className="assistant-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeAssistantImage} disabled={assistantBusy || assistantImageBusy}/><span>{assistantImageBusy ? "جارٍ تحليل الصورة..." : "تحليل صورة"}</span></label><label className="assistant-language-picker">لغة المساعد<select value={assistantLanguage} onChange={(event)=>setAssistantLanguage(event.target.value as "auto" | "ar" | "en" | "tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? "يستمع..." : "تحدث"}</button><button type="button" onClick={() => setAssistantVoice((value) => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? "الصوت مفعّل" : "الصوت متوقف"}</button></div>
       <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder="اكتب العرض أو الارتفاع أو طلبك..." maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
       {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
       {!assistantBusy && assistantPausedPrompt && <div className="assistant-run-controls"><small>توقف الطلب قبل اكتماله.</small><button type="button" onClick={() => void sendAssistantText(assistantPausedPrompt)}><Play size={13}/> متابعة</button><button type="button" onClick={() => setAssistantPausedPrompt(null)}><Square size={12}/> إلغاء</button></div>}
