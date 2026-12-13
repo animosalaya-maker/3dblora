@@ -127,3 +127,9 @@
 .project-delete-actions button:last-child{border-color:#8b5144;background:#672d25;color:#fff0e9}
 .project-delete-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.project-delete-modal{padding:19px}.project-delete-actions{flex-direction:column}}
+
+
+/* Category-aware project card artwork */
+.project-engineering-artwork{z-index:1;display:grid;place-items:center;gap:9px;color:#ead6a7;text-shadow:0 5px 18px #0008}
+.project-engineering-artwork svg{filter:drop-shadow(0 8px 12px #0006)}
+.project-engineering-artwork small{font:9px 'DM Sans',sans-serif;letter-spacing:2px;color:#f0dfbd;opacity:.9}
