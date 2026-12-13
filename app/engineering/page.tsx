@@ -15,7 +15,9 @@ const projects: Record<ProjectKind,{title:string;name:string;category:string;dim
   scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},
   cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}},
   "bus-model":{title:"موديل باص",name:"تصميم موديل باص جديد",category:"bus-model",dimensions:{width:2500,height:3200,depth:12000}},
-  caravan:{title:"كرفان",name:"تصميم كرفان جديد",category:"caravan",dimensions:{width:2300,height:2800,depth:7000}},\n  "electric-heater":{title:"صوبة كهربائية",name:"تصميم صوبة كهربائية جديدة",category:"electric-heater",dimensions:{width:450,height:650,depth:250}},\n  microwave:{title:"ميكروويف",name:"تصميم ميكروويف جديد",category:"microwave",dimensions:{width:500,height:300,depth:400}},
+  caravan:{title:"كرفان",name:"تصميم كرفان جديد",category:"caravan",dimensions:{width:2300,height:2800,depth:7000}},
+  "electric-heater":{title:"صوبة كهربائية",name:"تصميم صوبة كهربائية جديدة",category:"electric-heater",dimensions:{width:450,height:650,depth:250}},
+  microwave:{title:"ميكروويف",name:"تصميم ميكروويف جديد",category:"microwave",dimensions:{width:500,height:300,depth:400}},
   "custom-product":{title:"منتج جديد من الصفر",name:"منتج مخصص جديد",category:"custom-product",dimensions:{width:300,height:300,depth:300}}
 };
 
