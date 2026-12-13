@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { MouseEvent } from "react";
 import {
   electronicsBomCsv, electronicsComponentLabels, electronicsComponentTypes, electronicsNetlistCsv,
   electronicsPinCounts, validateElectronicsDesign,
@@ -49,7 +50,7 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
   const warnings = issues.filter(item => item.severity === "warning");
   const selected = value.components.find(item => item.id === selectedId);
 
-  function addComponent(event: React.MouseEvent<SVGSVGElement>) {
+  function addComponent(event: MouseEvent<SVGSVGElement>) {
     if (tool === "select") { setSelectedId(null); return; }
     const rect = event.currentTarget.getBoundingClientRect();
     const x = Math.round(((event.clientX - rect.left) / rect.width) * board.width);
@@ -71,7 +72,7 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
     setNotice("تمت إضافة " + component.ref + "؛ اضغط على أطراف المكونات لربطها.");
   }
 
-  function clickPin(event: React.MouseEvent<SVGCircleElement>, endpoint: ElectronicsEndpoint) {
+  function clickPin(event: MouseEvent<SVGCircleElement>, endpoint: ElectronicsEndpoint) {
     event.stopPropagation();
     if (!pendingPin) {
       setPendingPin(endpoint);
@@ -132,7 +133,7 @@ export default function ElectronicsWorkbench({ value, board, onChange }: Props) 
     </div>
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 8, margin: "14px 0" }}>
       {electronicsComponentTypes.map(type => <button key={type} type="button" aria-pressed={tool === type} onClick={() => { setTool(type); setPendingPin(null); }} style={{ border: tool === type ? "2px solid #c5a35b" : "1px solid #555", background: tool === type ? "#373124" : "#22251f", color: "#f0e7d3", borderRadius: 8, padding: "9px 6px" }}>{electronicsComponentLabels[type]}</button>)}
-      <button type="button" aria-pressed={tool === "select"} onClick={() => { setTool("select"); setPendingPin(null); }}>تحديد / تحريك</button>
+      <button type="button" aria-pressed={tool === "select"} onClick={() => { setTool("select"); setPendingPin(null); }}>تحديد المكوّن</button>
     </div>
     <div style={{ background: "#171a17", border: "1px solid #4a4d43", borderRadius: 10, padding: 8, overflow: "hidden" }}>
       <div style={{ display: "flex", justifyContent: "space-between", color: "#c9c4b3", fontSize: 12, padding: "4px 6px 10px" }}>
