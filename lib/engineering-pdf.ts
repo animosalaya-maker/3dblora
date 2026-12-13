@@ -234,8 +234,8 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
       manufacturingPage.drawText("MATERIAL: " + safeText(materialSummary.material, 30) + " | DENSITY: " + materialSummary.densityKgM3 + " kg/m3 | WASTE: " + materialSummary.wastePercent + "% | KERF: " + materialSummary.kerfMm + " mm", {
         x: 40, y: 472, size: 7, font: regular, color: muted
       });
-      const columnX = [40, 145, 330, 405, 480, 555, 630, 710];
-      const headings = ["CODE / PART", "QTY", "BLANK W", "BLANK L", "THICK", "CUT LEN", "MASS KG", "STATUS"];
+      const columnX = [40, 130, 205, 275, 345, 415, 485, 565, 660];
+      const headings = ["CODE / PART", "QTY", "BLANK W", "BLANK L", "INNER DIA", "THICK", "CUT LEN", "MASS KG", "STATUS"];
       headings.forEach((heading, index) => manufacturingPage.drawText(heading, { x: columnX[index], y: 438, size: 7, font: bold, color: gold }));
       const rows = cutItems.slice(pageIndex * rowsPerPage, (pageIndex + 1) * rowsPerPage);
       rows.forEach((item, index) => {
@@ -245,6 +245,7 @@ export async function buildEngineeringPdf(model: EngineeringProjectModel, projec
           String(item.quantity),
           item.blankWidthMm === null ? "-" : item.blankWidthMm.toFixed(1),
           item.blankLengthMm === null ? "-" : item.blankLengthMm.toFixed(1),
+          item.innerDiameterMm === null ? "-" : item.innerDiameterMm.toFixed(1),
           item.thicknessMm === null ? "-" : item.thicknessMm.toFixed(1),
           item.cutLengthMm === null ? "-" : item.cutLengthMm.toFixed(1),
           item.estimatedMassKg === null ? "-" : item.estimatedMassKg.toFixed(4),
