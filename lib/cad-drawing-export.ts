@@ -30,7 +30,7 @@ export function buildCadDrawingDxf(shapes: CadExportShape[]): string {
     }
   }
   out.push("0", "ENDSEC", "0", "EOF");
-  return out.join("\\r\\n") + "\\r\\n";
+  return out.join("\r\n") + "\r\n";
 }
 
 export function buildCadDrawingSvg(shapes: CadExportShape[]): string {
