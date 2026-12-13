@@ -53,7 +53,6 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "BUS-SEAT", name: "مقعد ركاب", quantity: parameters.seatCount ?? "غير محدد", specification: `السعة المستهدفة ${parameters.passengerCapacity ?? "غير محدد"} راكب؛ توزيع المقاعد أولي`, status: "concept-only" },
     { code: "BUS-WINDOW", name: "نافذة جانبية", quantity: parameters.windowCount ?? "غير محدد", specification: "الأبعاد ومخارج الطوارئ حسب نوع الباص والأنظمة المعتمدة", status: "concept-only" }
   ];
-  else if (kind === "custom-product") standardParts = [];
   else if (kind === "caravan") standardParts = [
     { code: "RV-BODY", name: "هيكل الكرفان", quantity: 1, specification: `${dimensions.depth}×${dimensions.width}×${dimensions.height} mm · نموذج تصوري`, status: "concept-only" },
     { code: "RV-CHASSIS", name: "الشاسيه السفلي", quantity: 1, specification: "يلزم حساب الوزن المقطور ومقاومة الالتواء ونقاط الربط", status: "concept-only" },
@@ -67,6 +66,7 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
     { code: "RV-SOLAR", name: "لوح طاقة شمسية", quantity: parameters.solarPanelCount ?? 2, specification: "القدرة والبطاريات ومنظم الشحن غير محددة بعد", status: "concept-only" },
     { code: "RV-TANK", name: "خزان مياه", quantity: 1, specification: `سعة مدخلة ${parameters.waterTankCapacity ?? 100} لتر`, status: "concept-only" }
   ];
+  else if (kind === "custom-product") standardParts = [];
   else if (kind === "cup") standardParts = [
     { code: "CUP-BODY", name: "جسم الكاسة", quantity: 1, specification: `حجم ${parameters.cupVolume ?? "غير محدد"} ml · سماكة ${parameters.wallThickness ?? "غير محدد"} mm`, status: "concept-only" },
     { code: "CUP-BASE", name: "قاعدة الكاسة", quantity: 1, specification: "قاعدة دائرية مع نصف قطر حافة", status: "concept-only" },
