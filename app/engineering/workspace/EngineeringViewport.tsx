@@ -263,7 +263,15 @@ export default function EngineeringViewport({kind,dimensions,parameters,customPa
    }
    addCadPath([{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}],true);
   }
-  else if(shape.type==="circle"){const [a,b]=pts,r=Math.hypot(b.x-a.x,b.y-a.y);addCadPath(Array.from({length:65},(_,i)=>({x:a.x+Math.cos(i/64*Math.PI*2)*r,y:a.y+Math.sin(i/64*Math.PI*2)*r})),false);}
+  else if(shape.type==="circle"){
+   const [a,b]=pts,r=Math.hypot(b.x-a.x,b.y-a.y),radius=r/1000,thickness=Math.max(1,Math.min(300,cadThickness))/1000;
+   if(radius>0){
+    const cylinder=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,thickness,64),new THREE.MeshStandardMaterial({color:"#c8a45d",metalness:.55,roughness:.34}));
+    cylinder.position.set((a.x-500)/1000,thickness/2,-(a.y-310)/1000);
+    cylinder.castShadow=true;cylinder.receiveShadow=true;cylinder.userData.cadShapeId=shape.id;cadOverlay.add(cylinder);
+   }
+   addCadPath(Array.from({length:65},(_,i)=>({x:a.x+Math.cos(i/64*Math.PI*2)*r,y:a.y+Math.sin(i/64*Math.PI*2)*r})),false);
+  }
   else addCadPath(pts,shape.type==="poly");
  }
  scene.add(cadOverlay);const bounds=new THREE.Box3().setFromObject(assembly);const center=bounds.getCenter(new THREE.Vector3());const sphere=bounds.getBoundingSphere(new THREE.Sphere());const fitDistance=Math.max(2,sphere.radius/Math.sin(THREE.MathUtils.degToRad(camera.fov/2))*1.25);camera.position.copy(center).add(new THREE.Vector3(1,.75,1).normalize().multiplyScalar(fitDistance));camera.near=Math.max(.01,fitDistance/1000);camera.far=Math.max(100,fitDistance*20);camera.updateProjectionMatrix();const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.copy(center);controls.update();const resize=()=>{if(!node.clientWidth||!node.clientHeight)return;camera.aspect=node.clientWidth/node.clientHeight;camera.updateProjectionMatrix();renderer.setSize(node.clientWidth,node.clientHeight);};const observer=new ResizeObserver(resize);observer.observe(node);resize();let active=true,frame=0;const draw=()=>{if(!active)return;frame=requestAnimationFrame(draw);controls.update();renderer.render(scene,camera);};draw();return()=>{active=false;cancelAnimationFrame(frame);observer.disconnect();controls.dispose();scene.traverse(o=>{if(o instanceof THREE.Mesh||o instanceof THREE.Line){o.geometry.dispose();(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});renderer.dispose();renderer.domElement.remove();};},[kind,dimensions.width,dimensions.height,dimensions.depth,parameters.wheelDiameter,parameters.seatWidth,parameters.casterDiameter,parameters.boardThickness,parameters.pcbLayers,parameters.connectorCount,parameters.shaftDiameter,parameters.flangeDiameter,parameters.boltHoleCount,dimensions,parameters,customParts,cadShapes,cadThickness]);return <div className="engineering-viewport-wrap"><div className="engineering-viewport-heading"><b>نموذج ثلاثي الأبعاد تفاعلي</b><small>اسحب للتدوير · مرّر للتقريب · خطوط CAD الذهبية تعرض رسم 2D على أرضية المشهد</small></div><div className="engineering-viewport" ref={host}/><p className="engineering-viewport-foot">نموذج تصوري أولي، وليس مخطط تصنيع أو اعتماد سلامة.</p></div>;}
