@@ -19,43 +19,51 @@ type Bounds = { minX: number; maxX: number; minY: number; maxY: number; minZ: nu
 type PlacedInstance = { part: EngineeringPlacedPart; instance: number; bounds: Bounds };
 
 /**
- * Validate and expand only the same first eight instances shown by the 3D preview.
- * The full BOM quantity remains untouched; this is a bounded visual collision check.
+ * Expand only explicitly positioned custom parts, matching the placement formula
+ * used by the 3D preview. Legacy parts without a saved position use a separate
+ * viewport auto-layout that depends on project dimensions, so they are skipped
+ * rather than assigned a guessed location.
  */
 function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
   const { width, height, depth } = part.dimensions;
-  const base = part.position ?? { x: 0, y: height / 2, z: 0 };
+  const position = part.position;
   if (
-    ![width, height, depth, base.x, base.y, base.z].every(Number.isFinite) ||
+    !position ||
+    ![width, height, depth, position.x, position.y, position.z].every(Number.isFinite) ||
     width <= 0 || height <= 0 || depth <= 0 ||
     width > 2000 || height > 2000 || depth > 2000 ||
-    Math.abs(base.x) > 10000 || Math.abs(base.y) > 10000 || Math.abs(base.z) > 10000 ||
+    Math.abs(position.x) > 10000 || Math.abs(position.y) > 10000 || Math.abs(position.z) > 10000 ||
     !Number.isSafeInteger(part.quantity) || part.quantity <= 0 || part.quantity > 100000 ||
     (part.shape === "ring" && depth >= width)
   ) return [];
 
-  const halfWidth = width / 2;
-  const halfHeight = height / 2;
-  const halfDepth = depth / 2;
+  // The preview's cylinder and ring use width as the outer diameter in both
+  // horizontal axes. For a ring, depth is the inner diameter, not its Z extent.
+  const halfX = width / 2;
+  const halfY = part.shape === "ring"
+    ? Math.max(height / 2, (width - depth) / 4)
+    : height / 2;
+  const ringDepthScale = part.shape === "ring" ? Math.max(0.2, Math.min(2, height / width)) : 1;
+  const halfZ = (width / 2) * ringDepthScale;
   const count = Math.min(8, part.quantity);
   return Array.from({ length: count }, (_, index) => {
     const column = index % 4;
     const row = Math.floor(index / 4);
-    const position = {
-      x: base.x + column * (width + 10),
-      y: base.y,
-      z: base.z + row * (depth + 10)
+    const instancePosition = {
+      x: position.x + column * (width + 10),
+      y: position.y,
+      z: position.z + row * (depth + 10)
     };
     return {
       part,
       instance: index + 1,
       bounds: {
-        minX: position.x - halfWidth,
-        maxX: position.x + halfWidth,
-        minY: position.y - halfHeight,
-        maxY: position.y + halfHeight,
-        minZ: position.z - halfDepth,
-        maxZ: position.z + halfDepth
+        minX: instancePosition.x - halfX,
+        maxX: instancePosition.x + halfX,
+        minY: instancePosition.y - halfY,
+        maxY: instancePosition.y + halfY,
+        minZ: instancePosition.z - halfZ,
+        maxZ: instancePosition.z + halfZ
       }
     };
   });
@@ -63,8 +71,8 @@ function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
 
 /**
  * Conservative axis-aligned bounding-box overlap warnings for visible custom-part
- * instances. Cylinders and rings use their outer rectangular envelope, so some
- * warnings can be conservative; this is not exact solid interference analysis.
+ * instances. Curved parts use their outer diameter envelope; this can produce
+ * conservative warnings and is not exact solid interference analysis.
  */
 export function findPotentialPartIntersections(
   parts: EngineeringPlacedPart[]
@@ -74,8 +82,6 @@ export function findPotentialPartIntersections(
 
   for (let i = 0; i < placed.length; i++) {
     for (let j = i + 1; j < placed.length; j++) {
-      // Instances of the same component are included: manually positioned or
-      // legacy data may still overlap despite the default preview spacing.
       const a = placed[i].bounds;
       const b = placed[j].bounds;
       const overlapMm = {
