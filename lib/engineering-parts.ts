@@ -57,6 +57,8 @@ export type EngineeringAssemblySummary = {
   componentTypes: number;
   knownUnitCount: number;
   unspecifiedComponentTypes: number;
+  customPartUnits: number;
+  customPartVolumeMm3: number;
   status: "concept-only";
 };
 
@@ -70,6 +72,16 @@ export function buildEngineeringAssemblySummary(model: EngineeringProjectModel):
     componentTypes: parts.length,
     knownUnitCount: parts.reduce((sum, part) => sum + (typeof part.quantity === "number" ? part.quantity : 0), 0),
     unspecifiedComponentTypes: parts.filter(part => part.quantity === "غير محدد").length,
+    customPartUnits: (model.customParts ?? []).reduce((sum, part) => sum + part.quantity, 0),
+    customPartVolumeMm3: (model.customParts ?? []).reduce((sum, part) => {
+      const { width, height, depth } = part.dimensions;
+      const volume = part.shape === "cylinder"
+        ? Math.PI * (width / 2) ** 2 * height
+        : part.shape === "ring"
+          ? Math.PI * ((width / 2) ** 2 - (depth / 2) ** 2) * height
+          : width * height * depth;
+      return sum + volume * part.quantity;
+    }, 0),
     status: "concept-only"
   };
 }
@@ -78,8 +90,8 @@ export function buildEngineeringAssemblySummary(model: EngineeringProjectModel):
 export function engineeringAssemblyCsv(summary: EngineeringAssemblySummary): string {
   const quote = csvCell;
   const rows = [
-    ["Code", "Assembly", "Discipline", "Component types", "Known units", "Unspecified component types", "Status"],
-    [summary.code, summary.name, summary.discipline, summary.componentTypes, summary.knownUnitCount, summary.unspecifiedComponentTypes, summary.status]
+    ["Code", "Assembly", "Discipline", "Component types", "Known units", "Unspecified component types", "Custom part units", "Estimated custom volume (mm3)", "Status"],
+    [summary.code, summary.name, summary.discipline, summary.componentTypes, summary.knownUnitCount, summary.unspecifiedComponentTypes, summary.customPartUnits, Math.round(summary.customPartVolumeMm3 * 100) / 100, summary.status]
   ];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
