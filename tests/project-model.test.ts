@@ -28,3 +28,16 @@ test("project model validation rejects malformed and cross-discipline models", (
   assert.equal(isProjectModelValidForCategory("mechanical", { ...engineering("mechanical"), dimensions: { width: -1, height: 2, depth: 3 } }), false);
   assert.equal(isProjectModelValidForCategory("unknown", {}), false);
 });
+
+
+test("project model validation accepts caravan design and rejects unrelated parameters", () => {
+  const caravan = {
+    schemaVersion: 1, domain: "engineering", kind: "caravan", units: "mm",
+    dimensions: { width: 2300, height: 2800, depth: 7000 },
+    parameters: { sleepingCapacity: 4, doorCount: 1, windowCount: 4, axleCount: 2, bedCount: 2, solarPanelCount: 2, waterTankCapacity: 100 },
+    customParts: [], notes: ""
+  };
+  assert.equal(isProjectModelValidForCategory("caravan", caravan), true);
+  assert.equal(isProjectModelValidForCategory("caravan", { ...caravan, parameters: { ...caravan.parameters, motorPower: 500 } }), false);
+  assert.equal(isProjectModelValidForCategory("bus-model", caravan), false);
+});
