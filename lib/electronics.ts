@@ -107,14 +107,14 @@ export function validateElectronicsDesign(
 }
 
 function csvCell(value: string): string {
-  const safe = /^[\\s]*[=+\\-@]/.test(value) ? "'" + value : value;
+  const safe = /^[\s]*[=+\-@]/.test(value) ? "'" + value : value;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
 export function electronicsBomCsv(design: ElectronicsDesign): string {
   const rows = [["Reference", "Type", "Value", "Quantity"]];
   for (const item of design.components) rows.push([item.ref, item.type, item.value, "1"]);
-  return rows.map(row => row.map(csvCell).join(",")).join("\\r\\n") + "\\r\\n";
+  return rows.map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
 
 export function electronicsNetlistCsv(design: ElectronicsDesign): string {
@@ -154,5 +154,5 @@ export function electronicsNetlistCsv(design: ElectronicsDesign): string {
     for (const member of members) rows.push(["N" + netNumber, member.ref, String(member.pin)]);
     netNumber++;
   }
-  return rows.map(row => row.map(value => '"' + value.replace(/"/g, '""') + '"').join(",")).join("\r\n") + "\r\n";
+  return rows.map(row => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
