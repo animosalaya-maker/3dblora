@@ -101,6 +101,10 @@ export default function EngineeringWorkspace() {
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
+  const [assistantInput,setAssistantInput]=useState("");
+  const [assistantBusy,setAssistantBusy]=useState(false);
+  const [assistantLanguage,setAssistantLanguage]=useState<"auto"|"ar"|"en"|"tr">("auto");
+  const [assistantMessages,setAssistantMessages]=useState<Array<{role:"user"|"assistant";text:string}>>([]);
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,cadDrawing:{shapes:cadShapes,layers:cadLayers},notes}),[kind,dimensions,parameters,customParts,cadShapes,cadLayers,notes]);
   const handleCadDrawingChange=useCallback((shapes:CadShape[],layers:string[])=>{setCadShapes(shapes);setCadLayers(layers);},[]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
@@ -135,6 +139,29 @@ export default function EngineeringWorkspace() {
       return true;
     }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");return false;}
     finally{setSaving(false);}
+  }
+
+  async function sendEngineeringAssistant(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const prompt=assistantInput.trim();
+    if(!prompt||assistantBusy||!modelValidation.success)return;
+    setAssistantInput("");
+    setAssistantMessages(items=>[...items,{role:"user",text:prompt}]);
+    setAssistantBusy(true);
+    try {
+      const response=await fetch("/api/assistant/engineering",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({message:prompt,model,language:assistantLanguage})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالمساعد الهندسي.");
+      if(data.model&&data.applied){
+        setDimensions(data.model.dimensions);
+        setParameters(data.model.parameters);
+        setMessage("تم تطبيق التعديلات على مساحة العمل. احفظ المشروع لتثبيتها.");
+      }
+      const report=[data.reply,...(data.changes?.length?["التغييرات:",...data.changes]:[]),data.applied?"احفظ المشروع لتثبيت التعديلات.":"لم يتم تغيير النموذج."].join("\n");
+      setAssistantMessages(items=>[...items,{role:"assistant",text:report}]);
+    } catch(e) {
+      setAssistantMessages(items=>[...items,{role:"assistant",text:e instanceof Error?e.message:"حدث خطأ أثناء تنفيذ الطلب."}]);
+    } finally { setAssistantBusy(false); }
   }
 
   async function deleteProject(){
@@ -237,7 +264,7 @@ export default function EngineeringWorkspace() {
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
     <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button onClick={save} disabled={loading||saving||!!error||!modelValidation.success}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button><button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button></div></section>
-    {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<div className="engineering-work-grid">
+    {loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<><section className="engineering-assistant"><div className="engineering-assistant-head"><div><b>مساعد BELORA الهندسي</b><small>يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة</small></div><select value={assistantLanguage} onChange={e=>setAssistantLanguage(e.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">تلقائي</option><option value="ar">العربية</option><option value="en">English</option><option value="tr">Türkçe</option></select></div><div className="engineering-assistant-log" aria-live="polite">{assistantMessages.length===0?<p>مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.</p>:assistantMessages.map((item,index)=><div key={index} className={"engineering-assistant-message "+item.role}><b>{item.role==="user"?"أنت":"مساعد BELORA"}</b><span>{item.text}</span></div>)}</div><form onSubmit={sendEngineeringAssistant}><input value={assistantInput} onChange={e=>setAssistantInput(e.target.value)} maxLength={2000} placeholder="اكتب أمراً لتعديل المنتج الحالي..." disabled={assistantBusy||!modelValidation.success}/><button type="submit" disabled={assistantBusy||!assistantInput.trim()||!modelValidation.success}>{assistantBusy?"جارٍ العمل...":"إرسال"}</button></form><small>المساعد يطبق الأبعاد والمعاملات المدعومة فقط. لا تعتمد مواصفات السلامة أو التحميل للتصنيع دون مراجعة هندسية.</small></section><div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
         <div className="engineering-dimensions"><b>الأبعاد الأساسية (mm)</b>{(["width","height","depth"] as const).map((key)=><label key={key}>{key==="width"?"العرض":key==="height"?"الارتفاع":"العمق"}<input type="number" min="1" max="10000" value={dimensions[key]} onChange={e=>setDimensions(d=>({...d,[key]:Number(e.target.value)}))}/></label>)}</div>
@@ -300,7 +327,7 @@ export default function EngineeringWorkspace() {
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
       <section><CADDrawingBoard key={cadBoardRevision} initialShapes={cadShapes} initialLayers={cadLayers} onDrawingChange={handleCadDrawingChange}/><label className="engineering-dimensions">سماكة ألواح رسم CAD (mm)<input type="number" min="1" max="300" value={cadThickness} onChange={e=>setCadThickness(Math.max(1,Math.min(300,Number(e.target.value)||1)))}/></label><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
-    </div>}
+    </div></>}
     {showDeleteConfirm&&<div className="engineering-delete-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!deleting)setShowDeleteConfirm(false);}}><section className="engineering-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-project-title" aria-describedby="delete-project-description"><h2 id="delete-project-title">تأكيد حذف المشروع</h2><p id="delete-project-description">أنت على وشك حذف المشروع <strong>{name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={event=>setDeleteConfirmText(event.target.value)} placeholder={name} disabled={deleting}/></label><div className="engineering-delete-actions"><button type="button" onClick={()=>setShowDeleteConfirm(false)} disabled={deleting}>إلغاء</button><button type="button" onClick={deleteProject} disabled={deleting||deleteConfirmText.trim()!==name.trim()}>{deleting?"جارٍ الحذف...":"تأكيد حذف المشروع"}</button></div></section></div>}
   </main>;
 }
