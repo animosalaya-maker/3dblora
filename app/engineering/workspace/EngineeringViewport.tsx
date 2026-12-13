@@ -3,13 +3,55 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { getBoltHoleAngles } from "@/lib/engineering";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-type Kind="electronics"|"wheelchair"|"mechanical";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number};
+type Kind="electronics"|"wheelchair"|"mechanical"|"hydraulic-seat"|"bicycle"|"scooter"|"cup";type Dimensions={width:number;height:number;depth:number};type CustomPart={code:string;name:string;quantity:number;shape:"box"|"cylinder"|"ring";dimensions:Dimensions};type Parameters={wheelDiameter?:number;seatWidth?:number;casterDiameter?:number;boardThickness?:number;pcbLayers?:number;connectorCount?:number;shaftDiameter?:number;flangeDiameter?:number;boltHoleCount?:number;platformTravel?:number;hydraulicStroke?:number;loadCapacity?:number;wheelbase?:number;frameTube?:number;motorPower?:number;cupVolume?:number;wallThickness?:number};
 const mat=(c:string,m=.3,r=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 function beam(g:THREE.Group,a:THREE.Vector3,b:THREE.Vector3,r:number,m:THREE.Material){const v=new THREE.Vector3().subVectors(b,a);const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,v.length(),16),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize());o.castShadow=true;g.add(o);}
 function block(g:THREE.Group,w:number,h:number,d:number,x:number,y:number,z:number,m:THREE.Material){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;g.add(o);}
 function build(kind:Kind,dim:Dimensions,p:Parameters,customParts:CustomPart[]){const g=new THREE.Group(),gold=mat("#c8a45d",.7,.3),dark=mat("#252a28"),rubber=mat("#101214",0,.9),silver=mat("#aeb5b4",.8,.25),board=mat("#244c3b");const s=1.65/Math.max(dim.width,dim.height,dim.depth,1),w=Math.max(.55,dim.width*s),h=Math.max(.5,dim.height*s),d=Math.max(.5,dim.depth*s);
 if(kind==="wheelchair"){const R=Math.max(.12,Math.min((p.wheelDiameter??600)*s/2,h*.36,d*.28)),track=Math.max(.4,Math.min(w*.78,(p.seatWidth??450)*s*1.2)),sy=h*.48,fz=d*.32,rz=-d*.28;for(const side of [-1,1]){const x=side*track/2;const wheel=new THREE.Mesh(new THREE.TorusGeometry(R,.035,12,48),rubber);wheel.position.set(x,R,rz);wheel.rotation.y=Math.PI/2;g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.12,24),silver);hub.rotation.z=Math.PI/2;hub.position.set(x,R,rz);g.add(hub);for(let i=0;i<12;i++){const a=i*Math.PI*2/12;beam(g,new THREE.Vector3(x,R,rz),new THREE.Vector3(x,R+Math.cos(a)*R*.88,rz+Math.sin(a)*R*.88),.009,silver);}const casterRadius=Math.max(.035,Math.min((p.casterDiameter??100)*s/2,R*.42));const caster=new THREE.Mesh(new THREE.TorusGeometry(casterRadius,.025,10,28),rubber);caster.position.set(x*.86,R*.3,fz);caster.rotation.y=Math.PI/2;g.add(caster);beam(g,new THREE.Vector3(x,sy,rz),new THREE.Vector3(x,h*.9,rz-.08),.025,gold);beam(g,new THREE.Vector3(x,sy,rz),new THREE.Vector3(x,sy,fz),.025,gold);block(g,.07,.045,d*.28,x,sy+.13,(fz+rz)/2,dark);block(g,.07,.045,d*.22,x,h*.72,rz-.08,dark);beam(g,new THREE.Vector3(x,sy+.28,rz),new THREE.Vector3(x,sy+.28,fz*.78),.018,gold);block(g,.07,.035,d*.2,x*.94,sy-.22,fz*.72,dark);}beam(g,new THREE.Vector3(-track/2,sy,rz),new THREE.Vector3(track/2,sy,rz),.025,gold);beam(g,new THREE.Vector3(-track/2,h*.9,rz-.08),new THREE.Vector3(track/2,h*.9,rz-.08),.025,gold);}
 else if(kind==="electronics"){block(g,w*.92,Math.max(.012,(p.boardThickness??2)*s),d*.92,0,0,0,board);block(g,w*.3,.09,d*.28,0,.07,0,mat("#171b20",.5,.3));for(let row=0;row<Math.min(4,Math.max(1,(p.pcbLayers??2)/2));row++)for(let i=0;i<8;i++)block(g,w*.035,.025,d*.035,(i-3.5)*w*.065,.055,(row?1:-1)*d*.2,silver);for(let i=0;i<Math.min(12,p.connectorCount??4);i++)block(g,w*.035,.035,d*.08,(i-(Math.min(12,p.connectorCount??4)-1)/2)*w*.07,.055,-d*.34,gold);for(let i=0;i<5;i++){const x=(i-2)*w*.11;beam(g,new THREE.Vector3(x,.03,-d*.12),new THREE.Vector3(x*.65,.03,d*.32),.006,gold);}}
+else if(kind==="hydraulic-seat"){
+ const seatY=h*.72, baseY=.08, travel=Math.max(.12,Math.min(h*.48,(p.platformTravel??500)*s)), railZ=d*.18;
+ block(g,w*.78,.1,d*.62,0,seatY,0,dark);
+ block(g,w*.82,.16,d*.66,0,seatY+.1,0,gold);
+ for(const side of [-1,1]){
+  block(g,.035,seatY-baseY,d*.07,side*w*.38,(seatY+baseY)/2,railZ,silver);
+  beam(g,new THREE.Vector3(side*w*.28,baseY,0),new THREE.Vector3(side*w*.28,seatY,0),.035,gold);
+  beam(g,new THREE.Vector3(side*w*.28,baseY,-d*.16),new THREE.Vector3(side*w*.28,seatY,d*.16),.028,silver);
+  block(g,.09,.12,.12,side*w*.38,baseY+.06,railZ,gold);
+ }
+ const cyl=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,Math.max(.15,travel*.75),20),silver);cyl.position.set(0,(seatY+baseY)/2,0);g.add(cyl);
+ block(g,w*.3,.12,d*.2,0,baseY+.08,-d*.28,dark);
+ block(g,.18,.12,.16,0,baseY+.06,-d*.28,gold);
+}
+else if(kind==="bicycle"){
+ const wheelR=Math.max(.18,Math.min(h*.34,(p.wheelDiameter??700)*s/2)), zFront=d*.34,zRear=-d*.34, axleY=wheelR;
+ for(const z of [zFront,zRear]){
+  const wheel=new THREE.Mesh(new THREE.TorusGeometry(wheelR,.025,12,48),rubber);wheel.position.set(0,axleY,z);wheel.rotation.y=Math.PI/2;g.add(wheel);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.1,20),silver);hub.rotation.z=Math.PI/2;hub.position.set(0,axleY,z);g.add(hub);
+  for(let i=0;i<12;i++){const a=i*Math.PI/6;beam(g,new THREE.Vector3(0,axleY,z),new THREE.Vector3(0,axleY+Math.cos(a)*wheelR*.9,z+Math.sin(a)*wheelR*.9),.006,silver);}
+ }
+ const crank=new THREE.Vector3(0,axleY+h*.08,0),seat=new THREE.Vector3(0,h*.72,-d*.12),head=new THREE.Vector3(0,h*.68,d*.2);
+ beam(g,crank,seat,.035,gold);beam(g,seat,head,.035,gold);beam(g,head,crank,.035,gold);beam(g,head,new THREE.Vector3(0,axleY,zFront),.03,silver);beam(g,crank,new THREE.Vector3(0,axleY,zRear),.03,silver);
+ beam(g,seat,new THREE.Vector3(0,h*.84,-d*.18),.025,silver);block(g,.22,.035,.12,0,h*.85,-d*.18,dark);
+ beam(g,head,new THREE.Vector3(0,h*.86,d*.28),.025,silver);beam(g,new THREE.Vector3(-w*.14,h*.86,d*.28),new THREE.Vector3(w*.14,h*.86,d*.28),.025,gold);
+ const crankArm=new THREE.Vector3(0,axleY+h*.08,.1);beam(g,crank,crankArm,.018,silver);block(g,.16,.025,.06,0,crankArm.y,crankArm.z,gold);
+}
+else if(kind==="scooter"){
+ const wheelR=Math.max(.1,Math.min(h*.2,(p.wheelDiameter??250)*s/2)),frontZ=d*.34,rearZ=-d*.34,y=wheelR;
+ for(const z of [frontZ,rearZ]){const wheel=new THREE.Mesh(new THREE.TorusGeometry(wheelR,.035,12,36),rubber);wheel.position.set(0,y,z);wheel.rotation.y=Math.PI/2;g.add(wheel);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.12,20),silver);hub.rotation.z=Math.PI/2;hub.position.set(0,y,z);g.add(hub);}
+ block(g,w*.72,.08,d*.58,0,y+.13,0,gold);
+ beam(g,new THREE.Vector3(0,y+.15,frontZ),new THREE.Vector3(0,h*.78,frontZ-.04),.035,silver);
+ beam(g,new THREE.Vector3(-w*.18,h*.78,frontZ-.04),new THREE.Vector3(w*.18,h*.78,frontZ-.04),.025,gold);
+ block(g,w*.18,.12,.2,0,h*.78,frontZ-.04,dark);
+}
+else if(kind==="cup"){
+ const radius=Math.max(.12,Math.min(w,d)*.42),cupHeight=Math.max(.3,h*.72),wall=Math.max(.008,Math.min(.05,(p.wallThickness??3)*s));
+ const outer=new THREE.Mesh(new THREE.CylinderGeometry(radius*.82,radius,cupHeight,48,1,true),gold);outer.position.y=cupHeight/2;g.add(outer);
+ const inner=new THREE.Mesh(new THREE.CylinderGeometry(Math.max(.04,radius*.82-wall),Math.max(.04,radius-wall),cupHeight*.96,48,1,true,0,Math.PI*2),dark);inner.position.y=cupHeight/2+wall*.2;g.add(inner);
+ const base=new THREE.Mesh(new THREE.CylinderGeometry(radius*.94,radius*.94,wall*2,48),gold);base.position.y=wall;g.add(base);
+ const handle=new THREE.Mesh(new THREE.TorusGeometry(cupHeight*.22,wall*2.2,12,36,Math.PI*1.55),gold);handle.position.set(radius*.95,cupHeight*.55,0);handle.rotation.z=Math.PI/2;g.add(handle);
+}
 else{const flangeR=Math.max(.08,Math.min(w*.46,(p.flangeDiameter??90)*s/2));const shaftR=Math.max(.025,Math.min(w*.3,(p.shaftDiameter??24)*s/2));const holeRadius=Math.max(.012,Math.min(.035,flangeR*.045));const pitchRadius=Math.min(flangeR-holeRadius*1.5,Math.max(shaftR+holeRadius*2,flangeR*.72));const flangeShape=new THREE.Shape();flangeShape.absarc(0,0,flangeR,0,Math.PI*2,false);for(const a of getBoltHoleAngles(p.boltHoleCount??4)){const holePath=new THREE.Path();holePath.absarc(Math.cos(a)*pitchRadius,Math.sin(a)*pitchRadius,holeRadius,0,Math.PI*2,true);flangeShape.holes.push(holePath);}const flangeGeometry=new THREE.ExtrudeGeometry(flangeShape,{depth:.12,bevelEnabled:false,curveSegments:48});flangeGeometry.rotateX(Math.PI/2);const flange=new THREE.Mesh(flangeGeometry,new THREE.MeshStandardMaterial({color:"#aeb5b4",metalness:.8,roughness:.25,side:THREE.DoubleSide}));flange.position.y=.02;g.add(flange);const shaft=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,h*.8,32),gold);shaft.position.y=h*.4;g.add(shaft);const cap=new THREE.Mesh(new THREE.CylinderGeometry(w*.2,w*.2,.12,40),dark);cap.position.y=h*.82;g.add(cap);}
 const customMaterial=mat("#c8a45d",.68,.32);
 let customPartOffsetZ=-d/2;
