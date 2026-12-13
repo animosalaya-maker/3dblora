@@ -126,7 +126,7 @@ export async function POST(request: NextRequest) {
 
     try {
       const updatedModel = applyCadCommands(parsed.data.model, commands);
-      const changes = describeModelChanges(parsed.data.model, updatedModel);
+      const changes = describeModelChanges(parsed.data.model, updatedModel, parsed.data.language ?? "auto", parsed.data.message);
       return NextResponse.json({ reply: result.data.reply, commands, model: updatedModel, changes, applied: changes.length > 0 }, { headers: noStore });
     } catch {
       return NextResponse.json({ reply: "لم أطبق التعديل لأن المقاسات الحالية أو المطلوبة غير صالحة.", commands: [], changes: [], applied: false }, { headers: noStore });
