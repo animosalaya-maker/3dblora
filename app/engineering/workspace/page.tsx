@@ -80,6 +80,7 @@ export default function EngineeringWorkspace() {
   const [notes,setNotes]=useState("");
   const [parameters,setParameters]=useState<Model["parameters"]>({shaftDiameter:24,flangeDiameter:90});
   const [customParts,setCustomParts]=useState<CustomPart[]>([]);
+  const [cadShapes,setCadShapes]=useState<Array<{id:number;type:string;points:{x:number;y:number}[];layer:string}>>([]);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
   const [newPartSpecification,setNewPartSpecification]=useState("");
@@ -276,7 +277,7 @@ export default function EngineeringWorkspace() {
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن جميع الأبعاد بين 1 و2000 مم.</p>}<p className="engineering-hint">هذه المرحلة تحفظ مواصفات المشروع وتعرض مخططاً تصورياً أولياً. محرّك CAD الكامل، مكتبة المكونات، التجميعات والتحليل الهندسي تُبنى كمرحلة مستقلة. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>
-      <section><CADDrawingBoard/><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
+      <section><CADDrawingBoard onShapesChange={setCadShapes}/><EngineeringViewport kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes}/><ConceptPreview kind={kind} dimensions={dimensions}/><div className="engineering-safety"><ShieldAlert size={18}/><p>الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.</p></div></section>
     </div>}
   </main>;
 }
