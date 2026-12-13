@@ -58,3 +58,12 @@
 .measurement-values strong{font-family:'DM Sans';font-size:11px}
 .measurement-plan>p{font-size:10px;color:#596058;line-height:1.8;margin:12px 0 0}
 @media(max-width:700px){.measurement-plan{padding:12px}.measurement-plan-grid{grid-template-columns:1fr}.measurement-plan-head{align-items:flex-start;flex-direction:column}.measurement-values{grid-template-columns:1fr}}
+
+
+/* Admin account controls */
+.admin-user-toggle{border:1px solid #75613b;border-radius:5px;background:#211d15;color:#e1c98f;padding:7px 11px;font-size:10px;cursor:pointer;white-space:nowrap}
+.admin-user-toggle:hover{background:#302719}
+.admin-user-toggle:disabled{opacity:.5;cursor:wait}
+.admin-row{gap:10px}
+.admin-row>div{min-width:0;overflow-wrap:anywhere}
+@media(max-width:520px){.admin-row{flex-wrap:wrap}.admin-user-toggle{margin-inline-start:auto}}
