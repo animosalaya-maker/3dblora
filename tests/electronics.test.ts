@@ -38,7 +38,7 @@ test("detects invalid pin endpoints and duplicate wires", () => {
 
 test("exports BOM and netlist CSV with quoted values", () => {
   assert.match(electronicsBomCsv(base), /"R1","resistor","10k","1"/);
-  assert.match(electronicsNetlistCsv(base), /"w1","R1","2","D1","1"/);
+  assert.match(electronicsNetlistCsv(base), /"N1","R1","2"/);\n  assert.match(electronicsNetlistCsv(base), /"N1","D1","1"/);
   assert.equal(electronicsBomCsv(emptyElectronicsDesign).split("\r\n")[0], '"Reference","Type","Value","Quantity"');
 });
 
@@ -46,4 +46,20 @@ test("warns about unconnected components without treating them as errors", () =>
   const issues = validateElectronicsDesign({ ...base, wires: [] }, { width: 100, depth: 80 });
   assert.equal(issues.filter(issue => issue.code === "unconnected").length, 2);
   assert.equal(issues.some(issue => issue.severity === "error"), false);
+});
+
+test("exports branched pin connections as one electrical net", () => {
+  const branched = {
+    ...base,
+    components: [...base.components, { id: "c1", ref: "C1", type: "capacitor" as const, value: "10uF", x: 45, y: 40, rotation: 0 }],
+    wires: [
+      ...base.wires,
+      { id: "w2", from: { componentId: "r1", pin: 2 }, to: { componentId: "c1", pin: 1 } }
+    ]
+  };
+  const csv = electronicsNetlistCsv(branched);
+  assert.match(csv, /"N1","R1","2"/);
+  assert.match(csv, /"N1","D1","1"/);
+  assert.match(csv, /"N1","C1","1"/);
+  assert.equal(validateElectronicsDesign(branched, { width: 100, depth: 80 }).some(issue => issue.code === "branched-pin"), false);
 });
