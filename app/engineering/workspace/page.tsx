@@ -82,7 +82,8 @@ export default function EngineeringWorkspace() {
   const [notes,setNotes]=useState("");
   const [parameters,setParameters]=useState<Model["parameters"]>({shaftDiameter:24,flangeDiameter:90});
   const [customParts,setCustomParts]=useState<CustomPart[]>([]);
-  const [cadShapes,setCadShapes]=useState<CadShape[]>([]);\n  const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
+  const [cadShapes,setCadShapes]=useState<CadShape[]>([]);
+  const [cadLayers,setCadLayers]=useState(["0","Construction","Dimensions"]);
   const [cadThickness,setCadThickness]=useState(18);
   const [newPartName,setNewPartName]=useState("");
   const [newPartQuantity,setNewPartQuantity]=useState(1);
@@ -94,7 +95,8 @@ export default function EngineeringWorkspace() {
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,cadDrawing:{shapes:cadShapes,layers:cadLayers},notes}),[kind,dimensions,parameters,customParts,cadShapes,cadLayers,notes]);\n  const handleCadDrawingChange=useCallback((shapes:CadShape[],layers:string[])=>{setCadShapes(shapes);setCadLayers(layers);},[]);
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,cadDrawing:{shapes:cadShapes,layers:cadLayers},notes}),[kind,dimensions,parameters,customParts,cadShapes,cadLayers,notes]);
+  const handleCadDrawingChange=useCallback((shapes:CadShape[],layers:string[])=>{setCadShapes(shapes);setCadLayers(layers);},[]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
   const assembly=useMemo(()=>buildEngineeringAssemblySummary(model),[model]);
   const modelValidation=useMemo(()=>engineeringProjectModelSchema.safeParse(model),[model]);
