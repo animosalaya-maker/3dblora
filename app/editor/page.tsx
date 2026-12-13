@@ -7,7 +7,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
-import { buildCabinetMaterialsList } from "@/lib/cutlist";
+import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
 import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
@@ -294,6 +294,49 @@ function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (
   </section>;
 }
 
+function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
+  const cut = buildCabinetCutListDetailed(spec);
+  const materials = buildCabinetMaterialsList(spec);
+  const panelPieces = cut.parts.reduce((sum, part) => sum + part.quantity, 0);
+  const panelArea = cut.parts.reduce((sum, part) => sum + part.quantity * part.lengthMm * part.widthMm, 0);
+  const standardSheetArea = 2800 * 2070;
+  const estimatedSheets = Math.ceil(panelArea / standardSheetArea);
+  const hingesPerDoor = spec.height <= 900 ? 2 : spec.height <= 1800 ? 3 : 4;
+  const hinges = spec.doors * hingesPerDoor;
+  const drawers = 3;
+  const drawerWidth = Math.max(120, spec.width - 2 * spec.thickness - 80);
+  const drawerHeight = Math.max(90, Math.min(180, spec.height * 0.12));
+  const drawerDepth = Math.round(spec.depth * 0.68);
+  const slidePairs = drawers;
+  const screwsForHinges = hinges * 4;
+  const shelfSupports = spec.shelves * 4;
+  const drawerScrews = drawers * 8;
+  const assemblyScrews = 16;
+  const totalEstimatedScrews = screwsForHinges + shelfSupports + drawerScrews + assemblyScrews;
+  return <section className="manufacturing-panel">
+    <div className="manufacturing-heading"><div><b>ملف تصنيع الخزينة</b><small>قائمة القطع والإكسسوارات وطريقة التجميع</small></div><span>PRELIMINARY WORKSHOP PLAN</span></div>
+    <div className="manufacturing-summary">
+      <div><b>{panelPieces}</b><span>قطعة لوح محسوبة</span></div>
+      <div><b>{estimatedSheets}*</b><span>ألواح خام تقديرية</span></div>
+      <div><b>{hinges}</b><span>مفصلة باب</span></div>
+      <div><b>{slidePairs}</b><span>زوج سحّاب</span></div>
+      <div><b>{totalEstimatedScrews}</b><span>برغي تقديري</span></div>
+    </div>
+    <div className="manufacturing-section">
+      <h4>الألواح وقائمة القص</h4>
+      <div className="manufacturing-table"><div className="manufacturing-row manufacturing-table-head"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة</span></div>{cut.parts.map((part,index)=><div className="manufacturing-row" key={part.part+index}><span>{part.part==="Side panel"?"جنب الخزينة":part.part==="Top panel"?"السقف":part.part==="Bottom panel"?"القاعدة":part.part==="Back panel"?"الظهر":part.part==="Overlay door"?"واجهة باب":"رف داخلي"}</span><b>{part.quantity}</b><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm} مم</span></div>)}</div>
+      <p className="manufacturing-note">* تقدير مساحة فقط على أساس لوح خام 2800 × 2070 مم، وليس توزيع قص فعلياً. العدد النهائي يتغير حسب اتجاه العروق، الهدر، عرض المنشار، ونوع اللوح. القائمة الحالية لا تشمل مجاري أو حفر CNC.</p>
+    </div>
+    <div className="manufacturing-grid">
+      <article className="manufacturing-section"><h4>المفصلات والأبواب</h4><div className="manufacturing-facts"><div><span>عدد الأبواب</span><b>{spec.doors}</b></div><div><span>مفصلات لكل باب</span><b>{hingesPerDoor}</b></div><div><span>إجمالي المفصلات</span><b>{hinges}</b></div><div><span>عرض واجهة الباب التقريبي</span><b>{Math.floor((spec.width-3*(spec.doors+1))/spec.doors)} مم</b></div><div><span>ارتفاع واجهة الباب التقريبي</span><b>{spec.height-6} مم</b></div><div><span>نوع المفصلة</span><b>كوب مخفي 35 مم · اختيار مبدئي</b></div></div><p className="manufacturing-note">موضع الكوب على الباب ومكان قاعدة المفصلة على جنب الخزينة يتحددان بعد اختيار زاوية الفتح ونوع التراكب وكتالوج الشركة. لا تعتمد ثقوب الحفر قبل اعتماد الموديل.</p></article>
+      <article className="manufacturing-section"><h4>السحّابات والأدراج</h4><div className="manufacturing-facts"><div><span>عدد الأدراج في النموذج</span><b>{drawers}</b></div><div><span>عرض صندوق السحاب التقريبي</span><b>{drawerWidth} مم</b></div><div><span>ارتفاع واجهة السحاب التقريبي</span><b>{Math.round(drawerHeight)} مم</b></div><div><span>عمق الصندوق التمثيلي</span><b>{drawerDepth} مم</b></div><div><span>السحّابات المطلوبة</span><b>{slidePairs} أزواج (يمين + يسار)</b></div><div><span>طول السكة المقترح</span><b>{Math.max(250,Math.floor((spec.depth-100)/50)*50)} مم تقريباً</b></div><div><span>مسكة الأدراج</span><b>{drawers} مسكات</b></div></div><p className="manufacturing-note">السكة الجانبية التلسكوبية خيار مبدئي. يلزم خصم الخلوص الجانبي حسب كتالوج السكة قبل قص صندوق الدرج؛ أبعاد الصندوق هنا تقديرية وليست قياس تصنيع نهائي.</p></article>
+      <article className="manufacturing-section"><h4>التثبيت والبراغي</h4><div className="manufacturing-facts"><div><span>براغي المفصلات</span><b>{screwsForHinges} (4 لكل مفصلة)</b></div><div><span>حوامل الرفوف</span><b>{shelfSupports} (4 لكل رف)</b></div><div><span>براغي الأدراج</span><b>{drawerScrews} تقديري</b></div><div><span>براغي تجميع الهيكل</span><b>{assemblyScrews} تقديري</b></div><div><span>إجمالي البراغي</span><b>{totalEstimatedScrews} تقديري</b></div><div><span>التثبيت المخفي</span><b>كونفرمات أو دَوِل حسب الاعتماد</b></div></div><p className="manufacturing-note">لا يمكن تحديد طول وقطر البرغي أو نقاط الحفر المخفية بدقة قبل تحديد نظام الوصلات وسماكة الظهر وطريقة تثبيته. هذه كميات أولية للمراجعة وليست أمر شراء نهائي.</p></article>
+      <article className="manufacturing-section"><h4>طريقة التجميع المقترحة</h4><ol className="assembly-steps"><li>تجهيز الجنبين والسقف والقاعدة، ثم تحديد ثقوب الوصلات المخفية.</li><li>تركيب القاعدة والسقف بين الجنبين باستخدام نظام وصلات معتمد.</li><li>تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.</li><li>تركيب الرفوف وحواملها وضبط مواقعها.</li><li>تركيب واجهات الأبواب، ثم قواعد المفصلات وضبط الفواصل.</li><li>تجميع صناديق الأدراج وتركيب أزواج السحّابات والمسكات.</li><li>فحص التربيع والاستواء والخلوص وفتح الأبواب والأدراج.</li></ol></article>
+    </div>
+    <div className="manufacturing-warning"><b>قبل التصنيع الفعلي</b><span>{cut.warnings.join(" · ")} كما أن نوع المفصلات والسحّابات والوصلات المخفية لم يُعتمد بعد؛ لذلك الكميات المعلّمة تقديرية ويجب مطابقتها مع كتالوج القطع المختارة.</span></div>
+  </section>;
+}
+
 function CabinetViewport({ spec }: { spec: CabinetSpec }) {
   return <CabinetInteractiveViewport spec={spec}/>;
 }
@@ -406,7 +449,7 @@ export default function EditorPage() {
     return () => window.removeEventListener("keydown", handleEditorShortcuts);
   });
 
-  const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions" | "interactive">("3d");
+  const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions" | "interactive" | "manufacturing">("3d");
   const [show3dMeasurements, setShow3dMeasurements] = useState(false);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
@@ -609,7 +652,7 @@ export default function EditorPage() {
         {errors.length > 0 && <div className="validation-box"><b>يرجى مراجعة القيم</b>{errors.map((error) => <small key={error}>{error}</small>)}</div>}
         <div className="panel-footnote">أدخل العرض والارتفاع والعمق بالسنتيمتر. تُحفظ الأبعاد داخلياً بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.</div>
       </aside>
-      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={show3dMeasurements ? "view-active" : ""} onClick={() => { setViewMode("3d"); setShow3dMeasurements((value) => !value); }}> {show3dMeasurements ? "إخفاء القياسات" : "إظهار القياسات"} </button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button></div><span>وحدة الإدخال: سم · الرسومات الفنية: مم</span></div>{viewMode === "3d" ? <><CabinetViewport spec={spec}/>{show3dMeasurements && <DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/>}</> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <><CabinetMeasurementPlan spec={spec}/><DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/></> : <CabinetInteractiveViewport spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{(spec.width / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>الارتفاع</small><b>{(spec.height / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>العمق</small><b>{(spec.depth / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
+      <section className="canvas-area"><div className="canvas-toolbar"><div><button className={viewMode === "3d" ? "view-active" : ""} onClick={() => setViewMode("3d")}><Eye size={15}/> منظور</button><button className={viewMode === "2d" ? "view-active" : ""} onClick={() => setViewMode("2d")}><Grid2X2 size={15}/> واجهات 2D</button><button className={viewMode === "dimensions" ? "view-active" : ""} onClick={() => setViewMode("dimensions")}>مخطط القياسات</button><button className={show3dMeasurements ? "view-active" : ""} onClick={() => { setViewMode("3d"); setShow3dMeasurements((value) => !value); }}> {show3dMeasurements ? "إخفاء القياسات" : "إظهار القياسات"} </button><button className={viewMode === "interactive" ? "view-active" : ""} onClick={() => setViewMode("interactive")}>3D تفاعلي</button><button className={viewMode === "manufacturing" ? "view-active" : ""} onClick={() => setViewMode("manufacturing")}>تفاصيل التصنيع</button></div><span>وحدة الإدخال: سم · الرسومات الفنية: مم</span></div>{viewMode === "3d" ? <><CabinetViewport spec={spec}/>{show3dMeasurements && <DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/>}</> : viewMode === "2d" ? <CabinetDrawing2D spec={spec}/> : viewMode === "dimensions" ? <><CabinetMeasurementPlan spec={spec}/><DimensionInspector spec={spec} onUpdate={(key,value) => update(key,value)}/></> : viewMode === "interactive" ? <CabinetInteractiveViewport spec={spec}/> : <CabinetManufacturingPanel spec={spec}/>}<div className="save-message" role="status">{saveMessage}</div><div className="dimension-strip"><div><small>العرض</small><b>{(spec.width / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>الارتفاع</small><b>{(spec.height / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>العمق</small><b>{(spec.depth / 10).toLocaleString("en-US")} <i>سم</i></b></div><div><small>عدد الأبواب</small><b>{spec.doors}</b></div></div></section>
     </div>
     <button className="assistant-fab" type="button" onClick={() => setAssistantOpen((open) => !open)} aria-label="فتح مساعد BELORA" aria-expanded={assistantOpen}><MessageCircle size={19}/><span>مساعد BELORA</span></button>
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BELORA">
