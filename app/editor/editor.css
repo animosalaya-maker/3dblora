@@ -136,3 +136,6 @@
 @media(max-width:480px){.reset-confirm-dialog{padding:19px}.reset-confirm-actions{display:grid;grid-template-columns:1fr}.reset-confirm-actions button{width:100%}}
 
 .reset-undo-note{padding:9px 11px;border-inline-start:2px solid #8c9b77;background:#20271f;color:#c7d5b9!important;border-radius:4px}
+
+.assistant-language-picker{display:flex;align-items:center;gap:6px;color:#c9c4b5;font-size:10px}.assistant-language-picker select{max-width:105px;border:1px solid #514630;background:#201f19;color:#e7dcc3;border-radius:6px;padding:7px 8px;font-size:10px;outline:0}.assistant-language-picker select:focus-visible{outline:2px solid #c5a66b;outline-offset:2px}
+@media(max-width:420px){.assistant-compose-tools{flex-wrap:wrap}.assistant-language-picker{flex:1;min-width:100%}.assistant-language-picker select{flex:1;max-width:none}}
