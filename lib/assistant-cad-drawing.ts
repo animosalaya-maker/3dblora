@@ -10,7 +10,14 @@ const addShapeSchema = z.object({
   shape: z.enum(["line", "rect", "circle", "dimension", "poly", "arc"]),
   points: z.array(pointSchema).min(2).max(100),
   layer: z.string().trim().min(1).max(255).optional()
-}).strict().superRefine((command, ctx) => {
+}).strict();
+
+export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
+  addShapeSchema,
+  z.object({ type: z.literal("remove_shape"), id: z.number().int().safe().nonnegative() }).strict(),
+  z.object({ type: z.literal("add_layer"), name: z.string().trim().min(1).max(255).refine(value => !/[\\u0000-\\u001f\\u007f]/.test(value)) }).strict()
+]).superRefine((command, ctx) => {
+  if (command.type !== "add_shape") return;
   if ((command.shape === "line" || command.shape === "rect" || command.shape === "circle" || command.shape === "dimension") && command.points.length !== 2) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["points"], message: "This CAD shape requires exactly two points." });
   }
@@ -18,12 +25,6 @@ const addShapeSchema = z.object({
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["points"], message: "A polygon requires at least three points." });
   }
 });
-
-export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
-  addShapeSchema,
-  z.object({ type: z.literal("remove_shape"), id: z.number().int().safe().nonnegative() }).strict(),
-  z.object({ type: z.literal("add_layer"), name: z.string().trim().min(1).max(255).refine(value => !/[\\u0000-\\u001f\\u007f]/.test(value)) }).strict()
-]);
 
 export type AssistantCadDrawingCommand = z.infer<typeof assistantCadDrawingCommandSchema>;
 export type AssistantCadShape = {
