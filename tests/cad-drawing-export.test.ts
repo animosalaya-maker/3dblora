@@ -51,3 +51,13 @@ test("CAD DXF export neutralizes control characters in layer names", () => {
   assert.ok(dxf.includes("8\r\nparts 0 SECTION\r\n"));
   assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nparts 0 SECTION\r\n"));
 });
+
+test("CAD DXF export replaces reserved layer-name characters", () => {
+  const shape: CadExportShape = {
+    id: 6, type: "line", layer: "parts/unsafe*name",
+    points: [{ x: 0, y: 0 }, { x: 10, y: 10 }]
+  };
+  const dxf = buildCadDrawingDxf([shape]);
+  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nparts_unsafe_name\r\n"));
+  assert.ok(dxf.includes("8\r\nparts_unsafe_name\r\n"));
+});
