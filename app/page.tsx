@@ -16,7 +16,7 @@ type Project = {
 type User = { id: string; email: string; displayName: string | null; role: string };
 
 const categoryNames: Record<string, string> = {
-  wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية"
+  wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد هيدروليكي", bicycle: "دراجة هوائية", scooter: "سكوتر", cup: "أكواب وأواني", "bus-model": "موديل باص", caravan: "كرفان", "electric-heater": "صوبة كهربائية", microwave: "ميكروويف", "custom-product": "منتج مخصص"
 };
 
 export default function Home() {
