@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Box, FolderOpen, ShieldCheck, Users } from "lucide-react";
 import { AdminAccountsPanel } from "./accounts-panel";
+import { AdminAuditPanel } from "./audit-panel";
 
 type Overview = {
   metrics: { users: number; projects: number; activeProjects: number };
   recentUsers: { id: string; email: string; displayName: string | null; role: string; createdAt: string; disabledAt: string | null }[];
   recentProjects: { id: string; name: string; category: string; status: string; updatedAt: string; owner: { email: string } }[];
-  auditEvents: { id: string; action: string; targetType: string | null; targetId: string | null; createdAt: string }[];
 };
 
 export default function AdminPage() {
@@ -80,7 +80,7 @@ export default function AdminPage() {
         <section className="admin-panel"><h2>أحدث المشاريع</h2>{data?.recentProjects.map((p)=><div className="admin-row" key={p.id}><div><b>{p.name}</b><small>{p.owner.email}</small></div><span>{p.status}</span></div>)}{!loading && !data?.recentProjects.length && <p className="admin-empty">لا توجد مشاريع بعد.</p>}</section>
       </div>
       {data && <AdminAccountsPanel currentUserId={currentUserId}/>}
-      <section className="admin-panel admin-audit"><h2>سجل النشاط</h2>{data?.auditEvents.map((event)=><div className="admin-row" key={event.id}><div><b>{event.action}</b><small>{event.targetType || "حدث"} {event.targetId || ""}</small></div><time>{new Date(event.createdAt).toLocaleString("en-US")}</time></div>)}{!loading && !data?.auditEvents.length && <p className="admin-empty">لا توجد أحداث مسجلة.</p>}</section>
+      <AdminAuditPanel/>
     </section>
   </main>;
 }
