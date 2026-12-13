@@ -4,41 +4,40 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 
 ## Current application features
 
-- Arabic-first responsive workspace dashboard with authenticated project listing.
-- Registration, sign-in, sign-out, and server-side session validation.
-- Private project creation, loading, editing, and owner-scoped project APIs.
-- Parametric cabinet editor with millimeter dimensions, doors, shelves, thickness, and finish controls.
-- Interactive Three.js viewport with orbit and zoom controls.
-- Schematic front and side 2D elevations with dimension labels.
-- Project version snapshots with in-editor history and restore-to-editor controls.
-- Preliminary CSV panel cut-list export, basic DXF R12 front/side elevation export, and A4 landscape PDF technical sheet.
-- Export actions save the current editor model first so downloads include the latest unsaved edits.
-- Rate limits on project export and cut-list endpoints; owner checks protect each project.
-- Role-protected administration overview for users, projects, and audit events.
-- Controlled first-admin provisioning through a server-side operator script; there is no public admin bootstrap endpoint.
-- Separate mechanical engineering and electronics engineering workspaces; wheelchair design is a dedicated mechanical project type.
-- Discipline-specific editable parameters: wheelchair wheel diameter/seat width, PCB thickness/layers, and mechanical shaft/flange dimensions.
-- Interactive Three.js concept viewport for wheelchair, PCB, and mechanical-part previews; parameter changes update the concept geometry.
-- Engineering project version snapshots, restore-to-editor, JSON specification export, conceptual parts-list CSV, and preliminary discipline-specific DXF concept export with basic PCB and mechanical side profiles. Editable wheelchair caster diameter, PCB connector count, and mechanical bolt-hole count now feed the 3D preview, parts list, and DXF output; the DXF generator draws PCB connector footprints, a wheelchair front caster, and the mechanical flange bolt-hole pattern.
-- Separate conceptual parts lists for wheelchair, electronics, and mechanical projects, with CSV export and tests against cross-discipline mixing.
-- Server-side validation rejects parameters belonging to a different engineering discipline.
-- Separate conceptual parts lists for wheelchair, electronics PCB, and mechanical projects, displayed in the editor and exportable as UTF-8 CSV.
-- Engineering parts are explicitly labeled concept-only until detailed engineering, component selection, calculations, and verification are implemented.
-- Validated structured CAD command contract for dimensions, doors, shelves, thickness, finish, and reset.
+- Arabic-first responsive workspace dashboard with authenticated, owner-scoped projects.
+- Email/password registration and sign-in, optional Google sign-in, email verification, password reset, profile and session management.
+- Project version snapshots, history, and restore-to-editor controls.
+- Parametric cabinet editor with millimeter dimensions, doors, shelves, board thickness, finishes, interactive Three.js preview, and dimensioned 2D elevations.
+- Cabinet cut lists, preliminary material and cost estimates, CSV exports, PDF manufacturing reports, and DXF cut profiles.
+- Cabinet sheet-layout DXF export with a traditional no-rotation layout and an optional rotated MaxRects heuristic. Rotation is opt-in to avoid silently changing grain direction; the layout is not a CNC toolpath.
+- Separate engineering workspaces for electronics, wheelchair, mechanical parts, hydraulic seats, bicycles, scooters, cups/containers, bus concepts, caravans, electric heaters, microwaves, and custom products.
+- Engineering concept previews, editable custom box/cylinder/ring components, a 2D CAD drawing board, dimension and parameter editing, parts lists, assembly summaries, and conservative placement-overlap warnings.
+- Engineering JSON/CSV/PDF/DXF exports where supported. Manufacturing estimates and exports explicitly block components whose geometry or quantity is not known rather than inventing dimensions.
+- Engineering assistant endpoints for validated dimension/parameter changes, custom-part commands, and 2D drawing operations; Arabic, English, and Turkish assistant language handling.
+- Image analysis for JPG/PNG/WebP inputs up to 5 MiB. Image analysis returns visual observations and approximate dimensions only; it does not edit the CAD model.
+- Voice input and assistant speech features in the editor/workspace interface where browser speech capabilities are available.
+- Role-protected administration with searchable/paginated users and audit-event history, plus controlled first-admin provisioning.
+- Rate limits, same-origin checks, owner checks, request validation, and no-store responses on sensitive endpoints.
 
 ## Engineering workspace scope and limitations
 
-The engineering area currently provides separate discipline workspaces and interactive concept previews. These previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The wheelchair model is not a medically or structurally certified design; the PCB area is not yet a schematic-capture or routed-board system; and the mechanical area does not yet provide full feature-history modeling, tolerances, or simulation. A preliminary discipline-specific DXF concept export is available for wheelchair, PCB, and mechanical projects; it is not a manufacturing drawing. A preliminary engineering concept PDF export is available with a parts list and continuation pages for longer lists; it is not a manufacturing drawing. Do not use concept geometry as manufacturing or safety approval.
+The engineering workspace is a collection of discipline-specific concept tools, not an unrestricted professional CAD system. The 3D previews are Three.js meshes, not a full parametric CAD/B-rep kernel. The 2D board supports a bounded set of drawing primitives and dimension annotations; it is not a complete DWG/DXF drafting environment.
+
+The assistant can apply only changes accepted by the current model schema and command validators. It can update supported numeric parameters, add or remove simple custom components, and issue supported 2D drawing commands. It cannot reliably invent internal mechanisms, complete automotive part designs, machine assemblies, structural calculations, tolerances, or certified production geometry. A photo analysis is not a dimensional scan: estimates require a known reference scale and must be confirmed.
+
+Wheelchair, hydraulic-seat, bicycle, scooter, bus, caravan, heater, microwave, and other engineering previews are conceptual. They are not medically, structurally, electrically, hydraulically, gas, water, roadworthiness, or safety certified. Do not use concept geometry, preliminary material estimates, or DXF/PDF exports as manufacturing or safety approval without detailed engineering, component selection, calculations, workshop review, and testing.
+
+Cabinet sheet nesting is a geometric layout heuristic. The optional 90-degree rotation mode must be used only when material grain and finish direction permit it. The output is a planning DXF, not a verified CNC toolpath or machine-specific postprocessor.
 
 ## Product direction / remaining engineering
 
-- Connect and test the Gemini-based Arabic instruction assistant; configure GEMINI_API_KEY and GEMINI_MODEL in the server environment. The current assistant supports a limited set of validated parametric cabinet edits only.
-- Add image/voice understanding and workflows that transform requests into validated CAD operations.
-- Add full manufacturing constraints, joinery, hardware, assemblies, and material optimization.
-- Add production-grade dimensioning, sections, manufacturing annotations, and PDF export; DWG only after format/licensing validation. Current DXF output is a basic elevation drawing, not a manufacturing-ready drawing.
-- Complete user administration, subscriptions, team permissions, notifications, and account recovery.
-- Complete Arabic, English, and Turkish translations.
-- Complete automated tests, security review, deployment, backups, monitoring, and performance tuning.
+- Build a fuller parametric CAD kernel with robust solids, constraints, feature history, assemblies, mates, and precise interference analysis.
+- Add validated domain templates and geometry for automotive parts, machine components, and other product families rather than treating generic shapes as complete designs.
+- Improve manufacturing workflows with joinery and hardware libraries, material-specific stock definitions, kerf-aware optimization, shop-specific operations, and machine-verified CNC output.
+- Expand dimensioning, sections, GD&T, tolerances, drawing standards, and production-ready export formats.
+- Complete full-site Arabic, English, and Turkish localization; assistant language support does not mean every page is translated.
+- Add MFA and security notifications, subscription/billing workflows, team permissions, and collaboration after requirements and providers are selected.
+- Complete independent security review, backup restore drills, load testing, monitoring, and production acceptance testing.
 
 ## Google sign-in configuration
 
@@ -63,21 +62,23 @@ Set `RESEND_API_KEY` and `EMAIL_FROM` (a sender on a domain verified in Resend) 
 
 ## Gemini assistant configuration
 
-The Arabic design assistant calls the Google Gemini API (`generateContent`, JSON response mode) from the server only, using a Google AI Studio key on the free tier.
+BELORA's engineering assistant and image-analysis endpoints call Google Gemini from the server. The engineering endpoint validates structured responses before applying supported changes; the image endpoint is analysis-only.
 
 ### Coolify production setup
 
-1. Create an API key in Google AI Studio (aistudio.google.com → Get API key). The free tier needs no billing, but it has rate limits and Google may use free-tier prompts to improve its products.
-2. Open the **BELORA application** in Coolify and edit that application's environment variables (not the shared server or other projects).
-3. Add `GEMINI_API_KEY` as a runtime-only secret (not available during build). Never paste the key into GitHub, source files, browser settings, chat messages, or deployment logs.
-4. Optionally set `GEMINI_MODEL` (default `gemini-3.7-flash`). Only plain model ids are accepted; anything else falls back to the default.
-5. Save the environment variables and restart or redeploy only the BELORA application so the running server process receives them.
-6. Test in an authenticated cabinet editor with requests such as "خلّي العرض 3 متر وحط 6 أبواب وخامة جوز". Confirm the 3D model changes, the assistant lists the applied changes, and the project saves.
-7. Test a request outside the supported CAD command set and confirm that no model change is applied.
+1. Create an API key in Google AI Studio.
+2. Open the **BELORA application** in Coolify and edit that application's environment variables.
+3. Add `GEMINI_API_KEY` as a runtime-only secret. Never place it in GitHub, client-side code, browser settings, or logs.
+4. Optionally set `GEMINI_MODEL` to a supported plain model id; the server falls back to its configured default if the value is invalid.
+5. Save the environment variables and restart or redeploy only the BELORA application.
+6. Test an authenticated engineering project with a request that changes a supported dimension or parameter. Confirm that only the requested fields change, review the assistant's change summary, and save the project.
+7. Test adding/removing a simple custom component and adding a supported 2D drawing shape.
+8. Test an unsupported engineering request and confirm the assistant explains the limitation without applying an invalid change.
+9. Test image analysis separately and confirm it returns observations without changing the project.
 
-The key is read only by the server route `/api/assistant/translate` and sent in the `x-goog-api-key` header (never in a URL); it is never exposed to client-side code or logged. Every command returned by the model is validated against the server-side CAD schema; the assistant supports dimensions, door count, shelf count, board thickness, finish (oak/walnut/black), reset, and up to 6 such edits per request. It does not create unsupported geometry or manufacturing details.
+The engineering endpoint is `/api/assistant/engineering`; the image-analysis endpoint is `/api/assistant/image`. Both require authentication, trusted-origin checks, rate limiting, bounded request sizes, and server-side validation. Image uploads are limited to JPG, PNG, and WebP and must match their actual file signatures.
 
-If the key is missing or rejected, the configured model is unavailable, or the free-tier limit is reached, the assistant returns a safe Arabic message and the rest of the editor keeps working.
+Assistant language handling supports Arabic, English, and Turkish. This is not full-site localization. Voice features depend on browser speech support and permissions. Gemini availability, rate limits, quotas, model access, and data handling are governed by the configured Google AI Studio account and current Google terms.
 
 ## Local setup
 
