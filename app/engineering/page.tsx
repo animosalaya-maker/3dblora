@@ -5,25 +5,31 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck, Bike, Armchair, CupSoda, Gauge } from "lucide-react";
 
-type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup";
+type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup" | "custom-product";
 const projects: Record<ProjectKind,{title:string;name:string;category:string;dimensions:{width:number;height:number;depth:number}}> = {
   electronics:{title:"مشروع إلكتروني",name:"مشروع إلكتروني جديد",category:"electronics",dimensions:{width:100,height:2,depth:80}},
   wheelchair:{title:"كرسي متحرك",name:"تصميم كرسي متحرك جديد",category:"wheelchair",dimensions:{width:650,height:950,depth:1050}},
-  mechanical:{title:"قطعة ميكانيكية",name:"قطعة ميكانيكية جديدة",category:"mechanical",dimensions:{width:100,height:100,depth:100}},\n  "hydraulic-seat":{title:"مقعد رفع هيدروليكي للمركبات",name:"تصميم مقعد رفع هيدروليكي جديد",category:"hydraulic-seat",dimensions:{width:650,height:1100,depth:900}},\n  bicycle:{title:"دراجة هوائية",name:"تصميم دراجة هوائية جديدة",category:"bicycle",dimensions:{width:600,height:1050,depth:1700}},\n  scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},\n  cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}}
+  mechanical:{title:"قطعة ميكانيكية",name:"قطعة ميكانيكية جديدة",category:"mechanical",dimensions:{width:100,height:100,depth:100}},
+  "hydraulic-seat":{title:"مقعد رفع هيدروليكي للمركبات",name:"تصميم مقعد رفع هيدروليكي جديد",category:"hydraulic-seat",dimensions:{width:650,height:1100,depth:900}},
+  bicycle:{title:"دراجة هوائية",name:"تصميم دراجة هوائية جديدة",category:"bicycle",dimensions:{width:600,height:1050,depth:1700}},
+  scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},
+  cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}},
+  "custom-product":{title:"منتج جديد من الصفر",name:"منتج مخصص جديد",category:"custom-product",dimensions:{width:300,height:300,depth:300}}
 };
 
 export default function EngineeringStudio() {
   const router=useRouter();
   const [busy,setBusy]=useState<ProjectKind|null>(null);
   const [error,setError]=useState("");
+  const [customName,setCustomName]=useState("");
 
   async function startProject(kind:ProjectKind) {
     setBusy(kind);setError("");
     const item=projects[kind];
     try {
       const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({
-        name:item.name,category:item.category,
-        model:{schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions:item.dimensions,notes:""}
+        name:kind==="custom-product" && customName.trim()?customName.trim():item.name,category:item.category,
+        model:{schemaVersion:1,domain:"engineering",kind,units:"mm",productName:kind==="custom-product"?(customName.trim()||"منتج مخصص جديد"):item.name,dimensions:item.dimensions,customParts:[],notes:""}
       })});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"تعذر إنشاء المشروع.");
@@ -39,9 +45,10 @@ export default function EngineeringStudio() {
     <section className="engineering-hero">
       <div className="engineering-eyebrow"><Sparkles size={15}/> BELORA ENGINEERING</div>
       <h1>اختر <em>قسم الهندسة</em></h1>
-      <p>كل تخصص هندسي له مساحة مستقلة وأدواته ومشاريعه، بدون خلط بين التصميم الإلكتروني والتصميم الميكانيكي.</p>
+      <p>اختر تخصصاً جاهزاً أو ابدأ منتجاً حراً من الصفر؛ لا توجد قائمة مغلقة للأفكار التي يمكنك تصميمها.</p>
     </section>
     {error&&<div className="engineering-error" role="alert">{error}</div>}
+    <section className="engineering-card engineering-department" style={{marginBottom:24}}><div className="engineering-card-icon"><Sparkles size={26}/></div><span className="engineering-card-scope">UNIVERSAL PRODUCT DESIGN</span><h2>صمّم أي شيء يخطر ببالك</h2><p>اكتب اسم المنتج حتى لو لم يكن موجوداً في الأقسام الجاهزة، وابدأ مشروعاً عاماً تضيف إليه القطع والأبعاد والخامات.</p><input aria-label="اسم المنتج" placeholder="مثلاً: صوبة كهربائية، ميكروويف، كرسي Gaming، طاولة..." value={customName} onChange={e=>setCustomName(e.target.value)} maxLength={120}/><button onClick={()=>startProject("custom-product")} disabled={busy!==null}>{busy==="custom-product"?"جارٍ إنشاء المشروع":"ابدأ تصميم منتج جديد"}</button></section>
     <section className="engineering-grid engineering-departments">
       <article className="engineering-card engineering-department">
         <div className="engineering-card-icon"><Cog size={26}/></div>
