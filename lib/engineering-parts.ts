@@ -83,3 +83,15 @@ export function engineeringAssemblyCsv(summary: EngineeringAssemblySummary): str
   ];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
+
+/** Export an assembly-linked bill of components with one row per part type. */
+export function engineeringAssemblyPartsCsv(model: EngineeringProjectModel): string {
+  const quote = csvCell;
+  const summary = buildEngineeringAssemblySummary(model);
+  const parts = buildEngineeringPartsList(model);
+  const rows = [
+    ["Assembly code", "Assembly", "Discipline", "Part code", "Part", "Quantity", "Specification", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)", "Status"],
+    ...parts.map(part => [summary.code, summary.name, summary.discipline, part.code, part.name, part.quantity, part.specification, part.shape ?? "", part.dimensions?.width ?? "", part.dimensions?.height ?? "", part.dimensions?.depth ?? "", part.status])
+  ];
+  return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
+}

@@ -5,7 +5,7 @@ import { buildCabinetCutList, buildCabinetCutListDetailed, buildCabinetMaterials
 import { buildCabinetDxf } from "../lib/dxf";
 import { applyCadCommand, cadCommandSchema } from "../lib/cad-commands";
 import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from "../lib/engineering";
-import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv } from "../lib/engineering-parts";
+import { buildEngineeringPartsList, buildEngineeringAssemblySummary, engineeringPartsCsv, engineeringAssemblyCsv, engineeringAssemblyPartsCsv } from "../lib/engineering-parts";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
 
@@ -359,4 +359,21 @@ test("engineering DXF includes parametric custom part drawings and dimensions", 
   assert.ok(dxf.includes("USER-003 Block x1"));
   assert.ok(dxf.includes("BOX: 25 x 15 x 10 mm"));
   assert.ok(dxf.includes("SPEC: Steel"));
+});
+
+test("engineering assembly component export includes each component and its assembly identity", () => {
+  const model = engineeringProjectModelSchema.parse({
+    schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm",
+    dimensions: { width: 120, height: 80, depth: 60 }, notes: "",
+    parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 },
+    customParts: [{ code: "USER-009", name: 'Bearing, "A"', quantity: 2, shape: "ring", dimensions: { width: 40, height: 5, depth: 20 }, specification: "Steel" }]
+  });
+  const csv = engineeringAssemblyPartsCsv(model);
+  assert.ok(csv.startsWith("\uFEFF"));
+  assert.ok(csv.includes('"ASM-MECH-001"'));
+  assert.ok(csv.includes('"USER-009"'));
+  assert.ok(csv.includes('"Bearing, ""A"""'));
+  assert.ok(csv.includes('"ring","40","5","20"'));
+  assert.ok(csv.includes('"MECH-SHAFT"'));
+  assert.equal(csv.split("\r\n").length, buildEngineeringPartsList(model).length + 1);
 });
