@@ -55,3 +55,14 @@ test("assistant CAD reset restores the validated default cabinet configuration",
   const reset = applyCadCommands(changed, [{ type: "reset" }]);
   assert.deepEqual(reset, defaultCabinet);
 });
+
+test("CAD change summaries use the selected or detected assistant language", () => {
+  const updated = applyCadCommands(defaultCabinet, [
+    { type: "set_dimensions", width: 2800 },
+    { type: "set_finish", finish: "walnut" }
+  ]);
+  assert.ok(describeModelChanges(defaultCabinet, updated, "ar").some(change => change.includes("العرض")));
+  assert.ok(describeModelChanges(defaultCabinet, updated, "en").some(change => change.includes("Width")));
+  assert.ok(describeModelChanges(defaultCabinet, updated, "tr").some(change => change.includes("Genişlik")));
+  assert.ok(describeModelChanges(defaultCabinet, updated, "auto", "غيّر العرض إلى 2800").some(change => change.includes("العرض")));
+});
