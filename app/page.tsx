@@ -93,7 +93,7 @@ export default function Home() {
         <Link className="brand" href="/"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></Link>
         <div className="workspace-label">مساحة العمل <ChevronDown size={15} /></div>
         <nav>
-          <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</a>
+          <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</Link>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
           <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
