@@ -193,7 +193,14 @@ export function manufacturingCutListCsv(items: ManufacturingCutItem[]): string {
   return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
 }
 
-export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): string {\n  const steps = buildManufacturingAssemblySteps(items);\n  const rows = [["Sequence", "Part code", "Part", "Quantity", "Operations", "Status"], ...steps.map(step => [step.sequence, step.code, step.name, step.quantity, step.operations.join("; "), step.status])];\n  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");\n}\n\nexport function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
+export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): string {
+  const steps = buildManufacturingAssemblySteps(items);
+  const rows = [["Sequence", "Part code", "Part", "Quantity", "Operations", "Status"], ...steps.map(step => [step.sequence, step.code, step.name, step.quantity, step.operations.join("; "), step.status])];
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r
+");
+}
+
+export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
   const rows = [
     ["Material", "Waste (%)", "Kerf (mm)", "Cut item types", "Estimated units", "Unresolved types", "Net cut area (m2)", "Gross cut area (m2)", "Net volume (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
     [summary.material, summary.wastePercent, summary.kerfMm, summary.cutItemTypes, summary.estimatedUnitCount, summary.unresolvedItemTypes, summary.netCutAreaM2, summary.grossCutAreaM2, summary.netVolumeM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
