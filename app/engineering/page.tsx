@@ -3,13 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck, Bike, Armchair, CupSoda, Gauge } from "lucide-react";
 
-type ProjectKind = "electronics" | "wheelchair" | "mechanical";
+type ProjectKind = "electronics" | "wheelchair" | "mechanical" | "hydraulic-seat" | "bicycle" | "scooter" | "cup";
 const projects: Record<ProjectKind,{title:string;name:string;category:string;dimensions:{width:number;height:number;depth:number}}> = {
   electronics:{title:"مشروع إلكتروني",name:"مشروع إلكتروني جديد",category:"electronics",dimensions:{width:100,height:2,depth:80}},
   wheelchair:{title:"كرسي متحرك",name:"تصميم كرسي متحرك جديد",category:"wheelchair",dimensions:{width:650,height:950,depth:1050}},
-  mechanical:{title:"قطعة ميكانيكية",name:"قطعة ميكانيكية جديدة",category:"mechanical",dimensions:{width:100,height:100,depth:100}}
+  mechanical:{title:"قطعة ميكانيكية",name:"قطعة ميكانيكية جديدة",category:"mechanical",dimensions:{width:100,height:100,depth:100}},\n  "hydraulic-seat":{title:"مقعد رفع هيدروليكي للمركبات",name:"تصميم مقعد رفع هيدروليكي جديد",category:"hydraulic-seat",dimensions:{width:650,height:1100,depth:900}},\n  bicycle:{title:"دراجة هوائية",name:"تصميم دراجة هوائية جديدة",category:"bicycle",dimensions:{width:600,height:1050,depth:1700}},\n  scooter:{title:"سكوتر",name:"تصميم سكوتر جديد",category:"scooter",dimensions:{width:450,height:1100,depth:1200}},\n  cup:{title:"كاسة وأواني",name:"تصميم كاسة جديدة",category:"cup",dimensions:{width:85,height:110,depth:85}}
 };
 
 export default function EngineeringStudio() {
@@ -47,9 +47,12 @@ export default function EngineeringStudio() {
         <div className="engineering-card-icon"><Cog size={26}/></div>
         <span className="engineering-card-scope">MECHANICAL ENGINEERING</span>
         <h2>قسم الهندسة الميكانيكية</h2>
-        <p>قسم مستقل لتصميم الأجزاء والمنتجات الميكانيكية والتجميعات ثلاثية الأبعاد.</p>
+        <p>قسم مستقل لتصميم وسائل التنقل ومقاعد الرفع الهيدروليكية والمنتجات والقطع الميكانيكية بتخصصات منفصلة.</p>
         <div className="engineering-subprojects">
-          <div><Accessibility size={18}/><span><b>الكراسي المتحركة</b><small>الهيكل، العجلات، المقعد، المساند وأنظمة الحركة.</small></span><button onClick={()=>startProject("wheelchair")} disabled={busy!==null}>{busy==="wheelchair"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+          <div><Armchair size={18}/><span><b>مقعد رفع هيدروليكي للسيارات والباصات</b><small>منصة مقعد، رفع وخفض، أسطوانة ومضخة، سكك انزلاق وأقفال أمان.</small></span><button onClick={()=>startProject("hydraulic-seat")} disabled={busy!==null}>{busy==="hydraulic-seat"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+          <div><Bike size={18}/><span><b>دراجة هوائية (سكليت)</b><small>هيكل، عجلات، شوكة، كرنك، سلسلة، تروس وفرامل.</small></span><button onClick={()=>startProject("bicycle")} disabled={busy!==null}>{busy==="bicycle"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+          <div><Gauge size={18}/><span><b>سكوتر</b><small>هيكل، عجلات، محرك، بطارية، مقود وفرامل.</small></span><button onClick={()=>startProject("scooter")} disabled={busy!==null}>{busy==="scooter"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
+          <div><Accessibility size={18}/><span><b>كرسي متحرك يدوي</b><small>كرسي تنقل مستقل بعجلات ومقعد ومساند وفرامل.</small></span><button onClick={()=>startProject("wheelchair")} disabled={busy!==null}>{busy==="wheelchair"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
           <div><Cog size={18}/><span><b>القطع الميكانيكية</b><small>تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.</small></span><button onClick={()=>startProject("mechanical")} disabled={busy!==null}>{busy==="mechanical"?"جارٍ الإنشاء":"مشروع جديد"}</button></div>
         </div>
       </article>
@@ -63,6 +66,7 @@ export default function EngineeringStudio() {
         </div>
       </article>
     </section>
+    <article className="engineering-card engineering-department"><div className="engineering-card-icon"><CupSoda size={26}/></div><span className="engineering-card-scope">PRODUCT DESIGN</span><h2>تصميم المنتجات والأواني</h2><p>تصميم منتجات يومية بأبعاد ومواد وأجزاء قابلة للتخصيص.</p><div className="engineering-subprojects"><div><CupSoda size={18}/><span><b>كاسة وأكواب وأوعية</b><small>الحجم، الارتفاع، القطر، سماكة الجدار، القاعدة والمقبض.</small></span><button onClick={()=>startProject("cup")} disabled={busy!==null}>{busy==="cup"?"جارٍ الإنشاء":"مشروع جديد"}</button></div></div></article>
     <section className="engineering-note"><ShieldCheck size={19}/><div><b>السلامة والتحقق الهندسي</b><p>التصاميم الأولية ليست اعتماداً تصنيعياً أو طبياً. الكرسي المتحرك يحتاج إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مهندسين مختصين قبل التصنيع أو الاستخدام.</p></div></section>
   </main>;
 }
