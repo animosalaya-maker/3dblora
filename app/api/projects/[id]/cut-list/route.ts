@@ -44,15 +44,18 @@ export async function GET(request: NextRequest, context: Context) {
       });
     }
     if (format === "dxf") {
-      const layout = buildCabinetSheetLayout(parts, defaultCabinetSheetOptions);
-      const dxf = buildCabinetSheetDxf(parts, defaultCabinetSheetOptions);
+      const allowRotation = request.nextUrl.searchParams.get("rotation") === "1";
+      const sheetOptions = { ...defaultCabinetSheetOptions, allowRotation };
+      const layout = buildCabinetSheetLayout(parts, sheetOptions);
+      const dxf = buildCabinetSheetDxf(parts, sheetOptions);
       return new NextResponse(dxf, {
         headers: {
           "Content-Type": "application/dxf; charset=utf-8",
           "Content-Disposition": 'attachment; filename="' + filename + '-sheet-layout.dxf"',
           "Cache-Control": "no-store",
           "X-BELORA-Sheet-Count": String(layout.sheets.length),
-          "X-BELORA-Unplaced-Parts": String(layout.unplaced.length)
+          "X-BELORA-Unplaced-Parts": String(layout.unplaced.length),
+          "X-BELORA-Rotation-Enabled": String(allowRotation)
         }
       });
     }
