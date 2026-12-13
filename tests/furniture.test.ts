@@ -377,3 +377,15 @@ test("engineering assembly component export includes each component and its asse
   assert.ok(csv.includes('"MECH-SHAFT"'));
   assert.equal(csv.split("\r\n").length, buildEngineeringPartsList(model).length + 1);
 });
+
+test("assembly component CSV neutralizes spreadsheet formulas in custom part fields", () => {
+  const model = engineeringProjectModelSchema.parse({
+    schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm",
+    dimensions: { width: 120, height: 80, depth: 60 }, notes: "",
+    parameters: { shaftDiameter: 20, flangeDiameter: 80, boltHoleCount: 4 },
+    customParts: [{ code: "USER-010", name: "=HYPERLINK(\\"https://example.invalid\\")", quantity: 1, shape: "box", dimensions: { width: 10, height: 10, depth: 10 }, specification: " +SUM(A1:A2)" }]
+  });
+  const csv = engineeringAssemblyPartsCsv(model);
+  assert.ok(csv.includes('"\'=HYPERLINK(""https://example.invalid"")"'));
+  assert.ok(csv.includes('"\' +SUM(A1:A2)"'));
+});
