@@ -67,3 +67,18 @@
 .admin-row{gap:10px}
 .admin-row>div{min-width:0;overflow-wrap:anywhere}
 @media(max-width:520px){.admin-row{flex-wrap:wrap}.admin-user-toggle{margin-inline-start:auto}}
+
+
+/* BELORA native CAD drawing workspace */
+.belora-cad{background:#101518;border:1px solid #29343a;border-radius:12px;overflow:hidden;margin:0 0 18px;color:#e7ecee;min-width:0}
+.belora-cad-head,.belora-cad-tools,.belora-cad-status{display:flex;align-items:center;gap:8px;padding:10px 12px;flex-wrap:wrap}
+.belora-cad-head{justify-content:space-between;border-bottom:1px solid #29343a}
+.belora-cad-head>div:first-child{display:grid;gap:3px}.belora-cad-head small{font-size:11px;color:#91a0a8}
+.belora-cad-actions,.belora-cad-tools{display:flex;align-items:center;gap:6px}
+.belora-cad button,.belora-cad select{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#1a2429;border:1px solid #35434b;border-radius:7px;color:#dce4e8;padding:7px 9px;font-size:12px;cursor:pointer}
+.belora-cad button:disabled{opacity:.35;cursor:not-allowed}.belora-cad button.active{background:#55482e;border-color:#b89a5c;color:#f1d79e}
+.belora-cad-tools{border-bottom:1px solid #29343a}.belora-cad-tools label{display:flex;align-items:center;gap:5px;color:#aebbc1;font-size:12px}.belora-cad-tools input{accent-color:#c5a15b}.belora-cad-tools select{max-width:130px}.cad-separator{height:24px;border-left:1px solid #39464e;margin:0 4px}
+.belora-cad-canvas{height:480px;overflow:hidden;background:#141c21;display:flex;align-items:center;justify-content:center;touch-action:none}
+.belora-cad-canvas svg{width:100%;height:100%;transform-origin:center;cursor:crosshair;user-select:none}
+.belora-cad-status{background:#0b1013;border-top:1px solid #29343a;color:#93a1a8;font-size:11px;gap:18px}
+@media(max-width:700px){.belora-cad-canvas{height:360px}.belora-cad-head{align-items:flex-start}.belora-cad-actions{flex-wrap:wrap}.belora-cad-tools button{font-size:11px;padding:6px}}
