@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
-import type { CutListResult, MaterialRequirement } from "../lib/cutlist";
+import type { CutListResult, CutPart, MaterialRequirement } from "../lib/cutlist";
 import {
   buildCabinetManufacturingPdf,
   buildCabinetSheetDxf,
