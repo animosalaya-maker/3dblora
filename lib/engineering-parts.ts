@@ -8,6 +8,7 @@ export type EngineeringPart = {
   status: "concept-only";
   shape?: "box" | "cylinder" | "ring";
   dimensions?: { width: number; height: number; depth: number };
+  position?: { x: number; y: number; z: number };
 };
 
 export function buildEngineeringPartsList(model: EngineeringProjectModel): EngineeringPart[] {
@@ -111,7 +112,7 @@ function csvCell(value: string | number): string {
 
 export function engineeringPartsCsv(parts: EngineeringPart[]): string {
   const quote = csvCell;
-  const rows = [["Code", "Part", "Quantity", "Specification", "Status", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)"], ...parts.map(p => [p.code, p.name, p.quantity, p.specification, p.status, p.shape ?? "", p.dimensions?.width ?? "", p.dimensions?.height ?? "", p.dimensions?.depth ?? ""])];
+  const rows = [["Code", "Part", "Quantity", "Specification", "Status", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)", "Position X (mm)", "Position Y (mm)", "Position Z (mm)"], ...parts.map(p => [p.code, p.name, p.quantity, p.specification, p.status, p.shape ?? "", p.dimensions?.width ?? "", p.dimensions?.height ?? "", p.dimensions?.depth ?? "", p.position?.x ?? "", p.position?.y ?? "", p.position?.z ?? ""])];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
 
@@ -168,8 +169,8 @@ export function engineeringAssemblyPartsCsv(model: EngineeringProjectModel): str
   const summary = buildEngineeringAssemblySummary(model);
   const parts = buildEngineeringPartsList(model);
   const rows = [
-    ["Assembly code", "Assembly", "Discipline", "Part code", "Part", "Quantity", "Specification", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)", "Status"],
-    ...parts.map(part => [summary.code, summary.name, summary.discipline, part.code, part.name, part.quantity, part.specification, part.shape ?? "", part.dimensions?.width ?? "", part.dimensions?.height ?? "", part.dimensions?.depth ?? "", part.status])
+    ["Assembly code", "Assembly", "Discipline", "Part code", "Part", "Quantity", "Specification", "Shape", "Width (mm)", "Height (mm)", "Depth (mm)", "Position X (mm)", "Position Y (mm)", "Position Z (mm)", "Status"],
+    ...parts.map(part => [summary.code, summary.name, summary.discipline, part.code, part.name, part.quantity, part.specification, part.shape ?? "", part.dimensions?.width ?? "", part.dimensions?.height ?? "", part.dimensions?.depth ?? "", part.position?.x ?? "", part.position?.y ?? "", part.position?.z ?? "", part.status])
   ];
   return "\uFEFF" + rows.map(row => row.map(quote).join(",")).join("\r\n");
 }
