@@ -3,7 +3,7 @@ import { drawPdfText, embedArabicPdfFonts } from "./pdf-fonts";
 import type { CutPart, MaterialRequirement, CutListResult } from "./cutlist";
 import { buildCadDrawingDxf, type CadExportShape } from "./cad-drawing-export";
 
-import { buildCabinetSheetLayout, type CabinetSheetOptions } from "./cabinet-sheet-layout";
+import { buildCabinetSheetLayout, defaultCabinetSheetOptions, type CabinetSheetOptions } from "./cabinet-sheet-layout";
 export { buildCabinetSheetLayout, defaultCabinetSheetOptions } from "./cabinet-sheet-layout";
 export type { CabinetSheetOptions, CabinetSheetLayout, PlacedCabinetPart } from "./cabinet-sheet-layout";
 
