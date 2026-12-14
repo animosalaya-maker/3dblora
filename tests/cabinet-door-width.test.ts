@@ -24,10 +24,10 @@ test("door edge-banding estimate uses the exact distributed door widths", () => 
   const items = buildCabinetMaterialsList(base);
   const edgeBanding = items.find(item => item.code === "MAT-EDGE");
 
-  // Doors: 2 × (2088 + 988) = 6152 mm.
-  // Carcass front edges: 2 × 2100 + 2 × 964 mm.
-  // Shelves: 2 × 526 mm. Total = 11180 mm => 12 m.
-  assert.equal(edgeBanding?.quantity, 12);
+  // Doors: 2 × (2094 × 3 + 988) = 14540 mm.
+  // Carcass and shelves: 2 × 2100 + 2 × 964 + 2 × 964 = 8056 mm.
+  // Total = 22596 mm, rounded up to 23 m.
+  assert.equal(edgeBanding?.quantity, 23);
 });
 
 test("evenly divisible door widths remain a single cut-list group", () => {
