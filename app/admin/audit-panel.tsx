@@ -51,7 +51,7 @@ export function AdminAuditPanel() {
     setAppliedQuery(query.trim());
   }
 
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;\n\n  function exportCurrentPage() {\n    if (!data?.events.length) return;\n    const csv = buildAdminAuditCsv(data.events);\n    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });\n    const url = URL.createObjectURL(blob);\n    const link = document.createElement("a");\n    link.href = url;\n    link.download = `belora-audit-page-${page}.csv`;\n    link.click();\n    URL.revokeObjectURL(url);\n  }
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;\n\n  function exportCurrentPage() {\n    if (!data?.events.length) return;\n    const csv = buildAdminAuditCsv(data.events);\n    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });\n    const url = URL.createObjectURL(blob);\n    const link = document.createElement("a");\n    link.href = url;\n    link.download = `belora-audit-page-${page}.csv`;\n    link.click();\n    URL.revokeObjectURL(url);\n  }
 
   return <section className="admin-panel admin-audit" aria-labelledby="admin-audit-title">
     <div className="admin-accounts-head">
