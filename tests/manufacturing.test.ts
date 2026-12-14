@@ -80,6 +80,14 @@ test("zero-quantity optional parts are excluded from manufacturing estimates and
   assert.deepEqual(steps[0].operations, ["No production required; quantity is zero"]);
 });
 
+test("preliminary manufacturing workflows use operations appropriate to each supported shape", () => {
+  const steps = buildManufacturingAssemblySteps(buildManufacturingCutList(model));
+  assert.ok(steps[0].operations.some(operation => operation.includes("rectangular blank")));
+  assert.ok(steps[1].operations.some(operation => operation.includes("round stock")));
+  assert.ok(steps[2].operations.some(operation => operation.includes("bore")));
+  assert.ok(steps.every(step => step.status === "preliminary"));
+});
+
 test("assembly traveler blocks components without manufacturing geometry", () => {
   const standard: EngineeringProjectModel = { ...model, kind: "bicycle", customParts: [] };
   const steps = buildManufacturingAssemblySteps(buildManufacturingCutList(standard));
