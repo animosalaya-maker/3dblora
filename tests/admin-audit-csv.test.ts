@@ -24,7 +24,7 @@ test("admin audit CSV quotes cells and neutralizes spreadsheet formulas", () => 
   }]);
   assert.match(csv, /"'=HYPERLINK/);
   assert.match(csv, /"'@SUM/);
-  assert.match(csv, /"'+cmd"/);
+  assert.match(csv, /"'\+cmd"/);
   assert.match(csv, /"'-1"/);
 });
 
