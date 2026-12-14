@@ -81,7 +81,8 @@ test("DXF import round-trips BELORA line, circle, rectangle and polygon geometry
 
 test("DXF import supports external ARC entities and rejects malformed or empty files", async () => {
   const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
-  const arc = ["0","SECTION","2","ENTITIES","0","ARC","8","Construction","10","10","20","20","40","5","50","0","51","90","0","ENDSEC","0","EOF",""].join("\\n");
+  const nl = String.fromCharCode(10);
+  const arc = ["0","SECTION","2","ENTITIES","0","ARC","8","Construction","10","10","20","20","40","5","50","0","51","90","0","ENDSEC","0","EOF",""].join(nl);
   const parsed = parseCadDxfImport(arc);
   assert.ok(parsed);
   assert.equal(parsed.shapes[0].type, "arc");
@@ -89,5 +90,5 @@ test("DXF import supports external ARC entities and rejects malformed or empty f
   assert.equal(parsed.shapes[0].points[0].x, 15);
   assert.equal(parsed.shapes[0].points[0].y, -20);
   assert.equal(parseCadDxfImport("not a DXF file"), null);
-  assert.equal(parseCadDxfImport("0\\nSECTION\\n2\\nENTITIES\\n0\\nENDSEC\\n0\\nEOF"), null);
+  assert.equal(parseCadDxfImport(["0","SECTION","2","ENTITIES","0","ENDSEC","0","EOF"].join(nl)), null);
 });
