@@ -28,7 +28,7 @@ export type PlacedCabinetPart = CutPart & {
 
 export type CabinetSheetLayout = {
   options: CabinetSheetOptions;
-  sheets: Array<{ number: number; parts: PlacedCabinetPart[] }>;
+  sheets: Array<{ number: number; material: string; thicknessMm: number; parts: PlacedCabinetPart[] }>;
   unplaced: Array<{ code: string; part: string; unitIndex: number; reason: string }>;
 };
 
@@ -78,11 +78,13 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
   });
   const sheets: CabinetSheetLayout["sheets"] = [];
   const unplaced: CabinetSheetLayout["unplaced"] = [];
+  const material = parts[0]?.material ?? "unspecified";
+  const thicknessMm = parts[0]?.thicknessMm ?? 0;
   let freeRects: FreeSheetRect[] = [{ x: options.marginMm, y: options.marginMm, width: usableWidth, height: usableHeight }];
-  let current = { number: 1, parts: [] as PlacedCabinetPart[] };
+  let current = { number: 1, material, thicknessMm, parts: [] as PlacedCabinetPart[] };
   const finishSheet = () => {
     if (current.parts.length) sheets.push(current);
-    current = { number: current.number + 1, parts: [] };
+    current = { number: current.number + 1, material, thicknessMm, parts: [] };
     freeRects = [{ x: options.marginMm, y: options.marginMm, width: usableWidth, height: usableHeight }];
   };
 
@@ -143,24 +145,21 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
  * Conservative row-based placement remains the default to preserve grain direction.
  * Opt-in rotation uses a MaxRects best-short-side-fit heuristic; neither mode creates CNC toolpaths.
  */
-export function buildCabinetSheetLayout(
-  parts: CutPart[],
-  options: CabinetSheetOptions = defaultCabinetSheetOptions
-): CabinetSheetLayout {
-  validateSheetOptions(options);
-  if (options.allowRotation) return buildRotatableSheetLayout(parts, options);
+function buildRowSheetLayout(parts: CutPart[], options: CabinetSheetOptions): CabinetSheetLayout {
   const sheets: CabinetSheetLayout["sheets"] = [];
   const unplaced: CabinetSheetLayout["unplaced"] = [];
   const usableWidth = options.sheetWidthMm - options.marginMm * 2;
   const usableHeight = options.sheetHeightMm - options.marginMm * 2;
-  let current = { number: 1, parts: [] as PlacedCabinetPart[] };
+  const material = parts[0]?.material ?? "unspecified";
+  const thicknessMm = parts[0]?.thicknessMm ?? 0;
+  let current = { number: 1, material, thicknessMm, parts: [] as PlacedCabinetPart[] };
   let x = options.marginMm;
   let y = options.marginMm;
   let rowHeight = 0;
 
   const finishSheet = () => {
     if (current.parts.length) sheets.push(current);
-    current = { number: current.number + 1, parts: [] };
+    current = { number: current.number + 1, material, thicknessMm, parts: [] };
     x = options.marginMm;
     y = options.marginMm;
     rowHeight = 0;
@@ -205,5 +204,37 @@ export function buildCabinetSheetLayout(
     }
   }
   if (current.parts.length) sheets.push(current);
+  return { options, sheets, unplaced };
+}
+
+
+/**
+ * Stock sheets are separated by material and thickness. Different board grades or
+ * gauges must never be nested together on one physical sheet.
+ */
+export function buildCabinetSheetLayout(
+  parts: CutPart[],
+  options: CabinetSheetOptions = defaultCabinetSheetOptions
+): CabinetSheetLayout {
+  validateSheetOptions(options);
+  const groups = new Map<string, CutPart[]>();
+  for (const part of parts) {
+    const key = JSON.stringify([part.material, part.thicknessMm]);
+    const group = groups.get(key) ?? [];
+    group.push(part);
+    groups.set(key, group);
+  }
+
+  const sheets: CabinetSheetLayout["sheets"] = [];
+  const unplaced: CabinetSheetLayout["unplaced"] = [];
+  for (const group of groups.values()) {
+    const result = options.allowRotation
+      ? buildRotatableSheetLayout(group, options)
+      : buildRowSheetLayout(group, options);
+    for (const sheet of result.sheets) {
+      sheets.push({ ...sheet, number: sheets.length + 1 });
+    }
+    unplaced.push(...result.unplaced);
+  }
   return { options, sheets, unplaced };
 }
