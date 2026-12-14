@@ -87,8 +87,9 @@ const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
 
 /** Imports common ASCII DXF entities emitted by BELORA and basic external CAD tools. */
 export function parseCadDxfImport(source: string): CadDrawingImport | null {
-  if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\\u0000")) return null;
-  const lines = source.replace(/^\\uFEFF/, "").split(/\\r?\\n/);
+  if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
+  const lines = source.replace(/^\uFEFF/, "").split(/\r?\n/);
+  while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
   if (lines.length < 4 || lines.length % 2 !== 0) return null;
   const pairs: DxfPair[] = [];
   for (let index = 0; index < lines.length; index += 2) {
