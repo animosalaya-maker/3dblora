@@ -113,3 +113,37 @@ test("rotatable DXF records rotated placements and heuristic disclaimer", () => 
   assert.ok(dxf.includes("80x50 MM ROTATED"));
   assert.ok(dxf.includes("MAXRECTS HEURISTIC WITH ROTATION"));
 });
+
+
+test("rotatable layout allows exact-fit panels against usable sheet edges despite configured gap", () => {
+  const part: CutPart[] = [{ part: "Edge-fit panel", quantity: 1, lengthMm: 80, widthMm: 50, thicknessMm: 18, material: "oak", edgeBanding: "Front" }];
+  const layout = buildCabinetSheetLayout(part, {
+    sheetWidthMm: 110, sheetHeightMm: 100, marginMm: 15, gapMm: 4, allowRotation: true
+  });
+  assert.equal(layout.unplaced.length, 0);
+  assert.equal(layout.sheets.length, 1);
+  const placed = layout.sheets[0].parts[0];
+  assert.equal(placed.x, 15);
+  assert.equal(placed.y, 15);
+  assert.equal(placed.placedWidthMm, 80);
+  assert.equal(placed.placedHeightMm, 50);
+  assert.equal(placed.rotated, false);
+  assert.ok(placed.x + (placed.placedWidthMm ?? 0) <= 95);
+  assert.ok(placed.y + (placed.placedHeightMm ?? 0) <= 85);
+});
+
+test("rotatable layout still reserves the configured gap between adjacent panels", () => {
+  const parts: CutPart[] = [
+    { part: "A", quantity: 1, lengthMm: 40, widthMm: 40, thicknessMm: 18, material: "oak", edgeBanding: "Front" },
+    { part: "B", quantity: 1, lengthMm: 40, widthMm: 40, thicknessMm: 18, material: "oak", edgeBanding: "Front" }
+  ];
+  const layout = buildCabinetSheetLayout(parts, {
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 4, allowRotation: true
+  });
+  assert.equal(layout.unplaced.length, 0);
+  assert.equal(layout.sheets.length, 1);
+  const [a, b] = layout.sheets[0].parts;
+  const horizontalGap = Math.max(a.x - (b.x + (b.placedWidthMm ?? b.lengthMm)), b.x - (a.x + (a.placedWidthMm ?? a.lengthMm)));
+  const verticalGap = Math.max(a.y - (b.y + (b.placedHeightMm ?? b.widthMm)), b.y - (a.y + (a.placedHeightMm ?? a.widthMm)));
+  assert.ok(horizontalGap >= 4 || verticalGap >= 4);
+});
