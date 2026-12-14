@@ -62,7 +62,8 @@ export function buildManufacturingDxf(
       if (innerRadius > 0) shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_INNER", points: [outer, { x: outer.x + innerRadius, y: outer.y }] });
     }
 
-    annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " THK " + (item.thicknessMm ?? 0) + " MM"));
+    const dimensionLabel = item.shape === "cylinder" ? "LENGTH" : item.shape === "ring" ? "AXIAL THK" : "THK";
+    annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " " + dimensionLabel + " " + (item.thicknessMm ?? 0) + " MM"));
     cursorX += width + gap;
     rowHeight = Math.max(rowHeight, height);
   }

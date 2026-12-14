@@ -136,7 +136,9 @@ export function buildManufacturingCutList(
       };
     }
     const netArea = geometry.area * part.quantity;
-    const stockBlankArea = geometry.width * (geometry.shape === "box" ? geometry.depth : geometry.width) * part.quantity;
+    const stockBlankArea = (geometry.shape === "box"
+      ? geometry.width * geometry.depth
+      : Math.PI * (geometry.width / 2) ** 2) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
     const perimeter = geometry.shape === "box"
       ? 2 * (geometry.width + geometry.depth)

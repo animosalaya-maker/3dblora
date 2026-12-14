@@ -300,12 +300,26 @@ export async function buildCabinetManufacturingPdf(
   page.drawText("UNPLACED UNITS: " + layout.unplaced.length, { x: 36, y: 378, size: 10, font: bold, color: layout.unplaced.length ? gold : ink });
   page.drawText("ASSUMPTIONS", { x: 36, y: 342, size: 9, font: bold, color: gold });
   result.assumptions.slice(0, 6).forEach((item, index) => {
-    page.drawText("- " + safeLabel(item, 118), { x: 42, y: 322 - index * 17, size: 7, font: regular, color: ink });
+    page.drawText("- " + safeLabel(item, 170), { x: 42, y: 322 - index * 17, size: 7, font: regular, color: ink });
   });
   page.drawText("MANUFACTURING WARNINGS", { x: 36, y: 205, size: 9, font: bold, color: gold });
   result.warnings.slice(0, 7).forEach((item, index) => {
-    page.drawText("- " + safeLabel(item, 118), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
+    page.drawText("- " + safeLabel(item, 170), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
   });
+  const additionalNotes = [
+    ...result.assumptions.slice(6).map(item => ({ kind: "ASSUMPTION", item })),
+    ...result.warnings.slice(7).map(item => ({ kind: "WARNING", item }))
+  ];
+  const notesPerPage = 28;
+  for (let offset = 0; offset < additionalNotes.length; offset += notesPerPage) {
+    page = pdf.addPage([842, 595]);
+    addHeader(page, "ADDITIONAL ASSUMPTIONS AND WARNINGS - PAGE " + (Math.floor(offset / notesPerPage) + 1));
+    additionalNotes.slice(offset, offset + notesPerPage).forEach((note, index) => {
+      const y = 468 - index * 15;
+      page.drawText(note.kind, { x: 36, y, size: 7, font: bold, color: note.kind === "WARNING" ? gold : muted });
+      page.drawText(safeLabel(note.item, 170), { x: 130, y, size: 7, font: regular, color: ink });
+    });
+  }
   page.drawText(options.allowRotation ? "MAXRECTS ROTATION HEURISTIC ONLY; NOT AN OPTIMIZED CNC TOOLPATH." : "LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
 
   const rowsPerPage = 24;

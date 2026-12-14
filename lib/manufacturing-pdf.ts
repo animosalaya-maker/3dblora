@@ -59,7 +59,7 @@ export async function buildManufacturingPdf(
   page.drawText("CODE", { x: 36, y: 230, size: 7, font: bold, color: gold });
   page.drawText("QTY", { x: 145, y: 230, size: 7, font: bold, color: gold });
   page.drawText("BLANK (MM)", { x: 195, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("THK", { x: 300, y: 230, size: 7, font: bold, color: gold });
+  page.drawText("LENGTH / THK", { x: 300, y: 230, size: 7, font: bold, color: gold });
   page.drawText("MASS KG", { x: 350, y: 230, size: 7, font: bold, color: gold });
   page.drawText("STATUS", { x: 430, y: 230, size: 7, font: bold, color: gold });
   const first = 11;
@@ -68,7 +68,7 @@ export async function buildManufacturingPdf(
     page.drawText(safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
     page.drawText(String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
     page.drawText(item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
-    page.drawText(item.thicknessMm === null ? "TBD" : String(item.thicknessMm), { x: 300, y, size: 7, font: regular, color: ink });
+    page.drawText(item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
     page.drawText(item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
     page.drawText(item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
   });
@@ -84,7 +84,7 @@ export async function buildManufacturingPdf(
       continuation.drawText(safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
       continuation.drawText(String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
       continuation.drawText(item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
-      continuation.drawText(item.thicknessMm === null ? "TBD" : String(item.thicknessMm), { x: 300, y, size: 7, font: regular, color: ink });
+      continuation.drawText(item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
       continuation.drawText(item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
       continuation.drawText(item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
     });
@@ -116,7 +116,7 @@ export async function buildManufacturingPdf(
         }
       }
       profilePage.drawText(safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
-      profilePage.drawText("BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | THK " + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
+      profilePage.drawText("BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
     });
     profilePage.drawText("PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }

@@ -59,6 +59,22 @@ test("cabinet manufacturing PDF includes cut list, material requirements, layout
   assert.ok((await pdf.getTitle())?.includes("BELORA Cabinet Manufacturing"));
 });
 
+test("cabinet manufacturing PDF paginates assumptions and warnings beyond the summary limits", async () => {
+  const bytes = await buildCabinetManufacturingPdf(
+    "Notes pagination test",
+    {
+      ...result,
+      assumptions: Array.from({ length: 8 }, (_, index) => "Assumption " + (index + 1)),
+      warnings: Array.from({ length: 9 }, (_, index) => "Warning " + (index + 1))
+    },
+    materials,
+    { sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2 }
+  );
+  const pdf = await PDFDocument.load(bytes);
+  // The two extra assumptions and two extra warnings must appear on a continuation page.
+  assert.equal(pdf.getPageCount(), 6);
+});
+
 test("cabinet sheet layout rejects impossible sheet settings", () => {
   assert.throws(() => buildCabinetSheetLayout(result.parts, {
     sheetWidthMm: 100, sheetHeightMm: 80, marginMm: 50, gapMm: 2
