@@ -125,8 +125,8 @@ test("DXF import expands LWPOLYLINE bulge segments into accurate curve points", 
   assert.ok(points.length > 10, "a semicircular bulge should be sampled into curve points");
   assert.deepEqual(points[0], { x: 0, y: 0 });
   assert.deepEqual(points[points.length - 1], { x: 10, y: 0 });
-  const highest = Math.max(...points.map(point => point.y));
-  assert.ok(Math.abs(highest - 5) < 0.1, "positive DXF bulge should create the expected semicircle after Y-axis conversion");
+  const lowest = Math.min(...points.map(point => point.y));
+  assert.ok(Math.abs(lowest + 5) < 0.1, "positive DXF bulge should create the expected semicircle after Y-axis conversion");
   assert.equal(parsed.warnings?.some(warning => warning.includes("bulge")), false);
 });
 
