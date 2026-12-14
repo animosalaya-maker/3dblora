@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Download, FileText, Layers3, Ruler } from "lucide-react";
-import { buildCabinetCutListDetailed, buildCabinetMaterialsList, type cabinetModelSchema } from "@/lib/cutlist";
+import { cabinetModelSchema, buildCabinetCutListDetailed, buildCabinetMaterialsList } from "@/lib/cutlist";
 import { buildCabinetSheetLayout, defaultCabinetSheetOptions, type CabinetSheetOptions } from "@/lib/cabinet-manufacturing-export";
 
 type CabinetModel = {
@@ -34,9 +34,19 @@ export default function CabinetManufacturingPage() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  const cutList = useMemo(() => buildCabinetCutListDetailed(model), [model]);
-  const materials = useMemo(() => buildCabinetMaterialsList(model), [model]);
-  const layout = useMemo(() => buildCabinetSheetLayout(cutList.parts, options), [cutList, options]);
+  const modelValid = cabinetModelSchema.safeParse(model).success;
+  const optionsValid = Number.isFinite(options.sheetWidthMm) && Number.isFinite(options.sheetHeightMm) &&
+    Number.isFinite(options.marginMm) && Number.isFinite(options.gapMm) &&
+    options.sheetWidthMm > options.marginMm * 2 && options.sheetHeightMm > options.marginMm * 2 &&
+    options.sheetWidthMm <= 10000 && options.sheetHeightMm <= 10000 &&
+    options.marginMm >= 0 && options.marginMm <= 100 && options.gapMm >= 0 && options.gapMm <= 50;
+  const cutList = useMemo(() => modelValid
+    ? buildCabinetCutListDetailed(model)
+    : { parts: [], assumptions: [], warnings: [] }, [model, modelValid]);
+  const materials = useMemo(() => modelValid ? buildCabinetMaterialsList(model) : [], [model, modelValid]);
+  const layout = useMemo(() => modelValid && optionsValid
+    ? buildCabinetSheetLayout(cutList.parts, options)
+    : { options, sheets: [], unplaced: [] }, [cutList, options, modelValid, optionsValid]);
 
   function updateModel<K extends keyof CabinetModel>(key: K, value: CabinetModel[K]) {
     setModel(current => ({ ...current, [key]: value }));
@@ -44,6 +54,12 @@ export default function CabinetManufacturingPage() {
 
   function updateOption<K extends keyof CabinetSheetOptions>(key: K, value: CabinetSheetOptions[K]) {
     setOptions(current => ({ ...current, [key]: value }));
+  }
+
+  function numericChange(value: string, min: number, max: number): number | null {
+    if (value.trim() === "") return null;
+    const parsed = Number(value);
+    return Number.isInteger(parsed) && parsed >= min && parsed <= max ? parsed : null;
   }
 
   async function exportFile(format: "pdf" | "dxf") {
@@ -91,16 +107,18 @@ export default function CabinetManufacturingPage() {
         <p>أدخل أبعاد الخزانة والخامة، وراجع القطع والمواد وتوزيع الألواح قبل تصدير ملفات الورشة.</p>
       </section>
 
+      {!modelValid && <p className="engineering-error" role="alert">أدخل أبعاداً صحيحة ضمن الحدود الموضحة لكل حقل.</p>}
+      {!optionsValid && <p className="engineering-error" role="alert">تأكد أن الهوامش أقل من نصف أبعاد اللوح وأن إعدادات اللوح ضمن الحدود.</p>}
       <section className="engineering-card engineering-department">
         <h2>بيانات المشروع</h2>
         <label>اسم المشروع<input value={projectName} maxLength={120} onChange={event => setProjectName(event.target.value)} /></label>
         <div className="engineering-dimensions">
-          <label>العرض (mm)<input type="number" min="300" max="6000" step="1" value={model.width} onChange={event => updateModel("width", Number(event.target.value))} /></label>
-          <label>الارتفاع (mm)<input type="number" min="300" max="4000" step="1" value={model.height} onChange={event => updateModel("height", Number(event.target.value))} /></label>
-          <label>العمق (mm)<input type="number" min="200" max="1500" step="1" value={model.depth} onChange={event => updateModel("depth", Number(event.target.value))} /></label>
-          <label>سماكة الألواح (mm)<input type="number" min="12" max="40" step="1" value={model.thickness} onChange={event => updateModel("thickness", Number(event.target.value))} /></label>
-          <label>عدد الأبواب<input type="number" min="1" max="12" step="1" value={model.doors} onChange={event => updateModel("doors", Number(event.target.value))} /></label>
-          <label>عدد الرفوف<input type="number" min="0" max="20" step="1" value={model.shelves} onChange={event => updateModel("shelves", Number(event.target.value))} /></label>
+          <label>العرض (mm)<input type="number" min="300" max="6000" step="1" value={model.width} onChange={event => numericChange(event.target.value, 300, 6000) !== null && updateModel("width", numericChange(event.target.value, 300, 6000)!)} /></label>
+          <label>الارتفاع (mm)<input type="number" min="300" max="4000" step="1" value={model.height} onChange={event => numericChange(event.target.value, 300, 4000) !== null && updateModel("height", numericChange(event.target.value, 300, 4000)!)} /></label>
+          <label>العمق (mm)<input type="number" min="200" max="1500" step="1" value={model.depth} onChange={event => numericChange(event.target.value, 200, 1500) !== null && updateModel("depth", numericChange(event.target.value, 200, 1500)!)} /></label>
+          <label>سماكة الألواح (mm)<input type="number" min="12" max="40" step="1" value={model.thickness} onChange={event => numericChange(event.target.value, 12, 40) !== null && updateModel("thickness", numericChange(event.target.value, 12, 40)!)} /></label>
+          <label>عدد الأبواب<input type="number" min="1" max="12" step="1" value={model.doors} onChange={event => numericChange(event.target.value, 1, 12) !== null && updateModel("doors", numericChange(event.target.value, 1, 12)!)} /></label>
+          <label>عدد الرفوف<input type="number" min="0" max="20" step="1" value={model.shelves} onChange={event => numericChange(event.target.value, 0, 20) !== null && updateModel("shelves", numericChange(event.target.value, 0, 20)!)} /></label>
           <label>الخامة<select value={model.finish} onChange={event => updateModel("finish", event.target.value as CabinetModel["finish"])}><option value="oak">بلوط</option><option value="walnut">جوز</option><option value="black">أسود</option></select></label>
         </div>
       </section>
@@ -108,10 +126,10 @@ export default function CabinetManufacturingPage() {
       <section className="engineering-card engineering-department">
         <h2><Ruler size={18} /> إعدادات لوح الخام</h2>
         <div className="engineering-dimensions">
-          <label>عرض اللوح (mm)<input type="number" min="100" max="10000" value={options.sheetWidthMm} onChange={event => updateOption("sheetWidthMm", Number(event.target.value))} /></label>
-          <label>طول اللوح (mm)<input type="number" min="100" max="10000" value={options.sheetHeightMm} onChange={event => updateOption("sheetHeightMm", Number(event.target.value))} /></label>
-          <label>الهامش (mm)<input type="number" min="0" max="100" value={options.marginMm} onChange={event => updateOption("marginMm", Number(event.target.value))} /></label>
-          <label>الفاصل بين القطع (mm)<input type="number" min="0" max="50" value={options.gapMm} onChange={event => updateOption("gapMm", Number(event.target.value))} /></label>
+          <label>عرض اللوح (mm)<input type="number" min="100" max="10000" value={options.sheetWidthMm} onChange={event => numericChange(event.target.value, 100, 10000) !== null && updateOption("sheetWidthMm", numericChange(event.target.value, 100, 10000)!)} /></label>
+          <label>طول اللوح (mm)<input type="number" min="100" max="10000" value={options.sheetHeightMm} onChange={event => numericChange(event.target.value, 100, 10000) !== null && updateOption("sheetHeightMm", numericChange(event.target.value, 100, 10000)!)} /></label>
+          <label>الهامش (mm)<input type="number" min="0" max="100" value={options.marginMm} onChange={event => numericChange(event.target.value, 0, 100) !== null && updateOption("marginMm", numericChange(event.target.value, 0, 100)!)} /></label>
+          <label>الفاصل بين القطع (mm)<input type="number" min="0" max="50" value={options.gapMm} onChange={event => numericChange(event.target.value, 0, 50) !== null && updateOption("gapMm", numericChange(event.target.value, 0, 50)!)} /></label>
         </div>
         <label><input type="checkbox" checked={!!options.allowRotation} onChange={event => updateOption("allowRotation", event.target.checked)} /> السماح بتدوير الألواح 90° (تحقق من اتجاه العروق قبل التفعيل)</label>
       </section>
@@ -130,8 +148,8 @@ export default function CabinetManufacturingPage() {
         {layout.unplaced.length > 0 && <p className="engineering-error">هناك {layout.unplaced.length} قطع لم تدخل في الألواح المحددة. راجع أبعاد اللوح أو القطع قبل التصدير.</p>}
         <p className="engineering-hint">قائمة القص والتوزيع تقديرية وفق نموذج خزانة أولي. يجب مراجعة الوصلات، الخلوص، اتجاه العروق، نوع المفصلات، سماكة المنشار والتفاوتات قبل اعتماد التصنيع. DXF يصدّر حدوداً اسمية ولا يحتوي مسارات CNC أو تعويض أداة.</p>
         <div className="engineering-work-actions">
-          <button type="button" onClick={() => exportFile("pdf")} disabled={busy !== null}>{busy === "pdf" ? "جارٍ إنشاء PDF..." : <><FileText size={16} /> تصدير ملف التصنيع PDF</>}</button>
-          <button type="button" onClick={() => exportFile("dxf")} disabled={busy !== null}>{busy === "dxf" ? "جارٍ إنشاء DXF..." : <><Download size={16} /> تصدير توزيع الألواح DXF</>}</button>
+          <button type="button" onClick={() => exportFile("pdf")} disabled={busy !== null || !modelValid || !optionsValid}>{busy === "pdf" ? "جارٍ إنشاء PDF..." : <><FileText size={16} /> تصدير ملف التصنيع PDF</>}</button>
+          <button type="button" onClick={() => exportFile("dxf")} disabled={busy !== null || !modelValid || !optionsValid}>{busy === "dxf" ? "جارٍ إنشاء DXF..." : <><Download size={16} /> تصدير توزيع الألواح DXF</>}</button>
         </div>
         {message && <p className="engineering-success" role="status">{message}</p>}
         {error && <p className="engineering-error" role="alert">{error}</p>}
