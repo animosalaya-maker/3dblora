@@ -31,6 +31,12 @@ test("cut list computes blank profiles, quantities, and material volume for supp
   assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
 });
 
+test("round stock blank area uses circular stock rather than a square bounding box", () => {
+  const items = buildManufacturingCutList(model);
+  assert.ok(Math.abs((items[1].stockBlankAreaMm2 ?? 0) - Math.PI * 100 * 3) < 1e-9);
+  assert.ok(Math.abs((items[2].stockBlankAreaMm2 ?? 0) - Math.PI * 625) < 1e-9);
+});
+
 test("material summary applies waste, density, and optional unit cost", () => {
   const options = { ...defaultManufacturingOptions, materialName: "Steel", densityKgM3: 7850, costPerKg: 4, wastePercent: 10 };
   const items = buildManufacturingCutList(model, options);
