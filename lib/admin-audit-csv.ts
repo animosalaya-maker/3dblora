@@ -7,7 +7,7 @@ export type AdminAuditCsvRow = {
 };
 
 function csvCell(value: string): string {
-  const safe = /^[\\s]*[=+\\-@]/.test(value) ? "'" + value : value;
+  const safe = /^[\s]*[=+\-@]/.test(value) ? "'" + value : value;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
@@ -21,5 +21,5 @@ export function buildAdminAuditCsv(rows: AdminAuditCsvRow[]): string {
     row.actorEmail ?? "",
     row.createdAt
   ]);
-  return [header, ...records].map((record) => record.map(csvCell).join(",")).join("\\r\\n") + "\\r\\n";
+  return [header, ...records].map((record) => record.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }
