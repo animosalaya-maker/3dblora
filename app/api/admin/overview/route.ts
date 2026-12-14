@@ -14,10 +14,20 @@ export async function GET() {
     const limit = await enforceRateLimit(`admin-read:${user.id}`, "adminRead");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-  const [users, projects, activeProjects, recentUsers, recentProjects] = await Promise.all([
+  const now = new Date();
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const [users, activeUsers, verifiedUsers, disabledUsers, newUsers7d, projects, activeProjects, draftProjects, archivedProjects, newProjects7d, activeSessions, recentUsers, recentProjects] = await Promise.all([
     db.user.count(),
+    db.user.count({ where: { disabledAt: null } }),
+    db.user.count({ where: { emailVerifiedAt: { not: null } } }),
+    db.user.count({ where: { disabledAt: { not: null } } }),
+    db.user.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     db.project.count(),
     db.project.count({ where: { status: "ACTIVE" } }),
+    db.project.count({ where: { status: "DRAFT" } }),
+    db.project.count({ where: { status: "ARCHIVED" } }),
+    db.project.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+    db.session.count({ where: { revokedAt: null, expiresAt: { gt: now }, user: { disabledAt: null } } }),
     db.user.findMany({
       orderBy: { createdAt: "desc" }, take: 8,
       select: { id: true, email: true, displayName: true, role: true, createdAt: true, disabledAt: true }
@@ -29,7 +39,7 @@ export async function GET() {
   ]);
 
   return NextResponse.json({
-    metrics: { users, projects, activeProjects },
+    metrics: { users, activeUsers, verifiedUsers, disabledUsers, newUsers7d, projects, activeProjects, draftProjects, archivedProjects, newProjects7d, activeSessions },
     recentUsers,
     recentProjects
   }, { headers: { "Cache-Control": "no-store" } });
