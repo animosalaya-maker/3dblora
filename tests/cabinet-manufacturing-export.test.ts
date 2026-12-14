@@ -184,3 +184,19 @@ test("cabinet manufacturing PDF paginates every unplaced unit instead of truncat
   // One summary page, one cut-list page, and two unplaced-parts pages (28 + 2).
   assert.equal(pdf.getPageCount(), 4);
 });
+
+test("cabinet sheet DXF preserves Arabic part names as Unicode escapes", () => {
+  const arabicPart: CutPart[] = [{
+    part: "باب",
+    quantity: 1,
+    lengthMm: 400,
+    widthMm: 300,
+    thicknessMm: 18,
+    material: "oak",
+    edgeBanding: "Front"
+  }];
+  const dxf = buildCabinetSheetDxf(arabicPart, {
+    sheetWidthMm: 600, sheetHeightMm: 500, marginMm: 10, gapMm: 4
+  });
+  assert.ok(dxf.includes("\\U+0628\\U+0627\\U+0628"));
+});
