@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   applyAssistantCadDrawingCommands,
-  assistantCadDrawingCommandSchema
+  assistantCadDrawingCommandSchema,
+  getEffectiveAssistantCadDrawingCommands
 } from "../lib/assistant-cad-drawing";
 
 test("assistant adds multiple CAD shapes and layers with stable unique IDs", () => {
@@ -34,7 +35,6 @@ test("assistant drawing commands reject invalid geometry, coordinates and oversi
 
 
 test("assistant reports only effective layer additions and treats repeated layer creation as a no-op", () => {
-  const { getEffectiveAssistantCadDrawingCommands } = require("../lib/assistant-cad-drawing") as typeof import("../lib/assistant-cad-drawing");
   const commands = [
     { type: "add_layer" as const, name: "0" },
     { type: "add_layer" as const, name: "AI" },
