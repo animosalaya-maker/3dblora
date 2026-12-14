@@ -446,7 +446,7 @@ export default function EngineeringWorkspace() {
           </div>
           <div className="engineering-part-row"><strong>قائمة القص والتجميع</strong><span>{manufacturingCutList.length} أنواع</span></div>
           {manufacturingCutList.map(item=><div className="engineering-part-row" key={item.code}>
-            <span><strong>{item.code} · {item.name}</strong><small>{item.shape==="unknown"?"الشكل غير محدد":item.shape} · {item.status==="estimated"?"تقدير أولي":item.status==="quantity-required"?"الكمية غير محددة":"يلزم رسم وأبعاد تصنيع"}</small>
+            <span><strong>{item.code} · {item.name}</strong><small>{item.shape==="unknown"?"الشكل غير محدد":item.shape} · {item.status==="estimated"?"تقدير أولي":item.status==="quantity-required"?"الكمية غير محددة":item.status==="not-included"?"مستبعد: الكمية صفر":"يلزم رسم وأبعاد تصنيع"}</small>
             <small>{item.blankWidthMm===null?"الأبعاد: غير متاحة":"خام القص: "+item.blankWidthMm+" × "+item.blankHeightMm+" mm · سماكة "+item.thicknessMm+" mm"}</small></span>
             <b>{item.quantity==="غير محدد"?"؟":"× "+item.quantity}</b>
           </div>)}
