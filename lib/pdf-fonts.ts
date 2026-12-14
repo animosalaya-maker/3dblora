@@ -45,7 +45,7 @@ function shapeArabicRun(run:string):string {
 /** pdf-lib does not apply Arabic shaping or bidirectional layout by itself. */
 export function shapeArabicText(value:string):string {
   if(!HAS_ARABIC.test(value)) return value;
-  return value.split(/(\\s+)/).reverse().map(token=>{
+  return value.split(/(\s+)/).reverse().map(token=>{
     if(!HAS_ARABIC.test(token)) return token;
     const runs=token.match(MIXED_RUNS)??[token];
     return runs.reverse().map(run=>HAS_ARABIC.test(run)?shapeArabicRun(run):run).join("");
