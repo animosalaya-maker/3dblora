@@ -186,10 +186,11 @@ test("DXF import normalizes declared inch and meter units into millimeters", asy
 
   const inches = parseCadDxfImport(makeDxf(1, ["1","2","3","4"]));
   assert.ok(inches);
-  assert.deepEqual(inches.shapes[0].points, [
-    { x: 25.4, y: -50.8 },
-    { x: 76.19999999999999, y: -101.6 }
-  ]);
+  assert.equal(inches.shapes[0].points.length, 2);
+  assert.ok(Math.abs(inches.shapes[0].points[0].x - 25.4) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[0].y + 50.8) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[1].x - 76.2) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[1].y + 101.6) < 1e-9);
 
   const meters = parseCadDxfImport(makeDxf(6, ["0","0","1","2"]));
   assert.ok(meters);
