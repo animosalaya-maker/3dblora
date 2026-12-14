@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema, type EngineeringCustomPart } from "../lib/assistant-engineering-commands";
+import { engineeringProjectModelSchema } from "../lib/engineering";
 
 const basePart: EngineeringCustomPart = {
   code: "USER-001", name: "Support bracket", quantity: 2, shape: "box",
@@ -47,8 +48,11 @@ test("assistant rejects invalid ring dimensions, missing codes, and too many ope
 });
 
 
-test("assistant parameter output accepts legitimate zero-count values but rejects negatives", () => {
+test("assistant parameter output accepts valid zero counts while project validation preserves positive-only bounds", () => {
   assert.equal(engineeringParameterChangesSchema.safeParse({ solarPanelCount: 0, windowCount: 0, waterTankCapacity: 0 }).success, true);
   assert.equal(engineeringParameterChangesSchema.safeParse({ solarPanelCount: -1 }).success, false);
-  assert.equal(engineeringParameterChangesSchema.safeParse({ wheelDiameter: 0 }).success, true);
+  const caravan = { schemaVersion: 1, domain: "engineering", kind: "caravan", units: "mm", dimensions: { width: 200, height: 100, depth: 80 }, parameters: { solarPanelCount: 0, windowCount: 0, waterTankCapacity: 0 }, customParts: [], notes: "" };
+  assert.equal(engineeringProjectModelSchema.safeParse(caravan).success, true);
+  const bicycle = { ...caravan, kind: "bicycle", parameters: { wheelDiameter: 0 } };
+  assert.equal(engineeringProjectModelSchema.safeParse(bicycle).success, false);
 });
