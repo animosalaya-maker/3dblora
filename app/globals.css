@@ -140,3 +140,16 @@
 
 .admin-projects-header-links{display:flex;align-items:center;gap:18px}
 @media(max-width:700px){.admin-projects-header-links{gap:9px}}
+
+
+/* CAD property inspector: persistent right-side editing panel */
+.belora-cad .cad-workspace{display:grid;grid-template-columns:minmax(0,1fr) 220px;direction:rtl;min-width:0}
+.belora-cad .cad-property-inspector{padding:12px;background:#11191e;border-left:1px solid #29343a;display:flex;flex-direction:column;gap:10px;min-width:0}
+.belora-cad .cad-property-inspector>strong{font-size:13px;color:#e5c889}
+.belora-cad .cad-property-inspector>small{font-size:11px;color:#93a1a8;line-height:1.6}
+.belora-cad .cad-property-inspector p{margin:0;color:#93a1a8;font-size:12px;line-height:1.8}
+.belora-cad .cad-property-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.belora-cad .cad-property-fields label{display:grid;gap:5px;color:#b9c4c9;font-size:11px}
+.belora-cad .cad-property-fields input{width:100%;min-width:0;background:#0b1115;border:1px solid #3a4850;border-radius:6px;color:#edf1f3;padding:7px;font-size:12px}
+.belora-cad .cad-property-fields input:focus{outline:1px solid #b89a5c;border-color:#b89a5c}
+@media(max-width:760px){.belora-cad .cad-workspace{grid-template-columns:1fr}.belora-cad .cad-property-inspector{grid-row:1;border-left:0;border-bottom:1px solid #29343a}.belora-cad .cad-property-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.belora-cad .cad-property-inspector>small:last-child{font-size:10px}}
