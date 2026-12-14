@@ -213,6 +213,5 @@ test("cabinet manufacturing PDF embeds Arabic fonts and accepts Arabic part and 
     sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
   });
   const pdf = await PDFDocument.load(bytes);
-  const raw = Buffer.from(bytes).toString("latin1");
   assert.ok(pdf.getPageCount() >= 3);
 });
