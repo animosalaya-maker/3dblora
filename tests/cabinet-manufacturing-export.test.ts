@@ -147,3 +147,24 @@ test("rotatable layout still reserves the configured gap between adjacent panels
   const verticalGap = Math.max(a.y - (b.y + (b.placedHeightMm ?? b.widthMm)), b.y - (a.y + (a.placedHeightMm ?? a.widthMm)));
   assert.ok(horizontalGap >= 4 || verticalGap >= 4);
 });
+
+test("cabinet manufacturing PDF paginates every unplaced unit instead of truncating after 28", async () => {
+  const manyUnplaced: CutPart[] = [{
+    part: "Oversize panel",
+    quantity: 30,
+    lengthMm: 200,
+    widthMm: 200,
+    thicknessMm: 18,
+    material: "oak",
+    edgeBanding: "None"
+  }];
+  const bytes = await buildCabinetManufacturingPdf(
+    "Unplaced pagination test",
+    { parts: manyUnplaced, assumptions: [], warnings: [] },
+    [],
+    { sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2 }
+  );
+  const pdf = await PDFDocument.load(bytes);
+  // One summary page, one cut-list page, and two unplaced-parts pages (28 + 2).
+  assert.equal(pdf.getPageCount(), 4);
+});
