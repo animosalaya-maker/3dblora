@@ -129,8 +129,8 @@ export async function buildManufacturingPdf(
   const travelerPageSize = 24;
   for (let offset = 0; offset < travelerRows.length; offset += travelerPageSize) {
     const assembly = pdf.addPage([842, 595]);
-    addHeader(assembly, "ASSEMBLY AND WORKSHOP TRAVELER - PAGE " + (Math.floor(offset / travelerPageSize) + 1));
-    assembly.drawText("GENERIC CHECKLIST ONLY; CONFIRM REAL ASSEMBLY ORDER, FASTENERS AND INSPECTION PLAN.", { x: 36, y: 480, size: 7, font: bold, color: muted });
+    addHeader(assembly, "PART PROCESSING WORKFLOW - PAGE " + (Math.floor(offset / travelerPageSize) + 1));
+    assembly.drawText("PRELIMINARY SHAPE-BASED OPERATIONS ONLY; PRODUCT ASSEMBLY ORDER AND JOINTS ARE NOT DEFINED.", { x: 36, y: 480, size: 7, font: bold, color: muted });
     travelerRows.slice(offset, offset + travelerPageSize).forEach(({ step, operation, operationIndex }, index) => {
       const y = 454 - index * 16;
       assembly.drawText(String(step.sequence).padStart(2, "0") + "." + (operationIndex + 1), { x: 36, y, size: 8, font: bold, color: gold });
