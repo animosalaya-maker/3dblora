@@ -3,6 +3,7 @@ import { hasTrustedOrigin } from "@/lib/request-security";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { engineeringCategorySchema, engineeringProjectModelSchema } from "@/lib/engineering";
 import { manufacturingOptionsSchema } from "@/lib/manufacturing";
 import type { ManufacturingOptions } from "@/lib/manufacturing";
@@ -24,8 +25,8 @@ async function loadManufacturingProject(request: NextRequest, context: Context) 
     return { response: NextResponse.json({ error: "تعذر التحقق من حدّ الطلبات." }, { status: 503 }) };
   }
 
-  const raw = await request.text();
-  if (raw.length > 10_000) return { response: NextResponse.json({ error: "حجم إعدادات التصنيع أكبر من الحد المسموح." }, { status: 413 }) };
+  const raw = await readRequestTextLimited(request, 10_000);
+  if (raw === null) return { response: NextResponse.json({ error: "حجم إعدادات التصنيع أكبر من الحد المسموح." }, { status: 413 }) };
   let body: unknown;
   try { body = JSON.parse(raw); }
   catch { return { response: NextResponse.json({ error: "بيانات إعدادات التصنيع غير صالحة." }, { status: 400 }) }; }
