@@ -7,9 +7,9 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
     quantity: z.number().int().min(0).max(100000),
     shape: z.enum(["box", "cylinder", "ring"]),
     dimensions: z.object({
-      width: z.number().positive().max(2000),
-      height: z.number().positive().max(2000),
-      depth: z.number().positive().max(2000)
+      width: z.number().positive().max(10000),
+      height: z.number().positive().max(10000),
+      depth: z.number().positive().max(10000)
     }).strict(),
     specification: z.string().trim().max(300).optional()
   }).strict(),

@@ -56,3 +56,9 @@ test("assistant parameter output accepts valid zero counts while project validat
   const bicycle = { ...caravan, kind: "bicycle", parameters: { wheelDiameter: 0 } };
   assert.equal(engineeringProjectModelSchema.safeParse(bicycle).success, false);
 });
+
+
+test("assistant accepts custom component dimensions above 2000 mm within the project limit", () => {
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add", name: "Long panel", quantity: 2, shape: "box", dimensions: { width: 2400, height: 18, depth: 600 } }).success, true);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add", name: "Oversized panel", quantity: 1, shape: "box", dimensions: { width: 10001, height: 18, depth: 600 } }).success, false);
+});
