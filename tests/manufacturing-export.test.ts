@@ -31,6 +31,12 @@ test("manufacturing DXF exports outer and inner cut profiles with material notes
   assert.ok(dxf.endsWith("0\r\nEOF\r\n"));
 });
 
+test("manufacturing DXF labels round-part axial length instead of calling it thickness", () => {
+  const dxf = buildManufacturingDxf(model);
+  assert.ok(dxf.includes("PIN-01 QTY 3 BLANK 20x20 LENGTH 40 MM"));
+  assert.ok(dxf.includes("RING-01 QTY 1 BLANK 50x50 AXIAL THK 8 MM"));
+});
+
 test("manufacturing PDF includes estimate, cut profile, and workshop traveler pages", async () => {
   const bytes = await buildManufacturingPdf(model, "Workshop test", {
     ...defaultManufacturingOptions,
