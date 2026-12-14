@@ -103,3 +103,11 @@ test("CAD object snapping finds nearest endpoints, midpoints and circle centers"
   assert.equal(findCadSnapPoint(shapes, { x: 0, y: 0 }, 5, ["0"]), null);
   assert.equal(findCadSnapPoint(shapes, { x: 0, y: 0 }, -1), null);
 });
+
+
+test("CAD object snapping includes every rectangle corner and edge midpoint", async () => {
+  const { findCadSnapPoint } = await import("../lib/cad-drawing-geometry");
+  const rect = { id: 8, type: "rect" as const, points: [{x:0,y:0},{x:100,y:60}], layer: "0" };
+  assert.deepEqual(findCadSnapPoint([rect], {x:100,y:2}, 3)?.point, {x:100,y:0});
+  assert.deepEqual(findCadSnapPoint([rect], {x:50,y:1}, 3)?.point, {x:50,y:0});
+});
