@@ -218,13 +218,13 @@ const safeLabel = (value: string, max = 160) => {
     if (codePoint < 0x20 || codePoint === 0x7f) encoded = " ";
     else if (codePoint >= 0x20 && codePoint <= 0x7e && codePoint !== 0x5c) encoded = character;
     else if (codePoint === 0x5c) encoded = "\\\\";
-    else if (codePoint <= 0xffff) encoded = "\\\\U+" + codePoint.toString(16).toUpperCase().padStart(4, "0");
+    else if (codePoint <= 0xffff) encoded = "\\U+" + codePoint.toString(16).toUpperCase().padStart(4, "0");
     else {
       const scalar = codePoint - 0x10000;
       const high = 0xd800 + (scalar >> 10);
       const low = 0xdc00 + (scalar & 0x3ff);
-      encoded = "\\\\U+" + high.toString(16).toUpperCase().padStart(4, "0") +
-        "\\\\U+" + low.toString(16).toUpperCase().padStart(4, "0");
+      encoded = "\\U+" + high.toString(16).toUpperCase().padStart(4, "0") +
+        "\\U+" + low.toString(16).toUpperCase().padStart(4, "0");
     }
     if (output.length + encoded.length > max) break;
     output += encoded;
