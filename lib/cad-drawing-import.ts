@@ -182,9 +182,12 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
           const y = Number(pair.value);
           if (Number.isFinite(y)) vertices.push({ x: pendingX, y: -y, bulge: pendingBulge });
           pendingX = null;
-        } else if (pair.code === 42 && pendingX !== null) {
+        } else if (pair.code === 42) {
           const bulge = Number(pair.value);
-          if (Number.isFinite(bulge)) pendingBulge = bulge;
+          if (Number.isFinite(bulge)) {
+            if (pendingX !== null) pendingBulge = bulge;
+            else if (vertices.length) vertices[vertices.length - 1].bulge = bulge;
+          }
         }
       }
       const flags = dxfNumber(record.pairs, 70) ?? 0;
