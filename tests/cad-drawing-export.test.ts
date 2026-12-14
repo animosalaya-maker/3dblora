@@ -61,3 +61,21 @@ test("CAD DXF export replaces reserved layer-name characters", () => {
   assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nparts_unsafe_name\r\n"));
   assert.ok(dxf.includes("8\r\nparts_unsafe_name\r\n"));
 });
+
+
+test("CAD SVG export fits geometry outside the default 1000 by 620 canvas", () => {
+  const drawing: CadExportShape[] = [
+    { id: 7, type: "line", layer: "0", points: [{ x: -250, y: 900 }, { x: 1750, y: 1400 }] }
+  ];
+  const svg = buildCadDrawingSvg(drawing);
+  assert.ok(svg.includes('viewBox="-350 800 2200 700"'));
+  assert.ok(svg.includes('x1="-250"'));
+});
+
+test("CAD SVG export uses a non-zero viewBox for a single-point-size drawing", () => {
+  const drawing: CadExportShape[] = [
+    { id: 8, type: "circle", layer: "0", points: [{ x: 5000, y: -3000 }, { x: 5000, y: -3000 }] }
+  ];
+  const svg = buildCadDrawingSvg(drawing);
+  assert.ok(svg.includes('viewBox="4990 -3010 21 21"'));
+});

@@ -58,5 +58,15 @@ export function buildCadDrawingSvg(shapes: CadExportShape[]): string {
       ? '<polygon points="' + points + '" fill="none" stroke="black"/>'
       : '<polyline points="' + points + '" fill="none" stroke="black"/>';
   }).join("");
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">' + elements + "</svg>";
+  const points = shapes.filter(validPoints).flatMap(shape => shape.points);
+  if (!points.length) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">' + elements + "</svg>";
+  const minX = Math.min(...points.map(point => point.x));
+  const maxX = Math.max(...points.map(point => point.x));
+  const minY = Math.min(...points.map(point => point.y));
+  const maxY = Math.max(...points.map(point => point.y));
+  const width = Math.max(1, maxX - minX);
+  const height = Math.max(1, maxY - minY);
+  const padding = Math.max(10, Math.max(width, height) * 0.05);
+  const viewBox = [minX - padding, minY - padding, width + padding * 2, height + padding * 2].join(" ");
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox + '">' + elements + "</svg>";
 }
