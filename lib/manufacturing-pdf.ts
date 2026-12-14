@@ -121,17 +121,22 @@ export async function buildManufacturingPdf(
     profilePage.drawText("PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
 
+  const travelerRows = steps.flatMap(step => step.operations.map((operation, operationIndex) => ({
+    step,
+    operation,
+    operationIndex
+  })));
   const travelerPageSize = 24;
-  for (let offset = 0; offset < steps.length; offset += travelerPageSize) {
+  for (let offset = 0; offset < travelerRows.length; offset += travelerPageSize) {
     const assembly = pdf.addPage([842, 595]);
     addHeader(assembly, "ASSEMBLY AND WORKSHOP TRAVELER - PAGE " + (Math.floor(offset / travelerPageSize) + 1));
     assembly.drawText("GENERIC CHECKLIST ONLY; CONFIRM REAL ASSEMBLY ORDER, FASTENERS AND INSPECTION PLAN.", { x: 36, y: 480, size: 7, font: bold, color: muted });
-    steps.slice(offset, offset + travelerPageSize).forEach((step, index) => {
+    travelerRows.slice(offset, offset + travelerPageSize).forEach(({ step, operation, operationIndex }, index) => {
       const y = 454 - index * 16;
-      assembly.drawText(String(step.sequence).padStart(2, "0"), { x: 36, y, size: 8, font: bold, color: gold });
-      assembly.drawText(safeText(step.code + " - " + step.name, 42), { x: 70, y, size: 7, font: bold, color: ink });
+      assembly.drawText(String(step.sequence).padStart(2, "0") + "." + (operationIndex + 1), { x: 36, y, size: 8, font: bold, color: gold });
+      assembly.drawText(safeText(step.code + " - " + step.name, 42), { x: 82, y, size: 7, font: bold, color: ink });
       assembly.drawText("QTY " + step.quantity, { x: 390, y, size: 7, font: regular, color: ink });
-      assembly.drawText(safeText(step.operations[0] ?? "", 34), { x: 455, y, size: 7, font: regular, color: muted });
+      assembly.drawText(safeText(operation, 48), { x: 455, y, size: 7, font: regular, color: muted });
       assembly.drawText(step.status.toUpperCase(), { x: 720, y, size: 7, font: bold, color: step.status === "blocked" ? gold : ink });
     });
     assembly.drawLine({ start: { x: 36, y: 56 }, end: { x: 806, y: 56 }, thickness: 0.7, color: gold });
