@@ -7,7 +7,7 @@ import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
-import { applyEngineeringPartCommands, engineeringPartCommandSchema } from "@/lib/assistant-engineering-commands";
+import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema } from "@/lib/assistant-engineering-commands";
 import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 
 export const runtime = "nodejs";
@@ -34,7 +34,7 @@ const outputSchema = z.object({
       height: z.number().positive().max(10000).optional(),
       depth: z.number().positive().max(10000).optional()
     }).strict().optional(),
-    parameters: z.record(z.string(), z.number().finite().positive().max(100000)).optional(),
+    parameters: engineeringParameterChangesSchema.optional(),
     parts: z.array(engineeringPartCommandSchema).max(6).optional(),
     drawing: z.array(assistantCadDrawingCommandSchema).max(MAX_ASSISTANT_DRAWING_COMMANDS).optional()
   }).strict()
