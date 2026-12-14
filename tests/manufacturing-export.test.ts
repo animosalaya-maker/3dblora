@@ -5,6 +5,7 @@ import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildManufacturingDxf } from "../lib/manufacturing-dxf";
 import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
 import { defaultManufacturingOptions } from "../lib/manufacturing";
+import { shapeArabicText } from "../lib/pdf-fonts";
 
 const model: EngineeringProjectModel = {
   schemaVersion: 1,
@@ -84,4 +85,14 @@ test("manufacturing PDF paginates all assembly operations instead of showing onl
 test("manufacturing DXF preserves Arabic material labels as Unicode escapes", () => {
   const dxf = buildManufacturingDxf(model, { ...defaultManufacturingOptions, materialName: "فولاذ" });
   assert.ok(dxf.includes("\\U+0641\\U+0648\\U+0644\\U+0627\\U+0630"));
+});
+
+test("manufacturing PDF embeds Arabic fonts and preserves Arabic project labels", async () => {
+  const bytes = await buildManufacturingPdf(model, "مشروع عربي", {
+    ...defaultManufacturingOptions,
+    materialName: "خشب"
+  });
+  const pdf = await PDFDocument.load(bytes);
+  assert.equal(pdf.getPageCount(), 3);
+  assert.ok(shapeArabicText("باب").includes(String.fromCodePoint(0xfe8f)));
 });

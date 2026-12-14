@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, rgb } from "pdf-lib";
+import { drawPdfText, embedArabicPdfFonts } from "./pdf-fonts";
 import type { CutPart, MaterialRequirement, CutListResult } from "./cutlist";
 import { buildCadDrawingDxf, type CadExportShape } from "./cad-drawing-export";
 
@@ -211,7 +212,7 @@ export function buildCabinetSheetLayout(
 }
 
 const safeLabel = (value: string, max = 160) =>
-  value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
+  value.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, max);
 
 const dxfSafeLabel = (value: string, max = 160) => {
   let output = "";
@@ -299,34 +300,33 @@ export async function buildCabinetManufacturingPdf(
   pdf.setTitle("BELORA Cabinet Manufacturing - " + safeLabel(projectName));
   pdf.setSubject("Preliminary cabinet cut list, material requirements and sheet layout");
   pdf.setCreator("BELORA");
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold } = await embedArabicPdfFonts(pdf);
   const ink = rgb(0.12, 0.13, 0.12);
   const muted = rgb(0.38, 0.39, 0.36);
   const gold = rgb(0.72, 0.58, 0.32);
   const paper = rgb(0.98, 0.975, 0.95);
   const addHeader = (page: ReturnType<typeof pdf.addPage>, title: string) => {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    page.drawText("BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
-    page.drawText(title, { x: 36, y: 528, size: 9, font: bold, color: muted });
-    page.drawText(safeLabel(projectName) || "Cabinet project", { x: 36, y: 500, size: 14, font: bold, color: ink });
+    drawPdfText(page, "BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
+    drawPdfText(page, title, { x: 36, y: 528, size: 9, font: bold, color: muted });
+    drawPdfText(page, safeLabel(projectName) || "Cabinet project", { x: 36, y: 500, size: 14, font: bold, color: ink });
   };
 
   let page = pdf.addPage([842, 595]);
   addHeader(page, "CABINET MANUFACTURING SUMMARY");
-  page.drawText("UNITS: MM | SHEET: " + options.sheetWidthMm + " x " + options.sheetHeightMm +
+  drawPdfText(page, "UNITS: MM | SHEET: " + options.sheetWidthMm + " x " + options.sheetHeightMm +
     " | MARGIN: " + options.marginMm + " | GAP: " + options.gapMm, { x: 36, y: 470, size: 8, font: regular, color: muted });
-  page.drawText("CUT PART TYPES: " + result.parts.length, { x: 36, y: 438, size: 10, font: bold, color: ink });
-  page.drawText("TOTAL PANELS: " + result.parts.reduce((sum, part) => sum + part.quantity, 0), { x: 36, y: 418, size: 10, font: bold, color: ink });
-  page.drawText((options.allowRotation ? "SHEETS REQUIRED (MAXRECTS ROTATION): " : "SHEETS REQUIRED (ROW LAYOUT): ") + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
-  page.drawText("UNPLACED UNITS: " + layout.unplaced.length, { x: 36, y: 378, size: 10, font: bold, color: layout.unplaced.length ? gold : ink });
-  page.drawText("ASSUMPTIONS", { x: 36, y: 342, size: 9, font: bold, color: gold });
+  drawPdfText(page, "CUT PART TYPES: " + result.parts.length, { x: 36, y: 438, size: 10, font: bold, color: ink });
+  drawPdfText(page, "TOTAL PANELS: " + result.parts.reduce((sum, part) => sum + part.quantity, 0), { x: 36, y: 418, size: 10, font: bold, color: ink });
+  drawPdfText(page, (options.allowRotation ? "SHEETS REQUIRED (MAXRECTS ROTATION): " : "SHEETS REQUIRED (ROW LAYOUT): ") + layout.sheets.length, { x: 36, y: 398, size: 10, font: bold, color: ink });
+  drawPdfText(page, "UNPLACED UNITS: " + layout.unplaced.length, { x: 36, y: 378, size: 10, font: bold, color: layout.unplaced.length ? gold : ink });
+  drawPdfText(page, "ASSUMPTIONS", { x: 36, y: 342, size: 9, font: bold, color: gold });
   result.assumptions.slice(0, 6).forEach((item, index) => {
-    page.drawText("- " + safeLabel(item, 170), { x: 42, y: 322 - index * 17, size: 7, font: regular, color: ink });
+    drawPdfText(page, "- " + safeLabel(item, 170), { x: 42, y: 322 - index * 17, size: 7, font: regular, color: ink });
   });
-  page.drawText("MANUFACTURING WARNINGS", { x: 36, y: 205, size: 9, font: bold, color: gold });
+  drawPdfText(page, "MANUFACTURING WARNINGS", { x: 36, y: 205, size: 9, font: bold, color: gold });
   result.warnings.slice(0, 7).forEach((item, index) => {
-    page.drawText("- " + safeLabel(item, 170), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
+    drawPdfText(page, "- " + safeLabel(item, 170), { x: 42, y: 185 - index * 16, size: 7, font: regular, color: muted });
   });
   const additionalNotes = [
     ...result.assumptions.slice(6).map(item => ({ kind: "ASSUMPTION", item })),
@@ -338,11 +338,11 @@ export async function buildCabinetManufacturingPdf(
     addHeader(page, "ADDITIONAL ASSUMPTIONS AND WARNINGS - PAGE " + (Math.floor(offset / notesPerPage) + 1));
     additionalNotes.slice(offset, offset + notesPerPage).forEach((note, index) => {
       const y = 468 - index * 15;
-      page.drawText(note.kind, { x: 36, y, size: 7, font: bold, color: note.kind === "WARNING" ? gold : muted });
-      page.drawText(safeLabel(note.item, 170), { x: 130, y, size: 7, font: regular, color: ink });
+      drawPdfText(page, note.kind, { x: 36, y, size: 7, font: bold, color: note.kind === "WARNING" ? gold : muted });
+      drawPdfText(page, safeLabel(note.item, 170), { x: 130, y, size: 7, font: regular, color: ink });
     });
   }
-  page.drawText(options.allowRotation ? "MAXRECTS ROTATION HEURISTIC ONLY; NOT AN OPTIMIZED CNC TOOLPATH." : "LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+  drawPdfText(page, options.allowRotation ? "MAXRECTS ROTATION HEURISTIC ONLY; NOT AN OPTIMIZED CNC TOOLPATH." : "LAYOUT IS A SIMPLE ROW PLACEMENT, NOT OPTIMIZED NESTING OR A CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
 
   const rowsPerPage = 24;
   for (let offset = 0; offset < result.parts.length; offset += rowsPerPage) {
@@ -350,11 +350,11 @@ export async function buildCabinetManufacturingPdf(
     addHeader(page, "CUT LIST - PAGE " + (Math.floor(offset / rowsPerPage) + 1));
     const headings = ["PART", "QTY", "LENGTH", "WIDTH", "THICKNESS", "MATERIAL", "EDGE BANDING"];
     const xs = [36, 300, 350, 410, 470, 540, 690];
-    headings.forEach((heading, index) => page.drawText(heading, { x: xs[index], y: 468, size: 7, font: bold, color: gold }));
+    headings.forEach((heading, index) => drawPdfText(page, heading, { x: xs[index], y: 468, size: 7, font: bold, color: gold }));
     result.parts.slice(offset, offset + rowsPerPage).forEach((part, index) => {
       const y = 448 - index * 15;
       const values = [part.part, String(part.quantity), String(part.lengthMm), String(part.widthMm), String(part.thicknessMm), part.material, part.edgeBanding];
-      values.forEach((value, col) => page.drawText(safeLabel(value, col === 0 ? 36 : 22), { x: xs[col], y, size: 7, font: regular, color: ink }));
+      values.forEach((value, col) => drawPdfText(page, safeLabel(value, col === 0 ? 36 : 22), { x: xs[col], y, size: 7, font: regular, color: ink }));
     });
   }
 
@@ -363,11 +363,11 @@ export async function buildCabinetManufacturingPdf(
     addHeader(page, "MATERIALS AND HARDWARE - PAGE " + (Math.floor(offset / rowsPerPage) + 1));
     const headings = ["CODE", "ITEM", "QTY", "UNIT", "BASIS", "SPECIFICATION"];
     const xs = [36, 150, 370, 425, 490, 570];
-    headings.forEach((heading, index) => page.drawText(heading, { x: xs[index], y: 468, size: 7, font: bold, color: gold }));
+    headings.forEach((heading, index) => drawPdfText(page, heading, { x: xs[index], y: 468, size: 7, font: bold, color: gold }));
     materials.slice(offset, offset + rowsPerPage).forEach((item, index) => {
       const y = 448 - index * 15;
       const values = [item.code, item.item, String(item.quantity), item.unit, item.basis, item.specification];
-      values.forEach((value, col) => page.drawText(safeLabel(value, col === 5 ? 38 : 28), { x: xs[col], y, size: 7, font: regular, color: ink }));
+      values.forEach((value, col) => drawPdfText(page, safeLabel(value, col === 5 ? 38 : 28), { x: xs[col], y, size: 7, font: regular, color: ink }));
     });
   }
 
@@ -391,10 +391,10 @@ export async function buildCabinetManufacturingPdf(
       const y = originY + height - (part.y + placedHeight) * scale;
       page.drawRectangle({ x, y, width: placedWidth * scale, height: placedHeight * scale, borderColor: ink, borderWidth: 0.8 });
       if (placedWidth * scale > 35 && placedHeight * scale > 12) {
-        page.drawText(safeLabel(part.part + " #" + part.unitIndex + (part.rotated ? " R" : ""), 28), { x: x + 2, y: y + Math.max(2, placedHeight * scale / 2 - 3), size: 6, font: regular, color: ink, maxWidth: Math.max(20, placedWidth * scale - 4) });
+        drawPdfText(page, safeLabel(part.part + " #" + part.unitIndex + (part.rotated ? " R" : ""), 28), { x: x + 2, y: y + Math.max(2, placedHeight * scale / 2 - 3), size: 6, font: regular, color: ink, maxWidth: Math.max(20, placedWidth * scale - 4) });
       }
     });
-    page.drawText(options.allowRotation ? "MAXRECTS HEURISTIC WITH ROTATION - NOT A CNC TOOLPATH." : "ROW LAYOUT ONLY - NO ROTATION OR CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+    drawPdfText(page, options.allowRotation ? "MAXRECTS HEURISTIC WITH ROTATION - NOT A CNC TOOLPATH." : "ROW LAYOUT ONLY - NO ROTATION OR CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   });
 
   const unplacedRowsPerPage = 28;
@@ -402,7 +402,7 @@ export async function buildCabinetManufacturingPdf(
     page = pdf.addPage([842, 595]);
     addHeader(page, "UNPLACED PARTS - REVIEW REQUIRED - PAGE " + (Math.floor(offset / unplacedRowsPerPage) + 1));
     layout.unplaced.slice(offset, offset + unplacedRowsPerPage).forEach((item, index) => {
-      page.drawText(safeLabel(item.part + " #" + item.unitIndex + " - " + item.reason, 110), { x: 36, y: 468 - index * 14, size: 7, font: regular, color: ink });
+      drawPdfText(page, safeLabel(item.part + " #" + item.unitIndex + " - " + item.reason, 110), { x: 36, y: 468 - index * 14, size: 7, font: regular, color: ink });
     });
   }
   return pdf.save();

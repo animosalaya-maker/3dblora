@@ -1,4 +1,5 @@
-import { PDFDocument, StandardFonts, rgb, type PDFPage } from "pdf-lib";
+import { PDFDocument, rgb, type PDFPage } from "pdf-lib";
+import { drawPdfText, embedArabicPdfFonts } from "./pdf-fonts";
 import type { EngineeringProjectModel } from "./engineering";
 import {
   buildManufacturingAssemblySteps,
@@ -9,7 +10,7 @@ import {
 } from "./manufacturing";
 
 const safeText = (value: string, max = 64) =>
-  value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
+  value.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, max);
 
 export async function buildManufacturingPdf(
   model: EngineeringProjectModel,
@@ -23,21 +24,20 @@ export async function buildManufacturingPdf(
   pdf.setTitle("BELORA Manufacturing - " + safeText(projectName));
   pdf.setSubject("Preliminary manufacturing cut list and material estimate");
   pdf.setCreator("BELORA");
-  const regular = await pdf.embedFont(StandardFonts.Helvetica);
-  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+  const { regular, bold } = await embedArabicPdfFonts(pdf);
   const ink = rgb(0.12, 0.13, 0.12);
   const muted = rgb(0.38, 0.39, 0.36);
   const gold = rgb(0.72, 0.58, 0.32);
   const paper = rgb(0.98, 0.975, 0.95);
   const addHeader = (page: PDFPage, title: string) => {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    page.drawText("BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
-    page.drawText(title, { x: 36, y: 529, size: 9, font: bold, color: muted });
-    page.drawText(safeText(projectName) || "Engineering project", { x: 36, y: 502, size: 14, font: bold, color: ink });
+    drawPdfText(page, "BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
+    drawPdfText(page, title, { x: 36, y: 529, size: 9, font: bold, color: muted });
+    drawPdfText(page, safeText(projectName) || "Engineering project", { x: 36, y: 502, size: 14, font: bold, color: ink });
   };
   const page = pdf.addPage([842, 595]);
   addHeader(page, "MANUFACTURING ESTIMATE AND CUT LIST");
-  page.drawText("DISCIPLINE: " + model.kind.toUpperCase() + " | UNITS: MM | PRELIMINARY ONLY", { x: 36, y: 480, size: 8, font: regular, color: muted });
+  drawPdfText(page, "DISCIPLINE: " + model.kind.toUpperCase() + " | UNITS: MM | PRELIMINARY ONLY", { x: 36, y: 480, size: 8, font: regular, color: muted });
   const metrics = [
     ["MATERIAL", safeText(options.materialName, 28)],
     ["WASTE ALLOWANCE", options.wastePercent + "%"],
@@ -52,28 +52,28 @@ export async function buildManufacturingPdf(
   metrics.forEach((entry, index) => {
     const x = 36 + (index % 3) * 260;
     const y = 438 - Math.floor(index / 3) * 58;
-    page.drawText(entry[0], { x, y, size: 7, font: bold, color: gold });
-    page.drawText(entry[1], { x, y: y - 16, size: 10, font: regular, color: ink });
+    drawPdfText(page, entry[0], { x, y, size: 7, font: bold, color: gold });
+    drawPdfText(page, entry[1], { x, y: y - 16, size: 10, font: regular, color: ink });
   });
-  page.drawText("CUT LIST", { x: 36, y: 252, size: 10, font: bold, color: ink });
-  page.drawText("CODE", { x: 36, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("QTY", { x: 145, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("BLANK (MM)", { x: 195, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("LENGTH / THK", { x: 300, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("MASS KG", { x: 350, y: 230, size: 7, font: bold, color: gold });
-  page.drawText("STATUS", { x: 430, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "CUT LIST", { x: 36, y: 252, size: 10, font: bold, color: ink });
+  drawPdfText(page, "CODE", { x: 36, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "QTY", { x: 145, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "BLANK (MM)", { x: 195, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "LENGTH / THK", { x: 300, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "MASS KG", { x: 350, y: 230, size: 7, font: bold, color: gold });
+  drawPdfText(page, "STATUS", { x: 430, y: 230, size: 7, font: bold, color: gold });
   const first = 11;
   items.slice(0, first).forEach((item, index) => {
     const y = 212 - index * 14;
-    page.drawText(safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
-    page.drawText(String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
-    page.drawText(item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
-    page.drawText(item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
-    page.drawText(item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
-    page.drawText(item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
+    drawPdfText(page, safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
+    drawPdfText(page, String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
+    drawPdfText(page, item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
+    drawPdfText(page, item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
+    drawPdfText(page, item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
+    drawPdfText(page, item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
   });
   page.drawLine({ start: { x: 36, y: 56 }, end: { x: 806, y: 56 }, thickness: 0.7, color: gold });
-  page.drawText("PRELIMINARY ESTIMATE ONLY. NO AUTOMATIC NESTING OR KERF COMPENSATION. VERIFY MATERIAL GRADE, GRAIN, TOLERANCES AND MACHINE SETTINGS.", { x: 36, y: 40, size: 6, font: bold, color: muted });
+  drawPdfText(page, "PRELIMINARY ESTIMATE ONLY. NO AUTOMATIC NESTING OR KERF COMPENSATION. VERIFY MATERIAL GRADE, GRAIN, TOLERANCES AND MACHINE SETTINGS.", { x: 36, y: 40, size: 6, font: bold, color: muted });
 
   const remaining = items.slice(first);
   for (let offset = 0; offset < remaining.length; offset += 28) {
@@ -81,12 +81,12 @@ export async function buildManufacturingPdf(
     addHeader(continuation, "MANUFACTURING CUT LIST - CONTINUED");
     remaining.slice(offset, offset + 28).forEach((item, index) => {
       const y = 468 - index * 14;
-      continuation.drawText(safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
-      continuation.drawText(String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
-      continuation.drawText(item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
-      continuation.drawText(item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
-      continuation.drawText(item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
-      continuation.drawText(item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
+      drawPdfText(continuation, safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
+      drawPdfText(continuation, String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
+      drawPdfText(continuation, item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
+      drawPdfText(continuation, item.thicknessMm === null ? "TBD" : (item.shape === "cylinder" ? "L " : item.shape === "ring" ? "AX " : "") + item.thicknessMm, { x: 300, y, size: 7, font: regular, color: ink });
+      drawPdfText(continuation, item.estimatedMassKg === null ? "TBD" : item.estimatedMassKg.toFixed(3), { x: 350, y, size: 7, font: regular, color: ink });
+      drawPdfText(continuation, item.status.toUpperCase(), { x: 430, y, size: 7, font: regular, color: item.status === "estimated" ? ink : gold });
     });
   }
 
@@ -115,10 +115,10 @@ export async function buildManufacturingPdf(
           if (source) profilePage.drawCircle({ x: cellX + boxW / 2, y: cellY, size: source.dimensions.depth / 2 * scale, borderColor: ink, borderWidth: 1 });
         }
       }
-      profilePage.drawText(safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
-      profilePage.drawText("BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
+      drawPdfText(profilePage, safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
+      drawPdfText(profilePage, "BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
     });
-    profilePage.drawText("PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+    drawPdfText(profilePage, "PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
 
   const travelerRows = steps.flatMap(step => step.operations.map((operation, operationIndex) => ({
@@ -130,17 +130,17 @@ export async function buildManufacturingPdf(
   for (let offset = 0; offset < travelerRows.length; offset += travelerPageSize) {
     const assembly = pdf.addPage([842, 595]);
     addHeader(assembly, "PART PROCESSING WORKFLOW - PAGE " + (Math.floor(offset / travelerPageSize) + 1));
-    assembly.drawText("PRELIMINARY SHAPE-BASED OPERATIONS ONLY; PRODUCT ASSEMBLY ORDER AND JOINTS ARE NOT DEFINED.", { x: 36, y: 480, size: 7, font: bold, color: muted });
+    drawPdfText(assembly, "PRELIMINARY SHAPE-BASED OPERATIONS ONLY; PRODUCT ASSEMBLY ORDER AND JOINTS ARE NOT DEFINED.", { x: 36, y: 480, size: 7, font: bold, color: muted });
     travelerRows.slice(offset, offset + travelerPageSize).forEach(({ step, operation, operationIndex }, index) => {
       const y = 454 - index * 16;
-      assembly.drawText(String(step.sequence).padStart(2, "0") + "." + (operationIndex + 1), { x: 36, y, size: 8, font: bold, color: gold });
-      assembly.drawText(safeText(step.code + " - " + step.name, 42), { x: 82, y, size: 7, font: bold, color: ink });
-      assembly.drawText("QTY " + step.quantity, { x: 390, y, size: 7, font: regular, color: ink });
-      assembly.drawText(safeText(operation, 72), { x: 455, y, size: 7, font: regular, color: muted });
-      assembly.drawText(step.status.toUpperCase(), { x: 720, y, size: 7, font: bold, color: step.status === "blocked" ? gold : ink });
+      drawPdfText(assembly, String(step.sequence).padStart(2, "0") + "." + (operationIndex + 1), { x: 36, y, size: 8, font: bold, color: gold });
+      drawPdfText(assembly, safeText(step.code + " - " + step.name, 42), { x: 82, y, size: 7, font: bold, color: ink });
+      drawPdfText(assembly, "QTY " + step.quantity, { x: 390, y, size: 7, font: regular, color: ink });
+      drawPdfText(assembly, safeText(operation, 72), { x: 455, y, size: 7, font: regular, color: muted });
+      drawPdfText(assembly, step.status.toUpperCase(), { x: 720, y, size: 7, font: bold, color: step.status === "blocked" ? gold : ink });
     });
     assembly.drawLine({ start: { x: 36, y: 56 }, end: { x: 806, y: 56 }, thickness: 0.7, color: gold });
-    assembly.drawText("BLOCKED ITEMS REQUIRE COMPLETE GEOMETRY OR QUANTITY BEFORE PRODUCTION.", { x: 36, y: 40, size: 7, font: bold, color: muted });
+    drawPdfText(assembly, "BLOCKED ITEMS REQUIRE COMPLETE GEOMETRY OR QUANTITY BEFORE PRODUCTION.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
   return pdf.save();
 }

@@ -200,3 +200,18 @@ test("cabinet sheet DXF preserves Arabic part names as Unicode escapes", () => {
   });
   assert.ok(dxf.includes("\\U+0628\\U+0627\\U+0628"));
 });
+
+test("cabinet manufacturing PDF embeds Arabic fonts and accepts Arabic part and material labels", async () => {
+  const arabicResult: CutListResult = {
+    ...result,
+    parts: [{ part: "باب جانبي", quantity: 1, lengthMm: 40, widthMm: 30, thicknessMm: 18, material: "خشب جوز", edgeBanding: "حافة أمامية" }]
+  };
+  const arabicMaterials: MaterialRequirement[] = [{
+    code: "PANEL-AR", item: "مفصلة", quantity: 2, unit: "piece", specification: "معدن", basis: "estimated"
+  }];
+  const bytes = await buildCabinetManufacturingPdf("خزانة عربية", arabicResult, arabicMaterials, {
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
+  });
+  const pdf = await PDFDocument.load(bytes);
+  assert.ok(pdf.getPageCount() >= 3);
+});
