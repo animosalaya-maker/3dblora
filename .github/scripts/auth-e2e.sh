@@ -134,6 +134,16 @@ expect "$(json 'd.projects.some(project=>project.name==="Admin control project")
 expect "$(req POST "/api/admin/projects/$PROJECT_ID/status" admin '{"status":"ARCHIVED"}')" 200 "admin archives project"
 expect "$(req GET "/api/admin/audit?q=ADMIN_PROJECT_STATUS_CHANGED" admin)" 200 "admin finds project status audit event"
 expect "$(json 'd.events.some(event=>event.action==="ADMIN_PROJECT_STATUS_CHANGED")')" true "project status change recorded in audit log"
+
+# --- Phase 7: assistant API session and trusted-origin guards
+expect "$(req POST /api/assistant/engineering "" '{"message":"hello","model":{}}')" 401 "engineering assistant requires an authenticated session"
+expect "$(req POST /api/assistant/image "" '{"imageData":"AAAAAAAAAAAAAAAA","mimeType":"image/png"}')" 401 "image analysis requires an authenticated session"
+N=$((N+1))
+code=$(curl -s -o "$TMP/body" -w "%{http_code}" -X POST "$BASE/api/assistant/engineering" -b "$TMP/f" -H "Content-Type: application/json" -d '{"message":"hello","model":{}}')
+expect "$code" 403 "engineering assistant rejects requests without trusted Origin"
+N=$((N+1))
+code=$(curl -s -o "$TMP/body" -w "%{http_code}" -X POST "$BASE/api/assistant/image" -b "$TMP/f" -H "Content-Type: application/json" -d '{"imageData":"AAAAAAAAAAAAAAAA","mimeType":"image/png"}')
+expect "$code" 403 "image analysis rejects requests without trusted Origin"
 # --- Logout
 expect "$(req POST /api/auth/logout f)" 200 "logout"
 expect "$(req GET /api/auth/me f)" 401 "logged out"
