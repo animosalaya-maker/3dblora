@@ -345,7 +345,9 @@ test("custom parametric parts validate shape dimensions and renderable geometry 
   assert.equal(valid.success, true);
   const invalidRing = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-002", name: "Ring", quantity: 1, shape: "ring", dimensions: { width: 20, height: 5, depth: 20 }, specification: "" }] });
   assert.equal(invalidRing.success, false);
-  const invalidSize = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-003", name: "Oversize", quantity: 1, shape: "box", dimensions: { width: 2500, height: 20, depth: 20 }, specification: "" }] });
+  const validLargeSize = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-003", name: "Long panel", quantity: 1, shape: "box", dimensions: { width: 2500, height: 20, depth: 20 }, specification: "" }] });
+  assert.equal(validLargeSize.success, true);
+  const invalidSize = engineeringProjectModelSchema.safeParse({ ...base, customParts: [{ code: "USER-004", name: "Oversize", quantity: 1, shape: "box", dimensions: { width: 10001, height: 20, depth: 20 }, specification: "" }] });
   assert.equal(invalidSize.success, false);
 });
 
