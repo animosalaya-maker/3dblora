@@ -62,7 +62,8 @@ export function AdminAuditPanel() {
     link.href = url;
     link.download = `belora-audit-page-${page}.csv`;
     link.click();
-    URL.revokeObjectURL(url);
+    // Keep the object URL alive long enough for the browser to start the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   return <section className="admin-panel admin-audit" aria-labelledby="admin-audit-title">
