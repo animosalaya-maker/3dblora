@@ -117,6 +117,23 @@ expect "$(req POST /api/auth/login f "{\"email\":\"$USER_EMAIL\",\"password\":\"
 ADMIN_ID=$(req GET /api/auth/me admin >/dev/null; json 'd.user.id')
 expect "$(req POST /api/admin/users/$ADMIN_ID/status admin '{"enabled":false}')" 409 "admin cannot disable own account"
 
+# --- Phase 6: administrator roles and project lifecycle controls
+VT=$(last_token verify-email); [ -n "$VT" ] || fail "target verification link not found"
+expect "$(req POST /api/auth/verify-email "" "{\"token\":\"$VT\"}")" 200 "target email verified before admin promotion"
+expect "$(req POST /api/admin/users/$USER_ID/role admin '{\"role\":\"ADMIN\"}')" 200 "admin promotes verified user"
+expect "$(req GET "/api/admin/audit?q=USER_PROMOTED_TO_ADMIN" admin)" 200 "admin searches role audit events"
+expect "$(json 'd.events.some(event=>event.action==="USER_PROMOTED_TO_ADMIN")')" true "role promotion recorded in audit log"
+expect "$(req POST /api/admin/users/$USER_ID/role admin '{\"role\":\"USER\"}')" 200 "admin demotes secondary administrator"
+ADMIN_ID=$(req GET /api/auth/me admin >/dev/null; json 'd.user.id')
+expect "$(req POST /api/admin/users/$ADMIN_ID/role admin '{\"role\":\"USER\"}')" 409 "admin cannot demote own account"
+expect "$(req GET /api/admin/projects f)" 403 "non-admin cannot list all projects"
+expect "$(req POST /api/projects f '{\"name\":\"Admin control project\",\"category\":\"wardrobe\"}')" 201 "user creates project for admin review"
+PROJECT_ID=$(json 'd.project.id')
+expect "$(req GET "/api/admin/projects?q=Admin%20control%20project" admin)" 200 "admin searches projects"
+expect "$(json 'd.projects.some(project=>project.id==="'"$PROJECT_ID"'"')')" true "admin project search returns owned project"
+expect "$(req POST "/api/admin/projects/$PROJECT_ID/status" admin '{\"status\":\"ARCHIVED\"}')" 200 "admin archives project"
+expect "$(req GET "/api/admin/audit?q=ADMIN_PROJECT_STATUS_CHANGED" admin)" 200 "admin finds project status audit event"
+expect "$(json 'd.events.some(event=>event.action==="ADMIN_PROJECT_STATUS_CHANGED" && event.targetId==="'"$PROJECT_ID"'"')')" true "project status change recorded in audit log"
 # --- Logout
 expect "$(req POST /api/auth/logout f)" 200 "logout"
 expect "$(req GET /api/auth/me f)" 401 "logged out"
