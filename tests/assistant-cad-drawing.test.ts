@@ -49,7 +49,6 @@ test("assistant reports only effective layer additions and treats repeated layer
 });
 
 test("assistant layer change reporting respects existing project layers", () => {
-  const { getEffectiveAssistantCadDrawingCommands } = require("../lib/assistant-cad-drawing") as typeof import("../lib/assistant-cad-drawing");
   const effective = getEffectiveAssistantCadDrawingCommands(
     { shapes: [], layers: ["0", "Dimensions"] },
     [{ type: "add_layer", name: "Dimensions" }, { type: "add_layer", name: "Notes" }]
