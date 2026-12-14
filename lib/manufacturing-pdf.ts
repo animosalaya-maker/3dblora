@@ -136,7 +136,7 @@ export async function buildManufacturingPdf(
       assembly.drawText(String(step.sequence).padStart(2, "0") + "." + (operationIndex + 1), { x: 36, y, size: 8, font: bold, color: gold });
       assembly.drawText(safeText(step.code + " - " + step.name, 42), { x: 82, y, size: 7, font: bold, color: ink });
       assembly.drawText("QTY " + step.quantity, { x: 390, y, size: 7, font: regular, color: ink });
-      assembly.drawText(safeText(operation, 48), { x: 455, y, size: 7, font: regular, color: muted });
+      assembly.drawText(safeText(operation, 72), { x: 455, y, size: 7, font: regular, color: muted });
       assembly.drawText(step.status.toUpperCase(), { x: 720, y, size: 7, font: bold, color: step.status === "blocked" ? gold : ink });
     });
     assembly.drawLine({ start: { x: 36, y: 56 }, end: { x: 806, y: 56 }, thickness: 0.7, color: gold });
