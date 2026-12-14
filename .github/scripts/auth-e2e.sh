@@ -104,6 +104,8 @@ USER_EMAIL="e2e-target@example.com"
 expect "$(req POST /api/auth/register e "{\"email\":\"$USER_EMAIL\",\"password\":\"$P3\",\"displayName\":\"Target\"}")" 201 "second user registered"
 expect "$(req GET /api/admin/users e)" 403 "non-admin cannot list accounts"
 expect "$(req POST /api/auth/login admin '{"email":"ci-admin@example.com","password":"ci-password-123456"}')" 200 "admin login"
+expect "$(req GET /api/admin/overview admin)" 200 "admin overview loads operational metrics"
+expect "$(json '["activeUsers","verifiedUsers","disabledUsers","newUsers7d","draftProjects","archivedProjects","newProjects7d","activeSessions"].every(key=>typeof d.metrics[key]==="number")')" true "admin overview returns account, project, and session metrics"
 expect "$(req GET "/api/admin/users?q=e2e-target" admin)" 200 "admin searches accounts"
 USER_ID=$(json 'd.users.find(u=>u.email==="'$USER_EMAIL'").id')
 expect "$(json 'd.users[0].signInMethods.join(",")')" password "sign-in methods listed"
