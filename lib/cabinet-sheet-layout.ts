@@ -212,11 +212,37 @@ function buildRowSheetLayout(parts: CutPart[], options: CabinetSheetOptions): Ca
  * Stock sheets are separated by material and thickness. Different board grades or
  * gauges must never be nested together on one physical sheet.
  */
+const MAX_LAYOUT_PART_UNITS = 5000;
+
+function validateCutParts(parts: CutPart[]): void {
+  if (!Array.isArray(parts)) throw new RangeError("Cabinet cut parts must be an array.");
+  let totalUnits = 0;
+  for (const [index, part] of parts.entries()) {
+    if (!part || typeof part !== "object") throw new RangeError("Invalid cabinet cut part at index " + index + ".");
+    if (typeof part.part !== "string" || !part.part.trim() || part.part.length > 160 ||
+        typeof part.material !== "string" || !part.material.trim() || part.material.length > 120 ||
+        typeof part.edgeBanding !== "string" || part.edgeBanding.length > 160) {
+      throw new RangeError("Cabinet cut part labels are invalid at index " + index + ".");
+    }
+    if (!Number.isSafeInteger(part.quantity) || part.quantity < 1 || part.quantity > MAX_LAYOUT_PART_UNITS ||
+        !Number.isSafeInteger(part.lengthMm) || part.lengthMm < 1 || part.lengthMm > 10000 ||
+        !Number.isSafeInteger(part.widthMm) || part.widthMm < 1 || part.widthMm > 10000 ||
+        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1 || part.thicknessMm > 1000) {
+      throw new RangeError("Cabinet cut part dimensions or quantity are invalid at index " + index + ".");
+    }
+    totalUnits += part.quantity;
+    if (totalUnits > MAX_LAYOUT_PART_UNITS) {
+      throw new RangeError("Cabinet sheet layout exceeds the maximum of " + MAX_LAYOUT_PART_UNITS + " individual parts.");
+    }
+  }
+}
+
 export function buildCabinetSheetLayout(
   parts: CutPart[],
   options: CabinetSheetOptions = defaultCabinetSheetOptions
 ): CabinetSheetLayout {
   validateSheetOptions(options);
+  validateCutParts(parts);
   const groups = new Map<string, CutPart[]>();
   for (const part of parts) {
     const key = JSON.stringify([part.material, part.thicknessMm]);
