@@ -217,18 +217,48 @@ export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
   return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
 }
 
-/** Creates generic process travelers; operation order must be confirmed for the real workshop. */
+/** Shape-aware preliminary part workflows; these are not a validated product assembly sequence. */
 export function buildManufacturingAssemblySteps(items: ManufacturingCutItem[]) {
-  return items.map((item, index) => ({
-    sequence: index + 1,
-    code: item.code,
-    name: item.name,
-    quantity: item.quantity,
-    operations: item.status === "estimated"
-      ? ["Verify material and revision", "Cut blank to the listed profile", "Deburr and inspect dimensions", "Verify fit against the assembly drawing"]
-      : item.status === "not-included"
-        ? ["No production required; quantity is zero"]
-        : ["Complete missing quantity or geometry", "Approve the component drawing before production"],
-    status: item.status === "estimated" ? "preliminary" as const : item.status === "not-included" ? "not-included" as const : "blocked" as const
-  }));
+  return items.map((item, index) => {
+    let operations: string[];
+    if (item.status === "not-included") {
+      operations = ["No production required; quantity is zero"];
+    } else if (item.status !== "estimated") {
+      operations = ["Complete missing quantity or geometry", "Approve the component drawing before production"];
+    } else if (item.shape === "box") {
+      operations = [
+        "Verify material grade, stock thickness and drawing revision",
+        "Cut rectangular blank to the listed width and height",
+        "Machine only the holes, slots and features shown on the approved drawing",
+        "Deburr; inspect width, height and thickness",
+        "Record inspection and confirm fit against the approved assembly drawing"
+      ];
+    } else if (item.shape === "cylinder") {
+      operations = [
+        "Verify round-stock material grade and diameter",
+        "Cut round stock to the listed length",
+        "Face ends and machine the outside diameter to the approved drawing",
+        "Deburr; inspect diameter and overall length",
+        "Record inspection and confirm fit against the approved assembly drawing"
+      ];
+    } else if (item.shape === "ring") {
+      operations = [
+        "Verify ring stock material grade and outside/inside diameters",
+        "Prepare annular blank using the listed nominal diameters",
+        "Machine the bore, outside diameter and faces to the approved drawing",
+        "Deburr; inspect bore, outside diameter and thickness",
+        "Record inspection and confirm fit against the approved assembly drawing"
+      ];
+    } else {
+      operations = ["Confirm manufacturing geometry and process with the responsible engineer"];
+    }
+    return {
+      sequence: index + 1,
+      code: item.code,
+      name: item.name,
+      quantity: item.quantity,
+      operations,
+      status: item.status === "estimated" ? "preliminary" as const : item.status === "not-included" ? "not-included" as const : "blocked" as const
+    };
+  });
 }
