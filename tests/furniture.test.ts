@@ -489,3 +489,14 @@ test("custom engineering part codes cannot collide with standard parts in the sa
     assert.equal(distinct.success, true, item.kind + " must allow a distinct custom code");
   }
 });
+
+
+test("custom component editor exposes the full 10000 mm limit on every editable axis", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../app/engineering/workspace/page.tsx", import.meta.url), "utf8");
+  for (const label of ["عرض المكوّن", "ارتفاع المكوّن", "عمق المكوّن"]) {
+    const input = source.match(new RegExp('aria-label="' + label + '" type="number" min="1" max="(\\d+)"'));
+    assert.ok(input, `Missing editable dimension input: ${label}`);
+    assert.equal(input[1], "10000", `${label} must allow dimensions up to 10000 mm`);
+  }
+});
