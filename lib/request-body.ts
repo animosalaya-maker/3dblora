@@ -8,7 +8,7 @@ export async function readRequestTextLimited(request: Pick<Request, "headers" | 
   }
 
   const declaredLength = request.headers.get("content-length");
-  if (declaredLength && /^\\d+$/.test(declaredLength.trim()) && Number(declaredLength) > maxBytes) {
+  if (declaredLength && /^\d+$/.test(declaredLength.trim()) && Number(declaredLength) > maxBytes) {
     return null;
   }
 
