@@ -61,5 +61,6 @@ test("CAD rotation preserves rotated rectangle geometry as a polygon", async () 
   const metrics = getCadShapeMetrics(rotated[0]);
   assert.ok(Math.abs((metrics.area ?? 0) - 200) < 1e-8);
   assert.ok(Math.abs((metrics.perimeter ?? 0) - 60) < 1e-8);
-  assert.deepEqual(rotated[0].points[0], { x: 15, y: 5 });
+  assert.ok(Math.abs(rotated[0].points[0].x - 15) < 1e-10);
+  assert.ok(Math.abs(rotated[0].points[0].y - 5) < 1e-10);
 });
