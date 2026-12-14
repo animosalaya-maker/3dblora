@@ -120,12 +120,12 @@ expect "$(req POST /api/admin/users/$ADMIN_ID/status admin '{"enabled":false}')"
 # --- Phase 6: administrator roles and project lifecycle controls
 VT=$(last_token verify-email); [ -n "$VT" ] || fail "target verification link not found"
 expect "$(req POST /api/auth/verify-email "" "{\"token\":\"$VT\"}")" 200 "target email verified before admin promotion"
-expect "$(req POST /api/admin/users/$USER_ID/role admin '{\"role\":\"ADMIN\"}')" 200 "admin promotes verified user"
+expect "$(req POST /api/admin/users/$USER_ID/role admin '{"role":"ADMIN"}')" 200 "admin promotes verified user"
 expect "$(req GET "/api/admin/audit?q=USER_PROMOTED_TO_ADMIN" admin)" 200 "admin searches role audit events"
 expect "$(json 'd.events.some(event=>event.action==="USER_PROMOTED_TO_ADMIN")')" true "role promotion recorded in audit log"
-expect "$(req POST /api/admin/users/$USER_ID/role admin '{\"role\":\"USER\"}')" 200 "admin demotes secondary administrator"
+expect "$(req POST /api/admin/users/$USER_ID/role admin '{"role":"USER"}')" 200 "admin demotes secondary administrator"
 ADMIN_ID=$(req GET /api/auth/me admin >/dev/null; json 'd.user.id')
-expect "$(req POST /api/admin/users/$ADMIN_ID/role admin '{\"role\":\"USER\"}')" 409 "admin cannot demote own account"
+expect "$(req POST /api/admin/users/$ADMIN_ID/role admin '{"role":"USER"}')" 409 "admin cannot demote own account"
 expect "$(req GET /api/admin/projects f)" 403 "non-admin cannot list all projects"
 expect "$(req POST /api/projects f '{\"name\":\"Admin control project\",\"category\":\"wardrobe\"}')" 201 "user creates project for admin review"
 PROJECT_ID=$(json 'd.project.id')
