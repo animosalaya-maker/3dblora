@@ -4,7 +4,7 @@ import { buildManufacturingCutList, type ManufacturingOptions, defaultManufactur
 
 const safeLabel = (value: string, max = 64) => {
   let output = "";
-  for (const character of value.replace(/[\\r\\n]+/g, " ")) {
+  for (const character of value.replace(/[\r\n]+/g, " ")) {
     const codePoint = character.codePointAt(0) ?? 0x20;
     let encoded: string;
     if (codePoint < 0x20 || codePoint === 0x7f) encoded = " ";
@@ -88,7 +88,7 @@ export function buildManufacturingDxf(
   }
 
   annotations.push(textEntity(0, cursorY + rowHeight + 80, "BELORA MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
-  annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + safeLabel(options.materialName, 48) + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
+  annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + options.materialName + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
   annotations.push(textEntity(0, cursorY + rowHeight + 40, "NOT NESTED. NO KERF COMPENSATION. VERIFY STOCK, TOOLPATH, TOLERANCES AND FIXTURES."));
   const dxf = buildCadDrawingDxf(shapes);
   const end = "0\r\nENDSEC\r\n0\r\nEOF\r\n";
