@@ -207,7 +207,7 @@ test("cabinet manufacturing PDF embeds Arabic fonts and accepts Arabic part and 
     parts: [{ part: "باب جانبي", quantity: 1, lengthMm: 40, widthMm: 30, thicknessMm: 18, material: "خشب جوز", edgeBanding: "حافة أمامية" }]
   };
   const arabicMaterials: MaterialRequirement[] = [{
-    code: "PANEL-AR", item: "مفصلة", quantity: 2, unit: "قطعة", specification: "معدن", basis: "estimated"
+    code: "PANEL-AR", item: "مفصلة", quantity: 2, unit: "piece", specification: "معدن", basis: "estimated"
   }];
   const bytes = await buildCabinetManufacturingPdf("خزانة عربية", arabicResult, arabicMaterials, {
     sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
