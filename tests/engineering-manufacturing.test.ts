@@ -73,3 +73,18 @@ test("cut list CSV neutralizes spreadsheet formulas", () => {
   assert.ok(csv.includes("\r\n"));
   assert.equal(csv.includes("\\uFEFF"), false);
 });
+
+test("zero-quantity optional parts are excluded from estimates", () => {
+  const optional: EngineeringProjectModel = {
+    ...model,
+    customParts: [{ ...model.customParts[0], quantity: 0 }]
+  };
+  const items = buildEngineeringCutList(optional);
+  assert.equal(items[0].status, "not-included");
+  assert.equal(items[0].netVolumeMm3, null);
+  const summary = buildEngineeringMaterialSummary(items);
+  assert.equal(summary.componentTypes, 0);
+  assert.equal(summary.estimatedUnits, 0);
+  assert.equal(summary.unresolvedTypes, 0);
+  assert.equal(summary.grossVolumeM3, 0);
+});
