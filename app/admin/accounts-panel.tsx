@@ -23,6 +23,7 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [roleBusyId, setRoleBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError("");
@@ -68,6 +69,30 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
     }
   }
 
+  async function setRole(user: AdminUser, role: "USER" | "ADMIN") {
+    if (role === user.role) return;
+    if (role === "ADMIN" && (!user.emailVerifiedAt || user.disabledAt)) {
+      setError("يجب أن يكون الحساب نشطاً ومؤكداً قبل ترقيته إلى مسؤول.");
+      return;
+    }
+    const action = role === "ADMIN" ? "ترقية" : "إزالة صلاحية الإدارة من";
+    if (!window.confirm(`${action} الحساب ${user.email}؟`)) return;
+    setRoleBusyId(user.id); setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}/role`, {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" }, body: JSON.stringify({ role })
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "تعذر تحديث صلاحية الحساب.");
+      setData((current) => current ? { ...current, users: current.users.map((item) => item.id === user.id ? { ...item, role: body.user.role } : item) } : current);
+      onChanged?.();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحديث الصلاحية.");
+      void load();
+    } finally { setRoleBusyId(null); }
+  }
+
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return <section className="admin-panel admin-accounts" aria-labelledby="admin-accounts-title">
@@ -87,13 +112,14 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
     </div>
     {error && <div className="admin-error" role="alert">{error}</div>}
     <div className="admin-accounts-table" role="table" aria-busy={loading}>
-      <div className="admin-accounts-row head" role="row"><span>الحساب</span><span>الحالة</span><span>الدخول</span><span>المشاريع</span><span>آخر نشاط</span><span/></div>
+      <div className="admin-accounts-row head" role="row"><span>الحساب</span><span>الحالة</span><span>الصلاحية</span><span>الدخول</span><span>المشاريع</span><span>آخر نشاط</span><span/></div>
       {data?.users.map((user) => <div className="admin-accounts-row" role="row" key={user.id}>
         <span><b>{user.displayName || "بدون اسم"}{user.role === "ADMIN" && <em>مسؤول</em>}</b><small dir="ltr">{user.email}</small></span>
         <span>
           <i className={user.disabledAt ? "badge off" : "badge on"}>{user.disabledAt ? "معطّل" : "نشط"}</i>
           <i className={user.emailVerifiedAt ? "badge ok" : "badge warn"}>{user.emailVerifiedAt ? "مؤكد" : "غير مؤكد"}</i>
         </span>
+        <span><select className="admin-accounts-role" aria-label={`صلاحية ${user.email}`} value={user.role} disabled={user.id === currentUserId || roleBusyId === user.id} onChange={(event) => void setRole(user, event.target.value as "USER" | "ADMIN")}><option value="USER">مستخدم</option><option value="ADMIN">مسؤول</option></select></span>
         <span>{user.signInMethods.map((m) => m === "google" ? "Google" : "كلمة مرور").join(" · ") || "—"}</span>
         <span>{user.projects}</span>
         <span>{fmt(user.lastSeenAt)}<small>انضم {fmt(user.createdAt)}</small></span>
