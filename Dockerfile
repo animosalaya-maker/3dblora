@@ -39,6 +39,7 @@ ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public/fonts ./public/fonts
 # Make sure the generated Prisma client and its query engine are present even if file tracing misses them.
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client
