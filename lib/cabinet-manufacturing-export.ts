@@ -210,7 +210,10 @@ export function buildCabinetSheetLayout(
   return { options, sheets, unplaced };
 }
 
-const safeLabel = (value: string, max = 160) => {
+const safeLabel = (value: string, max = 160) =>
+  value.replace(/[^\\x20-\\x7E]/g, " ").replace(/[\\r\\n]+/g, " ").slice(0, max);
+
+const dxfSafeLabel = (value: string, max = 160) => {
   let output = "";
   for (const character of value.replace(/[\\r\\n]+/g, " ")) {
     const codePoint = character.codePointAt(0) ?? 0x20;
@@ -233,7 +236,7 @@ const safeLabel = (value: string, max = 160) => {
 };
 
 function textEntity(x: number, y: number, value: string): string[] {
-  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "8", "1", safeLabel(value)];
+  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "8", "1", dxfSafeLabel(value)];
 }
 
 export function buildCabinetSheetDxf(
