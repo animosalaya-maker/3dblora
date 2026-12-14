@@ -88,3 +88,14 @@ test("legacy custom parts without explicit positions are skipped instead of assi
   delete (legacy as { position?: { x: number; y: number; z: number } }).position;
   assert.deepEqual(findPotentialPartIntersections([legacy, part("PLACED", 0)]), []);
 });
+
+
+test("placement analysis includes custom components up to 10000 mm", () => {
+  const large = { ...part("LARGE", 0, 2400), dimensions: { width: 2400, height: 40, depth: 40 } };
+  const neighbor = { ...part("NEIGHBOR", 1150, 100), dimensions: { width: 100, height: 40, depth: 40 } };
+  const overlaps = findPotentialPartIntersections([large, neighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 100 });
+  const tooLarge = { ...large, dimensions: { width: 10001, height: 40, depth: 40 } };
+  assert.deepEqual(findPotentialPartIntersections([tooLarge, neighbor]), []);
+});

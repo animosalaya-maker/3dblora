@@ -31,7 +31,7 @@ function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
     !position ||
     ![width, height, depth, position.x, position.y, position.z].every(Number.isFinite) ||
     width <= 0 || height <= 0 || depth <= 0 ||
-    width > 2000 || height > 2000 || depth > 2000 ||
+    width > 10000 || height > 10000 || depth > 10000 ||
     Math.abs(position.x) > 10000 || Math.abs(position.y) > 10000 || Math.abs(position.z) > 10000 ||
     !Number.isSafeInteger(part.quantity) || part.quantity <= 0 || part.quantity > 100000 ||
     (part.shape === "ring" && depth >= width)
