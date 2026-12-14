@@ -70,3 +70,114 @@ export function getCadShapeMetrics(
   }
   return { length: perimeter };
 }
+
+
+export type CadEditableShape = {
+  id: number;
+  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
+  points: CadPoint[];
+  layer: string;
+};
+
+function distanceToCadSegment(point: CadPoint, start: CadPoint, end: CadPoint): number {
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
+  const lengthSquared = dx * dx + dy * dy;
+  if (!lengthSquared) return Math.hypot(point.x - start.x, point.y - start.y);
+  const t = Math.max(0, Math.min(1, ((point.x - start.x) * dx + (point.y - start.y) * dy) / lengthSquared));
+  return Math.hypot(point.x - (start.x + t * dx), point.y - (start.y + t * dy));
+}
+
+function cadShapeContainsPoint(shape: CadEditableShape, point: CadPoint, tolerance: number): boolean {
+  const points = shape.points;
+  if (points.length < 2) return false;
+  if (shape.type === "rect") {
+    const [a, b] = points;
+    const inside = point.x >= Math.min(a.x, b.x) && point.x <= Math.max(a.x, b.x) &&
+      point.y >= Math.min(a.y, b.y) && point.y <= Math.max(a.y, b.y);
+    const edges = [
+      { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) },
+      { x: Math.max(a.x, b.x), y: Math.min(a.y, b.y) },
+      { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) },
+      { x: Math.min(a.x, b.x), y: Math.max(a.y, b.y) }
+    ];
+    return inside || edges.some((start, index) => distanceToCadSegment(point, start, edges[(index + 1) % 4]) <= tolerance);
+  }
+  if (shape.type === "circle") {
+    const [center, edge] = points;
+    return Math.abs(Math.hypot(point.x - center.x, point.y - center.y) -
+      Math.hypot(edge.x - center.x, edge.y - center.y)) <= tolerance;
+  }
+  for (let index = 1; index < points.length; index++) {
+    if (distanceToCadSegment(point, points[index - 1], points[index]) <= tolerance) return true;
+  }
+  if (shape.type === "poly" && points.length >= 3) {
+    let inside = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const a = points[i];
+      const b = points[j];
+      if ((a.y > point.y) !== (b.y > point.y) &&
+          point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  }
+  return false;
+}
+
+/** Finds the top-most shape under the pointer across all visible layers. */
+export function findCadShapeAtPoint(
+  shapes: CadEditableShape[],
+  point: CadPoint,
+  hiddenLayers: string[] = [],
+  tolerance = 10
+): CadEditableShape | null {
+  for (let index = shapes.length - 1; index >= 0; index--) {
+    const shape = shapes[index];
+    if (hiddenLayers.includes(shape.layer)) continue;
+    if (cadShapeContainsPoint(shape, point, tolerance)) return shape;
+  }
+  return null;
+}
+
+function rectangleCorners(shape: CadEditableShape): CadPoint[] {
+  const [a, b] = shape.points;
+  const left = Math.min(a.x, b.x);
+  const right = Math.max(a.x, b.x);
+  const top = Math.min(a.y, b.y);
+  const bottom = Math.max(a.y, b.y);
+  return [{ x: left, y: top }, { x: right, y: top }, { x: right, y: bottom }, { x: left, y: bottom }];
+}
+
+/**
+ * Rotates a selected group around its bounding-box center. Rectangles become
+ * polygons so their rotated geometry remains visible instead of being axis-aligned again.
+ */
+export function rotateCadSelection(
+  shapes: CadEditableShape[],
+  selectedIds: number[],
+  degrees: number
+): CadEditableShape[] {
+  if (!Number.isFinite(degrees) || degrees === 0 || selectedIds.length === 0) return shapes;
+  const selected = shapes.filter(shape => selectedIds.includes(shape.id));
+  if (!selected.length) return shapes;
+  const allPoints = selected.flatMap(shape => shape.type === "rect" ? rectangleCorners(shape) : shape.points);
+  if (!allPoints.length) return shapes;
+  const minX = Math.min(...allPoints.map(point => point.x));
+  const maxX = Math.max(...allPoints.map(point => point.x));
+  const minY = Math.min(...allPoints.map(point => point.y));
+  const maxY = Math.max(...allPoints.map(point => point.y));
+  const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+  const radians = degrees * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const rotate = (point: CadPoint): CadPoint => ({
+    x: center.x + (point.x - center.x) * cos - (point.y - center.y) * sin,
+    y: center.y + (point.x - center.x) * sin + (point.y - center.y) * cos
+  });
+  const ids = new Set(selectedIds);
+  return shapes.map(shape => {
+    if (!ids.has(shape.id)) return shape;
+    const points = (shape.type === "rect" ? rectangleCorners(shape) : shape.points).map(rotate);
+    return { ...shape, type: shape.type === "rect" ? "poly" : shape.type, points };
+  });
+}
