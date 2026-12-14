@@ -95,9 +95,16 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
     type Placement = { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number };
     const findBest = (): Placement | null => {
       let candidate: Placement | null = null;
+      const sheetRight = options.sheetWidthMm - options.marginMm;
+      const sheetBottom = options.sheetHeightMm - options.marginMm;
       for (const free of freeRects) for (const orientation of orientations) {
-        const packedWidth = orientation.width + options.gapMm;
-        const packedHeight = orientation.height + options.gapMm;
+        // A clearance gap is needed beside another part, but not between a part and the sheet edge.
+        const reachesRightEdge = free.x + free.width >= sheetRight - 1e-9;
+        const reachesBottomEdge = free.y + free.height >= sheetBottom - 1e-9;
+        const reservedGapX = reachesRightEdge ? 0 : options.gapMm;
+        const reservedGapY = reachesBottomEdge ? 0 : options.gapMm;
+        const packedWidth = orientation.width + reservedGapX;
+        const packedHeight = orientation.height + reservedGapY;
         if (packedWidth > free.width + 1e-9 || packedHeight > free.height + 1e-9) continue;
         const leftoverWidth = free.width - packedWidth;
         const leftoverHeight = free.height - packedHeight;
@@ -123,9 +130,11 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
       ...item.part, unitIndex: item.unitIndex, x: placement.x, y: placement.y,
       placedWidthMm: placement.width, placedHeightMm: placement.height, rotated: placement.rotated
     });
+    // Reserve clearance only inside the usable sheet; the outer margin is not a part-to-part gap.
     freeRects = splitFreeRectangles(freeRects, {
       x: placement.x, y: placement.y,
-      width: placement.width + options.gapMm, height: placement.height + options.gapMm
+      width: Math.min(placement.width + options.gapMm, options.sheetWidthMm - options.marginMm - placement.x),
+      height: Math.min(placement.height + options.gapMm, options.sheetHeightMm - options.marginMm - placement.y)
     });
   }
   if (current.parts.length) sheets.push(current);
