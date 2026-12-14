@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { Download, Search } from "lucide-react";
+import { buildAdminAuditCsv } from "@/lib/admin-audit-csv";
 
 type AuditEvent = {
   id: string;
@@ -50,7 +51,7 @@ export function AdminAuditPanel() {
     setAppliedQuery(query.trim());
   }
 
-  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;\n\n  function exportCurrentPage() {\n    if (!data?.events.length) return;\n    const csv = buildAdminAuditCsv(data.events);\n    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8" });\n    const url = URL.createObjectURL(blob);\n    const link = document.createElement("a");\n    link.href = url;\n    link.download = `belora-audit-page-${page}.csv`;\n    link.click();\n    URL.revokeObjectURL(url);\n  }
 
   return <section className="admin-panel admin-audit" aria-labelledby="admin-audit-title">
     <div className="admin-accounts-head">
@@ -64,7 +65,7 @@ export function AdminAuditPanel() {
           maxLength={120}
           aria-label="بحث في سجل النشاط"
         />
-        <button type="submit">بحث</button>
+        <button type="submit">بحث</button>\n        <button type="button" onClick={exportCurrentPage} disabled={!data?.events.length || loading}><Download size={14}/> تصدير الصفحة الحالية</button>
       </form>
     </div>
     {error && <div className="admin-error" role="alert">{error}</div>}
