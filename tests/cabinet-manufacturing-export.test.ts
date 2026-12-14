@@ -266,3 +266,39 @@ test("cabinet sheet layout returns no sheets for an empty parts list", () => {
   assert.deepEqual(layout.sheets, []);
   assert.deepEqual(layout.unplaced, []);
 });
+
+
+test("default row layout keeps every placed panel within sheet margins and separated by the configured gap", () => {
+  const parts: CutPart[] = [
+    { part: "Wide panel", quantity: 4, lengthMm: 400, widthMm: 250, thicknessMm: 18, material: "oak", edgeBanding: "Front" },
+    { part: "Shelf", quantity: 5, lengthMm: 300, widthMm: 200, thicknessMm: 18, material: "oak", edgeBanding: "Front" }
+  ];
+  const options = { sheetWidthMm: 1000, sheetHeightMm: 700, marginMm: 20, gapMm: 10 };
+  const layout = buildCabinetSheetLayout(parts, options);
+  assert.equal(layout.unplaced.length, 0);
+  assert.ok(layout.sheets.length > 1);
+
+  for (const sheet of layout.sheets) {
+    for (let i = 0; i < sheet.parts.length; i++) {
+      const a = sheet.parts[i];
+      const aw = a.placedWidthMm ?? a.lengthMm;
+      const ah = a.placedHeightMm ?? a.widthMm;
+      assert.ok(a.x >= options.marginMm && a.y >= options.marginMm);
+      assert.ok(a.x + aw <= options.sheetWidthMm - options.marginMm);
+      assert.ok(a.y + ah <= options.sheetHeightMm - options.marginMm);
+
+      for (let j = i + 1; j < sheet.parts.length; j++) {
+        const b = sheet.parts[j];
+        const bw = b.placedWidthMm ?? b.lengthMm;
+        const bh = b.placedHeightMm ?? b.widthMm;
+        const overlapX = a.x < b.x + bw && a.x + aw > b.x;
+        const overlapY = a.y < b.y + bh && a.y + ah > b.y;
+        assert.equal(overlapX && overlapY, false, "panels must not overlap");
+        const horizontalClearance = Math.max(a.x - (b.x + bw), b.x - (a.x + aw));
+        const verticalClearance = Math.max(a.y - (b.y + bh), b.y - (a.y + ah));
+        assert.ok(horizontalClearance >= options.gapMm || verticalClearance >= options.gapMm,
+          "separate panels must retain the configured clearance");
+      }
+    }
+  }
+});
