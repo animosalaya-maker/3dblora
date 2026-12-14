@@ -210,8 +210,27 @@ export function buildCabinetSheetLayout(
   return { options, sheets, unplaced };
 }
 
-const safeLabel = (value: string, max = 160) =>
-  value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
+const safeLabel = (value: string, max = 160) => {
+  let output = "";
+  for (const character of value.replace(/[\\r\\n]+/g, " ")) {
+    const codePoint = character.codePointAt(0) ?? 0x20;
+    let encoded: string;
+    if (codePoint < 0x20 || codePoint === 0x7f) encoded = " ";
+    else if (codePoint >= 0x20 && codePoint <= 0x7e && codePoint !== 0x5c) encoded = character;
+    else if (codePoint === 0x5c) encoded = "\\\\";
+    else if (codePoint <= 0xffff) encoded = "\\\\U+" + codePoint.toString(16).toUpperCase().padStart(4, "0");
+    else {
+      const scalar = codePoint - 0x10000;
+      const high = 0xd800 + (scalar >> 10);
+      const low = 0xdc00 + (scalar & 0x3ff);
+      encoded = "\\\\U+" + high.toString(16).toUpperCase().padStart(4, "0") +
+        "\\\\U+" + low.toString(16).toUpperCase().padStart(4, "0");
+    }
+    if (output.length + encoded.length > max) break;
+    output += encoded;
+  }
+  return output;
+};
 
 function textEntity(x: number, y: number, value: string): string[] {
   return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "8", "1", safeLabel(value)];
