@@ -20,7 +20,7 @@ const requestSchema = z.object({
   format: z.enum(["pdf", "dxf"]),
   projectName: z.string().trim().min(1).max(120).default("Cabinet project"),
   model: cabinetModelSchema,
-  options: sheetOptionsSchema.default(defaultCabinetSheetOptions)
+  options: sheetOptionsSchema.default({ ...defaultCabinetSheetOptions, allowRotation: defaultCabinetSheetOptions.allowRotation ?? false })
 }).strict();
 
 export async function POST(request: NextRequest) {
