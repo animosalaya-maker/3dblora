@@ -123,15 +123,16 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
 
   const shapes: CadDrawingImportShape[] = [];
   const layers = new Set<string>(["0"]);
+  let pointCount = 0;
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string) => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
     )) return;
     const safeLayer = validLayerName(layer) ? layer : "0";
-    const nextPointCount = shapes.reduce((count, shape) => count + shape.points.length, 0) + points.length;
-    if (nextPointCount > 20000) return;
+    if (pointCount + points.length > 20000) return;
     layers.add(safeLayer);
+    pointCount += points.length;
     shapes.push({ id: shapes.length + 1, type, points, layer: safeLayer });
   };
 
@@ -175,6 +176,6 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     }
     if (shapes.length >= 5000) break;
   }
-  if (!shapes.length) return null;
-  return { shapes, layers: [...layers].slice(0, 100) };
+  if (!shapes.length || layers.size > 100) return null;
+  return { shapes, layers: [...layers] };
 }
