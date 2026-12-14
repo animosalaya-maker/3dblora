@@ -207,5 +207,6 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   }
   if (layers.size > 100) return null;
   if (pointCount >= 20000) addWarning("تم الوصول إلى حد 20,000 نقطة؛ قد تكون بعض العناصر قد تخطّيت.");
+  if (!shapes.length && !warnings.length) return null;
   return { shapes, layers: [...layers], warnings };
 }
