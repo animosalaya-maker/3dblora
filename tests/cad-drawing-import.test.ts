@@ -92,3 +92,44 @@ test("DXF import supports external ARC entities and rejects malformed or empty f
   assert.equal(parseCadDxfImport("not a DXF file"), null);
   assert.equal(parseCadDxfImport(["0","SECTION","2","ENTITIES","0","ENDSEC","0","EOF"].join(nl)), null);
 });
+
+
+test("DXF import reports unsupported entities instead of silently dropping them", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","LINE","10","0","20","0","11","10","21","10",
+    "0","SPLINE","70","8","0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("SPLINE")));
+});
+
+test("DXF import reports bulge approximation on LWPOLYLINE", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","LWPOLYLINE","8","Curves","90","2","70","0",
+    "10","0","20","0","42","1",
+    "10","10","20","0",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("bulge")));
+});
+
+test("DXF import returns warnings when a file contains no supported geometry", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = ["0","SECTION","2","ENTITIES","0","TEXT","1","hello","0","ENDSEC","0","EOF",""].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 0);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("TEXT")));
+});
