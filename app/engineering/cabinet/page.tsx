@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Download, FileText, Layers3, Ruler } from "lucide-react";
 import { cabinetModelSchema, buildCabinetCutListDetailed, buildCabinetMaterialsList } from "@/lib/cutlist";
-import { buildCabinetSheetLayout, defaultCabinetSheetOptions, type CabinetSheetOptions } from "@/lib/cabinet-manufacturing-export";
+import { buildCabinetSheetLayout, defaultCabinetSheetOptions, type CabinetSheetOptions } from "@/lib/cabinet-sheet-layout";
 
 type CabinetModel = {
   width: number;
