@@ -96,9 +96,19 @@ jobs:
           curl -fsS http://localhost:3000/api/health
       - name: Container healthcheck script
         run: docker exec belora node scripts/healthcheck.mjs
-      - name: Pages render
+      - name: Public pages render and protected routes redirect
         run: |
-          curl -fsS -o /dev/null -w "login %{http_code}\n" http://localhost:3000/login
+          for path in / /login /forgot-password /reset-password /verify-email; do
+            code=$(curl -sS -o /dev/null -w "%{http_code}" "http://localhost:3000$path")
+            echo "$path $code"
+            test "$code" = "200"
+          done
+          for path in /editor /engineering /engineering/workspace /engineering/cabinet /account /admin; do
+            code=$(curl -sS -D /tmp/belora-route-headers -o /dev/null -w "%{http_code}" "http://localhost:3000$path")
+            echo "$path $code"
+            test "$code" = "307"
+            grep -qi '^location: .*\/login' /tmp/belora-route-headers
+          done
       - name: Register an account (argon2 + Prisma + rate limit)
         run: |
           code=$(curl -s -o /tmp/register.json -w "%{http_code}" -X POST http://localhost:3000/api/auth/register \
