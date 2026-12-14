@@ -34,8 +34,8 @@ test("manufacturing DXF exports outer and inner cut profiles with material notes
 
 test("manufacturing DXF creates one physical profile for every requested unit", () => {
   const dxf = buildManufacturingDxf(model);
-  const rectangleProfiles = dxf.split("0\\r\\nLWPOLYLINE\\r\\n").length - 1;
-  const circularProfiles = dxf.split("0\\r\\nCIRCLE\\r\\n").length - 1;
+  const rectangleProfiles = dxf.split("LWPOLYLINE").length - 1;
+  const circularProfiles = dxf.split("CIRCLE").length - 1;
   // Two plates, three pins, and the outer + inner circles for one ring.
   assert.equal(rectangleProfiles, 2);
   assert.equal(circularProfiles, 5);
