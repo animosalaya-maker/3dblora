@@ -71,6 +71,6 @@ test("manufacturing PDF paginates all assembly operations instead of showing onl
   };
   const bytes = await buildManufacturingPdf(manyParts, "Assembly pagination test");
   const pdf = await PDFDocument.load(bytes);
-  // One summary page, two profile pages (six profiles per page), and two traveler pages (28 operations).
+  // One summary page, two profile pages (six profiles per page), and two traveler pages (35 shape-specific operations).
   assert.equal(pdf.getPageCount(), 5);
 });
