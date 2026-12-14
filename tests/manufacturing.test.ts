@@ -29,6 +29,9 @@ test("cut list computes blank profiles, quantities, and material volume for supp
   assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5 * 2);
   assert.equal(items[1].netVolumeMm3, Math.PI * 100 * 40 * 3);
   assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
+  // Round stock is sawn across its section: circular/annular area × kerf × quantity.
+  assert.ok(Math.abs((items[1].estimatedKerfLossMm3 ?? 0) - Math.PI * 100 * 2 * 3) < 1e-9);
+  assert.ok(Math.abs((items[2].estimatedKerfLossMm3 ?? 0) - Math.PI * (625 - 225) * 2) < 1e-9);
 });
 
 test("round stock blank area uses circular stock rather than a square bounding box", () => {

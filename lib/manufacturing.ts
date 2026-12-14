@@ -140,12 +140,11 @@ export function buildManufacturingCutList(
       ? geometry.width * geometry.depth
       : Math.PI * (geometry.width / 2) ** 2) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
-    const perimeter = geometry.shape === "box"
-      ? 2 * (geometry.width + geometry.depth)
-      : geometry.shape === "cylinder"
-        ? Math.PI * geometry.width
-        : Math.PI * (geometry.width + geometry.depth);
-    const kerfLoss = perimeter * options.kerfMm * geometry.height * part.quantity;
+    // Flat panels lose material along the profile perimeter; round stock is
+    // cut across its circular/annular cross-section, so kerf is area × blade width.
+    const kerfLoss = geometry.shape === "box"
+      ? 2 * (geometry.width + geometry.depth) * options.kerfMm * geometry.height * part.quantity
+      : geometry.area * options.kerfMm * part.quantity;
     const grossVolume = (netVolume + kerfLoss) * (1 + options.wastePercent / 100);
     const mass = grossVolume / 1e9 * options.densityKgM3;
     return {
