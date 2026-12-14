@@ -127,11 +127,11 @@ expect "$(req POST /api/admin/users/$USER_ID/role admin '{"role":"USER"}')" 200 
 ADMIN_ID=$(req GET /api/auth/me admin >/dev/null; json 'd.user.id')
 expect "$(req POST /api/admin/users/$ADMIN_ID/role admin '{"role":"USER"}')" 409 "admin cannot demote own account"
 expect "$(req GET /api/admin/projects f)" 403 "non-admin cannot list all projects"
-expect "$(req POST /api/projects f '{\"name\":\"Admin control project\",\"category\":\"wardrobe\"}')" 201 "user creates project for admin review"
+expect "$(req POST /api/projects f '{"name":"Admin control project","category":"wardrobe"}')" 201 "user creates project for admin review"
 PROJECT_ID=$(json 'd.project.id')
 expect "$(req GET "/api/admin/projects?q=Admin%20control%20project" admin)" 200 "admin searches projects"
 expect "$(json 'd.projects.some(project=>project.id==="'"$PROJECT_ID"'"')')" true "admin project search returns owned project"
-expect "$(req POST "/api/admin/projects/$PROJECT_ID/status" admin '{\"status\":\"ARCHIVED\"}')" 200 "admin archives project"
+expect "$(req POST "/api/admin/projects/$PROJECT_ID/status" admin '{"status":"ARCHIVED"}')" 200 "admin archives project"
 expect "$(req GET "/api/admin/audit?q=ADMIN_PROJECT_STATUS_CHANGED" admin)" 200 "admin finds project status audit event"
 expect "$(json 'd.events.some(event=>event.action==="ADMIN_PROJECT_STATUS_CHANGED" && event.targetId==="'"$PROJECT_ID"'"')')" true "project status change recorded in audit log"
 # --- Logout
