@@ -32,6 +32,23 @@ test("manufacturing DXF exports outer and inner cut profiles with material notes
   assert.ok(dxf.endsWith("0\r\nEOF\r\n"));
 });
 
+test("manufacturing DXF creates one physical profile for every requested unit", () => {
+  const dxf = buildManufacturingDxf(model);
+  const rectangleProfiles = (dxf.match(/\\r\\n0\\r\\nLWPOLYLINE\\r\\n/g) ?? []).length;
+  const circularProfiles = (dxf.match(/\\r\\n0\\r\\nCIRCLE\\r\\n/g) ?? []).length;
+  // Two plates, three pins, and the outer + inner circles for one ring.
+  assert.equal(rectangleProfiles, 2);
+  assert.equal(circularProfiles, 5);
+});
+
+test("manufacturing DXF rejects profile counts that would create an unsafe oversized file", () => {
+  const oversized: EngineeringProjectModel = {
+    ...model,
+    customParts: [{ ...model.customParts[0], quantity: 5001 }]
+  };
+  assert.throws(() => buildManufacturingDxf(oversized), RangeError);
+});
+
 test("manufacturing DXF labels round-part axial length instead of calling it thickness", () => {
   const dxf = buildManufacturingDxf(model);
   assert.ok(dxf.includes("PIN-01 QTY 3 BLANK 20x20 LENGTH 40 MM"));
