@@ -36,7 +36,7 @@ export type ManufacturingCutItem = {
   estimatedMassKg: number | null;
   estimatedCost: number | null;
   material: string;
-  status: "estimated" | "geometry-required" | "quantity-required";
+  status: "estimated" | "geometry-required" | "quantity-required" | "not-included";
 };
 
 export type ManufacturingSummary = {
@@ -107,6 +107,15 @@ export function buildManufacturingCutList(
 ): ManufacturingCutItem[] {
   validateOptions(options);
   return buildEngineeringPartsList(model).map(part => {
+    if (part.quantity === 0) {
+      return {
+        code: part.code, name: part.name, quantity: 0, shape: part.shape ?? "unknown",
+        blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
+        estimatedMassKg: null, estimatedCost: null, material: options.materialName,
+        status: "not-included"
+      };
+    }
     if (typeof part.quantity !== "number") {
       return {
         code: part.code, name: part.name, quantity: part.quantity, shape: part.shape ?? "unknown",
@@ -169,7 +178,7 @@ export function buildManufacturingSummary(
     kerfMm: options.kerfMm,
     cutItemTypes: ready.length,
     estimatedUnitCount: ready.reduce((total, item) => total + (typeof item.quantity === "number" ? item.quantity : 0), 0),
-    unresolvedItemTypes: items.length - ready.length,
+    unresolvedItemTypes: items.filter(item => item.status === "geometry-required" || item.status === "quantity-required").length,
     netCutAreaM2: sum("netCutAreaMm2") / 1e6,
     grossCutAreaM2: sum("stockBlankAreaMm2") / 1e6 * (1 + options.wastePercent / 100),
     netVolumeM3: sum("netVolumeMm3") / 1e9,
@@ -217,7 +226,9 @@ export function buildManufacturingAssemblySteps(items: ManufacturingCutItem[]) {
     quantity: item.quantity,
     operations: item.status === "estimated"
       ? ["Verify material and revision", "Cut blank to the listed profile", "Deburr and inspect dimensions", "Verify fit against the assembly drawing"]
-      : ["Complete missing quantity or geometry", "Approve the component drawing before production"],
-    status: item.status === "estimated" ? "preliminary" as const : "blocked" as const
+      : item.status === "not-included"
+        ? ["No production required; quantity is zero"]
+        : ["Complete missing quantity or geometry", "Approve the component drawing before production"],
+    status: item.status === "estimated" ? "preliminary" as const : item.status === "not-included" ? "not-included" as const : "blocked" as const
   }));
 }
