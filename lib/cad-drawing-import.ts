@@ -174,7 +174,14 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
     )) return false;
-    const normalizedPoints = points.map(point => ({ x: point.x * unitScale, y: point.y * unitScale }));
+    const normalizeCoordinate = (value: number) => {
+      const scaled = value * unitScale;
+      return scaled === 0 ? 0 : scaled;
+    };
+    const normalizedPoints = points.map(point => ({
+      x: normalizeCoordinate(point.x),
+      y: normalizeCoordinate(point.y)
+    }));
     if (normalizedPoints.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000)) return false;
     const safeLayer = validLayerName(layer) ? layer : "0";
