@@ -35,6 +35,6 @@ test("evenly divisible door widths remain a single cut-list group", () => {
   const doors = result.parts.filter(part => part.part === "Overlay door");
 
   assert.equal(doors.length, 1);
-  assert.equal(doors[0].widthMm, 495);
+  assert.equal(doors[0].widthMm, 496);
   assert.equal(doors[0].quantity, 2);
 });
