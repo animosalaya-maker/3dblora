@@ -24,6 +24,13 @@ export function buildManufacturingDxf(
   let rowHeight = 0;
 
   for (const item of items) {
+    if (item.status === "not-included") {
+      annotations.push(textEntity(0, cursorY - 30, "NOT INCLUDED " + item.code + " - ZERO QUANTITY"));
+      cursorY -= 35;
+      cursorX = 0;
+      rowHeight = 0;
+      continue;
+    }
     if (item.status !== "estimated" || typeof item.quantity !== "number" || item.quantity === 0 ||
         item.blankWidthMm === null || item.blankHeightMm === null) {
       annotations.push(textEntity(0, cursorY - 30, "BLOCKED " + item.code + " - COMPLETE GEOMETRY OR QUANTITY"));
