@@ -31,3 +31,18 @@ test("CAD library rejects unsafe identifiers and layer names", () => {
   assert.throws(() => createCadLibraryShapes("plate", 1, "bad\nlayer"), TypeError);
   assert.throws(() => createCadLibraryShapes("plate", Number.MAX_SAFE_INTEGER, "0"), RangeError);
 });
+
+
+test("mechanical CAD library provides reusable bolt, washer, bearing, gear and support profiles", () => {
+  const kinds = ["bolt", "washer", "bearing", "gear", "pulley", "bracket", "spring", "key"] as const;
+  for (const [index, kind] of kinds.entries()) {
+    const shapes = createCadLibraryShapes(kind, 200 + index * 20, "Mechanical");
+    assert.ok(shapes.length >= 1, kind + " should create geometry");
+    assert.equal(new Set(shapes.map(shape => shape.id)).size, shapes.length);
+    assert.ok(shapes.every(shape => shape.layer === "Mechanical"));
+    assert.ok(shapes.every(shape => shape.points.length >= 2 && shape.points.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))));
+  }
+  assert.equal(createCadLibraryShapes("washer", 1, "0").filter(shape => shape.type === "circle").length, 2);
+  assert.equal(createCadLibraryShapes("bearing", 1, "0").filter(shape => shape.type === "circle").length, 11);
+  assert.equal(createCadLibraryShapes("gear", 1, "0")[0].type, "poly");
+});

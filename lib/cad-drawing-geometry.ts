@@ -242,3 +242,46 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   }
   return shape;
 }
+
+
+export type CadSnapKind = "endpoint" | "midpoint" | "center";
+export type CadSnapResult = { point: CadPoint; kind: CadSnapKind; shapeId: number; distance: number };
+
+/** Returns the nearest visible drafting snap point within a world-unit tolerance. */
+export function findCadSnapPoint(
+  shapes: CadEditableShape[],
+  cursor: CadPoint,
+  tolerance: number,
+  hiddenLayers: string[] = []
+): CadSnapResult | null {
+  if (!Number.isFinite(cursor.x) || !Number.isFinite(cursor.y) || !Number.isFinite(tolerance) || tolerance < 0) return null;
+  let best: CadSnapResult | null = null;
+  const consider = (shape: CadEditableShape, point: CadPoint, kind: CadSnapKind) => {
+    const distance = Math.hypot(cursor.x - point.x, cursor.y - point.y);
+    if (distance > tolerance || (best && distance >= best.distance)) return;
+    best = { point, kind, shapeId: shape.id, distance };
+  };
+  for (const shape of shapes) {
+    if (hiddenLayers.includes(shape.layer) || shape.points.length < 2) continue;
+    const points = shape.points;
+    if (shape.type === "circle") {
+      consider(shape, points[0], "center");
+      continue;
+    }
+    const snapPoints = shape.type === "rect"
+      ? (() => {
+          const [a, b] = points;
+          const left = Math.min(a.x, b.x), right = Math.max(a.x, b.x);
+          const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
+          return [{x:left,y:top},{x:right,y:top},{x:right,y:bottom},{x:left,y:bottom}];
+        })()
+      : points;
+    for (const point of snapPoints) consider(shape, point, "endpoint");
+    const segmentCount = shape.type === "poly" || shape.type === "rect" ? snapPoints.length : snapPoints.length - 1;
+    for (let index = 0; index < segmentCount; index++) {
+      const a = snapPoints[index], b = snapPoints[(index + 1) % snapPoints.length];
+      consider(shape, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, "midpoint");
+    }
+  }
+  return best;
+}

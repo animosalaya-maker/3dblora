@@ -89,3 +89,25 @@ test("CAD property edits reject invalid dimensions and incompatible shape proper
   assert.throws(() => updateCadShapeProperty(rect, "diameter", 10));
   assert.throws(() => updateCadShapeProperty(rect, "x", Number.NaN));
 });
+
+
+test("CAD object snapping finds nearest endpoints, midpoints and circle centers", async () => {
+  const { findCadSnapPoint } = await import("../lib/cad-drawing-geometry");
+  const shapes = [
+    { id: 1, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], layer: "0" },
+    { id: 2, type: "circle" as const, points: [{ x: 50, y: 50 }, { x: 60, y: 50 }], layer: "0" }
+  ];
+  assert.deepEqual(findCadSnapPoint(shapes, { x: 2, y: 1 }, 5), { point: { x: 0, y: 0 }, kind: "endpoint", shapeId: 1, distance: Math.sqrt(5) });
+  assert.equal(findCadSnapPoint(shapes, { x: 50, y: 2 }, 5)?.kind, "midpoint");
+  assert.equal(findCadSnapPoint(shapes, { x: 51, y: 50 }, 5)?.kind, "center");
+  assert.equal(findCadSnapPoint(shapes, { x: 0, y: 0 }, 5, ["0"]), null);
+  assert.equal(findCadSnapPoint(shapes, { x: 0, y: 0 }, -1), null);
+});
+
+
+test("CAD object snapping includes every rectangle corner and edge midpoint", async () => {
+  const { findCadSnapPoint } = await import("../lib/cad-drawing-geometry");
+  const rect = { id: 8, type: "rect" as const, points: [{x:0,y:0},{x:100,y:60}], layer: "0" };
+  assert.deepEqual(findCadSnapPoint([rect], {x:100,y:2}, 3)?.point, {x:100,y:0});
+  assert.deepEqual(findCadSnapPoint([rect], {x:50,y:1}, 3)?.point, {x:50,y:0});
+});
