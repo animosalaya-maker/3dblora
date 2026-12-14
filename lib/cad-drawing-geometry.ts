@@ -181,3 +181,64 @@ export function rotateCadSelection(
     return { ...shape, type: shape.type === "rect" ? "poly" : shape.type, points };
   });
 }
+
+
+export type CadEditableProperty = "x" | "y" | "width" | "height" | "diameter" | "length";
+
+/** Updates one supported CAD property while preserving the shape's other geometry. */
+export function updateCadShapeProperty<T extends CadEditableShape>(
+  shape: T,
+  property: CadEditableProperty,
+  value: number
+): T {
+  if (!Number.isFinite(value)) throw new Error("CAD property must be a finite number.");
+  const points = shape.points.map(point => ({ ...point }));
+  if (points.length < 2 || points.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y))) {
+    throw new Error("CAD shape geometry is invalid.");
+  }
+
+  if (property === "x" || property === "y") {
+    const current = Math.min(...points.map(point => property === "x" ? point.x : point.y));
+    const delta = value - current;
+    return { ...shape, points: points.map(point => property === "x"
+      ? { ...point, x: point.x + delta }
+      : { ...point, y: point.y + delta }) };
+  }
+
+  if (value <= 0) throw new Error("CAD dimensions must be greater than zero.");
+  if (property === "width" || property === "height") {
+    if (shape.type !== "rect") throw new Error("Width and height edits require an unrotated rectangle.");
+    const first = points[0];
+    const last = points[points.length - 1];
+    const current = property === "width" ? Math.abs(last.x - first.x) : Math.abs(last.y - first.y);
+    const direction = (property === "width" ? last.x - first.x : last.y - first.y) < 0 ? -1 : 1;
+    if (property === "width") last.x = first.x + direction * value;
+    else last.y = first.y + direction * value;
+    if (current === 0 && property === "width") last.x = first.x + value;
+    if (current === 0 && property === "height") last.y = first.y + value;
+    return { ...shape, points };
+  }
+
+  if (property === "diameter") {
+    if (shape.type !== "circle") throw new Error("Diameter edits require a circle.");
+    const center = points[0];
+    const edge = points[1];
+    const radius = Math.hypot(edge.x - center.x, edge.y - center.y);
+    const dx = radius > 0 ? (edge.x - center.x) / radius : 1;
+    const dy = radius > 0 ? (edge.y - center.y) / radius : 0;
+    points[1] = { x: center.x + dx * value / 2, y: center.y + dy * value / 2 };
+    return { ...shape, points };
+  }
+
+  if (property === "length") {
+    if (shape.type !== "line" && shape.type !== "dimension") throw new Error("Length edits require a line or dimension.");
+    const start = points[0];
+    const end = points[1];
+    const current = Math.hypot(end.x - start.x, end.y - start.y);
+    const dx = current > 0 ? (end.x - start.x) / current : 1;
+    const dy = current > 0 ? (end.y - start.y) / current : 0;
+    points[1] = { x: start.x + dx * value, y: start.y + dy * value };
+    return { ...shape, points };
+  }
+  return shape;
+}
