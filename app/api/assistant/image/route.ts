@@ -23,6 +23,10 @@ const inputSchema = z.object({
   imageData: z.string().min(16).max(7_000_000),
   mimeType: z.enum(assistantImageMimeTypes),
   prompt: z.string().trim().max(1200).optional(),
+  referenceDimension: z.object({
+    axis: z.enum(["width", "height", "depth", "diameter"]),
+    millimeters: z.number().int().min(1).max(10000)
+  }).strict().optional(),
   language: z.enum(assistantLanguages).optional()
 }).strict();
 
@@ -79,6 +83,9 @@ export async function POST(request: NextRequest) {
             assistantLanguageInstruction(parsed.data.language ?? "auto"),
             "Return JSON only with: summary, detected_product, visible_components (array), approximate_dimensions (array of {axis, estimate, confidence}), materials_and_finishes (array), missing_information (array), safety_notes (array).",
             "Never invent exact measurements from pixels or perspective. State that dimensions are approximate visual estimates and mark confidence low unless a known reference scale is clearly visible. Ask for a reference measurement when scale is unknown.",
+            parsed.data.referenceDimension
+              ? "The user supplied a known reference dimension: the visible " + parsed.data.referenceDimension.axis + " is " + parsed.data.referenceDimension.millimeters + " mm. Use it only as a visual scale reference to estimate other visible dimensions proportionally. Account for perspective distortion, lower confidence for axes not parallel to the reference plane, and explicitly state that estimates are not a calibrated scan or manufacturing measurements."
+              : "No known reference measurement was supplied. Do not infer absolute dimensions from image pixels; provide qualitative observations and request one visible real-world measurement for scale.",
             "Distinguish visible facts from guesses. Do not claim hidden joinery, internal structure, material grade, load capacity, electrical safety, or manufacturing tolerances from appearance alone.",
             "This endpoint is analysis-only: do not emit CAD commands, do not claim to edit the user's project, and do not infer dimensions that cannot be seen.",
             "User's additional request: " + (parsed.data.prompt || "Describe the visible product and its design features.")
