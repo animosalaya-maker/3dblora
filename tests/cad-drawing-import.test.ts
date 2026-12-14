@@ -57,3 +57,37 @@ test("CAD import rejects malformed layer names and unsupported payloads", () => 
   badLayer.shapes[0].layer = "bad\nlayer";
   assert.equal(parseCadDrawingImport(badLayer), null);
 });
+
+
+test("DXF import round-trips BELORA line, circle, rectangle and polygon geometry", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const { buildCadDrawingDxf } = await import("../lib/cad-drawing-export");
+  const shapes = [
+    {id:1,type:"line" as const,layer:"0",points:[{x:10,y:20},{x:110,y:70}]},
+    {id:2,type:"circle" as const,layer:"Parts",points:[{x:200,y:200},{x:225,y:200}]},
+    {id:3,type:"rect" as const,layer:"0",points:[{x:300,y:250},{x:400,y:350}]},
+    {id:4,type:"poly" as const,layer:"Parts",points:[{x:500,y:300},{x:550,y:300},{x:525,y:350}]}
+  ];
+  const parsed = parseCadDxfImport(buildCadDrawingDxf(shapes));
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 4);
+  assert.equal(parsed.shapes[0].type, "line");
+  assert.deepEqual(parsed.shapes[0].points, shapes[0].points);
+  assert.equal(parsed.shapes[1].type, "circle");
+  assert.equal(parsed.shapes[2].type, "poly");
+  assert.equal(parsed.shapes[3].type, "poly");
+  assert.deepEqual(parsed.layers, ["0", "Parts"]);
+});
+
+test("DXF import supports external ARC entities and rejects malformed or empty files", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const arc = ["0","SECTION","2","ENTITIES","0","ARC","8","Construction","10","10","20","20","40","5","50","0","51","90","0","ENDSEC","0","EOF",""].join("\\n");
+  const parsed = parseCadDxfImport(arc);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes[0].type, "arc");
+  assert.equal(parsed.shapes[0].points.length, 33);
+  assert.equal(parsed.shapes[0].points[0].x, 15);
+  assert.equal(parsed.shapes[0].points[0].y, -20);
+  assert.equal(parseCadDxfImport("not a DXF file"), null);
+  assert.equal(parseCadDxfImport("0\\nSECTION\\n2\\nENTITIES\\n0\\nENDSEC\\n0\\nEOF"), null);
+});
