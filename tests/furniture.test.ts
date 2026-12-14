@@ -17,7 +17,7 @@ test("default cabinet dimensions stay within engineering limits", () => {
 test("cut list creates expected core panels and shelf quantity", () => {
   const parts = buildCabinetCutList(defaultCabinet);
   assert.equal(parts.find((part) => part.part === "Side panel")?.quantity, 2);
-  assert.equal(parts.find((part) => part.part === "Overlay door")?.quantity, 4);
+  assert.equal(parts.filter((part) => part.part === "Overlay door").reduce((sum, part) => sum + part.quantity, 0), 4);
   assert.equal(parts.find((part) => part.part === "Shelf")?.quantity, 3);
 });
 
@@ -61,8 +61,10 @@ test("cut list applies explicit carcass and overlay-door assumptions", () => {
   assert.equal(back?.thicknessMm, 6);
   assert.equal(back?.lengthMm, defaultCabinet.height - 2 * defaultCabinet.thickness);
   assert.equal(back?.widthMm, defaultCabinet.width - 2 * defaultCabinet.thickness);
+  const doors = result.parts.filter((part) => part.part === "Overlay door");
   assert.equal(door?.lengthMm, defaultCabinet.height - 6);
-  assert.equal(door?.widthMm, Math.floor((defaultCabinet.width - 3 * (defaultCabinet.doors + 1)) / defaultCabinet.doors));
+  assert.deepEqual(doors.map((part) => [part.widthMm, part.quantity]), [[597, 1], [596, 3]]);
+  assert.equal(doors.reduce((sum, part) => sum + part.widthMm * part.quantity, 0), defaultCabinet.width - 3 * (defaultCabinet.doors + 1));
   assert.equal(shelf?.widthMm, defaultCabinet.depth - 6);
   assert.ok(result.assumptions.length >= 3);
   assert.ok(result.warnings.some((warning) => warning.includes("hinge")));
