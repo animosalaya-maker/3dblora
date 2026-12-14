@@ -17,7 +17,7 @@ test("default cabinet dimensions stay within engineering limits", () => {
 test("cut list creates expected core panels and shelf quantity", () => {
   const parts = buildCabinetCutList(defaultCabinet);
   assert.equal(parts.find((part) => part.part === "Side panel")?.quantity, 2);
-  assert.equal(parts.find((part) => part.part === "Overlay door")?.quantity, 4);
+  assert.equal(parts.filter((part) => part.part === "Overlay door").reduce((sum, part) => sum + part.quantity, 0), 4);
   assert.equal(parts.find((part) => part.part === "Shelf")?.quantity, 3);
 });
 
@@ -61,8 +61,10 @@ test("cut list applies explicit carcass and overlay-door assumptions", () => {
   assert.equal(back?.thicknessMm, 6);
   assert.equal(back?.lengthMm, defaultCabinet.height - 2 * defaultCabinet.thickness);
   assert.equal(back?.widthMm, defaultCabinet.width - 2 * defaultCabinet.thickness);
+  const doors = result.parts.filter((part) => part.part === "Overlay door");
   assert.equal(door?.lengthMm, defaultCabinet.height - 6);
-  assert.equal(door?.widthMm, Math.floor((defaultCabinet.width - 3 * (defaultCabinet.doors + 1)) / defaultCabinet.doors));
+  assert.deepEqual(doors.map((part) => [part.widthMm, part.quantity]), [[597, 1], [596, 3]]);
+  assert.equal(doors.reduce((sum, part) => sum + part.widthMm * part.quantity, 0), defaultCabinet.width - 3 * (defaultCabinet.doors + 1));
   assert.equal(shelf?.widthMm, defaultCabinet.depth - 6);
   assert.ok(result.assumptions.length >= 3);
   assert.ok(result.warnings.some((warning) => warning.includes("hinge")));
@@ -499,4 +501,39 @@ test("custom component editor exposes the full 10000 mm limit on every editable 
     assert.ok(input, `Missing editable dimension input: ${label}`);
     assert.equal(input[1], "10000", `${label} must allow dimensions up to 10000 mm`);
   }
+});
+
+
+test("cabinet back, shelves, and carcass panels use consistent thickness and clear dimensions", () => {
+  const result = buildCabinetCutListDetailed(defaultCabinet);
+  const find = (name: string) => result.parts.find(part => part.part === name);
+  const side = find("Side panel");
+  const top = find("Top panel");
+  const bottom = find("Bottom panel");
+  const back = find("Back panel");
+  const shelf = find("Shelf");
+  const doorParts = result.parts.filter(part => part.part === "Overlay door");
+
+  assert.deepEqual([side?.lengthMm, side?.widthMm, side?.thicknessMm], [defaultCabinet.height, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([top?.lengthMm, top?.widthMm, top?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([bottom?.lengthMm, bottom?.widthMm, bottom?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([back?.lengthMm, back?.widthMm, back?.thicknessMm], [defaultCabinet.height - 2 * defaultCabinet.thickness, defaultCabinet.width - 2 * defaultCabinet.thickness, 6]);
+  assert.deepEqual([shelf?.lengthMm, shelf?.widthMm, shelf?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth - 6, defaultCabinet.thickness]);
+  assert.ok(doorParts.every(part => part.thicknessMm === defaultCabinet.thickness));
+});
+
+test("changing carcass board thickness changes clear spans but keeps the specified 6 mm back board", () => {
+  const thicker = { ...defaultCabinet, thickness: 25 };
+  const result = buildCabinetCutListDetailed(thicker);
+  const back = result.parts.find(part => part.part === "Back panel");
+  const shelf = result.parts.find(part => part.part === "Shelf");
+  const top = result.parts.find(part => part.part === "Top panel");
+
+  assert.equal(top?.lengthMm, thicker.width - 50);
+  assert.equal(back?.lengthMm, thicker.height - 50);
+  assert.equal(back?.widthMm, thicker.width - 50);
+  assert.equal(back?.thicknessMm, 6);
+  assert.equal(shelf?.lengthMm, thicker.width - 50);
+  assert.equal(shelf?.widthMm, thicker.depth - 6);
+  assert.equal(shelf?.thicknessMm, 25);
 });

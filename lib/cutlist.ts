@@ -44,8 +44,9 @@ export function buildCabinetMaterialsList(input: unknown): MaterialRequirement[]
   const doorHandles = spec.doors;
   const hingeScrews = hinges * 4;
   const shelfSupportScrews = shelfSupports;
+  const doorWidths = getDoorWidths(spec);
   const visibleEdgeBandingMm =
-    spec.doors * 2 * ((spec.height - 6) + Math.floor((spec.width - 3 * (spec.doors + 1)) / spec.doors)) +
+    doorWidths.reduce((total, width) => total + 2 * ((spec.height - 6) + width), 0) +
     2 * spec.height + 2 * (spec.width - 2 * spec.thickness) + spec.shelves * (spec.width - 2 * spec.thickness);
   return [
     ...cut.parts.map((part, index) => ({
@@ -73,16 +74,23 @@ export function buildCabinetMaterialsList(input: unknown): MaterialRequirement[]
  * - shelves fit between sides and stop at the back panel
  * This is a planning estimate, not a joinery or CNC-ready cut plan.
  */
+function getDoorWidths(spec: z.infer<typeof cabinetModelSchema>): number[] {
+  const totalDoorWidth = spec.width - 3 * (spec.doors + 1);
+  const baseWidth = Math.floor(totalDoorWidth / spec.doors);
+  const extraMillimeters = totalDoorWidth - baseWidth * spec.doors;
+  return Array.from({ length: spec.doors }, (_, index) => baseWidth + (index < extraMillimeters ? 1 : 0));
+}
+
 export function buildCabinetCutListDetailed(input: unknown): CutListResult {
   const spec = cabinetModelSchema.parse(input);
   const innerWidth = spec.width - 2 * spec.thickness;
   const innerHeight = spec.height - 2 * spec.thickness;
   const backThickness = 6;
   const doorGap = 3;
-  const doorWidth = Math.floor((spec.width - doorGap * (spec.doors + 1)) / spec.doors);
+  const doorWidths = getDoorWidths(spec);
   const doorHeight = spec.height - 2 * doorGap;
 
-  if (innerWidth <= 0 || innerHeight <= 0 || doorWidth <= 0 || doorHeight <= 0 || spec.depth <= backThickness) {
+  if (innerWidth <= 0 || innerHeight <= 0 || doorWidths.some(width => width <= 0) || doorHeight <= 0 || spec.depth <= backThickness) {
     throw new Error("Cabinet dimensions do not leave valid panel sizes.");
   }
 
@@ -91,8 +99,20 @@ export function buildCabinetCutListDetailed(input: unknown): CutListResult {
     { part: "Top panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" },
     { part: "Bottom panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" },
     { part: "Back panel", quantity: 1, lengthMm: innerHeight, widthMm: innerWidth, thicknessMm: backThickness, material: "6mm-back-board", edgeBanding: "None" },
-    { part: "Overlay door", quantity: spec.doors, lengthMm: doorHeight, widthMm: doorWidth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "All visible edges" }
   ];
+  const doorGroups = new Map<number, number>();
+  for (const width of doorWidths) doorGroups.set(width, (doorGroups.get(width) ?? 0) + 1);
+  for (const [width, quantity] of doorGroups) {
+    parts.push({
+      part: "Overlay door",
+      quantity,
+      lengthMm: doorHeight,
+      widthMm: width,
+      thicknessMm: spec.thickness,
+      material: spec.finish,
+      edgeBanding: "All visible edges"
+    });
+  }
   if (spec.shelves > 0) {
     parts.push({ part: "Shelf", quantity: spec.shelves, lengthMm: innerWidth, widthMm: spec.depth - backThickness, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" });
   }
