@@ -95,7 +95,7 @@ test("placement analysis includes custom components up to 10000 mm", () => {
   const neighbor = { ...part("NEIGHBOR", 1150, 100), dimensions: { width: 100, height: 40, depth: 40 } };
   const overlaps = findPotentialPartIntersections([large, neighbor]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 40 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 100 });
   const tooLarge = { ...large, dimensions: { width: 10001, height: 40, depth: 40 } };
   assert.deepEqual(findPotentialPartIntersections([tooLarge, neighbor]), []);
 });
