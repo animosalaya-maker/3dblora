@@ -37,6 +37,26 @@ test("cabinet sheet layout expands quantities and places panels without rotation
   assert.equal(layout.unplaced[0].part, "Oversize panel");
 });
 
+test("cabinet sheet layout separates different materials and board thicknesses", () => {
+  const mixedStock: CutPart[] = [
+    { part: "Walnut side", quantity: 1, lengthMm: 40, widthMm: 30, thicknessMm: 18, material: "walnut", edgeBanding: "Front" },
+    { part: "Back board", quantity: 1, lengthMm: 40, widthMm: 30, thicknessMm: 6, material: "6mm-back-board", edgeBanding: "None" },
+    { part: "Thin walnut insert", quantity: 1, lengthMm: 40, widthMm: 30, thicknessMm: 12, material: "walnut", edgeBanding: "None" }
+  ];
+  const layout = buildCabinetSheetLayout(mixedStock, {
+    sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
+  });
+  assert.equal(layout.sheets.length, 3);
+  assert.deepEqual(layout.sheets.map(sheet => [sheet.material, sheet.thicknessMm]), [
+    ["walnut", 18],
+    ["6mm-back-board", 6],
+    ["walnut", 12]
+  ]);
+  for (const sheet of layout.sheets) {
+    assert.ok(sheet.parts.every(part => part.material === sheet.material && part.thicknessMm === sheet.thicknessMm));
+  }
+});
+
 test("cabinet sheet DXF exports sheet boundaries, individual panel outlines and blocked parts", () => {
   const dxf = buildCabinetSheetDxf(result.parts, {
     sheetWidthMm: 120, sheetHeightMm: 100, marginMm: 5, gapMm: 2
