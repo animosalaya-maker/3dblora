@@ -108,7 +108,7 @@ test("DXF import reports unsupported entities instead of silently dropping them"
   assert.ok(parsed.warnings?.some(warning => warning.includes("SPLINE")));
 });
 
-test("DXF import reports bulge approximation on LWPOLYLINE", async () => {
+test("DXF import expands LWPOLYLINE bulge segments into accurate curve points", async () => {
   const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
   const nl = String.fromCharCode(10);
   const dxf = [
@@ -121,7 +121,31 @@ test("DXF import reports bulge approximation on LWPOLYLINE", async () => {
   const parsed = parseCadDxfImport(dxf);
   assert.ok(parsed);
   assert.equal(parsed.shapes.length, 1);
-  assert.ok(parsed.warnings?.some(warning => warning.includes("bulge")));
+  const points = parsed.shapes[0].points;
+  assert.ok(points.length > 10, "a semicircular bulge should be sampled into curve points");
+  assert.deepEqual(points[0], { x: 0, y: 0 });
+  assert.deepEqual(points[points.length - 1], { x: 10, y: 0 });
+  const lowest = Math.min(...points.map(point => point.y));
+  assert.ok(Math.abs(lowest + 5) < 0.1, "positive DXF bulge should create the expected semicircle after Y-axis conversion");
+  assert.equal(parsed.warnings?.some(warning => warning.includes("bulge")), false);
+});
+
+test("DXF import closes bulged LWPOLYLINE segments without duplicating the first vertex", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","LWPOLYLINE","8","Closed","90","3","70","1",
+    "10","0","20","0","42","0.5",
+    "10","10","20","0",
+    "10","10","20","10",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes[0].type, "poly");
+  assert.deepEqual(parsed.shapes[0].points[0], { x: 0, y: 0 });
+  assert.notDeepEqual(parsed.shapes[0].points[parsed.shapes[0].points.length - 1], { x: 0, y: 0 });
 });
 
 test("DXF import returns warnings when a file contains no supported geometry", async () => {
