@@ -211,11 +211,11 @@ export function buildCabinetSheetLayout(
 }
 
 const safeLabel = (value: string, max = 160) =>
-  value.replace(/[^\\x20-\\x7E]/g, " ").replace(/[\\r\\n]+/g, " ").slice(0, max);
+  value.replace(/[^\x20-\x7E]/g, " ").replace(/[\r\n]+/g, " ").slice(0, max);
 
 const dxfSafeLabel = (value: string, max = 160) => {
   let output = "";
-  for (const character of value.replace(/[\\r\\n]+/g, " ")) {
+  for (const character of value.replace(/[\r\n]+/g, " ")) {
     const codePoint = character.codePointAt(0) ?? 0x20;
     let encoded: string;
     if (codePoint < 0x20 || codePoint === 0x7f) encoded = " ";
