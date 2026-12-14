@@ -75,10 +75,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    const isDxf=file.name.toLowerCase().endsWith(".dxf");
    const content=await file.text();const parsed=isDxf?parseCadDxfImport(content):parseCadDrawingImport(JSON.parse(content) as unknown);
    if(!parsed)throw new Error("تعذر قراءة الملف. تأكد من صحة تنسيق BELORA CAD JSON أو ASCII DXF.");
-   if(!parsed.shapes.length)throw new Error(parsed.warnings?.join("\\n")||"لم يتم العثور على عناصر هندسية مدعومة في الملف.");
+   if(!parsed.shapes.length)throw new Error(parsed.warnings?.join("\n")||"لم يتم العثور على عناصر هندسية مدعومة في الملف.");
    setPast(v=>[...v,shapes]);setFuture([]);setShapes(parsed.shapes);setLayers(parsed.layers);
    setLayer(parsed.layers.includes(layer)?layer:parsed.layers[0]);setSelectedIds([]);setDraft(null);setActive(null);
-   if(parsed.warnings?.length)window.alert("تم استيراد "+parsed.shapes.length+" عنصر، لكن توجد ملاحظات مهمة:\\n\\n"+parsed.warnings.join("\\n"));
+   if(parsed.warnings?.length)window.alert("تم استيراد "+parsed.shapes.length+" عنصر، لكن توجد ملاحظات مهمة:\n\n"+parsed.warnings.join("\n"));
   }catch(error){window.alert(error instanceof Error?error.message:"تعذر فتح الملف. تأكد من صحة الملف وألا يتجاوز حجمه 5 MB.");}
  }
  const downloadDrawing=(content:string,mime:string,filename:string)=>{const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);};
