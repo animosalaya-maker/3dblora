@@ -14,7 +14,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Engineering concept previews, editable custom box/cylinder/ring components, a 2D CAD drawing board, dimension and parameter editing, parts lists, assembly summaries, and conservative placement-overlap warnings.
 - Engineering JSON/CSV/PDF/DXF exports where supported. Manufacturing estimates and exports explicitly block components whose geometry or quantity is not known rather than inventing dimensions.
 - Engineering assistant endpoints for validated dimension/parameter changes, custom-part commands, and 2D drawing operations; Arabic, English, and Turkish assistant language handling.
-- Image analysis for JPG/PNG/WebP inputs up to 5 MiB. Image analysis returns visual observations and approximate dimensions only; it does not edit the CAD model.
+- Image analysis for JPG/PNG/WebP inputs up to 5 MiB, with an optional known reference dimension (1–10,000 mm) to guide proportional visual estimates. Estimates remain perspective-sensitive and advisory; image analysis does not edit the CAD model or certify manufacturing dimensions.
 - Voice input and assistant speech features in the editor/workspace interface where browser speech capabilities are available.
 - Role-protected administration with searchable/paginated users and audit-event history, plus controlled first-admin provisioning.
 - Rate limits, same-origin checks, owner checks, request validation, and no-store responses on sensitive endpoints.
