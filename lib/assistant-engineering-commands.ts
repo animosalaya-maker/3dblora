@@ -55,3 +55,7 @@ export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], 
   }
   return parts;
 }
+
+
+/** Allow zero only at the assistant-output layer; the full project schema applies category-specific bounds. */
+export const engineeringParameterChangesSchema = z.record(z.string(), z.number().finite().min(0).max(100000));
