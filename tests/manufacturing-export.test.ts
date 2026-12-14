@@ -49,3 +49,10 @@ test("manufacturing DXF reports unresolved standard parts rather than inventing 
   assert.ok(dxf.includes("BLOCKED BI-FRAME"));
   assert.ok(dxf.includes("COMPLETE GEOMETRY OR QUANTITY"));
 });
+
+test("manufacturing DXF labels zero-quantity parts as excluded, not blocked", () => {
+  const optional: EngineeringProjectModel = { ...model, customParts: [{ ...model.customParts[0], quantity: 0 }] };
+  const dxf = buildManufacturingDxf(optional);
+  assert.ok(dxf.includes("NOT INCLUDED PLATE-01 - ZERO QUANTITY"));
+  assert.equal(dxf.includes("BLOCKED PLATE-01"), false);
+});

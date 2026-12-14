@@ -64,6 +64,22 @@ test("cut list CSV neutralizes spreadsheet formulas and reports blocked rows", (
   assert.ok(csv.includes("estimated"));
 });
 
+test("zero-quantity optional parts are excluded from manufacturing estimates and totals", () => {
+  const optional: EngineeringProjectModel = { ...model, customParts: [{ ...model.customParts[0], quantity: 0 }] };
+  const items = buildManufacturingCutList(optional);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].status, "not-included");
+  assert.equal(items[0].netVolumeMm3, null);
+  const summary = buildManufacturingSummary(items);
+  assert.equal(summary.cutItemTypes, 0);
+  assert.equal(summary.estimatedUnitCount, 0);
+  assert.equal(summary.unresolvedItemTypes, 0);
+  assert.equal(summary.grossVolumeM3, 0);
+  const steps = buildManufacturingAssemblySteps(items);
+  assert.equal(steps[0].status, "not-included");
+  assert.deepEqual(steps[0].operations, ["No production required; quantity is zero"]);
+});
+
 test("assembly traveler blocks components without manufacturing geometry", () => {
   const standard: EngineeringProjectModel = { ...model, kind: "bicycle", customParts: [] };
   const steps = buildManufacturingAssemblySteps(buildManufacturingCutList(standard));
