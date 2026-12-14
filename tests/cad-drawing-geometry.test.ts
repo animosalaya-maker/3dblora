@@ -64,3 +64,28 @@ test("CAD rotation preserves rotated rectangle geometry as a polygon", async () 
   assert.ok(Math.abs(rotated[0].points[0].x - 15) < 1e-10);
   assert.ok(Math.abs(rotated[0].points[0].y - 5) < 1e-10);
 });
+
+
+test("CAD property edits move shapes and resize supported geometry", async () => {
+  const { updateCadShapeProperty, getCadShapeMetrics } = await import("../lib/cad-drawing-geometry");
+  const rect = { id: 1, type: "rect" as const, points: [{ x: 10, y: 20 }, { x: 40, y: 60 }], layer: "0" };
+  const moved = updateCadShapeProperty(rect, "x", -5);
+  assert.deepEqual(moved.points, [{ x: -5, y: 20 }, { x: 25, y: 60 }]);
+  const resized = updateCadShapeProperty(moved, "width", 80);
+  assert.equal(getCadShapeMetrics(resized).width, 80);
+  const tall = updateCadShapeProperty(resized, "height", 25);
+  assert.equal(getCadShapeMetrics(tall).height, 25);
+
+  const circle = { id: 2, type: "circle" as const, points: [{ x: 0, y: 0 }, { x: 0, y: 10 }], layer: "0" };
+  assert.equal(getCadShapeMetrics(updateCadShapeProperty(circle, "diameter", 50)).diameter, 50);
+  const line = { id: 3, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 3, y: 4 }], layer: "0" };
+  assert.equal(getCadShapeMetrics(updateCadShapeProperty(line, "length", 20)).length, 20);
+});
+
+test("CAD property edits reject invalid dimensions and incompatible shape properties", async () => {
+  const { updateCadShapeProperty } = await import("../lib/cad-drawing-geometry");
+  const rect = { id: 1, type: "rect" as const, points: [{ x: 0, y: 0 }, { x: 10, y: 20 }], layer: "0" };
+  assert.throws(() => updateCadShapeProperty(rect, "width", 0));
+  assert.throws(() => updateCadShapeProperty(rect, "diameter", 10));
+  assert.throws(() => updateCadShapeProperty(rect, "x", Number.NaN));
+});
