@@ -180,7 +180,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
           pendingBulge = 0;
         } else if (pair.code === 20 && pendingX !== null) {
           const y = Number(pair.value);
-          if (Number.isFinite(y)) vertices.push({ x: pendingX, y: -y, bulge: pendingBulge });
+          if (Number.isFinite(y)) vertices.push({ x: pendingX, y: y === 0 ? 0 : -y, bulge: pendingBulge });
           pendingX = null;
         } else if (pair.code === 42) {
           const bulge = Number(pair.value);
