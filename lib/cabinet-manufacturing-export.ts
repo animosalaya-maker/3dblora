@@ -54,7 +54,7 @@ export function buildCabinetSheetDxf(
       points: [{ x: 0, y: offsetY }, { x: options.sheetWidthMm, y: offsetY + options.sheetHeightMm }]
     });
     annotations.push(textEntity(options.marginMm, offsetY + options.marginMm + 16,
-      "SHEET " + sheet.number + " - " + options.sheetWidthMm + "x" + options.sheetHeightMm + " MM"));
+      "SHEET " + sheet.number + " - " + options.sheetWidthMm + "x" + options.sheetHeightMm + " MM - " + sheet.material + " - THK " + sheet.thicknessMm + " MM"));
     sheet.parts.forEach((part) => {
       const top = offsetY + part.y;
       shapes.push({
@@ -169,7 +169,7 @@ export async function buildCabinetManufacturingPdf(
 
   layout.sheets.forEach((sheet) => {
     page = pdf.addPage([842, 595]);
-    addHeader(page, "SHEET LAYOUT - SHEET " + sheet.number);
+    addHeader(page, "SHEET LAYOUT - SHEET " + sheet.number + " - " + sheet.material + " - " + sheet.thicknessMm + " MM");
     const diagramX = 48;
     const diagramY = 130;
     const diagramWidth = 746;
