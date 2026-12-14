@@ -171,23 +171,57 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         addShape("circle", [{x,y:-y},{x:x+radius,y:-y}], layer);
       if (!imported) addWarning("تم تخطي CIRCLE لوجود مركز أو نصف قطر غير صالح.");
     } else if (record.type === "LWPOLYLINE") {
-      const vertices: {x:number;y:number}[] = [];
+      const vertices: Array<{ x: number; y: number; bulge: number }> = [];
       let pendingX: number | null = null;
+      let pendingBulge = 0;
       for (const pair of record.pairs) {
         if (pair.code === 10) {
           pendingX = Number.isFinite(Number(pair.value)) ? Number(pair.value) : null;
+          pendingBulge = 0;
         } else if (pair.code === 20 && pendingX !== null) {
           const y = Number(pair.value);
-          if (Number.isFinite(y)) vertices.push({x:pendingX,y:-y});
+          if (Number.isFinite(y)) vertices.push({ x: pendingX, y: -y, bulge: pendingBulge });
           pendingX = null;
+        } else if (pair.code === 42 && pendingX !== null) {
+          const bulge = Number(pair.value);
+          if (Number.isFinite(bulge)) pendingBulge = bulge;
         }
       }
       const flags = dxfNumber(record.pairs, 70) ?? 0;
-      const hasBulge = record.pairs.some(pair => pair.code === 42 && Number.isFinite(Number(pair.value)) && Number(pair.value) !== 0);
-      if (hasBulge) addWarning("تنبيه: يحتوي LWPOLYLINE على مقاطع منحنية (bulge)؛ تم تقريبها إلى خطوط مستقيمة، وقد يختلف شكل الرسم عن الأصل.");
+      const closed = (Math.trunc(flags) & 1) === 1;
+      const expanded: { x: number; y: number }[] = [];
+      const segmentCount = closed ? vertices.length : Math.max(0, vertices.length - 1);
+      for (let index = 0; index < vertices.length; index++) {
+        const start = vertices[index];
+        expanded.push({ x: start.x, y: start.y });
+        if (index >= segmentCount || start.bulge === 0) continue;
+        const end = vertices[(index + 1) % vertices.length];
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const chord = Math.hypot(dx, dy);
+        if (chord === 0) continue;
+        const sweep = 4 * Math.atan(start.bulge);
+        const radius = chord * (1 + start.bulge * start.bulge) / (4 * Math.abs(start.bulge));
+        const midpointX = (start.x + end.x) / 2;
+        const midpointY = (start.y + end.y) / 2;
+        const offset = chord * (1 - start.bulge * start.bulge) / (4 * start.bulge);
+        const centerX = midpointX - (dy / chord) * offset;
+        const centerY = midpointY + (dx / chord) * offset;
+        const startAngle = Math.atan2(start.y - centerY, start.x - centerX);
+        const maxStepFromAngle = Math.PI / 18;
+        const maxStepFromError = radius > 0.5
+          ? 2 * Math.acos(Math.max(-1, 1 - Math.min(0.5, radius) / radius))
+          : Math.PI / 18;
+        const step = Math.max(0.01, Math.min(maxStepFromAngle, maxStepFromError));
+        const steps = Math.min(2048, Math.max(1, Math.ceil(Math.abs(sweep) / step)));
+        for (let part = 1; part < steps; part++) {
+          const angle = startAngle + sweep * part / steps;
+          expanded.push({ x: centerX + radius * Math.cos(angle), y: centerY + radius * Math.sin(angle) });
+        }
+      }
       imported = vertices.length >= 2 && addShape(
-        (Math.trunc(flags) & 1) === 1 && vertices.length >= 3 ? "poly" : "pen",
-        vertices,
+        closed && vertices.length >= 3 ? "poly" : "pen",
+        expanded,
         layer
       );
       if (!imported) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة.");
