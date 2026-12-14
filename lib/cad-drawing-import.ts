@@ -8,6 +8,7 @@ export type CadDrawingImportShape = {
 export type CadDrawingImport = {
   shapes: CadDrawingImportShape[];
   layers: string[];
+  warnings?: string[];
 };
 
 const validLayerName = (value: unknown): value is string =>
@@ -74,4 +75,138 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
   const layers = [...new Set(["0", ...sourceLayers, ...shapes.map(shape => shape.layer)])];
   if (layers.length > 100) return null;
   return { shapes, layers };
+}
+
+
+type DxfPair = { code: number; value: string };
+const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
+  const value = pairs.find(pair => pair.code === code)?.value;
+  if (value === undefined || value.trim() === "") return null;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
+/** Imports common ASCII DXF entities emitted by BELORA and basic external CAD tools. */
+export function parseCadDxfImport(source: string): CadDrawingImport | null {
+  if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
+  const lines = source.replace(/^\uFEFF/, "").split(/\r?\n/);
+  while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
+  if (lines.length < 4 || lines.length % 2 !== 0) return null;
+
+  const pairs: DxfPair[] = [];
+  for (let index = 0; index < lines.length; index += 2) {
+    const code = Number(lines[index].trim());
+    if (!Number.isInteger(code) || code < 0 || code > 1071) return null;
+    pairs.push({ code, value: lines[index + 1].trim() });
+  }
+
+  let inEntities = false;
+  const records: Array<{ type: string; pairs: DxfPair[] }> = [];
+  let current: { type: string; pairs: DxfPair[] } | null = null;
+  for (let index = 0; index < pairs.length; index++) {
+    const pair = pairs[index];
+    if (pair.code === 0 && pair.value === "SECTION" && pairs[index + 1]?.code === 2) {
+      inEntities = pairs[index + 1].value === "ENTITIES";
+      index++;
+      continue;
+    }
+    if (!inEntities) continue;
+    if (pair.code === 0 && pair.value === "ENDSEC") {
+      if (current) records.push(current);
+      current = null;
+      inEntities = false;
+      continue;
+    }
+    if (pair.code === 0) {
+      if (current) records.push(current);
+      current = { type: pair.value.toUpperCase(), pairs: [] };
+    } else if (current) current.pairs.push(pair);
+  }
+
+  const shapes: CadDrawingImportShape[] = [];
+  const layers = new Set<string>(["0"]);
+  const warnings: string[] = [];
+  const unsupported = new Map<string, number>();
+  let pointCount = 0;
+  const addWarning = (message: string) => {
+    if (!warnings.includes(message) && warnings.length < 20) warnings.push(message);
+  };
+  const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
+    if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
+      !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+      Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
+    )) return false;
+    const safeLayer = validLayerName(layer) ? layer : "0";
+    if (pointCount + points.length > 20000) return false;
+    layers.add(safeLayer);
+    pointCount += points.length;
+    shapes.push({ id: shapes.length + 1, type, points, layer: safeLayer });
+    return true;
+  };
+
+  for (const record of records) {
+    const layer = record.pairs.find(pair => pair.code === 8)?.value ?? "0";
+    let imported = false;
+    if (record.type === "LINE") {
+      const x1 = dxfNumber(record.pairs, 10), y1 = dxfNumber(record.pairs, 20);
+      const x2 = dxfNumber(record.pairs, 11), y2 = dxfNumber(record.pairs, 21);
+      imported = x1 !== null && y1 !== null && x2 !== null && y2 !== null &&
+        addShape("line", [{x:x1,y:-y1},{x:x2,y:-y2}], layer);
+      if (!imported) addWarning("تم تخطي LINE لوجود إحداثيات غير صالحة أو حدود غير مسموحة.");
+    } else if (record.type === "CIRCLE") {
+      const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20), radius = dxfNumber(record.pairs, 40);
+      imported = x !== null && y !== null && radius !== null && radius > 0 &&
+        addShape("circle", [{x,y:-y},{x:x+radius,y:-y}], layer);
+      if (!imported) addWarning("تم تخطي CIRCLE لوجود مركز أو نصف قطر غير صالح.");
+    } else if (record.type === "LWPOLYLINE") {
+      const vertices: {x:number;y:number}[] = [];
+      let pendingX: number | null = null;
+      for (const pair of record.pairs) {
+        if (pair.code === 10) {
+          pendingX = Number.isFinite(Number(pair.value)) ? Number(pair.value) : null;
+        } else if (pair.code === 20 && pendingX !== null) {
+          const y = Number(pair.value);
+          if (Number.isFinite(y)) vertices.push({x:pendingX,y:-y});
+          pendingX = null;
+        }
+      }
+      const flags = dxfNumber(record.pairs, 70) ?? 0;
+      const hasBulge = record.pairs.some(pair => pair.code === 42 && Number.isFinite(Number(pair.value)) && Number(pair.value) !== 0);
+      if (hasBulge) addWarning("تنبيه: يحتوي LWPOLYLINE على مقاطع منحنية (bulge)؛ تم تقريبها إلى خطوط مستقيمة، وقد يختلف شكل الرسم عن الأصل.");
+      imported = vertices.length >= 2 && addShape(
+        (Math.trunc(flags) & 1) === 1 && vertices.length >= 3 ? "poly" : "pen",
+        vertices,
+        layer
+      );
+      if (!imported) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة.");
+    } else if (record.type === "ARC") {
+      const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20);
+      const radius = dxfNumber(record.pairs, 40), startAngle = dxfNumber(record.pairs, 50), endAngle = dxfNumber(record.pairs, 51);
+      if (x !== null && y !== null && radius !== null && radius > 0 && startAngle !== null && endAngle !== null) {
+        let sweep = (endAngle - startAngle + 360) % 360;
+        if (sweep === 0) sweep = 360;
+        const points = Array.from({length:33},(_,index)=>{
+          const angle=(startAngle+sweep*index/32)*Math.PI/180;
+          return {x:x+radius*Math.cos(angle),y:-(y+radius*Math.sin(angle))};
+        });
+        imported = addShape("arc", points, layer);
+      }
+      if (!imported) addWarning("تم تخطي ARC لوجود مركز أو نصف قطر أو زوايا غير صالحة.");
+    } else if (record.type !== "SEQEND" && record.type !== "ENDSEC") {
+      unsupported.set(record.type, (unsupported.get(record.type) ?? 0) + 1);
+    }
+    if (shapes.length >= 5000) {
+      addWarning("تم الوصول إلى الحد الأقصى البالغ 5,000 عنصر؛ لم تتم معالجة بقية الملف.");
+      break;
+    }
+  }
+
+  if (unsupported.size) {
+    const summary = [...unsupported.entries()].map(([type,count]) => `${type} (${count})`).join("، ");
+    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وLWPOLYLINE وARC.`);
+  }
+  if (layers.size > 100) return null;
+  if (pointCount >= 20000) addWarning("تم الوصول إلى حد 20,000 نقطة؛ قد تكون بعض العناصر قد تخطّيت.");
+  if (!shapes.length && !warnings.length) return null;
+  return { shapes, layers: [...layers], warnings };
 }
