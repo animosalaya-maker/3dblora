@@ -268,10 +268,18 @@ export function findCadSnapPoint(
       consider(shape, points[0], "center");
       continue;
     }
-    for (const point of points) consider(shape, point, "endpoint");
-    const segmentCount = shape.type === "poly" ? points.length : points.length - 1;
+    const snapPoints = shape.type === "rect"
+      ? (() => {
+          const [a, b] = points;
+          const left = Math.min(a.x, b.x), right = Math.max(a.x, b.x);
+          const top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
+          return [{x:left,y:top},{x:right,y:top},{x:right,y:bottom},{x:left,y:bottom}];
+        })()
+      : points;
+    for (const point of snapPoints) consider(shape, point, "endpoint");
+    const segmentCount = shape.type === "poly" || shape.type === "rect" ? snapPoints.length : snapPoints.length - 1;
     for (let index = 0; index < segmentCount; index++) {
-      const a = points[index], b = points[(index + 1) % points.length];
+      const a = snapPoints[index], b = snapPoints[(index + 1) % snapPoints.length];
       consider(shape, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, "midpoint");
     }
   }
