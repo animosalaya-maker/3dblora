@@ -52,6 +52,13 @@ export default function EngineeringStudio() {
       <p>اختر تخصصاً جاهزاً أو ابدأ منتجاً حراً من الصفر؛ لا توجد قائمة مغلقة للأفكار التي يمكنك تصميمها.</p>
     </section>
     {error&&<div className="engineering-error" role="alert">{error}</div>}
+    <section className="engineering-card engineering-department" style={{marginBottom:24}}>
+      <div className="engineering-card-icon"><Cog size={26}/></div>
+      <span className="engineering-card-scope">FURNITURE MANUFACTURING</span>
+      <h2>تصنيع الخزائن والأثاث</h2>
+      <p>أنشئ قائمة قص تفصيلية، احسب الألواح والمفصلات والبراغي وتلبيس الحواف، ووزّع القطع على ألواح الخام مع تصدير PDF وDXF.</p>
+      <Link href="/engineering/cabinet" className="engineering-back">افتح مساحة تصنيع الخزائن</Link>
+    </section>
     <section className="engineering-card engineering-department" style={{marginBottom:24}}><div className="engineering-card-icon"><Sparkles size={26}/></div><span className="engineering-card-scope">UNIVERSAL PRODUCT DESIGN</span><h2>صمّم أي شيء يخطر ببالك</h2><p>اكتب اسم المنتج حتى لو لم يكن موجوداً في الأقسام الجاهزة، وابدأ مشروعاً عاماً تضيف إليه القطع والأبعاد والخامات.</p><input aria-label="اسم المنتج" placeholder="مثلاً: صوبة كهربائية، ميكروويف، كرسي Gaming، طاولة..." value={customName} onChange={e=>setCustomName(e.target.value)} maxLength={120}/><button onClick={()=>startProject("custom-product")} disabled={busy!==null}>{busy==="custom-product"?"جارٍ إنشاء المشروع":"ابدأ تصميم منتج جديد"}</button></section>
     <section className="engineering-grid engineering-departments">
       <article className="engineering-card engineering-department">
