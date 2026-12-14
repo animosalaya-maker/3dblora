@@ -103,6 +103,28 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   // Reject truncated streams instead of silently importing partial drawings.
   if (pairs[pairs.length - 1]?.code !== 0 || pairs[pairs.length - 1]?.value.toUpperCase() !== "EOF") return null;
 
+  // DXF coordinates are converted into BELORA's millimeter workspace units.
+  const unitsVariableIndex = pairs.findIndex(pair => pair.code === 9 && pair.value.toUpperCase() === "$INSUNITS");
+  const unitsValue = unitsVariableIndex >= 0
+    ? pairs.slice(unitsVariableIndex + 1).find(pair => pair.code === 70)?.value
+    : undefined;
+  const unitsCode = unitsValue === undefined ? null : Number(unitsValue);
+  const millimetersPerUnit: Record<number, number> = {
+    1: 25.4,       // inches
+    2: 304.8,      // feet
+    3: 1609344,    // miles
+    4: 1,          // millimeters
+    5: 10,         // centimeters
+    6: 1000,       // meters
+    7: 1000000,    // kilometers
+    8: 0.0000254,  // microinches
+    9: 0.0254,     // mils
+    10: 914.4      // yards
+  };
+  const unitScale = unitsCode !== null && Number.isFinite(unitsCode)
+    ? millimetersPerUnit[unitsCode] ?? 1
+    : 1;
+
   let inEntities = false;
   let sawEntitiesSection = false;
   let closedEntitiesSection = false;
@@ -143,16 +165,30 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   const addWarning = (message: string) => {
     if (!warnings.includes(message) && warnings.length < 20) warnings.push(message);
   };
+  if (unitsCode === 0) addWarning("ملف DXF يحدد وحدات غير معرّفة؛ تم تفسير القيم على أنها mm.");
+  else if (unitsCode !== null && !Object.prototype.hasOwnProperty.call(millimetersPerUnit, unitsCode)) {
+    addWarning("وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.");
+  }
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
     )) return false;
+    const normalizeCoordinate = (value: number) => {
+      const scaled = value * unitScale;
+      return scaled === 0 ? 0 : scaled;
+    };
+    const normalizedPoints = points.map(point => ({
+      x: normalizeCoordinate(point.x),
+      y: normalizeCoordinate(point.y)
+    }));
+    if (normalizedPoints.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+      Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000)) return false;
     const safeLayer = validLayerName(layer) ? layer : "0";
-    if (pointCount + points.length > 20000) return false;
+    if (pointCount + normalizedPoints.length > 20000) return false;
     layers.add(safeLayer);
-    pointCount += points.length;
-    shapes.push({ id: shapes.length + 1, type, points, layer: safeLayer });
+    pointCount += normalizedPoints.length;
+    shapes.push({ id: shapes.length + 1, type, points: normalizedPoints, layer: safeLayer });
     return true;
   };
 
@@ -213,7 +249,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         const startAngle = Math.atan2(start.y - centerY, start.x - centerX);
         const maxStepFromAngle = Math.PI / 18;
         const maxStepFromError = radius > 0.5
-          ? 2 * Math.acos(Math.max(-1, 1 - Math.min(0.5, radius) / radius))
+          ? 2 * Math.acos(Math.max(-1, 1 - Math.min(0.5 / unitScale, radius) / radius))
           : Math.PI / 18;
         const step = Math.max(0.01, Math.min(maxStepFromAngle, maxStepFromError));
         const steps = Math.min(2048, Math.max(1, Math.ceil(Math.abs(sweep) / step)));

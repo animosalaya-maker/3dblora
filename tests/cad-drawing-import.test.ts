@@ -173,3 +173,43 @@ test("DXF import accepts CR-only line endings and rejects truncated entity secti
   const missingEndsec = ["0","SECTION","2","ENTITIES","0","LINE","10","0","20","0","11","5","21","5","0","EOF",""].join(cr);
   assert.equal(parseCadDxfImport(missingEndsec), null);
 });
+
+
+test("DXF import normalizes declared inch and meter units into millimeters", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const makeDxf = (unitCode: number, coordinates: [string, string, string, string]) => [
+    "0","SECTION","2","HEADER","9","$INSUNITS","70",String(unitCode),"0","ENDSEC",
+    "0","SECTION","2","ENTITIES","0","LINE","10",coordinates[0],"20",coordinates[1],
+    "11",coordinates[2],"21",coordinates[3],"0","ENDSEC","0","EOF",""
+  ].join(nl);
+
+  const inches = parseCadDxfImport(makeDxf(1, ["1","2","3","4"]));
+  assert.ok(inches);
+  assert.equal(inches.shapes[0].points.length, 2);
+  assert.ok(Math.abs(inches.shapes[0].points[0].x - 25.4) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[0].y + 50.8) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[1].x - 76.2) < 1e-9);
+  assert.ok(Math.abs(inches.shapes[0].points[1].y + 101.6) < 1e-9);
+
+  const meters = parseCadDxfImport(makeDxf(6, ["0","0","1","2"]));
+  assert.ok(meters);
+  assert.deepEqual(meters.shapes[0].points, [
+    { x: 0, y: 0 },
+    { x: 1000, y: -2000 }
+  ]);
+});
+
+test("DXF import warns when the file declares unitless coordinates", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","HEADER","9","$INSUNITS","70","0","0","ENDSEC",
+    "0","SECTION","2","ENTITIES","0","LINE","10","0","20","0","11","10","21","5",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.deepEqual(parsed.shapes[0].points, [{ x: 0, y: 0 }, { x: 10, y: -5 }]);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("وحدات غير معرّفة")));
+});
