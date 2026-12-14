@@ -242,3 +242,38 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   }
   return shape;
 }
+
+
+export type CadSnapKind = "endpoint" | "midpoint" | "center";
+export type CadSnapResult = { point: CadPoint; kind: CadSnapKind; shapeId: number; distance: number };
+
+/** Returns the nearest visible drafting snap point within a world-unit tolerance. */
+export function findCadSnapPoint(
+  shapes: CadEditableShape[],
+  cursor: CadPoint,
+  tolerance: number,
+  hiddenLayers: string[] = []
+): CadSnapResult | null {
+  if (!Number.isFinite(cursor.x) || !Number.isFinite(cursor.y) || !Number.isFinite(tolerance) || tolerance < 0) return null;
+  let best: CadSnapResult | null = null;
+  const consider = (shape: CadEditableShape, point: CadPoint, kind: CadSnapKind) => {
+    const distance = Math.hypot(cursor.x - point.x, cursor.y - point.y);
+    if (distance > tolerance || (best && distance >= best.distance)) return;
+    best = { point, kind, shapeId: shape.id, distance };
+  };
+  for (const shape of shapes) {
+    if (hiddenLayers.includes(shape.layer) || shape.points.length < 2) continue;
+    const points = shape.points;
+    if (shape.type === "circle") {
+      consider(shape, points[0], "center");
+      continue;
+    }
+    for (const point of points) consider(shape, point, "endpoint");
+    const segmentCount = shape.type === "poly" ? points.length : points.length - 1;
+    for (let index = 0; index < segmentCount; index++) {
+      const a = points[index], b = points[(index + 1) % points.length];
+      consider(shape, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, "midpoint");
+    }
+  }
+  return best;
+}
