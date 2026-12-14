@@ -80,3 +80,8 @@ test("manufacturing PDF paginates all assembly operations instead of showing onl
   // One summary page, two profile pages (six profiles per page), and two traveler pages (35 shape-specific operations).
   assert.equal(pdf.getPageCount(), 5);
 });
+
+test("manufacturing DXF preserves Arabic material labels as Unicode escapes", () => {
+  const dxf = buildManufacturingDxf(model, { ...defaultManufacturingOptions, materialName: "فولاذ" });
+  assert.ok(dxf.includes("\\U+0641\\U+0648\\U+0644\\U+0627\\U+0630"));
+});
