@@ -8,7 +8,7 @@ import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
 import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema } from "@/lib/assistant-engineering-commands";
-import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
+import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, getEffectiveAssistantCadDrawingCommands, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 
 export const runtime = "nodejs";
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
@@ -144,7 +144,8 @@ export async function POST(request: NextRequest) {
         changes.push(assistantFieldLabel(key, locale) + ": " + current.data.parameters[key] + " → " + updated.data.parameters[key] + (parameterUnits[key] ?? ""));
       }
     }
-    for (const command of drawingCommands) {
+    const effectiveDrawingCommands = getEffectiveAssistantCadDrawingCommands(current.data.cadDrawing, drawingCommands);
+    for (const command of effectiveDrawingCommands) {
       if (command.type === "add_shape") {
         const label = locale === "ar" ? "إضافة عنصر رسم" : locale === "tr" ? "Çizim öğesi eklendi" : "Added drawing shape";
         changes.push(label + ": " + command.shape);

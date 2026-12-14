@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   applyAssistantCadDrawingCommands,
-  assistantCadDrawingCommandSchema
+  assistantCadDrawingCommandSchema,
+  getEffectiveAssistantCadDrawingCommands
 } from "../lib/assistant-cad-drawing";
 
 test("assistant adds multiple CAD shapes and layers with stable unique IDs", () => {
@@ -30,4 +31,27 @@ test("assistant drawing commands reject invalid geometry, coordinates and oversi
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "add_shape", shape: "poly", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }).success, false);
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "add_shape", shape: "circle", points: [{ x: 0, y: 0 }, { x: 20000, y: 0 }] }).success, false);
   assert.throws(() => applyAssistantCadDrawingCommands(undefined, Array.from({ length: 13 }, () => ({ type: "add_layer" as const, name: "L" }))));
+});
+
+
+test("assistant reports only effective layer additions and treats repeated layer creation as a no-op", () => {
+  const commands = [
+    { type: "add_layer" as const, name: "0" },
+    { type: "add_layer" as const, name: "AI" },
+    { type: "add_layer" as const, name: "AI" },
+    { type: "add_shape" as const, shape: "rect" as const, points: [{ x: 0, y: 0 }, { x: 10, y: 10 }], layer: "New layer" },
+    { type: "add_layer" as const, name: "New layer" }
+  ];
+  const effective = getEffectiveAssistantCadDrawingCommands(undefined, commands);
+  assert.deepEqual(effective.map(command => command.type === "add_layer" ? command.name : command.type), [
+    "AI", "add_shape"
+  ]);
+});
+
+test("assistant layer change reporting respects existing project layers", () => {
+  const effective = getEffectiveAssistantCadDrawingCommands(
+    { shapes: [], layers: ["0", "Dimensions"] },
+    [{ type: "add_layer", name: "Dimensions" }, { type: "add_layer", name: "Notes" }]
+  );
+  assert.deepEqual(effective, [{ type: "add_layer", name: "Notes" }]);
 });
