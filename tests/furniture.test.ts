@@ -167,6 +167,10 @@ test("project materials takeoff lists panels and estimated hardware quantities",
   assert.equal(items.find((item) => item.code === "HW-SCREW-HINGE")?.quantity, 64);
   assert.equal(items.find((item) => item.code === "HW-SCREW-SHELF")?.quantity, 12);
   assert.equal(items.find((item) => item.code === "HW-HINGE")?.basis, "estimated");
+  assert.ok(items.find((item) => item.code === "HW-HINGE")?.specification.includes("وزن/عرض الباب"));
+  assert.ok(items.find((item) => item.code === "HW-SHELF-PIN")?.specification.includes("الحمولة"));
+  assert.ok(items.find((item) => item.code === "HW-SCREW-HINGE")?.specification.includes("طول"));
+  assert.ok(buildCabinetCutListDetailed(defaultCabinet).warnings.some(warning => warning.includes("door mass/width")));
   const csv = materialsListCsv(items);
   assert.ok(csv.startsWith("\uFEFF"));
   assert.ok(csv.includes('"HW-SCREW-HINGE"'));

@@ -57,11 +57,11 @@ export function buildCabinetMaterialsList(input: unknown): MaterialRequirement[]
       specification: part.lengthMm + " × " + part.widthMm + " × " + part.thicknessMm + " mm · " + part.material,
       basis: "calculated" as const
     })),
-    { code: "HW-HINGE", item: "مفصلة باب", quantity: hinges, unit: "piece", specification: hingesPerDoor + " مفصلات لكل باب وفق ارتفاع الخزانة؛ يلزم اختيار نوع المفصلة", basis: "estimated" },
+    { code: "HW-HINGE", item: "مفصلة باب", quantity: hinges, unit: "piece", specification: hingesPerDoor + " لكل باب كتقدير أولي حسب ارتفاع الخزانة فقط؛ لا يعتمد قبل مراجعة جدول الشركة المصنّعة ووزن/عرض الباب", basis: "estimated" },
     { code: "HW-HANDLE", item: "مقبض باب", quantity: doorHandles, unit: "piece", specification: "مقبض واحد لكل باب؛ قابل للتغيير حسب التصميم", basis: "estimated" },
-    { code: "HW-SHELF-PIN", item: "حامل رف", quantity: shelfSupports, unit: "piece", specification: "4 حوامل لكل رف", basis: "estimated" },
-    { code: "HW-SCREW-HINGE", item: "برغي تثبيت المفصلات", quantity: hingeScrews, unit: "piece", specification: "4 براغٍ لكل مفصلة؛ تحقق من نظام المفصلة", basis: "estimated" },
-    { code: "HW-SCREW-SHELF", item: "برغي تثبيت حوامل الرفوف", quantity: shelfSupportScrews, unit: "piece", specification: "برغي واحد لكل حامل؛ قد يختلف حسب نوع الحامل", basis: "estimated" },
+    { code: "HW-SHELF-PIN", item: "حامل رف", quantity: shelfSupports, unit: "piece", specification: "4 حوامل لكل رف كتقدير؛ يلزم التحقق من الحمولة ونوع الحامل وطريقة تثبيته", basis: "estimated" },
+    { code: "HW-SCREW-HINGE", item: "برغي تثبيت المفصلات", quantity: hingeScrews, unit: "piece", specification: "مخصص 4 براغٍ لكل مفصلة كتقدير؛ العدد والطول ونوع الرأس حسب المفصلة ولوح الباب وصفائح التثبيت", basis: "estimated" },
+    { code: "HW-SCREW-SHELF", item: "برغي تثبيت حوامل الرفوف", quantity: shelfSupportScrews, unit: "piece", specification: "مخصص برغي واحد لكل حامل كتقدير؛ تحقق من عدد ونوع البراغي المطلوبة للحامل", basis: "estimated" },
     { code: "MAT-EDGE", item: "شريط تلبيس الحواف", quantity: Math.ceil(visibleEdgeBandingMm / 1000), unit: "meter", specification: "تقدير لطول الحواف الظاهرة دون هدر القص", basis: "estimated" }
   ];
 }
@@ -129,7 +129,8 @@ export function buildCabinetCutListDetailed(input: unknown): CutListResult {
       "Confirm the actual back-panel groove/rebate and its machining allowance before cutting.",
       "Door dimensions do not include hinge cup, overlay, handle, or site-clearance adjustments.",
       "Shelf support positions, load limits, center dividers, plinths, and wall fixing are not modeled.",
-      "Edge-banding thickness, saw kerf, grain direction, and sheet optimization are not included."
+      "Edge-banding thickness, saw kerf, grain direction, and sheet optimization are not included.",
+      "Hardware quantities are planning allowances only: hinge count uses cabinet height, not door mass/width or a manufacturer chart; verify hinges, mounting plates, screws, and shelf supports before purchasing."
     ]
   };
 }
