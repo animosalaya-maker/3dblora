@@ -36,3 +36,30 @@ test("polygon metrics include the closing edge and absolute area", () => {
 test("invalid geometry has no displayed measurements", () => {
   assert.deepEqual(getCadShapeMetrics({ type: "line", points: [{ x: 0, y: 0 }, { x: Number.NaN, y: 1 }] }), {});
 });
+
+
+test("CAD hit testing selects the top-most shape across visible layers", async () => {
+  const { findCadShapeAtPoint } = await import("../lib/cad-drawing-geometry");
+  const shapes = [
+    { id: 1, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 20, y: 20 }], layer: "0" },
+    { id: 2, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 20, y: 20 }], layer: "Dimensions" }
+  ];
+  assert.equal(findCadShapeAtPoint(shapes, { x: 10, y: 10 })?.id, 2);
+  assert.equal(findCadShapeAtPoint(shapes, { x: 10, y: 10 }, ["Dimensions"])?.id, 1);
+  assert.equal(findCadShapeAtPoint(shapes, { x: 10, y: 10 }, ["0", "Dimensions"]), null);
+});
+
+test("CAD rotation preserves rotated rectangle geometry as a polygon", async () => {
+  const { rotateCadSelection, getCadShapeMetrics } = await import("../lib/cad-drawing-geometry");
+  const shapes = [
+    { id: 1, type: "rect" as const, points: [{ x: 0, y: 0 }, { x: 10, y: 20 }], layer: "0" },
+    { id: 2, type: "line" as const, points: [{ x: 30, y: 0 }, { x: 40, y: 0 }], layer: "0" }
+  ];
+  const rotated = rotateCadSelection(shapes, [1], 90);
+  assert.equal(rotated[0].type, "poly");
+  assert.equal(rotated[1], shapes[1]);
+  const metrics = getCadShapeMetrics(rotated[0]);
+  assert.ok(Math.abs((metrics.area ?? 0) - 200) < 1e-8);
+  assert.ok(Math.abs((metrics.perimeter ?? 0) - 60) < 1e-8);
+  assert.deepEqual(rotated[0].points[0], { x: 15, y: 5 });
+});
