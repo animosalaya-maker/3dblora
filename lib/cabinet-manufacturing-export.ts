@@ -361,10 +361,11 @@ export async function buildCabinetManufacturingPdf(
     page.drawText(options.allowRotation ? "MAXRECTS HEURISTIC WITH ROTATION - NOT A CNC TOOLPATH." : "ROW LAYOUT ONLY - NO ROTATION OR CNC TOOLPATH.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   });
 
-  if (layout.unplaced.length) {
+  const unplacedRowsPerPage = 28;
+  for (let offset = 0; offset < layout.unplaced.length; offset += unplacedRowsPerPage) {
     page = pdf.addPage([842, 595]);
-    addHeader(page, "UNPLACED PARTS - REVIEW REQUIRED");
-    layout.unplaced.slice(0, 28).forEach((item, index) => {
+    addHeader(page, "UNPLACED PARTS - REVIEW REQUIRED - PAGE " + (Math.floor(offset / unplacedRowsPerPage) + 1));
+    layout.unplaced.slice(offset, offset + unplacedRowsPerPage).forEach((item, index) => {
       page.drawText(safeLabel(item.part + " #" + item.unitIndex + " - " + item.reason, 110), { x: 36, y: 468 - index * 14, size: 7, font: regular, color: ink });
     });
   }
