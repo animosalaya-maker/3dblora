@@ -42,6 +42,13 @@ export function buildManufacturingDxf(
   let cursorY = 0;
   let rowHeight = 0;
 
+  const maxProfileInstances = 5000;
+  const profileCount = items.reduce((total, item) =>
+    total + (item.status === "estimated" && typeof item.quantity === "number" ? item.quantity : 0), 0);
+  if (profileCount > maxProfileInstances) {
+    throw new RangeError("DXF export supports up to " + maxProfileInstances + " physical profiles per file. Split the quantity into smaller exports.");
+  }
+
   for (const item of items) {
     if (item.status === "not-included") {
       annotations.push(textEntity(0, cursorY - 30, "NOT INCLUDED " + item.code + " - ZERO QUANTITY"));
@@ -61,30 +68,35 @@ export function buildManufacturingDxf(
 
     const width = item.blankWidthMm;
     const height = item.blankHeightMm;
-    if (cursorX > 0 && cursorX + width > layoutWidth) {
-      cursorX = 0;
-      cursorY += rowHeight + gap;
-      rowHeight = 0;
-    }
-    const x = cursorX;
-    const y = cursorY;
-    const layer = "CUT_OUTER";
-
-    if (item.shape === "box") {
-      shapes.push({ id: shapes.length + 1, type: "rect", layer, points: [{ x, y }, { x: x + width, y: y + height }] });
-    } else if (item.shape === "cylinder") {
-      shapes.push({ id: shapes.length + 1, type: "circle", layer, points: [{ x: x + width / 2, y: y + height / 2 }, { x: x + width, y: y + height / 2 }] });
-    } else if (item.shape === "ring") {
-      const outer = { x: x + width / 2, y: y + height / 2 };
-      shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [outer, { x: x + width, y: outer.y }] });
-      const innerRadius = (item.thicknessMm ?? 0) > 0 ? (model.customParts.find(part => part.code === item.code)?.dimensions.depth ?? 0) / 2 : 0;
-      if (innerRadius > 0) shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_INNER", points: [outer, { x: outer.x + innerRadius, y: outer.y }] });
-    }
-
     const dimensionLabel = item.shape === "cylinder" ? "LENGTH" : item.shape === "ring" ? "AXIAL THK" : "THK";
-    annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " " + dimensionLabel + " " + (item.thicknessMm ?? 0) + " MM"));
-    cursorX += width + gap;
-    rowHeight = Math.max(rowHeight, height);
+    const innerRadius = item.shape === "ring"
+      ? (model.customParts.find(part => part.code === item.code)?.dimensions.depth ?? 0) / 2
+      : 0;
+
+    for (let unitIndex = 1; unitIndex <= item.quantity; unitIndex++) {
+      if (cursorX > 0 && cursorX + width > layoutWidth) {
+        cursorX = 0;
+        cursorY += rowHeight + gap;
+        rowHeight = 0;
+      }
+      const x = cursorX;
+      const y = cursorY;
+      if (item.shape === "box") {
+        shapes.push({ id: shapes.length + 1, type: "rect", layer: "CUT_OUTER", points: [{ x, y }, { x: x + width, y: y + height }] });
+      } else if (item.shape === "cylinder") {
+        shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [{ x: x + width / 2, y: y + height / 2 }, { x: x + width, y: y + height / 2 }] });
+      } else if (item.shape === "ring") {
+        const outer = { x: x + width / 2, y: y + height / 2 };
+        shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [outer, { x: x + width, y: outer.y }] });
+        if (innerRadius > 0) shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_INNER", points: [outer, { x: outer.x + innerRadius, y: outer.y }] });
+      }
+
+      if (unitIndex === 1) {
+        annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " " + dimensionLabel + " " + (item.thicknessMm ?? 0) + " MM"));
+      }
+      cursorX += width + gap;
+      rowHeight = Math.max(rowHeight, height);
+    }
   }
 
   annotations.push(textEntity(0, cursorY + rowHeight + 80, "BELORA MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
