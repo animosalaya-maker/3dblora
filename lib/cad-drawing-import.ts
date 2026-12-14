@@ -89,7 +89,7 @@ const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
 /** Imports common ASCII DXF entities emitted by BELORA and basic external CAD tools. */
 export function parseCadDxfImport(source: string): CadDrawingImport | null {
   if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
-  const lines = source.replace(/^\uFEFF/, "").split(/\r?\n/);
+  const lines = source.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
   while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
   if (lines.length < 4 || lines.length % 2 !== 0) return null;
 
@@ -100,13 +100,22 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     pairs.push({ code, value: lines[index + 1].trim() });
   }
 
+  // Reject truncated streams instead of silently importing partial drawings.
+  if (pairs[pairs.length - 1]?.code !== 0 || pairs[pairs.length - 1]?.value.toUpperCase() !== "EOF") return null;
+
   let inEntities = false;
+  let sawEntitiesSection = false;
+  let closedEntitiesSection = false;
   const records: Array<{ type: string; pairs: DxfPair[] }> = [];
   let current: { type: string; pairs: DxfPair[] } | null = null;
   for (let index = 0; index < pairs.length; index++) {
     const pair = pairs[index];
     if (pair.code === 0 && pair.value === "SECTION" && pairs[index + 1]?.code === 2) {
-      inEntities = pairs[index + 1].value === "ENTITIES";
+      inEntities = pairs[index + 1].value.toUpperCase() === "ENTITIES";
+      if (inEntities) {
+        if (sawEntitiesSection) return null;
+        sawEntitiesSection = true;
+      }
       index++;
       continue;
     }
@@ -115,6 +124,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       if (current) records.push(current);
       current = null;
       inEntities = false;
+      if (sawEntitiesSection) closedEntitiesSection = true;
       continue;
     }
     if (pair.code === 0) {
@@ -122,6 +132,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       current = { type: pair.value.toUpperCase(), pairs: [] };
     } else if (current) current.pairs.push(pair);
   }
+
+  if (!sawEntitiesSection || !closedEntitiesSection || inEntities || current) return null;
 
   const shapes: CadDrawingImportShape[] = [];
   const layers = new Set<string>(["0"]);

@@ -133,3 +133,19 @@ test("DXF import returns warnings when a file contains no supported geometry", a
   assert.equal(parsed.shapes.length, 0);
   assert.ok(parsed.warnings?.some(warning => warning.includes("TEXT")));
 });
+
+
+test("DXF import accepts CR-only line endings and rejects truncated entity sections", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const cr = String.fromCharCode(13);
+  const valid = ["0","SECTION","2","ENTITIES","0","LINE","10","0","20","0","11","5","21","5","0","ENDSEC","0","EOF",""].join(cr);
+  const parsed = parseCadDxfImport(valid);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+
+  const missingEof = ["0","SECTION","2","ENTITIES","0","LINE","10","0","20","0","11","5","21","5","0","ENDSEC",""].join(cr);
+  assert.equal(parseCadDxfImport(missingEof), null);
+
+  const missingEndsec = ["0","SECTION","2","ENTITIES","0","LINE","10","0","20","0","11","5","21","5","0","EOF",""].join(cr);
+  assert.equal(parseCadDxfImport(missingEndsec), null);
+});
