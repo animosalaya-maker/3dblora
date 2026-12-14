@@ -56,3 +56,21 @@ test("manufacturing DXF labels zero-quantity parts as excluded, not blocked", ()
   assert.ok(dxf.includes("NOT INCLUDED PLATE-01 - ZERO QUANTITY"));
   assert.equal(dxf.includes("BLOCKED PLATE-01"), false);
 });
+
+test("manufacturing PDF paginates all assembly operations instead of showing only the first operation", async () => {
+  const manyParts: EngineeringProjectModel = {
+    ...model,
+    customParts: Array.from({ length: 7 }, (_, index) => ({
+      code: "PART-" + String(index + 1).padStart(2, "0"),
+      name: "Test part " + (index + 1),
+      quantity: 1,
+      shape: "box" as const,
+      dimensions: { width: 100, height: 5, depth: 50 },
+      specification: "Test"
+    }))
+  };
+  const bytes = await buildManufacturingPdf(manyParts, "Assembly pagination test");
+  const pdf = await PDFDocument.load(bytes);
+  // One summary page, two profile pages (six profiles per page), and two traveler pages (28 operations).
+  assert.equal(pdf.getPageCount(), 5);
+});
