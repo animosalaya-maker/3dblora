@@ -235,3 +235,34 @@ test("cabinet manufacturing PDF embeds Arabic fonts and accepts Arabic part and 
   const pdf = await PDFDocument.load(bytes);
   assert.ok(pdf.getPageCount() >= 3);
 });
+
+
+test("cabinet sheet layout rejects fractional, zero and unsafe part quantities", () => {
+  const invalid = [
+    { ...result.parts[0], quantity: 0 },
+    { ...result.parts[0], quantity: 1.5 },
+    { ...result.parts[0], quantity: Number.MAX_SAFE_INTEGER + 1 }
+  ];
+  for (const part of invalid) {
+    assert.throws(() => buildCabinetSheetLayout([part]), RangeError);
+  }
+});
+
+test("cabinet sheet layout rejects invalid dimensions and missing material labels", () => {
+  assert.throws(() => buildCabinetSheetLayout([{ ...result.parts[0], lengthMm: 0 }]), RangeError);
+  assert.throws(() => buildCabinetSheetLayout([{ ...result.parts[0], widthMm: 10.5 }]), RangeError);
+  assert.throws(() => buildCabinetSheetLayout([{ ...result.parts[0], material: " " }]), RangeError);
+});
+
+test("cabinet sheet layout caps total expanded part count to protect layout processing", () => {
+  assert.throws(() => buildCabinetSheetLayout([
+    { ...result.parts[0], quantity: 3000 },
+    { ...result.parts[1], quantity: 2001 }
+  ]), RangeError);
+});
+
+test("cabinet sheet layout returns no sheets for an empty parts list", () => {
+  const layout = buildCabinetSheetLayout([]);
+  assert.deepEqual(layout.sheets, []);
+  assert.deepEqual(layout.unplaced, []);
+});
