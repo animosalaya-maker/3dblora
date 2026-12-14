@@ -38,3 +38,12 @@ test("evenly divisible door widths remain a single cut-list group", () => {
   assert.equal(doors[0].widthMm, 496);
   assert.equal(doors[0].quantity, 2);
 });
+
+test("door width remainder is spread one millimeter at a time without losing frontage", () => {
+  const result = buildCabinetCutListDetailed({ ...base, doors: 5 });
+  const doors = result.parts.filter(part => part.part === "Overlay door");
+  const totalWidth = 1000 - 3 * (5 + 1);
+
+  assert.deepEqual(doors.map(part => [part.widthMm, part.quantity]), [[197, 2], [196, 3]]);
+  assert.equal(doors.reduce((sum, part) => sum + part.widthMm * part.quantity, 0), totalWidth);
+});
