@@ -502,3 +502,38 @@ test("custom component editor exposes the full 10000 mm limit on every editable 
     assert.equal(input[1], "10000", `${label} must allow dimensions up to 10000 mm`);
   }
 });
+
+
+test("cabinet back, shelves, and carcass panels use consistent thickness and clear dimensions", () => {
+  const result = buildCabinetCutListDetailed(defaultCabinet);
+  const find = (name: string) => result.parts.find(part => part.part === name);
+  const side = find("Side panel");
+  const top = find("Top panel");
+  const bottom = find("Bottom panel");
+  const back = find("Back panel");
+  const shelf = find("Shelf");
+  const doorParts = result.parts.filter(part => part.part === "Overlay door");
+
+  assert.deepEqual([side?.lengthMm, side?.widthMm, side?.thicknessMm], [defaultCabinet.height, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([top?.lengthMm, top?.widthMm, top?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([bottom?.lengthMm, bottom?.widthMm, bottom?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth, defaultCabinet.thickness]);
+  assert.deepEqual([back?.lengthMm, back?.widthMm, back?.thicknessMm], [defaultCabinet.height - 2 * defaultCabinet.thickness, defaultCabinet.width - 2 * defaultCabinet.thickness, 6]);
+  assert.deepEqual([shelf?.lengthMm, shelf?.widthMm, shelf?.thicknessMm], [defaultCabinet.width - 2 * defaultCabinet.thickness, defaultCabinet.depth - 6, defaultCabinet.thickness]);
+  assert.ok(doorParts.every(part => part.thicknessMm === defaultCabinet.thickness));
+});
+
+test("changing carcass board thickness changes clear spans but keeps the specified 6 mm back board", () => {
+  const thicker = { ...defaultCabinet, thickness: 25 };
+  const result = buildCabinetCutListDetailed(thicker);
+  const back = result.parts.find(part => part.part === "Back panel");
+  const shelf = result.parts.find(part => part.part === "Shelf");
+  const top = result.parts.find(part => part.part === "Top panel");
+
+  assert.equal(top?.lengthMm, thicker.width - 50);
+  assert.equal(back?.lengthMm, thicker.height - 50);
+  assert.equal(back?.widthMm, thicker.width - 50);
+  assert.equal(back?.thicknessMm, 6);
+  assert.equal(shelf?.lengthMm, thicker.width - 50);
+  assert.equal(shelf?.widthMm, thicker.depth - 6);
+  assert.equal(shelf?.thicknessMm, 25);
+});
