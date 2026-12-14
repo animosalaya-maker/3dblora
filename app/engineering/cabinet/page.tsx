@@ -145,11 +145,13 @@ export default function CabinetManufacturingPage() {
         <div className="engineering-table-wrap"><table><thead><tr><th>القطعة</th><th>الكمية</th><th>الطول</th><th>العرض</th><th>السماكة</th><th>الخامة</th><th>تلبيس الحواف</th></tr></thead><tbody>{cutList.parts.map((part, index) => <tr key={part.part + index}><td>{part.part}</td><td>{part.quantity}</td><td>{part.lengthMm}</td><td>{part.widthMm}</td><td>{part.thicknessMm}</td><td>{part.material}</td><td>{part.edgeBanding}</td></tr>)}</tbody></table></div>
         <h3>المواد والإكسسوارات</h3>
         <div className="engineering-table-wrap"><table><thead><tr><th>البند</th><th>الكمية</th><th>الوحدة</th><th>الأساس</th><th>المواصفات</th></tr></thead><tbody>{materials.map(item => <tr key={item.code}><td>{item.item}</td><td>{item.quantity}</td><td>{item.unit}</td><td>{item.basis === "calculated" ? "محسوب" : "تقديري"}</td><td>{item.specification}</td></tr>)}</tbody></table></div>
+        <div className="engineering-hint"><strong>افتراضات الحساب:</strong><ul>{cutList.assumptions.map((item, index) => <li key={"assumption-" + index}>{item}</li>)}</ul></div>
+        {cutList.warnings.length > 0 && <div className="engineering-error"><strong>تنبيهات التصنيع:</strong><ul>{cutList.warnings.map((item, index) => <li key={"warning-" + index}>{item}</li>)}</ul></div>}
         {layout.unplaced.length > 0 && <p className="engineering-error">هناك {layout.unplaced.length} قطع لم تدخل في الألواح المحددة. راجع أبعاد اللوح أو القطع قبل التصدير.</p>}
         <p className="engineering-hint">قائمة القص والتوزيع تقديرية وفق نموذج خزانة أولي. يجب مراجعة الوصلات، الخلوص، اتجاه العروق، نوع المفصلات، سماكة المنشار والتفاوتات قبل اعتماد التصنيع. DXF يصدّر حدوداً اسمية ولا يحتوي مسارات CNC أو تعويض أداة.</p>
         <div className="engineering-work-actions">
           <button type="button" onClick={() => exportFile("pdf")} disabled={busy !== null || !modelValid || !optionsValid || !projectName.trim()}>{busy === "pdf" ? "جارٍ إنشاء PDF..." : <><FileText size={16} /> تصدير ملف التصنيع PDF</>}</button>
-          <button type="button" onClick={() => exportFile("dxf")} disabled={busy !== null || !modelValid || !optionsValid}>{busy === "dxf" ? "جارٍ إنشاء DXF..." : <><Download size={16} /> تصدير توزيع الألواح DXF</>}</button>
+          <button type="button" onClick={() => exportFile("dxf")} disabled={busy !== null || !modelValid || !optionsValid || !projectName.trim()}>{busy === "dxf" ? "جارٍ إنشاء DXF..." : <><Download size={16} /> تصدير توزيع الألواح DXF</>}</button>
         </div>
         {message && <p className="engineering-success" role="status">{message}</p>}
         {error && <p className="engineering-error" role="alert">{error}</p>}
