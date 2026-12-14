@@ -25,7 +25,7 @@ export type EngineeringCutItem = {
   estimatedMassKg: number | null;
   estimatedCost: number | null;
   material: string;
-  status: "estimated" | "geometry-required" | "quantity-required";
+  status: "estimated" | "geometry-required" | "quantity-required" | "not-included";
 };
 
 export type EngineeringMaterialSummary = {
@@ -101,6 +101,9 @@ export function buildEngineeringCutList(
     if (typeof part.quantity !== "number") {
       return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, innerDiameterMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "quantity-required" };
     }
+    if (part.quantity === 0) {
+      return { code: part.code, name: part.name, quantity: 0, shape, blankWidthMm: null, blankLengthMm: null, innerDiameterMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "not-included" };
+    }
     const g = geometry(part);
     if (!g) {
       return { code: part.code, name: part.name, quantity: part.quantity, shape, blankWidthMm: null, blankLengthMm: null, innerDiameterMm: null, thicknessMm: null, cutLengthMm: null, netVolumeMm3: null, kerfLossMm3: null, grossVolumeMm3: null, estimatedMassKg: null, estimatedCost: null, material: options.materialName, status: "geometry-required" };
@@ -131,7 +134,7 @@ export function buildEngineeringMaterialSummary(
   return {
     material: options.materialName, densityKgM3: options.densityKgM3, wastePercent: options.wastePercent, kerfMm: options.kerfMm,
     componentTypes: ready.length, estimatedUnits: ready.reduce((total, item) => total + (typeof item.quantity === "number" ? item.quantity : 0), 0),
-    unresolvedTypes: items.length - ready.length,
+    unresolvedTypes: items.filter(item => item.status === "geometry-required" || item.status === "quantity-required").length,
     netVolumeM3: sum("netVolumeMm3") / 1e9, kerfLossM3: sum("kerfLossMm3") / 1e9, grossVolumeM3: sum("grossVolumeMm3") / 1e9,
     estimatedMassKg: sum("estimatedMassKg"), estimatedCost: options.costPerKg === null ? null : sum("estimatedCost"),
     status: "preliminary-estimate"
