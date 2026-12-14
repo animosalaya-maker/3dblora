@@ -36,6 +36,32 @@ export type AssistantCadShape = {
 
 export const MAX_ASSISTANT_DRAWING_COMMANDS = 12;
 
+/**
+ * Return only drawing commands that make an observable change.
+ * Layer creation is idempotent; an add_shape command may implicitly create its layer.
+ */
+export function getEffectiveAssistantCadDrawingCommands(
+  current: { shapes: AssistantCadShape[]; layers: string[] } | undefined,
+  commands: AssistantCadDrawingCommand[]
+): AssistantCadDrawingCommand[] {
+  const layers = new Set(current?.layers?.length ? current.layers : ["0", "Construction", "Dimensions"]);
+  const effective: AssistantCadDrawingCommand[] = [];
+  for (const command of commands) {
+    if (command.type === "add_layer") {
+      if (layers.has(command.name)) continue;
+      layers.add(command.name);
+      effective.push(command);
+      continue;
+    }
+    if (command.type === "add_shape") {
+      const layer = command.layer ?? [...layers][0] ?? "0";
+      layers.add(layer);
+    }
+    effective.push(command);
+  }
+  return effective;
+}
+
 /** Applies bounded assistant drawing operations while preserving existing layers and geometry. */
 export function applyAssistantCadDrawingCommands(
   current: { shapes: AssistantCadShape[]; layers: string[] } | undefined,
