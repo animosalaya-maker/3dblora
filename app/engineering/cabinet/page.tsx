@@ -136,6 +136,7 @@ export default function CabinetManufacturingPage() {
 
       <section className="engineering-card engineering-department">
         <div className="engineering-part-row"><strong>ملخص التوزيع</strong><span>{layout.sheets.length} ألواح مطلوبة · {layout.unplaced.length} قطع غير موضوعة</span></div>
+        {layout.sheets.length > 0 && <p className="engineering-hint">{layout.sheets.map(sheet => "لوح " + sheet.number + ": " + sheet.material + " · سماكة " + sheet.thicknessMm + " mm").join(" | ")}</p>}
         <div className="engineering-grid">
           <div><b>{cutList.parts.length}</b><p>أنواع قطع</p></div>
           <div><b>{cutList.parts.reduce((sum, part) => sum + part.quantity, 0)}</b><p>إجمالي القطع</p></div>
