@@ -60,3 +60,18 @@ test("conversion rejects dimensions that exceed model limits after scaling", () 
   const tooLarge = { ...model, dimensions: { width: 500, height: 20, depth: 5 } };
   assert.throws(() => convertEngineeringModelUnits(tooLarge, "mm"), /supported 10000 mm model limit/);
 });
+
+
+test("inch conversion rounds exported dimensions and CAD positions to stable decimal precision", () => {
+  const positioned: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      ...model.customParts[0],
+      position: { x: 1, y: 2, z: 3 }
+    }]
+  };
+  const converted = convertEngineeringModelUnits(positioned, "mm");
+  assert.equal(converted.customParts[0].position?.x, 25.4);
+  assert.equal(converted.customParts[0].position?.y, 50.8);
+  assert.equal(converted.customParts[0].position?.z, 76.2);
+});
