@@ -48,7 +48,16 @@ export function convertEngineeringModelUnits(
     return converted;
   };
 
-  const scaleCoordinate = (value: number, label: string) => {\n    assertFiniteLength(value, label);\n    const converted = value * factor;\n    if (!Number.isFinite(converted) || Math.abs(converted) > 10000000) {\n      throw new RangeError(label + " exceeds the supported CAD coordinate limit after conversion.");\n    }\n    return converted;\n  };\n\n  const dimensions = {
+  const scaleCoordinate = (value: number, label: string) => {
+    assertFiniteLength(value, label);
+    const converted = value * factor;
+    if (!Number.isFinite(converted) || Math.abs(converted) > 10000000) {
+      throw new RangeError(label + " exceeds the supported CAD coordinate limit after conversion.");
+    }
+    return converted;
+  };
+
+  const dimensions = {
     width: scale(model.dimensions.width, "Model width"),
     height: scale(model.dimensions.height, "Model height"),
     depth: scale(model.dimensions.depth, "Model depth")
