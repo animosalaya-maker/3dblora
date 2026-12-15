@@ -86,7 +86,9 @@
 
 .belora-cad .cad-transform{background:#121a1f;border-bottom:1px solid #29343a}
 .belora-cad .cad-transform label{display:flex;align-items:center;gap:8px;font-size:12px;color:#c1cbd0}
+.belora-cad .cad-modify-notice{color:#d7b56d;font-size:12px}
 .belora-cad .cad-transform input{width:76px;background:#0c1216;border:1px solid #394750;border-radius:6px;color:#edf1f3;padding:6px}
+.belora-cad .cad-transform input[type=checkbox]{width:auto;padding:0}
 .belora-cad .cad-transform span{font-size:11px;color:#93a1a8}
 
 
