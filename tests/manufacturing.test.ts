@@ -1,6 +1,6 @@
 import test from "node:test";
 import { PDFDocument } from "pdf-lib";
-import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
+import { buildManufacturingPdf, manufacturingCutListContinuationColumns } from "../lib/manufacturing-pdf";
 import assert from "node:assert/strict";
 import { buildManufacturingAssemblySteps, buildManufacturingCutList, buildManufacturingSummary, defaultManufacturingOptions, manufacturingCutListCsv } from "../lib/manufacturing";
 import { engineeringProjectModelSchema, type EngineeringProjectModel } from "../lib/engineering";
@@ -179,6 +179,17 @@ test("manufacturing CSV preserves negative numeric cells while neutralizing form
   assert.ok(csv.includes("'-untrusted text"));
 });
 
+
+test("manufacturing PDF continuation pages define all cut-list column headings and positions", () => {
+  assert.deepEqual(manufacturingCutListContinuationColumns, [
+    ["CODE", 36],
+    ["QTY", 145],
+    ["BLANK (MM)", 195],
+    ["LENGTH / THK", 300],
+    ["MASS KG", 350],
+    ["STATUS", 430]
+  ]);
+});
 
 test("manufacturing PDF creates continuation pages for cut lists beyond the first page", async () => {
   const manyParts: EngineeringProjectModel = {
