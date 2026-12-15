@@ -3,6 +3,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
@@ -17,9 +18,10 @@ export async function POST(request: NextRequest, context: Context) {
 
   const { id } = await context.params;
   if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: "معرّف المشروع غير صالح." }, { status: 400 });
-  let raw: string;
-  try { raw = await request.text(); } catch { return NextResponse.json({ error: "تعذرت قراءة الطلب." }, { status: 400 }); }
-  if (raw.length > 2_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+  let raw: string | null;
+  try { raw = await readRequestTextLimited(request, 2_000); }
+  catch { return NextResponse.json({ error: "تعذرت قراءة الطلب." }, { status: 400 }); }
+  if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
   const parsed = bodySchema.safeParse(body);

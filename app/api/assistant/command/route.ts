@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { applyCadCommand, cadCommandSchema } from "@/lib/cad-commands";
@@ -20,8 +21,8 @@ export async function POST(request: NextRequest) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
-    const raw = await request.text();
-    if (raw.length > 100_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+    const raw = await readRequestTextLimited(request, 100000);
+    if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = requestSchema.safeParse(body);
