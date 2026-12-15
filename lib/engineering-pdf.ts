@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import type { EngineeringProjectModel } from "./engineering";
 import { buildEngineeringPartsList } from "./engineering-parts";
+import { convertEngineeringModelUnits } from "./engineering-units";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
