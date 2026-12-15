@@ -60,3 +60,63 @@ test("conversion rejects dimensions that exceed model limits after scaling", () 
   const tooLarge = { ...model, dimensions: { width: 500, height: 20, depth: 5 } };
   assert.throws(() => convertEngineeringModelUnits(tooLarge, "mm"), /supported 10000 mm model limit/);
 });
+
+
+test("unit conversion covers every declared length parameter and preserves non-length values", () => {
+  const complete: EngineeringProjectModel = {
+    ...model,
+    parameters: {
+      wheelDiameter: 1,
+      seatWidth: 2,
+      casterDiameter: 3,
+      boardThickness: 4,
+      shaftDiameter: 5,
+      flangeDiameter: 6,
+      platformTravel: 7,
+      hydraulicStroke: 8,
+      wheelbase: 9,
+      frameTube: 10,
+      wallThickness: 11,
+      turntableDiameter: 12,
+      boltHoleCount: 4,
+      pcbLayers: 6,
+      connectorCount: 8,
+      loadCapacity: 120,
+      motorPower: 750,
+      cupVolume: 350,
+      passengerCapacity: 40,
+      waterTankCapacity: 120,
+      heaterPower: 2000,
+      heaterLevels: 3,
+      microwavePower: 900,
+      microwaveCapacity: 25
+    }
+  };
+
+  const converted = convertEngineeringModelUnits(complete, "mm");
+  const expectedLengths = {
+    wheelDiameter: 25.4,
+    seatWidth: 50.8,
+    casterDiameter: 76.2,
+    boardThickness: 101.6,
+    shaftDiameter: 127,
+    flangeDiameter: 152.4,
+    platformTravel: 177.8,
+    hydraulicStroke: 203.2,
+    wheelbase: 228.6,
+    frameTube: 254,
+    wallThickness: 279.4,
+    turntableDiameter: 304.8
+  } as const;
+  for (const key of Object.keys(expectedLengths) as (keyof typeof expectedLengths)[]) {
+    assert.ok(Math.abs((converted.parameters[key] ?? 0) - expectedLengths[key]) < 1e-12, key + " must be converted");
+  }
+
+  for (const key of [
+    "boltHoleCount", "pcbLayers", "connectorCount", "loadCapacity", "motorPower",
+    "cupVolume", "passengerCapacity", "waterTankCapacity", "heaterPower",
+    "heaterLevels", "microwavePower", "microwaveCapacity"
+  ] as const) {
+    assert.equal(converted.parameters[key], complete.parameters[key], key + " must remain unchanged");
+  }
+});
