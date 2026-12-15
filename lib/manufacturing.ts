@@ -143,7 +143,9 @@ export function buildManufacturingCutList(
     const netArea = geometry.area * part.quantity;
     const stockBlankArea = (geometry.shape === "box"
       ? geometry.width * geometry.depth
-      : geometry.area) * part.quantity;
+      : geometry.shape === "ring"
+        ? Math.PI * (geometry.width / 2) ** 2
+        : geometry.area) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
     // Flat panels lose material along the profile perimeter; round stock is
     // cut across its circular/annular cross-section, so kerf is area × blade width.
