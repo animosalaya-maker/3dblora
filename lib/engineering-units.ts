@@ -54,7 +54,7 @@ export function convertEngineeringModelUnits(
     depth: scale(model.dimensions.depth, "Model depth")
   };
 
-  const parameters: Record<string, number> = { ...model.parameters };
+  const parameters = { ...model.parameters };
   for (const key of LENGTH_PARAMETERS) {
     const value = parameters[key];
     if (value !== undefined) parameters[key] = scale(value, "Parameter " + key);
