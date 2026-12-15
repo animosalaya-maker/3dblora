@@ -255,3 +255,19 @@ test("DXF import rejects excessive group-pair counts before building entity reco
   const oversized = Array.from({ length: 100_001 }, () => "999\n0").join("\n") + "\n";
   assert.equal(parseCadDxfImport(oversized), null);
 });
+
+
+test("DXF import stops curve tessellation at the persisted point budget", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const pairs = ["0", "SECTION", "2", "ENTITIES", "0", "LWPOLYLINE", "90", "6", "70", "0"];
+  for (let index = 0; index < 6; index++) {
+    pairs.push("10", String(index * 10), "20", "0");
+    if (index < 5) pairs.push("42", "10000000");
+  }
+  pairs.push("0", "ENDSEC", "0", "EOF", "");
+  const parsed = parseCadDxfImport(pairs.join(nl));
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 0);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("يتجاوز حد النقاط المسموح")));
+});
