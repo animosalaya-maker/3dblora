@@ -35,6 +35,15 @@ export async function buildManufacturingPdf(
     drawPdfText(page, title, { x: 36, y: 529, size: 9, font: bold, color: muted });
     drawPdfText(page, safeText(projectName) || "Engineering project", { x: 36, y: 502, size: 14, font: bold, color: ink });
   };
+  const drawContinuationCutListHeader = (target: PDFPage) => {
+    const columns = [
+      ["CODE", 36], ["QTY", 145], ["BLANK (MM)", 195],
+      ["LENGTH / THK", 300], ["MASS KG", 350], ["STATUS", 430]
+    ] as const;
+    columns.forEach(([label, x]) => drawPdfText(target, label, { x, y: 480, size: 7, font: bold, color: gold }));
+    target.drawLine({ start: { x: 36, y: 472 }, end: { x: 806, y: 472 }, thickness: 0.5, color: gold });
+  };
+
   const page = pdf.addPage([842, 595]);
   addHeader(page, "MANUFACTURING ESTIMATE AND CUT LIST");
   drawPdfText(page, "DISCIPLINE: " + model.kind.toUpperCase() + " | UNITS: MM | PRELIMINARY ONLY", { x: 36, y: 480, size: 8, font: regular, color: muted });
@@ -79,8 +88,9 @@ export async function buildManufacturingPdf(
   for (let offset = 0; offset < remaining.length; offset += 28) {
     const continuation = pdf.addPage([842, 595]);
     addHeader(continuation, "MANUFACTURING CUT LIST - CONTINUED");
+    drawContinuationCutListHeader(continuation);
     remaining.slice(offset, offset + 28).forEach((item, index) => {
-      const y = 468 - index * 14;
+      const y = 458 - index * 14;
       drawPdfText(continuation, safeText(item.code, 18), { x: 36, y, size: 7, font: regular, color: ink });
       drawPdfText(continuation, String(item.quantity), { x: 145, y, size: 7, font: regular, color: ink });
       drawPdfText(continuation, item.blankWidthMm === null ? "TBD" : item.blankWidthMm + " x " + item.blankHeightMm, { x: 195, y, size: 7, font: regular, color: ink });
