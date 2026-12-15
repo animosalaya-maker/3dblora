@@ -10,6 +10,7 @@ import {
 import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
+import { buildEngineeringPdf } from "../lib/engineering-pdf";
 import { PDFDocument } from "pdf-lib";
 import { engineeringProjectModelSchema } from "../lib/engineering";
 
@@ -217,4 +218,37 @@ test("assembly summary uses both elliptical cylinder axes when estimating custom
   };
   const summary = buildEngineeringAssemblySummary(ellipticalModel);
   assert.ok(Math.abs(summary.customPartVolumeMm3 - Math.PI * 10 * 5 * 40 * 2) < 1e-9);
+});
+
+
+test("engineering PDF and DXF normalize inch-based models to millimetres", async () => {
+  const inchModel: EngineeringProjectModel = {
+    ...electronicsModel,
+    units: "inch",
+    dimensions: { width: 10, height: 1, depth: 5 },
+    parameters: { boardThickness: 1.6, pcbLayers: 4, connectorCount: 2 },
+    customParts: [{
+      ...electronicsModel.customParts[0],
+      dimensions: { width: 4, height: 0.5, depth: 2 },
+      position: { x: 1, y: 2, z: 3 }
+    }],
+    cadDrawing: {
+      layers: ["0", "Outline"],
+      shapes: [{ id: 101, type: "line", layer: "Outline", points: [{ x: 0, y: 0 }, { x: 4, y: 2 }] }]
+    }
+  };
+
+  const dxf = buildEngineeringDxf(inchModel);
+  assert.ok(dxf.includes("$INSUNITS\\r\\n70\\r\\n4"));
+  assert.ok(dxf.includes("UNITS: MM"));
+  assert.ok(dxf.includes("PCB 254 x 127 mm"));
+  assert.ok(dxf.includes("THICKNESS: 40.64 mm"));
+  assert.ok(dxf.includes("BOX: 101.6 x 12.7 x 50.8 mm"));
+  assert.ok(dxf.includes("ASSEMBLY Z: 76.2 mm"));
+  assert.ok(dxf.includes("101.6"));
+
+  const bytes = await buildEngineeringPdf(inchModel, "Inch export test");
+  const document = await PDFDocument.load(bytes);
+  assert.equal(document.getPageCount(), 3);
+  assert.ok((await document.getTitle())?.includes("Inch export test"));
 });
