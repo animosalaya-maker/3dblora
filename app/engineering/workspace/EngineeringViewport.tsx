@@ -227,7 +227,7 @@ customParts.forEach((part)=>{
   const z=customPartOffsetZ+row*spacing;
   let mesh:THREE.Mesh;
   if(part.shape==="cylinder"){
-   mesh=new THREE.Mesh(new THREE.CylinderGeometry(pw/2,pw/2,ph,32),customMaterial);
+   mesh=new THREE.Mesh(new THREE.CylinderGeometry(pw/2,pw/2,ph,32),customMaterial);mesh.scale.z=pd/pw;
   }else if(part.shape==="ring"){
    const outer=pw/2;
    const inner=pd/2;
