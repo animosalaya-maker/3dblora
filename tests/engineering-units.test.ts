@@ -6,10 +6,10 @@ import type { EngineeringProjectModel } from "../lib/engineering";
 const model: EngineeringProjectModel = {
   schemaVersion: 1,
   domain: "engineering",
-  kind: "custom-product",
+  kind: "mechanical",
   units: "inch",
   dimensions: { width: 10, height: 20, depth: 5 },
-  parameters: { shaftDiameter: 1, flangeDiameter: 4, motorPower: 750 },
+  parameters: { shaftDiameter: 1, flangeDiameter: 4, boltHoleCount: 4 },
   customParts: [{
     code: "PLATE-01",
     name: "Plate",
@@ -32,7 +32,7 @@ test("inch to mm conversion scales all model, parameter, part and drawing length
   assert.deepEqual(converted.dimensions, { width: 254, height: 508, depth: 127 });
   assert.equal(converted.parameters.shaftDiameter, 25.4);
   assert.equal(converted.parameters.flangeDiameter, 101.6);
-  assert.equal(converted.parameters.motorPower, 750);
+  assert.equal(converted.parameters.boltHoleCount, 4);
   assert.deepEqual(converted.customParts[0].dimensions, { width: 101.6, height: 12.7, depth: 50.8 });
   assert.deepEqual(converted.customParts[0].position, { x: 25.4, y: 50.8, z: -25.4 });
   assert.deepEqual(converted.cadDrawing?.shapes[0].points[1], { x: 101.6, y: 50.8 });
