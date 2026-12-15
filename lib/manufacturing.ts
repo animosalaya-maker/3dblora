@@ -84,7 +84,8 @@ function validateOptions(options: ManufacturingOptions): void {
 }
 
 function getCutGeometry(part: EngineeringPart) {
-  if (!part.shape || !part.dimensions) return null;
+  // Dimensions alone do not identify a cut profile. Never infer a ring (the fallback below)\n  // when a custom part has no supported shape explicitly selected.
+  if (!part.shape || !["box", "cylinder", "ring"].includes(part.shape) || !part.dimensions) return null;
   const { width, height, depth } = part.dimensions;
   if (![width, height, depth].every(value => Number.isFinite(value) && value > 0 && value <= 10000)) return null;
   if (part.shape === "ring" && depth >= width) return null;
