@@ -1,5 +1,16 @@
 export type CadPoint = { x: number; y: number };
 
+const MAX_CAD_COORDINATE = 10_000_000;
+
+function assertCadCoordinatesWithinBounds(points: CadPoint[]): void {
+  if (points.some(point =>
+    !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+    Math.abs(point.x) > MAX_CAD_COORDINATE || Math.abs(point.y) > MAX_CAD_COORDINATE
+  )) {
+    throw new RangeError("CAD coordinates must remain within ±10,000,000 mm.");
+  }
+}
+
 export type CadShapeMetrics = {
   length?: number;
   width?: number;
