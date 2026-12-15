@@ -29,6 +29,8 @@ test("draft modify tools: trim, offset, mirror, undo", async ({ page }) => {
   const projectId = (await created.json()).project.id as string;
 
   await page.goto("/engineering/workspace?project=" + projectId);
+  // The drawing board remounts once the project has loaded; wait for that before drawing.
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
   const board = page.locator(".belora-cad");
   const canvas = board.locator(".belora-cad-canvas svg");
   await canvas.scrollIntoViewIfNeeded();
@@ -40,6 +42,8 @@ test("draft modify tools: trim, offset, mirror, undo", async ({ page }) => {
     await page.mouse.move((from.x + to.x) / 2, (from.y + to.y) / 2, { steps: 4 });
     await page.mouse.move(to.x, to.y, { steps: 4 }); await page.mouse.up();
   };
+  const target = await page.evaluate(([x, y]) => { const el = document.elementFromPoint(x, y); return el?.closest(".belora-cad-canvas svg") ? "svg" : (el?.tagName ?? "none") + "." + (el?.className?.toString() ?? ""); }, [at(0.5, 0.5).x, at(0.5, 0.5).y]);
+  expect(target, "mouse must land on the drawing canvas").toBe("svg");
   const tool = (name: string) => board.locator(".belora-cad-tools").getByRole("button", { name, exact: true }).click();
 
   const start = await shapeCount(page);
