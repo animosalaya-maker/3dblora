@@ -178,13 +178,6 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   const addWarning = (message: string) => {
     if (!warnings.includes(message) && warnings.length < 20) warnings.push(message);
   };
-  if (unitsCode === 0) {
-    addWarning("ملف DXF يحدد وحدات غير معرّفة؛ تم تفسير القيم على أنها mm.");
-  } else if (unitsCode === null) {
-    addWarning("ملف DXF لا يحدد قيمة INSUNITS صالحة؛ تم افتراض mm. تحقق من الوحدات الأصلية قبل اعتماد الأبعاد.");
-  } else if (!Object.prototype.hasOwnProperty.call(millimetersPerUnit, unitsCode)) {
-    addWarning("وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.");
-  }
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
@@ -315,6 +308,18 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     if (shapes.length >= 5000) {
       addWarning("تم الوصول إلى الحد الأقصى البالغ 5,000 عنصر؛ لم تتم معالجة بقية الملف.");
       break;
+    }
+  }
+
+  // Unit assumptions matter only when the file actually contains entities.
+  // Keep structurally empty DXF files classified as empty rather than warning-only imports.
+  if (records.length > 0) {
+    if (unitsCode === 0) {
+      addWarning("ملف DXF يحدد وحدات غير معرّفة؛ تم تفسير القيم على أنها mm.");
+    } else if (unitsCode === null) {
+      addWarning("ملف DXF لا يحدد قيمة INSUNITS صالحة؛ تم افتراض mm. تحقق من الوحدات الأصلية قبل اعتماد الأبعاد.");
+    } else if (!Object.prototype.hasOwnProperty.call(millimetersPerUnit, unitsCode)) {
+      addWarning("وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.");
     }
   }
 
