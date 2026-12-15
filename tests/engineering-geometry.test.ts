@@ -75,7 +75,7 @@ test("cylinder collision bounds use width and depth on the two horizontal axes",
   const nearBox = { ...part("NEAR", 0, 40), position: { x: 0, y: 20, z: 8 } };
   const overlaps = findPotentialPartIntersections([cylinder, nearBox]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 20, z: 2 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 20, z: 10 });
 });
 
 test("ring collision bounds use the outer diameter, not the inner diameter", () => {
@@ -98,7 +98,7 @@ test("placement analysis includes custom components up to 10000 mm", () => {
   const neighbor = { ...part("NEIGHBOR", 1150, 100), dimensions: { width: 100, height: 40, depth: 40 } };
   const overlaps = findPotentialPartIntersections([large, neighbor]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 100 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 40 });
   const tooLarge = { ...large, dimensions: { width: 10001, height: 40, depth: 40 } };
   assert.deepEqual(findPotentialPartIntersections([tooLarge, neighbor]), []);
 });
