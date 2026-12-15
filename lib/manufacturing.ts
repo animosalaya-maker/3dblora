@@ -32,6 +32,7 @@ export type ManufacturingCutItem = {
   stockBlankAreaMm2: number | null;
   netVolumeMm3: number | null;
   estimatedKerfLossMm3: number | null;
+  estimatedWasteVolumeMm3: number | null;
   estimatedGrossVolumeMm3: number | null;
   estimatedMassKg: number | null;
   estimatedCost: number | null;
@@ -50,6 +51,7 @@ export type ManufacturingSummary = {
   grossCutAreaM2: number;
   netVolumeM3: number;
   grossVolumeM3: number;
+  wasteVolumeM3: number;
   estimatedMassKg: number;
   estimatedCost: number | null;
   status: "preliminary-estimate";
@@ -116,7 +118,7 @@ export function buildManufacturingCutList(
       return {
         code: part.code, name: part.name, quantity: 0, shape: part.shape ?? "unknown",
         blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
-        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedWasteVolumeMm3: null, estimatedGrossVolumeMm3: null,
         estimatedMassKg: null, estimatedCost: null, material: options.materialName,
         status: "not-included"
       };
@@ -125,7 +127,7 @@ export function buildManufacturingCutList(
       return {
         code: part.code, name: part.name, quantity: part.quantity, shape: part.shape ?? "unknown",
         blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
-        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedWasteVolumeMm3: null, estimatedGrossVolumeMm3: null,
         estimatedMassKg: null, estimatedCost: null, material: options.materialName,
         status: "quantity-required"
       };
@@ -135,7 +137,7 @@ export function buildManufacturingCutList(
       return {
         code: part.code, name: part.name, quantity: part.quantity, shape: part.shape ?? "unknown",
         blankWidthMm: null, blankHeightMm: null, thicknessMm: null,
-        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedGrossVolumeMm3: null,
+        netCutAreaMm2: null, stockBlankAreaMm2: null, netVolumeMm3: null, estimatedKerfLossMm3: null, estimatedWasteVolumeMm3: null, estimatedGrossVolumeMm3: null,
         estimatedMassKg: null, estimatedCost: null, material: options.materialName,
         status: "geometry-required"
       };
@@ -147,12 +149,15 @@ export function buildManufacturingCutList(
         ? Math.PI * (geometry.width / 2) ** 2
         : geometry.area) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
-    // Flat panels lose material along the profile perimeter; round stock is
-    // cut across its circular/annular cross-section, so kerf is area × blade width.
+    // Flat panels and annular profiles lose material along their cut paths.
+    // Round/elliptical bar stock is sawn across its cross-section.
     const kerfLoss = geometry.shape === "box"
       ? 2 * (geometry.width + geometry.depth) * options.kerfMm * geometry.height * part.quantity
-      : geometry.area * options.kerfMm * part.quantity;
-    const grossVolume = (netVolume + kerfLoss) * (1 + options.wastePercent / 100);
+      : geometry.shape === "ring"
+        ? Math.PI * (geometry.width + geometry.depth) * options.kerfMm * geometry.height * part.quantity
+        : geometry.area * options.kerfMm * part.quantity;
+    const wasteVolume = (netVolume + kerfLoss) * options.wastePercent / 100;
+    const grossVolume = netVolume + kerfLoss + wasteVolume;
     const mass = grossVolume / 1e9 * options.densityKgM3;
     return {
       code: part.code, name: part.name, quantity: part.quantity, shape: geometry.shape,
@@ -163,6 +168,7 @@ export function buildManufacturingCutList(
       stockBlankAreaMm2: stockBlankArea,
       netVolumeMm3: netVolume,
       estimatedKerfLossMm3: kerfLoss,
+      estimatedWasteVolumeMm3: wasteVolume,
       estimatedGrossVolumeMm3: grossVolume,
       estimatedMassKg: mass,
       estimatedCost: options.costPerKg === null ? null : mass * options.costPerKg,
@@ -178,7 +184,7 @@ export function buildManufacturingSummary(
 ): ManufacturingSummary {
   validateOptions(options);
   const ready = items.filter(item => item.status === "estimated");
-  const sum = (key: "netCutAreaMm2" | "stockBlankAreaMm2" | "netVolumeMm3" | "estimatedKerfLossMm3" | "estimatedGrossVolumeMm3" | "estimatedMassKg" | "estimatedCost") =>
+  const sum = (key: "netCutAreaMm2" | "stockBlankAreaMm2" | "netVolumeMm3" | "estimatedKerfLossMm3" | "estimatedWasteVolumeMm3" | "estimatedGrossVolumeMm3" | "estimatedMassKg" | "estimatedCost") =>
     ready.reduce((total, item) => total + (item[key] ?? 0), 0);
   return {
     material: options.materialName,
@@ -191,6 +197,7 @@ export function buildManufacturingSummary(
     grossCutAreaM2: sum("stockBlankAreaMm2") / 1e6 * (1 + options.wastePercent / 100),
     netVolumeM3: sum("netVolumeMm3") / 1e9,
     grossVolumeM3: sum("estimatedGrossVolumeMm3") / 1e9,
+    wasteVolumeM3: sum("estimatedWasteVolumeMm3") / 1e9,
     estimatedMassKg: sum("estimatedMassKg"),
     estimatedCost: options.costPerKg === null ? null : sum("estimatedCost"),
     status: "preliminary-estimate"
@@ -206,8 +213,8 @@ function csvCell(value: string | number): string {
 
 export function manufacturingCutListCsv(items: ManufacturingCutItem[]): string {
   const rows = [
-    ["Part code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank height (mm)", "Thickness (mm)", "Net profile area (mm2)", "Stock blank area (mm2)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume incl. kerf and waste (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
-    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankHeightMm ?? "", item.thicknessMm ?? "", item.netCutAreaMm2 ?? "", item.stockBlankAreaMm2 ?? "", item.netVolumeMm3 ?? "", item.estimatedKerfLossMm3 ?? "", item.estimatedGrossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
+    ["Part code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank height (mm)", "Thickness (mm)", "Net profile area (mm2)", "Stock blank area (mm2)", "Net volume (mm3)", "Kerf loss (mm3)", "Waste allowance volume (mm3)", "Gross volume incl. kerf and waste (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
+    ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankHeightMm ?? "", item.thicknessMm ?? "", item.netCutAreaMm2 ?? "", item.stockBlankAreaMm2 ?? "", item.netVolumeMm3 ?? "", item.estimatedKerfLossMm3 ?? "", item.estimatedWasteVolumeMm3 ?? "", item.estimatedGrossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
   ];
   return "\uFEFF" + rows.map(row => row.map(value => csvCell(value)).join(",")).join("\r\n");
 }
@@ -220,8 +227,8 @@ export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): st
 
 export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
   const rows = [
-    ["Material", "Waste (%)", "Kerf (mm)", "Cut item types", "Estimated units", "Unresolved types", "Net cut area (m2)", "Gross cut area (m2)", "Net volume (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
-    [summary.material, summary.wastePercent, summary.kerfMm, summary.cutItemTypes, summary.estimatedUnitCount, summary.unresolvedItemTypes, summary.netCutAreaM2, summary.grossCutAreaM2, summary.netVolumeM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
+    ["Material", "Waste (%)", "Kerf (mm)", "Cut item types", "Estimated units", "Unresolved types", "Net cut area (m2)", "Gross cut area (m2)", "Net volume (m3)", "Kerf loss (m3)", "Waste allowance volume (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
+    [summary.material, summary.wastePercent, summary.kerfMm, summary.cutItemTypes, summary.estimatedUnitCount, summary.unresolvedItemTypes, summary.netCutAreaM2, summary.grossCutAreaM2, summary.netVolumeM3, Math.max(0, summary.grossVolumeM3 - summary.netVolumeM3 - summary.wasteVolumeM3), summary.wasteVolumeM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
   ];
   return "\uFEFF" + rows.map(row => row.map(value => csvCell(value)).join(",")).join("\r\n");
 }

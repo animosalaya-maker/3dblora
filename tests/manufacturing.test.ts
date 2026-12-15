@@ -2,7 +2,7 @@ import test from "node:test";
 import { PDFDocument } from "pdf-lib";
 import { buildManufacturingPdf, manufacturingCutListContinuationColumns } from "../lib/manufacturing-pdf";
 import assert from "node:assert/strict";
-import { buildManufacturingAssemblySteps, buildManufacturingCutList, buildManufacturingSummary, defaultManufacturingOptions, manufacturingCutListCsv } from "../lib/manufacturing";
+import { buildManufacturingAssemblySteps, buildManufacturingCutList, buildManufacturingSummary, defaultManufacturingOptions, manufacturingCutListCsv, manufacturingSummaryCsv } from "../lib/manufacturing";
 import { engineeringProjectModelSchema, type EngineeringProjectModel } from "../lib/engineering";
 
 const model: EngineeringProjectModel = {
@@ -31,9 +31,10 @@ test("cut list computes blank profiles, quantities, and material volume for supp
   assert.equal(items[0].estimatedKerfLossMm3, 2 * (100 + 50) * 2 * 5 * 2);
   assert.equal(items[1].netVolumeMm3, Math.PI * 100 * 40 * 3);
   assert.equal(items[2].netVolumeMm3, Math.PI * (625 - 225) * 8);
-  // Round stock is sawn across its section: circular/annular area × kerf × quantity.
+  // Round bar is sawn across its section; annular sheet profiles lose kerf along both circular cut paths.
   assert.ok(Math.abs((items[1].estimatedKerfLossMm3 ?? 0) - Math.PI * 100 * 2 * 3) < 1e-9);
-  assert.ok(Math.abs((items[2].estimatedKerfLossMm3 ?? 0) - Math.PI * (625 - 225) * 2) < 1e-9);
+  const ringKerf = Math.PI * (50 + 30) * 2 * 8;
+  assert.ok(Math.abs((items[2].estimatedKerfLossMm3 ?? 0) - ringKerf) < 1e-9);
 });
 
 test("round stock blank area uses circular stock rather than a square bounding box", () => {
@@ -48,7 +49,9 @@ test("material summary applies waste, density, and optional unit cost", () => {
   const summary = buildManufacturingSummary(items, options);
   const netVolume = items.reduce((sum, item) => sum + (item.netVolumeMm3 ?? 0), 0) / 1e9;
   const kerfLoss = items.reduce((sum, item) => sum + (item.estimatedKerfLossMm3 ?? 0), 0) / 1e9;
-  assert.ok(Math.abs(summary.grossVolumeM3 - (netVolume + kerfLoss) * 1.1) < 1e-12);
+  const wasteVolume = (netVolume + kerfLoss) * 0.1;
+  assert.ok(Math.abs(summary.wasteVolumeM3 - wasteVolume) < 1e-12);
+  assert.ok(Math.abs(summary.grossVolumeM3 - (netVolume + kerfLoss + wasteVolume)) < 1e-12);
   assert.ok(Math.abs(summary.estimatedMassKg - summary.grossVolumeM3 * 7850) < 1e-12);
   assert.ok(Math.abs((summary.estimatedCost ?? 0) - summary.estimatedMassKg * 4) < 1e-12);
 });
@@ -207,4 +210,18 @@ test("manufacturing PDF creates continuation pages for cut lists beyond the firs
   const document = await PDFDocument.load(bytes);
   // Cover page, at least one continuation cut-list page, profile page(s), and traveler page.
   assert.ok(document.getPageCount() >= 4);
+});
+
+
+test("manufacturing exports disclose kerf and waste volumes as separate quantities", () => {
+  const options = { ...defaultManufacturingOptions, wastePercent: 12, kerfMm: 1.5 };
+  const items = buildManufacturingCutList(model, options);
+  const summary = buildManufacturingSummary(items, options);
+  const cutCsv = manufacturingCutListCsv(items);
+  const summaryCsv = manufacturingSummaryCsv(summary);
+  assert.ok(cutCsv.includes("Waste allowance volume (mm3)"));
+  assert.ok(cutCsv.includes("Kerf loss (mm3)"));
+  assert.ok(summaryCsv.includes("Kerf loss (m3)"));
+  assert.ok(summaryCsv.includes("Waste allowance volume (m3)"));
+  assert.ok(Math.abs(summary.grossVolumeM3 - summary.netVolumeM3 - summary.wasteVolumeM3 - items.reduce((total, item) => total + (item.estimatedKerfLossMm3 ?? 0), 0) / 1e9) < 1e-12);
 });
