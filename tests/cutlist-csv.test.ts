@@ -4,7 +4,7 @@ import { cutListCsv, materialsListCsv } from "../lib/cutlist";
 
 test("cabinet cut-list CSV neutralizes formula prefixes in user-controlled text fields", () => {
   const csv = cutListCsv([{
-    part: "=HYPERLINK(""https://attacker.test"",""open"")",
+    part: '=HYPERLINK("https://attacker.test","open")',
     quantity: 1,
     lengthMm: 100,
     widthMm: 50,
