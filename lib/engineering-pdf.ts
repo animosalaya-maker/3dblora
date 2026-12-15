@@ -5,7 +5,8 @@ import { convertEngineeringModelUnits } from "./engineering-units";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
-export async function buildEngineeringPdf(model: EngineeringProjectModel, projectName: string): Promise<Uint8Array> {
+export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, projectName: string): Promise<Uint8Array> {
+  const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
   const pdf = await PDFDocument.create();
   pdf.setTitle("BELORA - " + safeText(projectName));
   pdf.setSubject("Preliminary engineering concept sheet");
