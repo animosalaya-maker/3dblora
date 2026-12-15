@@ -12,6 +12,7 @@ import { calculateMechanicalHolePattern, engineeringProjectModelSchema } from ".
 import { convertEngineeringModelUnits } from "../../../lib/engineering-units";
 import { buildEngineeringAssemblyGroups, buildEngineeringAssemblyTree, validateEngineeringAssemblyTree } from "../../../lib/engineering-assembly-tree";
 import { findPotentialPartIntersections } from "../../../lib/engineering-geometry";
+import { normalizeEngineeringCustomParts } from "../../../lib/engineering-part-normalization";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
 import {
   buildManufacturingCutList,
@@ -41,31 +42,6 @@ function parametersForKind(kind: Kind, source?: Model["parameters"]): Model["par
   if (kind === "cup") return { cupVolume: source?.cupVolume ?? 350, wallThickness: source?.wallThickness ?? 3 };
   if (kind === "electronics") return { boardThickness: source?.boardThickness ?? 2, pcbLayers: source?.pcbLayers ?? 2, connectorCount: source?.connectorCount ?? 4 };
   return { shaftDiameter: source?.shaftDiameter ?? 24, flangeDiameter: source?.flangeDiameter ?? 90, boltHoleCount: source?.boltHoleCount ?? 4 };
-}
-function normalizeCustomParts(value: unknown): CustomPart[] {
-  if (!Array.isArray(value)) return [];
-  return value.filter((item): item is Record<string, unknown> => typeof item === "object" && item !== null).slice(0, 100).map((item, index) => {
-    const rawDimensions = typeof item.dimensions === "object" && item.dimensions !== null ? item.dimensions as Record<string, unknown> : {};
-    const dimension = (key: "width" | "height" | "depth", fallback: number) => {
-      const candidate = rawDimensions[key];
-      return typeof candidate === "number" && Number.isFinite(candidate) && candidate > 0 && candidate <= 10000 ? candidate : fallback;
-    };
-    const coordinate = (candidate: unknown) => typeof candidate === "number" && Number.isFinite(candidate) ? Math.max(-10000, Math.min(10000, candidate)) : 0;
-    const width = dimension("width", 40);
-    const height = dimension("height", 40);
-    let depth = dimension("depth", 40);
-    const shape = item.shape === "cylinder" || item.shape === "ring" ? item.shape : "box";
-    if (shape === "ring" && depth >= width) depth = Math.max(1, width * 0.6);
-    return {
-      code: typeof item.code === "string" && /^[A-Z0-9_-]{2,24}$/.test(item.code) ? item.code : "USER-" + String(index + 1).padStart(3, "0"),
-      name: typeof item.name === "string" && item.name.trim() ? item.name.slice(0, 100) : "مكوّن مخصص",
-      quantity: typeof item.quantity === "number" && Number.isInteger(item.quantity) ? Math.max(0, Math.min(100000, item.quantity)) : 1,
-      shape,
-      dimensions: { width, height, depth },
-      position: { x: coordinate(typeof item.position === "object" && item.position !== null ? (item.position as Record<string, unknown>).x : 0), y: coordinate(typeof item.position === "object" && item.position !== null ? (item.position as Record<string, unknown>).y : height / 2), z: coordinate(typeof item.position === "object" && item.position !== null ? (item.position as Record<string, unknown>).z : 0) },
-      specification: typeof item.specification === "string" ? item.specification.slice(0, 300) : ""
-    };
-  });
 }
 
 function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensions"]}) {
@@ -156,7 +132,7 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const rawModel=p.model as Record<string,unknown>;if(rawModel?.domain==="engineering"){const parsed=engineeringProjectModelSchema.safeParse(rawModel);if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ المشروع لتثبيت النسخة المحوّلة.");const loadedKind=normalized.kind;setKind(loadedKind);setDimensions(normalized.dimensions);setNotes(normalized.notes||"");setParameters(parametersForKind(loadedKind,normalized.parameters));setCustomParts(normalizeCustomParts(normalized.customParts));setElectronicsDesign(normalized.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(normalized.cadDrawing?.shapes)?normalized.cadDrawing.shapes:[]);setCadLayers(Array.isArray(normalized.cadDrawing?.layers)&&normalized.cadDrawing.layers.length?normalized.cadDrawing.layers:["0","Construction","Dimensions"]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const rawModel=p.model as Record<string,unknown>;if(rawModel?.domain==="engineering"){const parsed=engineeringProjectModelSchema.safeParse(rawModel);if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ المشروع لتثبيت النسخة المحوّلة.");const loadedKind=normalized.kind;setKind(loadedKind);setDimensions(normalized.dimensions);setNotes(normalized.notes||"");setParameters(parametersForKind(loadedKind,normalized.parameters));setCustomParts(normalizeEngineeringCustomParts(normalized.customParts));setElectronicsDesign(normalized.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(normalized.cadDrawing?.shapes)?normalized.cadDrawing.shapes:[]);setCadLayers(Array.isArray(normalized.cadDrawing?.layers)&&normalized.cadDrawing.layers.length?normalized.cadDrawing.layers:["0","Construction","Dimensions"]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
@@ -225,7 +201,7 @@ export default function EngineeringWorkspace() {
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالمساعد الهندسي.");
       if(data.model&&data.applied){
-        setDimensions(data.model.dimensions);setParameters(data.model.parameters);setCustomParts(normalizeCustomParts(data.model.customParts));
+        setDimensions(data.model.dimensions);setParameters(data.model.parameters);setCustomParts(normalizeEngineeringCustomParts(data.model.customParts));
         if(data.model.cadDrawing){setCadShapes(Array.isArray(data.model.cadDrawing.shapes)?data.model.cadDrawing.shapes:[]);setCadLayers(Array.isArray(data.model.cadDrawing.layers)&&data.model.cadDrawing.layers.length?data.model.cadDrawing.layers:["0","Construction","Dimensions"]);setCadBoardRevision(value=>value+1);}
         setMessage("تم تطبيق التعديلات على مساحة العمل. احفظ المشروع لتثبيتها.");
       }
@@ -359,7 +335,7 @@ export default function EngineeringWorkspace() {
   function restoreVersion(version:Model){
     if(version.kind!==kind)return;
     setDimensions({...version.dimensions});
-    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeCustomParts(version.customParts));setElectronicsDesign(version.electronicsDesign??emptyElectronicsDesign);setCadShapes(version.cadDrawing?.shapes??[]);setCadLayers(version.cadDrawing?.layers?.length?version.cadDrawing.layers:["0","Construction","Dimensions"]);setCadBoardRevision(value=>value+1);
+    setNotes(version.notes);setParameters(parametersForKind(version.kind,version.parameters));setCustomParts(normalizeEngineeringCustomParts(version.customParts));setElectronicsDesign(version.electronicsDesign??emptyElectronicsDesign);setCadShapes(version.cadDrawing?.shapes??[]);setCadLayers(version.cadDrawing?.layers?.length?version.cadDrawing.layers:["0","Construction","Dimensions"]);setCadBoardRevision(value=>value+1);
     setMessage("تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.");
   }
 
