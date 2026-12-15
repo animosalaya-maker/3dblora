@@ -75,7 +75,7 @@ test("manufacturing estimates reject inch-based models instead of misreporting i
 
 
 test("custom parts with dimensions but no explicit shape remain unresolved", () => {
-  const unspecified = { ...model, customParts: [{ ...model.customParts[0], shape: undefined }] };
+  const unspecified = { ...model, customParts: [{ ...model.customParts[0], shape: undefined }] } as unknown as EngineeringProjectModel;
   const [item] = buildManufacturingCutList(unspecified);
   assert.equal(item.status, "geometry-required");
   assert.equal(item.shape, "unknown");
