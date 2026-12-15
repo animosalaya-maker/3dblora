@@ -175,11 +175,13 @@ export function rotateCadSelection(
     y: center.y + (point.x - center.x) * sin + (point.y - center.y) * cos
   });
   const ids = new Set(selectedIds);
-  return shapes.map(shape => {
+  const updated = shapes.map(shape => {
     if (!ids.has(shape.id)) return shape;
     const points = (shape.type === "rect" ? rectangleCorners(shape) : shape.points).map(rotate);
+    assertCadCoordinatesWithinBounds(points);
     return { ...shape, type: shape.type === "rect" ? "poly" : shape.type, points };
   });
+  return updated;
 }
 
 
@@ -200,9 +202,11 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   if (property === "x" || property === "y") {
     const current = Math.min(...points.map(point => property === "x" ? point.x : point.y));
     const delta = value - current;
-    return { ...shape, points: points.map(point => property === "x"
+    const updatedPoints = points.map(point => property === "x"
       ? { ...point, x: point.x + delta }
-      : { ...point, y: point.y + delta }) };
+      : { ...point, y: point.y + delta });
+    assertCadCoordinatesWithinBounds(updatedPoints);
+    return { ...shape, points: updatedPoints };
   }
 
   if (value <= 0) throw new Error("CAD dimensions must be greater than zero.");
@@ -216,6 +220,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     else last.y = first.y + direction * value;
     if (current === 0 && property === "width") last.x = first.x + value;
     if (current === 0 && property === "height") last.y = first.y + value;
+    assertCadCoordinatesWithinBounds(points);
     return { ...shape, points };
   }
 
@@ -227,6 +232,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     const dx = radius > 0 ? (edge.x - center.x) / radius : 1;
     const dy = radius > 0 ? (edge.y - center.y) / radius : 0;
     points[1] = { x: center.x + dx * value / 2, y: center.y + dy * value / 2 };
+    assertCadCoordinatesWithinBounds(points);
     return { ...shape, points };
   }
 
@@ -238,6 +244,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     const dx = current > 0 ? (end.x - start.x) / current : 1;
     const dy = current > 0 ? (end.y - start.y) / current : 0;
     points[1] = { x: start.x + dx * value, y: start.y + dy * value };
+    assertCadCoordinatesWithinBounds(points);
     return { ...shape, points };
   }
   return shape;
