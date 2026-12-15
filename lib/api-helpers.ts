@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { clientIpFromHeaders, hashClientIp, normalizeUserAgent } from "@/lib/client-meta";
 import type { SessionMeta } from "@/lib/auth";
+import { readRequestTextLimited } from "@/lib/request-body";
 
 export const NO_STORE = { "Cache-Control": "no-store" } as const;
 
@@ -17,9 +18,9 @@ export function untrustedOrigin(request: NextRequest) {
 /** Reads a size-limited JSON body and validates it against a strict schema. */
 export async function readJson<T extends z.ZodTypeAny>(request: NextRequest, schema: T, maxBytes = 10_000, invalidMessage = "البيانات المرسلة غير صالحة."):
   Promise<{ ok: true; data: z.infer<T> } | { ok: false; response: NextResponse }> {
-  let raw: string;
-  try { raw = await request.text(); } catch { return { ok: false, response: jsonError("تعذرت قراءة الطلب.", 400) }; }
-  if (raw.length > maxBytes) return { ok: false, response: jsonError("حجم الطلب أكبر من الحد المسموح.", 413) };
+  let raw: string | null;
+  try { raw = await readRequestTextLimited(request, maxBytes); } catch { return { ok: false, response: jsonError("تعذرت قراءة الطلب.", 400) }; }
+  if (raw === null) return { ok: false, response: jsonError("حجم الطلب أكبر من الحد المسموح.", 413) };
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return { ok: false, response: jsonError("صيغة الطلب غير صالحة.", 400) }; }
   const parsed = schema.safeParse(body);
