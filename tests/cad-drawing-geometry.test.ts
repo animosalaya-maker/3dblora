@@ -122,3 +122,15 @@ test("CAD property edits reject coordinates outside the persisted ±10000000 mm 
   const rect = { id: 22, type: "rect" as const, points: [{ x: 9999999, y: 0 }, { x: 10000000, y: 10 }], layer: "0" };
   assert.throws(() => updateCadShapeProperty(rect, "width", 2), /coordinate range/);
 });
+
+
+test("CAD group rotation rejects transformed geometry outside persisted coordinate bounds", async () => {
+  const { rotateCadSelection } = await import("../lib/cad-drawing-geometry");
+  const nearLimit = [{
+    id: 23,
+    type: "rect" as const,
+    points: [{ x: 9_999_999, y: 0 }, { x: 10_000_000, y: 1 }],
+    layer: "0"
+  }];
+  assert.throws(() => rotateCadSelection(nearLimit, [23], 45), /coordinate range/);
+});
