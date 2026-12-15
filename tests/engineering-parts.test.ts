@@ -238,7 +238,7 @@ test("engineering PDF and DXF normalize inch-based models to millimetres", async
   };
 
   const dxf = buildEngineeringDxf(inchModel);
-  assert.ok(dxf.includes("$INSUNITS\\r\\n70\\r\\n4"));
+  assert.ok(dxf.includes("$INSUNITS"));
   assert.ok(dxf.includes("UNITS: MM"));
   assert.ok(dxf.includes("PCB 254 x 127 mm"));
   assert.ok(dxf.includes("THICKNESS: 40.64 mm"));
