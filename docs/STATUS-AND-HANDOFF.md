@@ -1,0 +1,78 @@
+# BELORA — Current Status & Cross-Agent Handoff
+
+> Updated: 2026-12-15 UTC. This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+
+## Repository snapshot
+- Repository: `animosalaya-maker/3dblora`
+- Production branch: `main`
+- Main commit observed: `856d2bfb43f31bebf90681b1841b8dfcadd19daf`
+- Production URL: https://belora.alaya.business
+- Hosting reported/configured in project documentation: Coolify on Hetzner.
+- Stack observed: Next.js 15, Prisma, PostgreSQL, Upstash-compatible Redis, Docker.
+- No production deployment was performed by this documentation task.
+
+## Existing implementation observed in source
+- Existing app and authenticated project workflows are present.
+- `app/editor/page.tsx` contains the current cabinet editor, dimensions, 2D views, 3D view, undo/redo, project load/save, version history UI, text assistant, speech input/output and image analysis UI.
+- Current editor uses a cabinet-specific model and supported command set; it is not yet the full multi-discipline Draft/Studio system described in the master spec.
+- Engineering workspace and `CADDrawingBoard.tsx` exist, with 2D drawing and engineering component workflows.
+- Existing engineering/manufacturing modules include `lib/engineering.ts`, `lib/engineering-parts.ts`, `lib/engineering-dxf.ts`, `lib/engineering-pdf.ts`, `lib/manufacturing.ts`, `lib/manufacturing-pdf.ts`, and `lib/manufacturing-dxf.ts` (reconfirm paths before changes).
+- `app/api/assistant/translate/route.ts` uses Google Gemini, validates structured commands and currently describes a limited cabinet/wardrobe command set.
+- Image assistant endpoint exists; image-derived dimensions are advisory and do not directly edit CAD.
+- Project versions API uses owner-only access checks and stores project model snapshots.
+- Current Prisma project structure observed includes `Project.ownerId`, `Project.model`, and `ProjectVersion`. Project member/invitation roles and true multi-user collaborative editing were not observed in the inspected schema.
+- The inspected project version API checks ownerId; team authorization must be designed and applied consistently across all relevant APIs before multi-user access is enabled.
+- Existing geometry is based on Three.js mesh workflows; do not represent it as a full professional B-rep CAD kernel without implementation and validation.
+
+## GitHub PRs observed at snapshot time
+### PR #85 — Require explicit profile shape for manufacturing estimates
+- URL: https://github.com/animosalaya-maker/3dblora/pull/85
+- State: open, not merged, mergeable at inspection.
+- CI run observed: `49613585765`, conclusion failure in validate job.
+- Failure detail from job logs: `tests/manufacturing.test.ts(79,44)` TypeScript error. Test assigns `shape: undefined` to a type requiring `"box" | "cylinder" | "ring"`.
+- ESLint passed with two warnings; TypeScript failure caused engineering tests and production build in validate job to be skipped.
+- Separate production image smoke-test job succeeded.
+- Next step: fix the test fixture/type honestly (without weakening production types or inventing geometry), rerun CI, review complete diff, then request owner decision. Do not merge automatically.
+
+### PR #86 — Runbook + Coolify deploy helper for ChatGPT Codex
+- URL: https://github.com/animosalaya-maker/3dblora/pull/86
+- State: open, draft, not merged at inspection.
+- CI run observed: `49620110829`, success.
+- Adds `AGENTS.md` and `scripts/coolify.mjs` according to PR description.
+- The helper has not been verified against the live Coolify API according to PR description; requires a scoped token. Do not assume deploy/status operations work until tested with owner-approved access.
+- PR says no app code, Gemini, database or Coolify settings are changed.
+- Review contents and request owner approval before merge.
+
+## CI main snapshot
+- Workflow run observed for commit `856d2bf...`: `49609951592`.
+- Both validate and production image smoke-test jobs succeeded.
+- Smoke test included container start/migrations, healthcheck, public pages, signed-out protected routes, registration/account flows and admin script.
+- This is a CI container test, not proof that the live Coolify deployment currently runs that exact commit.
+
+## Known gaps against approved requirements
+These are requirements, not claims that implementation has begun:
+1. Draft and Studio as separate selectable editor modes sharing project data.
+2. Project-level sections that can be added over time across disciplines.
+3. Expanded Gemini assistant tools for all disciplines and both editors, with durable account/project/private/group conversations.
+4. Multi-user project membership, secure invitations, Owner/Editor/Reviewer/Viewer permissions enforced server-side.
+5. Real-time collaboration, presence, conflict resolution, offline-safe sync and per-member Draft/Studio mode.
+6. Group project chat, private chats, element comments, notifications, mentions and activity history.
+7. Shared project AI context with private user conversations isolated and AI actions attributed/audited.
+8. Expandable global engineering component/model/material library with sources and standards metadata.
+9. More complete engineering calculations, manufacturing estimates, material waste/cut optimization and export validation.
+10. Professional CAD kernel/constraints/history and domain validation where required; current mesh editor is not equivalent.
+11. Full acceptance testing with at least four simultaneous users, plus security, performance, backup/restore and recovery validation.
+
+## Immediate next actions (proposal; owner approval required)
+1. Review and fix PR #85 TypeScript test failure; do not merge without approval.
+2. Review PR #86 runbook/helper; verify scope and safety; do not merge without approval.
+3. Confirm which approved feature phase the owner wants next. The owner most recently clarified that all requirements must persist in GitHub so work can move between ChatGPT and Claude without losing context.
+4. For new product features, present a concise implementation plan based on current code and wait for owner approval before changing application behavior.
+
+## Handoff log
+### 2026-12-15 — Documentation handoff branch created
+- Agent: ChatGPT GitHub integration.
+- Branch: `docs/belora-master-handoff`, based on observed `main` commit `856d2bfb...`.
+- Purpose: preserve the full product requirements and agent handoff instructions in the repository.
+- Application code, database, production environment and deployment were not changed.
+- Pending: create PR for owner review; merge only with owner approval.
