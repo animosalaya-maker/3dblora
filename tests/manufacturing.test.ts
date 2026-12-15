@@ -73,7 +73,7 @@ test("manufacturing estimates reject inch-based models instead of misreporting i
   );
 });
 
-test("manufacturing options reject invalid density, cost, waste, and kerf", () => {
+\ntest("custom parts with dimensions but no explicit shape remain unresolved", () => {\n  const unspecified = { ...model, customParts: [{ ...model.customParts[0], shape: undefined }] };\n  const [item] = buildManufacturingCutList(unspecified);\n  assert.equal(item.status, "geometry-required");\n  assert.equal(item.shape, "unknown");\n  assert.equal(item.netVolumeMm3, null);\n  assert.equal(buildManufacturingSummary([item]).unresolvedItemTypes, 1);\n});\n\ntest("manufacturing options reject invalid density, cost, waste, and kerf", () => {
   assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, densityKgM3: 0 }), RangeError);
   assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, costPerKg: -1 }), RangeError);
   assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, wastePercent: 101 }), RangeError);
