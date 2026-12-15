@@ -3,6 +3,7 @@ import { z } from "zod";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { cabinetModelSchema, buildCabinetCutListDetailed, buildCabinetMaterialsList } from "@/lib/cutlist";
 import { buildCabinetManufacturingPdf, buildCabinetSheetDxf, defaultCabinetSheetOptions } from "@/lib/cabinet-manufacturing-export";
 
@@ -40,8 +41,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "تعذر التحقق من حدّ الطلبات." }, { status: 503 });
   }
 
-  const raw = await request.text();
-  if (raw.length > 10000) return NextResponse.json({ error: "حجم إعدادات التصنيع أكبر من الحد المسموح." }, { status: 413 });
+  const raw = await readRequestTextLimited(request, 10_000);
+  if (raw === null) return NextResponse.json({ error: "حجم إعدادات التصنيع أكبر من الحد المسموح." }, { status: 413 });
   let body: unknown;
   try {
     body = JSON.parse(raw);
