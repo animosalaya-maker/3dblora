@@ -256,8 +256,16 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const flags = dxfNumber(record.pairs, 70) ?? 0;
       const closed = (Math.trunc(flags) & 1) === 1;
       const expanded: { x: number; y: number }[] = [];
+      // Enforce both the per-shape persistence cap and remaining drawing budget
+      // while tessellating, not only after allocating the expanded point array.
+      const maxExpandedPoints = Math.min(10000, 20000 - pointCount);
+      let expansionLimitExceeded = false;
       const segmentCount = closed ? vertices.length : Math.max(0, vertices.length - 1);
       for (let index = 0; index < vertices.length; index++) {
+        if (expanded.length >= maxExpandedPoints) {
+          expansionLimitExceeded = true;
+          break;
+        }
         const start = vertices[index];
         expanded.push({ x: start.x, y: start.y });
         if (index >= segmentCount || start.bulge === 0) continue;
@@ -281,16 +289,24 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         const step = Math.max(0.01, Math.min(maxStepFromAngle, maxStepFromError));
         const steps = Math.min(2048, Math.max(1, Math.ceil(Math.abs(sweep) / step)));
         for (let part = 1; part < steps; part++) {
+          if (expanded.length >= maxExpandedPoints) {
+            expansionLimitExceeded = true;
+            break;
+          }
           const angle = startAngle + sweep * part / steps;
           expanded.push({ x: centerX + radius * Math.cos(angle), y: centerY + radius * Math.sin(angle) });
         }
+        if (expansionLimitExceeded) break;
       }
-      imported = !invalidPolylineData && vertices.length >= 2 && addShape(
+      if (expansionLimitExceeded) {
+        addWarning("تم تخطي LWPOLYLINE لأن تقسيم الأقواس يتجاوز حد النقاط المسموح للرسم.");
+      }
+      imported = !invalidPolylineData && !expansionLimitExceeded && vertices.length >= 2 && addShape(
         closed && vertices.length >= 3 ? "poly" : "pen",
         expanded,
         layer
       );
-      if (!imported) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة أو غير مكتملة.");
+      if (!imported && !expansionLimitExceeded) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة أو غير مكتملة.");
     } else if (record.type === "ARC") {
       const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20);
       const radius = dxfNumber(record.pairs, 40), startAngle = dxfNumber(record.pairs, 50), endAngle = dxfNumber(record.pairs, 51);

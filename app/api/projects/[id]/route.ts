@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory, projectCategorySchema } from "@/lib/project-model";
+import { readRequestTextLimited } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
@@ -37,8 +38,8 @@ export async function PATCH(request: NextRequest, context: Context) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
-    const rawBody = await request.text();
-    if (rawBody.length > 1_000_000) return NextResponse.json({ error: "حجم بيانات التعديل أكبر من الحد المسموح." }, { status: 413 });
+    const rawBody = await readRequestTextLimited(request, 1_000_000);
+    if (rawBody === null) return NextResponse.json({ error: "حجم بيانات التعديل أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     const parsed = updateSchema.safeParse(body);
