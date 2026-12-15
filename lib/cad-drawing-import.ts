@@ -332,7 +332,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       }
       const hasSeqEnd = cursor < records.length && records[cursor].type === "SEQEND";
       if (hasSeqEnd) recordIndex = cursor;
-      const unsupportedFlags = (flags & (8 | 16 | 64)) !== 0;
+      const unsupportedFlags = (flags & (2 | 4 | 8 | 16 | 64)) !== 0;
       const planar = vertices.length >= 2 && vertices.every(vertex => Math.abs(vertex.z - vertices[0].z) <= 1e-8);
       const standardExtrusion = Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ - 1) <= 1e-8;
       const closed = (flags & 1) === 1;
@@ -389,13 +389,14 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const extrusionY=dxfNumber(record.pairs,220) ?? 0;
       const extrusionZ=dxfNumber(record.pairs,230) ?? 1;
       if (cx !== null && cy !== null && majorX !== null && majorY !== null &&
-          ratio !== null && ratio > 0 && ratio <= 1 &&
+          Math.hypot(majorX,majorY) > 0 && ratio !== null && ratio > 0 && ratio <= 1 &&
           Number.isFinite(start) && Number.isFinite(end) &&
           Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ-1) <= 1e-8) {
         const majorLength=Math.hypot(majorX,majorY);
         let sweep=end-start;
         if (Math.abs(sweep) < 1e-10) sweep=2*Math.PI;
         else if (sweep < 0) sweep += 2*Math.PI;
+        if (sweep > 2*Math.PI + 1e-8) sweep = Number.NaN;
         const maxRadius=majorLength;
         const estimatedSteps=Math.ceil(Math.abs(sweep)/(Math.PI/36));
         const steps=Math.max(24,Math.min(720,estimatedSteps));
