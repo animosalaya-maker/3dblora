@@ -120,3 +120,18 @@ test("unit conversion covers every declared length parameter and preserves non-l
     assert.equal(converted.parameters[key], complete.parameters[key], key + " must remain unchanged");
   }
 });
+
+
+test("inch conversion rounds exported dimensions and CAD positions to stable decimal precision", () => {
+  const positioned: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      ...model.customParts[0],
+      position: { x: 1, y: 2, z: 3 }
+    }]
+  };
+  const converted = convertEngineeringModelUnits(positioned, "mm");
+  assert.equal(converted.customParts[0].position?.x, 25.4);
+  assert.equal(converted.customParts[0].position?.y, 50.8);
+  assert.equal(converted.customParts[0].position?.z, 76.2);
+});

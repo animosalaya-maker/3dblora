@@ -22,7 +22,9 @@ export async function GET(_request: Request, context: Context) {
  const category = engineeringCategorySchema.safeParse(project.category);
  const parsed = engineeringProjectModelSchema.safeParse(project.model);
  if (!category.success || !parsed.success || parsed.data.kind !== project.category) return NextResponse.json({ error: "هذا التصدير متاح لمشاريع الهندسة ذات المواصفات الصحيحة فقط." }, { status: 422 });
- const dxf = buildEngineeringDxf(parsed.data);
+ let dxf: string;
+ try { dxf = buildEngineeringDxf(parsed.data); }
+ catch { return NextResponse.json({ error: "تعذر إنشاء DXF؛ تحقق من حدود الأبعاد والوحدات." }, { status: 422 }); }
  const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-engineering";
  return new NextResponse(dxf, { headers: { "Content-Type": "application/dxf; charset=utf-8", "Content-Disposition": "attachment; filename=" + filename + "-concept.dxf", "Cache-Control": "no-store" } });
 }

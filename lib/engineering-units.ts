@@ -41,7 +41,7 @@ export function convertEngineeringModelUnits(
   const factor = model.units === "inch" ? MM_PER_INCH : 1 / MM_PER_INCH;
   const scale = (value: number, label: string) => {
     assertFiniteLength(value, label);
-    const converted = value * factor;
+    const converted = Number((value * factor).toFixed(9));
     if (!Number.isFinite(converted) || Math.abs(converted) > 10000) {
       throw new RangeError(label + " exceeds the supported 10000 " + targetUnit + " model limit after conversion.");
     }
@@ -50,7 +50,7 @@ export function convertEngineeringModelUnits(
 
   const scaleCoordinate = (value: number, label: string) => {
     assertFiniteLength(value, label);
-    const converted = value * factor;
+    const converted = Number((value * factor).toFixed(9));
     if (!Number.isFinite(converted) || Math.abs(converted) > 10000000) {
       throw new RangeError(label + " exceeds the supported CAD coordinate limit after conversion.");
     }
