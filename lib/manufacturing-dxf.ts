@@ -107,7 +107,8 @@ export function buildManufacturingDxf(
       }
 
       if (unitIndex === 1) {
-        annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " " + dimensionLabel + " " + (item.thicknessMm ?? 0) + " MM"));
+        const innerDiameterLabel = item.shape === "ring" ? " INNER DIA " + (innerRadius * 2) + " MM" : "";
+        annotations.push(textEntity(x, y - 16, item.code + " QTY " + item.quantity + " BLANK " + width + "x" + height + " " + dimensionLabel + " " + (item.thicknessMm ?? 0) + " MM" + innerDiameterLabel));
       }
       cursorX += width + gap;
       rowHeight = Math.max(rowHeight, height);
