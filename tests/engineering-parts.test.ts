@@ -10,7 +10,6 @@ import {
 import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
 import { buildEngineeringPdf } from "../lib/engineering-pdf";
-import { buildEngineeringPdf } from "../lib/engineering-pdf";
 import { PDFDocument } from "pdf-lib";
 import { engineeringProjectModelSchema } from "../lib/engineering";
 
