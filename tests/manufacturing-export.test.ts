@@ -129,8 +129,8 @@ test("manufacturing DXF exports elliptical cylinders as closed 64-segment profil
   };
   const dxf = buildManufacturingDxf(elliptical);
   assert.ok(dxf.includes("ELLIPTICAL PROFILE APPROXIMATED WITH 64 SEGMENTS"));
-  assert.ok(dxf.includes("90\\r\\n64\\r\\n70\\r\\n1"));
-  assert.equal(dxf.includes("0\\r\\nCIRCLE"), false);
+  assert.ok(dxf.includes("90\r\n64\r\n70\r\n1"));
+  assert.equal(dxf.includes("0\r\nCIRCLE"), false);
 
   const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
   const parsed = parseCadDxfImport(dxf);
