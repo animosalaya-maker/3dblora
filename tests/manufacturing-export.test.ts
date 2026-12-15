@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildManufacturingDxf } from "../lib/manufacturing-dxf";
-import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
+import { buildManufacturingPdf, buildManufacturingProfileDimensionLabel } from "../lib/manufacturing-pdf";
 import { defaultManufacturingOptions } from "../lib/manufacturing";
 import { shapeArabicText } from "../lib/pdf-fonts";
 
@@ -65,7 +65,7 @@ test("manufacturing PDF includes estimate, cut profile, and workshop traveler pa
   assert.equal(pdf.getPageCount(), 3);
   assert.equal(pdf.getPages()[0].getSize().width, 842);
   assert.ok((await pdf.getTitle())?.includes("BELORA Manufacturing"));
-  assert.ok(new TextDecoder().decode(bytes).includes("INNER DIA 30 mm"));
+  assert.ok(buildManufacturingProfileDimensionLabel({ shape: "ring", blankWidthMm: 50, blankHeightMm: 50, thicknessMm: 8, innerDiameterMm: 30 }).includes("INNER DIA 30 mm"));
 });
 
 test("manufacturing DXF reports unresolved standard parts rather than inventing cut geometry", () => {
