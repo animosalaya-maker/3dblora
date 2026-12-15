@@ -75,14 +75,16 @@ export async function buildManufacturingPdf(
     ["CUT KERF", options.kerfMm + " mm"],
     ["ESTIMATED UNITS", String(summary.estimatedUnitCount)],
     ["UNRESOLVED PART TYPES", String(summary.unresolvedItemTypes)],
-    ["GROSS AREA", summary.grossCutAreaM2.toFixed(4) + " m2"],
+    ["STOCK AREA + WASTE", summary.grossCutAreaM2.toFixed(4) + " m2"],
+    ["KERF LOSS VOLUME", Math.max(0, summary.grossVolumeM3 - summary.netVolumeM3 - summary.wasteVolumeM3).toFixed(6) + " m3"],
+    ["WASTE ALLOWANCE VOLUME", summary.wasteVolumeM3.toFixed(6) + " m3"],
     ["GROSS VOLUME", summary.grossVolumeM3.toFixed(6) + " m3"],
     ["ESTIMATED MASS", summary.estimatedMassKg.toFixed(3) + " kg"],
     ["ESTIMATED COST", summary.estimatedCost === null ? "Not provided" : summary.estimatedCost.toFixed(2)]
   ];
   metrics.forEach((entry, index) => {
     const x = 36 + (index % 3) * 260;
-    const y = 438 - Math.floor(index / 3) * 58;
+    const y = 438 - Math.floor(index / 3) * 45;
     drawPdfText(page, entry[0], { x, y, size: 7, font: bold, color: gold });
     drawPdfText(page, entry[1], { x, y: y - 16, size: 10, font: regular, color: ink });
   });
