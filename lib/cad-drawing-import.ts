@@ -390,14 +390,11 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const extrusionZ=dxfNumber(record.pairs,230) ?? 1;
       if (cx !== null && cy !== null && majorX !== null && majorY !== null &&
           Math.hypot(majorX,majorY) > 0 && ratio !== null && ratio > 0 && ratio <= 1 &&
-          Number.isFinite(start) && Number.isFinite(end) &&
+          Number.isFinite(start) && Number.isFinite(end) && Math.abs(end-start) <= 2*Math.PI + 1e-8 &&
           Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ-1) <= 1e-8) {
-        const majorLength=Math.hypot(majorX,majorY);
         let sweep=end-start;
         if (Math.abs(sweep) < 1e-10) sweep=2*Math.PI;
         else if (sweep < 0) sweep += 2*Math.PI;
-        if (sweep > 2*Math.PI + 1e-8) sweep = Number.NaN;
-        const maxRadius=majorLength;
         const estimatedSteps=Math.ceil(Math.abs(sweep)/(Math.PI/36));
         const steps=Math.max(24,Math.min(720,estimatedSteps));
         const closed=Math.abs(Math.abs(sweep)-2*Math.PI)<1e-8;
