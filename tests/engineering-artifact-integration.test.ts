@@ -13,7 +13,7 @@ import { findPotentialPartIntersections } from "../lib/engineering-geometry";
 const fixture: EngineeringProjectModel = {
   schemaVersion: 1,
   domain: "engineering",
-  kind: "custom-product",
+  kind: "mechanical",
   units: "mm",
   dimensions: { width: 800, height: 600, depth: 400 },
   parameters: { shaftDiameter: 24, flangeDiameter: 90, boltHoleCount: 4 },
@@ -64,8 +64,8 @@ test("real engineering and manufacturing DXF files parse back with geometry and 
     kerfMm: 1.5
   });
   for (const dxf of [engineeringDxf, manufacturingDxf]) {
-    assert.ok(dxf.endsWith("0\\r\\nEOF\\r\\n"));
-    assert.ok(dxf.includes("9\\r\\n$INSUNITS\\r\\n70\\r\\n4"));
+    assert.ok(dxf.endsWith("0\r\nEOF\r\n"));
+    assert.ok(dxf.includes("9\r\n$INSUNITS\r\n70\r\n4"));
     const parsed = parseCadDxfImport(dxf);
     assert.ok(parsed);
     assert.ok(parsed.shapes.length > 0);
