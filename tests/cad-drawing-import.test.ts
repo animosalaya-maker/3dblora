@@ -248,3 +248,10 @@ test("DXF import rejects incomplete LWPOLYLINE vertices and non-finite bulges", 
   assert.equal(parsed.shapes.length, 0);
   assert.ok(parsed.warnings?.some(warning => warning.includes("بيانات غير صالحة أو غير مكتملة")));
 });
+
+
+test("DXF import rejects excessive group-pair counts before building entity records", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const oversized = Array.from({ length: 100_001 }, () => "999\\n0").join("\\n") + "\\n";
+  assert.equal(parseCadDxfImport(oversized), null);
+});
