@@ -40,6 +40,28 @@ npm run build
 ```
 Also run relevant integration, authorization, import/export, concurrency and production-container smoke tests. Report exact failures and limitations; never hide skipped tests.
 
+## Deploy and verify (Coolify API, only after owner approval)
+The helper `scripts/coolify.mjs` needs `COOLIFY_TOKEN` in the environment: a Coolify API token limited to the BELORA application with `read` + `deploy` permissions only. It cannot read secret values or runtime container logs by design.
+
+```bash
+node scripts/coolify.mjs status        # app status + last deployments
+node scripts/coolify.mjs ship          # deploy latest main, wait for result, check the live site
+node scripts/coolify.mjs logs <id>     # deployment summary (status, commit, times)
+node scripts/coolify.mjs check         # public site check only
+```
+
+What the token can and cannot do (verified 2026-12-15): it sees only the `belora` application, can read its status and deployment history, and can start deployments. It cannot see other projects, databases or servers, cannot read environment-variable values, runtime container logs or build-log text, and cannot write or delete anything. When a deployment fails, reproduce it locally with `npm run build` and `docker build .`, and ask the owner to open the deployment log in Coolify if needed.
+
+On the owner's Windows machine `COOLIFY_TOKEN` is a user environment variable, never a file in this repository. The commands above need network access; ask the owner to approve it when Codex prompts.
+
+Workflow after a change:
+1. Make the change on a branch, run the checks above, open a pull request.
+2. After it is merged into `main`, run `node scripts/coolify.mjs ship`.
+3. If the deployment fails, read `logs <id>`, fix the cause on a branch, and repeat. Do not retry blindly more than twice.
+4. Report to the owner: deployed commit, deployment result, site check result, and anything left unresolved.
+
+The container runs `prisma migrate deploy` before starting, and Coolify only switches traffic after `scripts/healthcheck.mjs` (which calls `/api/health`) passes, so a broken build does not replace the running version.
+
 ## Required workflow
 1. Read the three docs listed above and inspect current `main`, open PRs, tests and migrations.
 2. Verify whether the feature already exists before adding anything.
