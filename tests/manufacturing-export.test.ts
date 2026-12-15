@@ -52,7 +52,7 @@ test("manufacturing DXF rejects profile counts that would create an unsafe overs
 test("manufacturing DXF labels round-part axial length instead of calling it thickness", () => {
   const dxf = buildManufacturingDxf(model);
   assert.ok(dxf.includes("PIN-01 QTY 3 BLANK 20x20 LENGTH 40 MM"));
-  assert.ok(dxf.includes("RING-01 QTY 1 BLANK 50x50 AXIAL THK 8 MM"));
+  assert.ok(dxf.includes("RING-01 QTY 1 BLANK 50x50 AXIAL THK 8 MM INNER DIA 30 MM"));
 });
 
 test("manufacturing PDF includes estimate, cut profile, and workshop traveler pages", async () => {
@@ -65,6 +65,7 @@ test("manufacturing PDF includes estimate, cut profile, and workshop traveler pa
   assert.equal(pdf.getPageCount(), 3);
   assert.equal(pdf.getPages()[0].getSize().width, 842);
   assert.ok((await pdf.getTitle())?.includes("BELORA Manufacturing"));
+  assert.ok(new TextDecoder().decode(bytes).includes("INNER DIA 30 mm"));
 });
 
 test("manufacturing DXF reports unresolved standard parts rather than inventing cut geometry", () => {
