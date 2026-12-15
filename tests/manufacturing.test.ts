@@ -147,3 +147,20 @@ test("elliptical cylinders use both diameter axes for blank area, volume, and ma
   assert.ok(Math.abs((item.netVolumeMm3 ?? 0) - crossSectionArea * 40 * 2) < 1e-9);
   assert.ok(Math.abs((item.estimatedKerfLossMm3 ?? 0) - crossSectionArea * 2 * 2) < 1e-9);
 });
+
+test("elliptical cylinder manufacturing workflow inspects both profile axes", () => {
+  const ellipticalModel: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      code: "ELLIPSE-01",
+      name: "Elliptical shaft",
+      quantity: 1,
+      shape: "cylinder",
+      dimensions: { width: 20, height: 40, depth: 10 },
+      specification: "Elliptical stock"
+    }]
+  };
+  const [step] = buildManufacturingAssemblySteps(buildManufacturingCutList(ellipticalModel));
+  assert.ok(step.operations.some(operation => operation.includes("elliptical stock")));
+  assert.ok(step.operations.some(operation => operation.includes("both profile axes")));
+});
