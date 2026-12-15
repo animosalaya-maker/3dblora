@@ -5,6 +5,19 @@ import { convertEngineeringModelUnits } from "./engineering-units";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
+export function buildEngineeringAssemblyTopViewLayout(parts: EngineeringProjectModel["customParts"]) {
+  return parts.map((part, index) => {
+    const topViewDepthMm = part.shape === "ring" ? part.dimensions.width : part.dimensions.depth;
+    return {
+      ...part,
+      topViewWidthMm: part.dimensions.width,
+      topViewDepthMm,
+      originX: part.position ? part.position.x - part.dimensions.width / 2 : 0,
+      originZ: part.position ? part.position.z - topViewDepthMm / 2 : -180 - index * 2600
+    };
+  });
+}
+
 export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, projectName: string): Promise<Uint8Array> {
   const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
   const pdf = await PDFDocument.create();
@@ -101,52 +114,42 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
       x: 40, y: 472, size: 8, font: regular, color: muted
     });
 
-    const positionedParts = model.customParts.map((part, index) => ({
-      ...part,
-      originX: part.position?.x ?? 0,
-      originY: part.position?.y ?? (-180 - index * 2600)
-    }));
+    const positionedParts = buildEngineeringAssemblyTopViewLayout(model.customParts);
     const minX = Math.min(...positionedParts.map(part => part.originX));
-    const minY = Math.min(...positionedParts.map(part => part.originY));
-    const maxX = Math.max(...positionedParts.map(part => part.originX + part.dimensions.width));
-    const maxY = Math.max(...positionedParts.map(part => part.originY + part.dimensions.height));
-    const scale = Math.min(690 / Math.max(1, maxX - minX), 300 / Math.max(1, maxY - minY));
+    const minZ = Math.min(...positionedParts.map(part => part.originZ));
+    const maxX = Math.max(...positionedParts.map(part => part.originX + part.topViewWidthMm));
+    const maxZ = Math.max(...positionedParts.map(part => part.originZ + part.topViewDepthMm));
+    const scale = Math.min(690 / Math.max(1, maxX - minX), 300 / Math.max(1, maxZ - minZ));
     const layoutWidth = (maxX - minX) * scale;
-    const layoutHeight = (maxY - minY) * scale;
+    const layoutDepth = (maxZ - minZ) * scale;
     const offsetX = 76 + (690 - layoutWidth) / 2;
-    const offsetY = 125 + (300 - layoutHeight) / 2;
+    const offsetY = 125 + (300 - layoutDepth) / 2;
 
     positionedParts.forEach(part => {
       const x = offsetX + (part.originX - minX) * scale;
-      const y = offsetY + (part.originY - minY) * scale;
-      const width = part.dimensions.width * scale;
-      const height = part.dimensions.height * scale;
+      const y = offsetY + (part.originZ - minZ) * scale;
+      const width = part.topViewWidthMm * scale;
+      const depth = part.topViewDepthMm * scale;
       if (part.shape === "ring") {
-        assemblyPage.drawCircle({ x: x + width / 2, y: y + height / 2, size: width / 2, borderColor: gold, borderWidth: 1.4 });
-        assemblyPage.drawCircle({ x: x + width / 2, y: y + height / 2, size: part.dimensions.depth * scale / 2, borderColor: ink, borderWidth: 1 });
+        assemblyPage.drawCircle({ x: x + width / 2, y: y + depth / 2, size: width / 2, borderColor: gold, borderWidth: 1.4 });
+        assemblyPage.drawCircle({ x: x + width / 2, y: y + depth / 2, size: part.dimensions.depth * scale / 2, borderColor: ink, borderWidth: 1 });
+      } else if (part.shape === "cylinder") {
+        assemblyPage.drawEllipse({ x: x + width / 2, y: y + depth / 2, xScale: width / 2, yScale: depth / 2, borderColor: gold, borderWidth: 1.4 });
       } else {
-        assemblyPage.drawRectangle({ x, y, width, height, borderColor: gold, borderWidth: 1.4 });
-        if (part.shape === "cylinder") {
-          assemblyPage.drawLine({
-            start: { x: x + width / 2, y: y - 4 },
-            end: { x: x + width / 2, y: y + height + 4 },
-            thickness: 0.8, color: ink
-          });
-        }
+        assemblyPage.drawRectangle({ x, y, width, height: depth, borderColor: gold, borderWidth: 1.4 });
       }
-      const labelY = Math.min(448, y + height + 8);
+      const labelY = Math.min(448, y + depth + 8);
       assemblyPage.drawText(safeText(part.code + " · " + part.name + " ×" + part.quantity, 46), {
         x: Math.max(45, Math.min(740, x)), y: labelY, size: 7, font: bold, color: ink
       });
-      const details = part.position?.z !== undefined
-        ? "Z: " + part.position.z + " " + model.units
-        : part.dimensions.width + " × " + part.dimensions.height + " × " + part.dimensions.depth + " " + model.units;
+      const details = "W: " + part.dimensions.width + " × D: " + part.dimensions.depth + " × H: " + part.dimensions.height + " " + model.units +
+        (part.position?.y !== undefined ? " | Y: " + part.position.y : "");
       assemblyPage.drawText(safeText(details, 48), {
         x: Math.max(45, Math.min(740, x)), y: Math.max(96, y - 12), size: 6, font: regular, color: muted
       });
     });
     assemblyPage.drawLine({ start: { x: 40, y: 70 }, end: { x: 802, y: 70 }, thickness: 0.7, color: gold });
-    assemblyPage.drawText("POSITIONS USE SAVED X/Y COORDINATES; UNPOSITIONED PARTS USE THE DEFAULT SEPARATED LAYOUT.", {
+    assemblyPage.drawText("TOP VIEW USES SAVED X/Z CENTER COORDINATES; UNPOSITIONED PARTS USE THE DEFAULT SEPARATED LAYOUT.", {
       x: 40, y: 52, size: 7, font: regular, color: muted
     });
   }
