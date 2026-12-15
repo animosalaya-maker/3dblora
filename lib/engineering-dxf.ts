@@ -17,7 +17,8 @@ function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text
   label((x1+x2)/2-text.length*2.5,y+8,text,8)
  ];
 }
-export function buildEngineeringDxf(model: EngineeringProjectModel): string {
+export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): string {
+ const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
  const entities:Entity[]=[];
  entities.push(label(0,model.dimensions.height+80,"BELORA ENGINEERING - "+model.kind.toUpperCase()));
  entities.push(label(0,model.dimensions.height+55,"UNITS: "+model.units.toUpperCase()+" | CONCEPT ONLY"));
