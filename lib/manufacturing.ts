@@ -106,6 +106,11 @@ export function buildManufacturingCutList(
   options: ManufacturingOptions = defaultManufacturingOptions
 ): ManufacturingCutItem[] {
   validateOptions(options);
+  // Manufacturing geometry and export dimensions are currently defined in millimetres only.
+  // Reject inch-based models rather than silently labelling inch values as mm.
+  if (model.units !== "mm") {
+    throw new RangeError("Manufacturing estimates and exports currently require model units in millimetres (mm). Convert the model to mm before exporting.");
+  }
   return buildEngineeringPartsList(model).map(part => {
     if (part.quantity === 0) {
       return {
