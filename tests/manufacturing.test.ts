@@ -1,4 +1,6 @@
 import test from "node:test";
+import { PDFDocument } from "pdf-lib";
+import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
 import assert from "node:assert/strict";
 import { buildManufacturingAssemblySteps, buildManufacturingCutList, buildManufacturingSummary, defaultManufacturingOptions, manufacturingCutListCsv } from "../lib/manufacturing";
 import { engineeringProjectModelSchema, type EngineeringProjectModel } from "../lib/engineering";
@@ -175,4 +177,23 @@ test("manufacturing CSV preserves negative numeric cells while neutralizing form
   }]);
   assert.ok(csv.includes(',"-125",'));
   assert.ok(csv.includes("'-untrusted text"));
+});
+
+
+test("manufacturing PDF creates continuation pages for cut lists beyond the first page", async () => {
+  const manyParts: EngineeringProjectModel = {
+    ...model,
+    customParts: Array.from({ length: 12 }, (_, index) => ({
+      code: "PART-" + String(index + 1).padStart(2, "0"),
+      name: "Panel " + (index + 1),
+      quantity: 1,
+      shape: "box" as const,
+      dimensions: { width: 100 + index, height: 5, depth: 50 },
+      specification: "Test panel"
+    }))
+  };
+  const bytes = await buildManufacturingPdf(manyParts, "Continuation test");
+  const document = await PDFDocument.load(bytes);
+  // Cover page, at least one continuation cut-list page, profile page(s), and traveler page.
+  assert.ok(document.getPageCount() >= 4);
 });
