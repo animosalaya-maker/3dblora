@@ -195,7 +195,7 @@ function assertCadCoordinatesSupported(points: CadPoint[]): CadPoint[] {
 
 export type CadEditableProperty = "x" | "y" | "width" | "height" | "diameter" | "length";
 
-/** Updates one supported CAD property while preserving the shape's other geometry. */
+/** Updates one supported CAD property and rejects results outside the persisted ±10000000 mm coordinate limit. */
 export function updateCadShapeProperty<T extends CadEditableShape>(
   shape: T,
   property: CadEditableProperty,
@@ -237,7 +237,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     const dx = radius > 0 ? (edge.x - center.x) / radius : 1;
     const dy = radius > 0 ? (edge.y - center.y) / radius : 0;
     points[1] = { x: center.x + dx * value / 2, y: center.y + dy * value / 2 };
-    return { ...shape, points };
+    return { ...shape, points: assertCadCoordinatesSupported(points) };
   }
 
   if (property === "length") {
