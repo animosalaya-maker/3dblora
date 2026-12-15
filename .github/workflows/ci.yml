@@ -122,6 +122,19 @@ jobs:
         run: bash .github/scripts/auth-e2e.sh
       - name: Conflict-safe project saves end-to-end
         run: bash .github/scripts/project-save-e2e.sh
+      - name: Install Playwright browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+      - name: Browser smoke tests (dashboard, editors, save conflict, exports)
+        run: npx playwright test
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results
+          retention-days: 7
       - name: Container logs
         if: always()
         run: docker logs belora 2>&1 | tail -60
