@@ -59,6 +59,15 @@ test("standard parts without dimensions are blocked instead of assigned invented
   assert.equal(buildManufacturingSummary(items).unresolvedItemTypes, items.length);
 });
 
+test("manufacturing estimates reject inch-based models instead of misreporting inches as millimetres", () => {
+  const inchModel: EngineeringProjectModel = { ...model, units: "inch" };
+  assert.equal(engineeringProjectModelSchema.safeParse(inchModel).success, true);
+  assert.throws(
+    () => buildManufacturingCutList(inchModel),
+    /require model units in millimetres/
+  );
+});
+
 test("manufacturing options reject invalid density, cost, waste, and kerf", () => {
   assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, densityKgM3: 0 }), RangeError);
   assert.throws(() => buildManufacturingCutList(model, { ...defaultManufacturingOptions, costPerKg: -1 }), RangeError);
