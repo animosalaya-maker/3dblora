@@ -1,4 +1,4 @@
-import { engineeringProjectModelSchema, type EngineeringProjectModel } from "./engineering";
+import type { EngineeringProjectModel } from "./engineering";
 
 export type EngineeringLengthUnit = "mm" | "inch";
 
@@ -90,8 +90,8 @@ export function convertEngineeringModelUnits(
     shapes: model.cadDrawing.shapes.map(shape => ({
       ...shape,
       points: shape.points.map(point => ({
-        x: scale(point.x, "CAD X coordinate"),
-        y: scale(point.y, "CAD Y coordinate")
+        x: scaleCoordinate(point.x, "CAD X coordinate"),
+        y: scaleCoordinate(point.y, "CAD Y coordinate")
       }))
     }))
   } : undefined;
