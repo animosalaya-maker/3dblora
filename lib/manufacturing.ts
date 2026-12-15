@@ -198,8 +198,9 @@ export function buildManufacturingSummary(
 }
 
 function csvCell(value: string | number): string {
+  // Numeric measurements are data, not formulas; only neutralize user-controlled text.
   const text = String(value);
-  const safe = /^\s*[=+\-@]/.test(text) ? "'" + text : text;
+  const safe = typeof value === "number" || !/^\s*[=+\-@]/.test(text) ? text : "'" + text;
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
@@ -208,13 +209,13 @@ export function manufacturingCutListCsv(items: ManufacturingCutItem[]): string {
     ["Part code", "Part", "Quantity", "Shape", "Blank width (mm)", "Blank height (mm)", "Thickness (mm)", "Net profile area (mm2)", "Stock blank area (mm2)", "Net volume (mm3)", "Kerf loss (mm3)", "Gross volume incl. kerf and waste (mm3)", "Estimated mass (kg)", "Estimated cost", "Material", "Status"],
     ...items.map(item => [item.code, item.name, item.quantity, item.shape, item.blankWidthMm ?? "", item.blankHeightMm ?? "", item.thicknessMm ?? "", item.netCutAreaMm2 ?? "", item.stockBlankAreaMm2 ?? "", item.netVolumeMm3 ?? "", item.estimatedKerfLossMm3 ?? "", item.estimatedGrossVolumeMm3 ?? "", item.estimatedMassKg ?? "", item.estimatedCost ?? "", item.material, item.status])
   ];
-  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(value)).join(",")).join("\r\n");
 }
 
 export function manufacturingAssemblyStepsCsv(items: ManufacturingCutItem[]): string {
   const steps = buildManufacturingAssemblySteps(items);
   const rows = [["Sequence", "Part code", "Part", "Quantity", "Operations", "Status"], ...steps.map(step => [step.sequence, step.code, step.name, step.quantity, step.operations.join("; "), step.status])];
-  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(value)).join(",")).join("\r\n");
 }
 
 export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
@@ -222,7 +223,7 @@ export function manufacturingSummaryCsv(summary: ManufacturingSummary): string {
     ["Material", "Waste (%)", "Kerf (mm)", "Cut item types", "Estimated units", "Unresolved types", "Net cut area (m2)", "Gross cut area (m2)", "Net volume (m3)", "Gross volume (m3)", "Estimated mass (kg)", "Estimated cost", "Status"],
     [summary.material, summary.wastePercent, summary.kerfMm, summary.cutItemTypes, summary.estimatedUnitCount, summary.unresolvedItemTypes, summary.netCutAreaM2, summary.grossCutAreaM2, summary.netVolumeM3, summary.grossVolumeM3, summary.estimatedMassKg, summary.estimatedCost ?? "Not provided", summary.status]
   ];
-  return "\uFEFF" + rows.map(row => row.map(value => csvCell(String(value))).join(",")).join("\r\n");
+  return "\uFEFF" + rows.map(row => row.map(value => csvCell(value)).join(",")).join("\r\n");
 }
 
 /** Shape-aware preliminary part workflows; these are not a validated product assembly sequence. */

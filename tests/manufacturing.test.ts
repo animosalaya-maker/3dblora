@@ -164,3 +164,15 @@ test("elliptical cylinder manufacturing workflow inspects both profile axes", ()
   assert.ok(step.operations.some(operation => operation.includes("elliptical stock")));
   assert.ok(step.operations.some(operation => operation.includes("both profile axes")));
 });
+
+
+test("manufacturing CSV preserves negative numeric cells while neutralizing formula-like text", () => {
+  const baseItem = buildManufacturingCutList(model)[0];
+  const csv = manufacturingCutListCsv([{
+    ...baseItem,
+    blankWidthMm: -125,
+    name: "-untrusted text"
+  }]);
+  assert.ok(csv.includes(',"-125",'));
+  assert.ok(csv.includes("'-untrusted text"));
+});
