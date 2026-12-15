@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
@@ -45,10 +46,8 @@ export async function POST(request: NextRequest, context: Context) {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-    const rawBody = await request.text();
-    if (rawBody.length > 1_000_000) {
-      return NextResponse.json({ error: "حجم بيانات التصميم أكبر من الحد المسموح." }, { status: 413 });
-    }
+    const rawBody = await readRequestTextLimited(request, 1_000_000);
+    if (rawBody === null) return NextResponse.json({ error: "حجم بيانات التصميم أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try {
       body = JSON.parse(rawBody);
