@@ -44,6 +44,8 @@ test("real engineering and manufacturing PDF bytes are readable and have expecte
   const manufacturingPdf = await PDFDocument.load(manufacturingBytes);
   assert.ok(engineeringBytes.byteLength > 1000);
   assert.ok(manufacturingBytes.byteLength > 1000);
+  assert.equal(new TextDecoder().decode(engineeringBytes.slice(0, 5)), "%PDF-");
+  assert.equal(new TextDecoder().decode(manufacturingBytes.slice(0, 5)), "%PDF-");
   assert.equal(await engineeringPdf.getTitle(), "BELORA - BELORA sample assembly");
   assert.equal(await manufacturingPdf.getTitle(), "BELORA Manufacturing - BELORA sample assembly");
   assert.equal(engineeringPdf.getPageCount(), 1);
