@@ -362,3 +362,30 @@ test("DXF import applies declared units and point limits to ELLIPSE geometry", a
   assert.ok(Math.abs(parsed.shapes[0].points[0].x-76.2)<1e-8);
   assert.ok(Math.abs(parsed.shapes[0].points[0].y+50.8)<1e-8);
 });
+
+
+test("DXF import rejects incomplete classic POLYLINE sequences and degenerate ellipses", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl=String.fromCharCode(10);
+  const missingSeqEnd=[
+    "0","SECTION","2","ENTITIES",
+    "0","POLYLINE","70","0",
+    "0","VERTEX","10","0","20","0",
+    "0","VERTEX","10","10","20","0",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const poly=parseCadDxfImport(missingSeqEnd);
+  assert.ok(poly);
+  assert.equal(poly.shapes.length,0);
+  assert.ok(poly.warnings?.some(warning=>warning.includes("POLYLINE")));
+
+  const degenerate=[
+    "0","SECTION","2","ENTITIES",
+    "0","ELLIPSE","10","0","20","0","11","0","21","0","40","0.5","41","0","42",String(2*Math.PI),
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const ellipse=parseCadDxfImport(degenerate);
+  assert.ok(ellipse);
+  assert.equal(ellipse.shapes.length,0);
+  assert.ok(ellipse.warnings?.some(warning=>warning.includes("ELLIPSE")));
+});
