@@ -108,6 +108,16 @@ export async function buildManufacturingPdf(
       const y = cellY - height / 2;
       if (item.shape === "box") {
         profilePage.drawRectangle({ x, y, width, height, borderColor: gold, borderWidth: 1.2 });
+      } else if (item.shape === "cylinder") {
+        // Cylinder cross-sections may be elliptical; preserve both nominal axes in the PDF.
+        profilePage.drawEllipse({
+          x: cellX + boxW / 2,
+          y: cellY,
+          xScale: width / 2,
+          yScale: height / 2,
+          borderColor: gold,
+          borderWidth: 1.2
+        });
       } else {
         profilePage.drawCircle({ x: cellX + boxW / 2, y: cellY, size: width / 2, borderColor: gold, borderWidth: 1.2 });
         if (item.shape === "ring") {
