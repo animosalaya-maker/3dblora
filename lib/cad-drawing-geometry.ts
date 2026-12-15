@@ -183,6 +183,16 @@ export function rotateCadSelection(
 }
 
 
+const MAX_CAD_COORDINATE = 10000000;
+
+function assertCadCoordinatesSupported(points: CadPoint[]): CadPoint[] {
+  if (points.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
+    Math.abs(point.x) > MAX_CAD_COORDINATE || Math.abs(point.y) > MAX_CAD_COORDINATE)) {
+    throw new RangeError("CAD property edit exceeds the supported coordinate range of ±10000000 mm.");
+  }
+  return points;
+}
+
 export type CadEditableProperty = "x" | "y" | "width" | "height" | "diameter" | "length";
 
 /** Updates one supported CAD property while preserving the shape's other geometry. */
@@ -200,9 +210,9 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   if (property === "x" || property === "y") {
     const current = Math.min(...points.map(point => property === "x" ? point.x : point.y));
     const delta = value - current;
-    return { ...shape, points: points.map(point => property === "x"
+    return { ...shape, points: assertCadCoordinatesSupported(points.map(point => property === "x"
       ? { ...point, x: point.x + delta }
-      : { ...point, y: point.y + delta }) };
+      : { ...point, y: point.y + delta })) };
   }
 
   if (value <= 0) throw new Error("CAD dimensions must be greater than zero.");
@@ -216,7 +226,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     else last.y = first.y + direction * value;
     if (current === 0 && property === "width") last.x = first.x + value;
     if (current === 0 && property === "height") last.y = first.y + value;
-    return { ...shape, points };
+    return { ...shape, points: assertCadCoordinatesSupported(points) };
   }
 
   if (property === "diameter") {
