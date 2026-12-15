@@ -202,3 +202,19 @@ test("engineering model accepts a ring with a positive annular cross-section", (
     customParts: [ring]
   }).success, true);
 });
+
+test("assembly summary uses both elliptical cylinder axes when estimating custom volume", () => {
+  const ellipticalModel: EngineeringProjectModel = {
+    ...electronicsModel,
+    customParts: [{
+      code: "ELLIPSE-01",
+      name: "Elliptical shaft",
+      quantity: 2,
+      shape: "cylinder",
+      dimensions: { width: 20, height: 40, depth: 10 },
+      specification: "Elliptical section"
+    }]
+  };
+  const summary = buildEngineeringAssemblySummary(ellipticalModel);
+  assert.ok(Math.abs(summary.customPartVolumeMm3 - Math.PI * 10 * 5 * 40 * 2) < 1e-9);
+});
