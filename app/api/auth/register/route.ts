@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
@@ -24,8 +25,8 @@ export async function POST(request: NextRequest) {
     const limit = await enforceRateLimit(`ip:${ip}`, "auth");
     if (!limit.success) return NextResponse.json({ error: "محاولات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-    const rawBody = await request.text();
-    if (rawBody.length > 10_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+    const rawBody = await readRequestTextLimited(request, 10000);
+    if (rawBody === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(rawBody); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = schema.safeParse(body);
