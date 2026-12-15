@@ -67,12 +67,15 @@ test("placement analysis checks at most the eight instances shown in the viewpor
 });
 
 
-test("cylinder collision bounds use the outer diameter on both horizontal axes", () => {
+test("cylinder collision bounds use width and depth on the two horizontal axes", () => {
   const cylinder = { ...part("CYL", 0, 40), shape: "cylinder" as const, dimensions: { width: 40, height: 20, depth: 10 } };
-  const neighbor = { ...part("BOX", 0, 40), position: { x: 0, y: 20, z: 35 } };
-  const overlaps = findPotentialPartIntersections([cylinder, neighbor]);
+  const farBox = { ...part("FAR", 0, 40), position: { x: 0, y: 20, z: 35 } };
+  assert.deepEqual(findPotentialPartIntersections([cylinder, farBox]), []);
+
+  const nearBox = { ...part("NEAR", 0, 40), position: { x: 0, y: 20, z: 8 } };
+  const overlaps = findPotentialPartIntersections([cylinder, nearBox]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 20, z: 5 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 40, y: 20, z: 10 });
 });
 
 test("ring collision bounds use the outer diameter, not the inner diameter", () => {
@@ -95,7 +98,14 @@ test("placement analysis includes custom components up to 10000 mm", () => {
   const neighbor = { ...part("NEIGHBOR", 1150, 100), dimensions: { width: 100, height: 40, depth: 40 } };
   const overlaps = findPotentialPartIntersections([large, neighbor]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 100 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 100, y: 40, z: 40 });
   const tooLarge = { ...large, dimensions: { width: 10001, height: 40, depth: 40 } };
   assert.deepEqual(findPotentialPartIntersections([tooLarge, neighbor]), []);
+});
+
+
+test("ring collision bounds use torus tube radius vertically, not axial height", () => {
+  const ring = { ...part("RING", 0, 40), shape: "ring" as const, dimensions: { width: 40, height: 30, depth: 20 } };
+  const verticallySeparated = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 4, depth: 10 }, position: { x: 0, y: 10, z: 0 } };
+  assert.deepEqual(findPotentialPartIntersections([ring, verticallySeparated]), []);
 });
