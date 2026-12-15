@@ -111,3 +111,22 @@ test("ring collision bounds use axial thickness vertically and outer diameter on
   assert.equal(intersections.length, 1);
   assert.deepEqual(intersections[0].overlapMm, { x: 10, y: 4, z: 10 });
 });
+
+
+test("repeated non-square cylinders use the same X/Z spacing as the 3D preview", () => {
+  const repeated = {
+    ...part("CYL-REPEAT", 0, 40),
+    quantity: 5,
+    shape: "cylinder" as const,
+    dimensions: { width: 40, height: 20, depth: 10 }
+  };
+  const fifthInstanceNeighbor = {
+    ...part("NEIGHBOR", 0, 10),
+    dimensions: { width: 10, height: 20, depth: 10 },
+    position: { x: 0, y: 20, z: 20 }
+  };
+  const overlaps = findPotentialPartIntersections([repeated, fifthInstanceNeighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.equal(overlaps[0].firstInstance, 5);
+  assert.equal(overlaps[0].secondInstance, 1);
+});
