@@ -5,15 +5,31 @@ import { convertEngineeringModelUnits } from "./engineering-units";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
+/** Preserves saved X/Z placements and stacks unpositioned parts below their lowest Z bound with a fixed gap. */
 export function buildEngineeringAssemblyTopViewLayout(parts: EngineeringProjectModel["customParts"]) {
-  return parts.map((part, index) => {
+  const positionedMinZ = Math.min(
+    ...parts
+      .filter(part => part.position !== undefined)
+      .map(part => part.position!.z - (part.shape === "ring" ? part.dimensions.width : part.dimensions.depth) / 2),
+    0
+  );
+  let unpositionedCursorZ = parts.some(part => part.position !== undefined)
+    ? positionedMinZ - 180
+    : -180;
+
+  return parts.map(part => {
     const topViewDepthMm = part.shape === "ring" ? part.dimensions.width : part.dimensions.depth;
+    const originZ = part.position
+      ? part.position.z - topViewDepthMm / 2
+      : unpositionedCursorZ - topViewDepthMm;
+    if (!part.position) unpositionedCursorZ = originZ - 180;
+
     return {
       ...part,
       topViewWidthMm: part.dimensions.width,
       topViewDepthMm,
       originX: part.position ? part.position.x - part.dimensions.width / 2 : 0,
-      originZ: part.position ? part.position.z - topViewDepthMm / 2 : -180 - index * 2600
+      originZ
     };
   });
 }
