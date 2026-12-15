@@ -1,5 +1,6 @@
 import { calculateMechanicalHolePattern, type EngineeringProjectModel } from "./engineering";
 import { buildCadDrawingDxf, sanitizeCadLayerName } from "./cad-drawing-export";
+import { convertEngineeringModelUnits } from "./engineering-units";
 type Entity = string[];
 const pair = (code: number, value: string | number) => [String(code), String(value)];
 function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [...pair(0,"LINE"),...pair(8,layer),...pair(10,x1),...pair(20,y1),...pair(30,0),...pair(11,x2),...pair(21,y2),...pair(31,0)]; }
@@ -16,7 +17,8 @@ function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text
   label((x1+x2)/2-text.length*2.5,y+8,text,8)
  ];
 }
-export function buildEngineeringDxf(model: EngineeringProjectModel): string {
+export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): string {
+ const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
  const entities:Entity[]=[];
  entities.push(label(0,model.dimensions.height+80,"BELORA ENGINEERING - "+model.kind.toUpperCase()));
  entities.push(label(0,model.dimensions.height+55,"UNITS: "+model.units.toUpperCase()+" | CONCEPT ONLY"));
