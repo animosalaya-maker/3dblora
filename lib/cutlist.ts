@@ -139,12 +139,21 @@ export function buildCabinetCutList(input: unknown): CutPart[] {
   return buildCabinetCutListDetailed(input).parts;
 }
 
+/**
+ * Escape CSV syntax and neutralize spreadsheet formula prefixes in exported text.
+ * Prefixing with an apostrophe keeps user-controlled labels inert in common spreadsheet apps.
+ */
+function csvCell(value: string): string {
+  const safe = /^\\s*[=+\\-@]/.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
 export function cutListCsv(parts: CutPart[]) {
   const rows = [
     ["Part", "Quantity", "Length (mm)", "Width (mm)", "Thickness (mm)", "Material", "Edge banding"],
     ...parts.map((p) => [p.part, String(p.quantity), String(p.lengthMm), String(p.widthMm), String(p.thicknessMm), p.material, p.edgeBanding])
   ];
-  return "\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\r\n");
+  return "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
 }
 
 
@@ -153,5 +162,5 @@ export function materialsListCsv(items: MaterialRequirement[]): string {
     ["Code", "Item", "Quantity", "Unit", "Specification", "Basis"],
     ...items.map((item) => [item.code, item.item, String(item.quantity), item.unit, item.specification, item.basis])
   ];
-  return "\uFEFF" + rows.map((row) => row.map((cell) => '"' + cell.replaceAll('"', '""') + '"').join(",")).join("\r\n");
+  return "\\uFEFF" + rows.map((row) => row.map(csvCell).join(",")).join("\\r\\n");
 }
