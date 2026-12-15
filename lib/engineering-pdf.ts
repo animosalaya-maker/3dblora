@@ -5,6 +5,7 @@ import { convertEngineeringModelUnits } from "./engineering-units";
 
 const safeText = (value: string, max = 48) => value.replace(/[^\x20-\x7E]/g, "?").slice(0, max);
 
+/** Preserves saved X/Z placements and stacks unpositioned parts below their lowest Z bound with a fixed gap. */
 export function buildEngineeringAssemblyTopViewLayout(parts: EngineeringProjectModel["customParts"]) {
   const positionedMinZ = Math.min(
     ...parts
