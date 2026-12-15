@@ -106,7 +106,8 @@ export function buildEngineeringPartsList(model: EngineeringProjectModel): Engin
 
 function csvCell(value: string | number): string {
   const text = String(value);
-  const safe = /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
+  // Numeric negatives are data, not spreadsheet formulas; keep them numeric.
+  const safe = typeof value === "number" ? text : /^\s*[=+\-@]/.test(text) ? `'${text}` : text;
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
