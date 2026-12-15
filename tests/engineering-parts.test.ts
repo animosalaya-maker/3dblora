@@ -279,3 +279,20 @@ test("engineering assembly PDF top-view layout uses saved X/Z centers and ring o
   assert.equal(ring.topViewWidthMm, 40);
   assert.equal(ring.topViewDepthMm, 40);
 });
+
+test("parts CSV preserves negative numeric values while neutralizing formula-like text", () => {
+  const part: EngineeringPart = {
+    code: "NEGATIVE-CSV",
+    name: "Negative coordinate",
+    quantity: 1,
+    specification: "Safe",
+    status: "concept-only",
+    position: { x: -125, y: -20, z: 45 }
+  };
+  const csv = engineeringPartsCsv([part]);
+  assert.ok(csv.includes('" -125"') === false);
+  assert.ok(csv.includes('"-125","-20","45"'));
+  const formulaPart = { ...part, name: "=-1+1" };
+  const safeCsv = engineeringPartsCsv([formulaPart]);
+  assert.ok(safeCsv.includes("'=-1+1"));
+});
