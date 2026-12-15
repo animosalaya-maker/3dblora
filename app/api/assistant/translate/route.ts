@@ -4,6 +4,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
+import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
@@ -46,8 +47,8 @@ export async function POST(request: NextRequest) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً.", kind: "rate_limit" }, { status: 429 });
-    const raw = await request.text();
-    if (raw.length > 30_000) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+    const raw = await readRequestTextLimited(request, 30_000);
+    if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = inputSchema.safeParse(body);
