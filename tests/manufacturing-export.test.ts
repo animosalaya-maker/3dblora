@@ -113,3 +113,29 @@ test("manufacturing PDF embeds Arabic fonts and preserves Arabic project labels"
   assert.equal(pdf.getPageCount(), 3);
   assert.ok(shapeArabicText("باب").includes(String.fromCodePoint(0xfe8f)));
 });
+
+
+test("manufacturing DXF exports elliptical cylinders as closed 64-segment profiles", async () => {
+  const elliptical: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      code: "ELLIPSE-01",
+      name: "Elliptical pin",
+      quantity: 1,
+      shape: "cylinder",
+      dimensions: { width: 20, height: 40, depth: 10 },
+      specification: "Elliptical stock"
+    }]
+  };
+  const dxf = buildManufacturingDxf(elliptical);
+  assert.ok(dxf.includes("ELLIPTICAL PROFILE APPROXIMATED WITH 64 SEGMENTS"));
+  assert.ok(dxf.includes("90\\r\\n64\\r\\n70\\r\\n1"));
+  assert.equal(dxf.includes("0\\r\\nCIRCLE"), false);
+
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  assert.equal(parsed.shapes[0].type, "poly");
+  assert.equal(parsed.shapes[0].points.length, 64);
+});
