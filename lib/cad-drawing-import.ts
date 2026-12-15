@@ -203,7 +203,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     return true;
   };
 
-  for (const record of records) {
+  for (let recordIndex = 0; recordIndex < records.length; recordIndex++) {
+    const record = records[recordIndex];
     const layer = record.pairs.find(pair => pair.code === 8)?.value ?? "0";
     let imported = false;
     if (record.type === "LINE") {
@@ -307,6 +308,111 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         layer
       );
       if (!imported && !expansionLimitExceeded) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة أو غير مكتملة.");
+    } else if (record.type === "POLYLINE") {
+      // Classic POLYLINE is a parent entity followed by VERTEX records and
+      // one SEQEND marker. Only planar 2D polylines are representable here.
+      const flags = Math.trunc(dxfNumber(record.pairs, 70) ?? 0);
+      const extrusionX = dxfNumber(record.pairs, 210) ?? 0;
+      const extrusionY = dxfNumber(record.pairs, 220) ?? 0;
+      const extrusionZ = dxfNumber(record.pairs, 230) ?? 1;
+      const vertices: Array<{x:number;y:number;bulge:number;z:number}> = [];
+      let cursor = recordIndex + 1;
+      while (cursor < records.length && records[cursor].type === "VERTEX") {
+        const vertex = records[cursor];
+        const x = dxfNumber(vertex.pairs, 10);
+        const y = dxfNumber(vertex.pairs, 20);
+        const z = dxfNumber(vertex.pairs, 30) ?? 0;
+        const bulge = dxfNumber(vertex.pairs, 42) ?? 0;
+        if (x === null || y === null || !Number.isFinite(z) || !Number.isFinite(bulge)) {
+          vertices.length = 0;
+          break;
+        }
+        vertices.push({x,y:-y,z,bulge});
+        cursor++;
+      }
+      const hasSeqEnd = cursor < records.length && records[cursor].type === "SEQEND";
+      if (hasSeqEnd) recordIndex = cursor;
+      const unsupportedFlags = (flags & (8 | 16 | 64)) !== 0;
+      const planar = vertices.length >= 2 && vertices.every(vertex => Math.abs(vertex.z - vertices[0].z) <= 1e-8);
+      const standardExtrusion = Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ - 1) <= 1e-8;
+      const closed = (flags & 1) === 1;
+      const expanded: {x:number;y:number}[] = [];
+      const maxExpandedPoints = Math.min(10000, 20000 - pointCount);
+      let expansionLimitExceeded = false;
+      const segmentCount = closed ? vertices.length : Math.max(0, vertices.length - 1);
+      for (let index = 0; index < vertices.length && !expansionLimitExceeded; index++) {
+        const start = vertices[index];
+        if (expanded.length >= maxExpandedPoints) {
+          expansionLimitExceeded = true;
+          break;
+        }
+        expanded.push({x:start.x,y:start.y});
+        if (index >= segmentCount || start.bulge === 0) continue;
+        const end = vertices[(index + 1) % vertices.length];
+        const dx = end.x - start.x, dy = end.y - start.y;
+        const chord = Math.hypot(dx,dy);
+        if (chord === 0) continue;
+        const sweep = 4 * Math.atan(start.bulge);
+        const radius = chord * (1 + start.bulge * start.bulge) / (4 * Math.abs(start.bulge));
+        const offset = chord * (1 - start.bulge * start.bulge) / (4 * start.bulge);
+        const centerX = (start.x + end.x) / 2 - (dy / chord) * offset;
+        const centerY = (start.y + end.y) / 2 + (dx / chord) * offset;
+        const startAngle = Math.atan2(start.y-centerY,start.x-centerX);
+        const step = Math.max(0.01, Math.min(Math.PI/18, radius > 0.5
+          ? 2*Math.acos(Math.max(-1,1-Math.min(0.5/unitScale,radius)/radius))
+          : Math.PI/18));
+        const steps = Math.min(2048,Math.max(1,Math.ceil(Math.abs(sweep)/step)));
+        for (let part=1;part<steps;part++) {
+          if (expanded.length >= maxExpandedPoints) {
+            expansionLimitExceeded = true;
+            break;
+          }
+          const angle=startAngle+sweep*part/steps;
+          expanded.push({x:centerX+radius*Math.cos(angle),y:centerY+radius*Math.sin(angle)});
+        }
+      }
+      imported = hasSeqEnd && !unsupportedFlags && standardExtrusion && planar &&
+        !expansionLimitExceeded && vertices.length >= 2 &&
+        addShape(closed && vertices.length >= 3 ? "poly" : "pen",expanded,layer);
+      if (expansionLimitExceeded) {
+        addWarning("تم تخطي POLYLINE لأن تقسيم الأقواس يتجاوز حد النقاط المسموح للرسم.");
+      } else if (!imported) {
+        addWarning("تم تخطي POLYLINE غير مكتمل أو ثلاثي الأبعاد أو غير مستوٍ أو يستخدم اتجاه Extrusion غير مدعوم.");
+      }
+    } else if (record.type === "ELLIPSE") {
+      const cx=dxfNumber(record.pairs,10), cy=dxfNumber(record.pairs,20);
+      const majorX=dxfNumber(record.pairs,11), majorY=dxfNumber(record.pairs,21);
+      const ratio=dxfNumber(record.pairs,40);
+      const start=dxfNumber(record.pairs,41) ?? 0;
+      const end=dxfNumber(record.pairs,42) ?? 2*Math.PI;
+      const extrusionX=dxfNumber(record.pairs,210) ?? 0;
+      const extrusionY=dxfNumber(record.pairs,220) ?? 0;
+      const extrusionZ=dxfNumber(record.pairs,230) ?? 1;
+      if (cx !== null && cy !== null && majorX !== null && majorY !== null &&
+          ratio !== null && ratio > 0 && ratio <= 1 &&
+          Number.isFinite(start) && Number.isFinite(end) &&
+          Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ-1) <= 1e-8) {
+        const majorLength=Math.hypot(majorX,majorY);
+        let sweep=end-start;
+        if (Math.abs(sweep) < 1e-10) sweep=2*Math.PI;
+        else if (sweep < 0) sweep += 2*Math.PI;
+        const maxRadius=majorLength;
+        const estimatedSteps=Math.ceil(Math.abs(sweep)/(Math.PI/36));
+        const steps=Math.max(24,Math.min(720,estimatedSteps));
+        const closed=Math.abs(Math.abs(sweep)-2*Math.PI)<1e-8;
+        const sampleCount=closed?steps:steps+1;
+        const points:{x:number;y:number}[]=[];
+        for(let index=0;index<sampleCount;index++){
+          const angle=start+sweep*index/steps;
+          const cos=Math.cos(angle),sin=Math.sin(angle);
+          points.push({
+            x:cx+majorX*cos-majorY*ratio*sin,
+            y:-(cy+majorY*cos+majorX*ratio*sin)
+          });
+        }
+        imported=addShape(closed?"poly":"arc",points,layer);
+      }
+      if(!imported) addWarning("تم تخطي ELLIPSE لوجود محاور أو نسبة أو اتجاه غير صالح أو حدود نقاط غير مسموحة.");
     } else if (record.type === "ARC") {
       const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20);
       const radius = dxfNumber(record.pairs, 40), startAngle = dxfNumber(record.pairs, 50), endAngle = dxfNumber(record.pairs, 51);
@@ -343,7 +449,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
 
   if (unsupported.size) {
     const summary = [...unsupported.entries()].map(([type,count]) => `${type} (${count})`).join("، ");
-    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وLWPOLYLINE وARC.`);
+    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وLWPOLYLINE وPOLYLINE وELLIPSE وARC.`);
   }
   if (layers.size > 100) return null;
   if (pointCount >= 20000) addWarning("تم الوصول إلى حد 20,000 نقطة؛ قد تكون بعض العناصر قد تخطّيت.");
