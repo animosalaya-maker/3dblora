@@ -2,7 +2,7 @@
  * Read a request body without buffering more than the configured byte limit.
  * Returns null when the declared or streamed body exceeds the limit.
  */
-export async function readRequestTextLimited(request: Pick<Request, "headers" | "body">, maxBytes: number): Promise<string | null> {
+export async function readRequestTextLimited(request: { headers: Headers; body: ReadableStream<Uint8Array<ArrayBufferLike>> | null }, maxBytes: number): Promise<string | null> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 0) {
     throw new RangeError("Request body limit must be a non-negative safe integer.");
   }
