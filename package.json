@@ -14,29 +14,30 @@
     "admin:promote": "tsx scripts/promote-admin.ts"
   },
   "dependencies": {
-    "lucide-react": "^0.468.0",
-    "next": "^15.1.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "three": "^0.172.0",
+    "@pdf-lib/fontkit": "^1.1.1",
     "@prisma/client": "^6.2.1",
     "@upstash/ratelimit": "^2.0.5",
     "@upstash/redis": "^1.34.3",
     "argon2": "^0.41.1",
-    "zod": "^4.6.7",
+    "lucide-react": "^0.468.0",
+    "next": "^15.1.6",
     "pdf-lib": "^1.17.1",
-    "@pdf-lib/fontkit": "^1.1.1"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "three": "^0.172.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.10.5",
     "@types/react": "^19.0.6",
     "@types/react-dom": "^19.0.3",
     "@types/three": "^0.172.0",
     "eslint": "^9.17.0",
     "eslint-config-next": "^15.1.6",
-    "typescript": "^5.7.3",
     "prisma": "^6.2.1",
-    "tsx": "^4.19.2"
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
   },
   "overrides": {
     "postcss": "^8.5.23",

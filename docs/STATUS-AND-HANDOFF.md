@@ -1,6 +1,6 @@
 # BELORA — Current Status & Cross-Agent Handoff
 
-> Updated: 2026-12-15 UTC. This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+> Updated: 2026-12-15 UTC (phase 1 session by Claude, see the handoff log at the end). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
 
 ## Repository snapshot
 - Repository: `animosalaya-maker/3dblora`
@@ -76,3 +76,13 @@ These are requirements, not claims that implementation has begun:
 - Purpose: preserve the full product requirements and agent handoff instructions in the repository.
 - Application code, database, production environment and deployment were not changed.
 - Pending: create PR for owner review; merge only with owner approval.
+
+### 2026-12-15 — Phase 1 (stabilization), owner-approved
+- Agent: Claude. Feature status report shared with the owner (40 features classified against the master spec).
+- Merged with owner approval: #87 (requirements docs), #85 (no assumed manufacturing shape), #86 (Coolify deploy helper `scripts/coolify.mjs` + deploy section in `AGENTS.md`), #88 (conflict-safe project saves).
+- #88: `POST /api/projects/[id]/versions` accepts `baseVersion`; a stale save returns 409 `VERSION_CONFLICT` and writes nothing. `GET /api/projects/[id]` returns `latestVersion`. Cabinet editor and engineering workspace send their base version. CI end-to-end check `.github/scripts/project-save-e2e.sh` passes.
+- This PR: browser smoke tests with Playwright (`e2e/ui-smoke.spec.ts`) in the production-container CI job: dashboard, cabinet editor save, two-tab save conflict, cabinet PDF/DXF/cut list, engineering list + workspace save + engineering PDF/DXF, account page; uncaught page errors fail the run.
+- Coolify: a scoped API token `codex-belora` (BELORA application only, `read` + `deploy`, expires 2027-01-14) was created and verified read-only (status, deployments, envs redacted, servers/runtime logs 403). It is stored by the owner as the Windows user environment variable `COOLIFY_TOKEN`, never in the repository. Its value appeared in a chat; the owner chose to keep it for now.
+- Production: the live site still runs `856d2bf` (deployed 2026-12-15 18:26 UTC, healthy). Commits merged after that are NOT deployed yet; deployment waits for owner approval.
+- GitHub has no push webhook to Coolify; deploys are started manually in Coolify or with `node scripts/coolify.mjs ship`.
+- Next step: owner approves deployment of current `main`, then chooses phase 2 (Draft, Studio, or furniture/manufacturing).
