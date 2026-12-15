@@ -36,7 +36,7 @@ test("signed-in user can use dashboard, both editors, saving, conflicts and expo
   // Register (the session cookie lands in this browser context).
   const register = await request.post("/api/auth/register", {
     headers: headers(),
-    data: { email: "ui-smoke@example.com", password: "Ui-Smoke-Walnut-2026", displayName: "UI Smoke" }
+    data: { email: "ui-smoke@example.com", password: "Copper-Lantern-Harbor-84", displayName: "UI Smoke" }
   });
   expect(register.status(), await register.text()).toBe(201);
 
