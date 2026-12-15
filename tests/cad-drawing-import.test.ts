@@ -271,3 +271,94 @@ test("DXF import stops curve tessellation at the persisted point budget", async 
   assert.equal(parsed.shapes.length, 0);
   assert.ok(parsed.warnings?.some(warning => warning.includes("يتجاوز حد النقاط المسموح")));
 });
+
+
+test("DXF import supports classic 2D POLYLINE with vertices and closed flags", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","POLYLINE","8","Classic","66","1","70","1",
+    "0","VERTEX","10","0","20","0","30","0",
+    "0","VERTEX","10","20","20","0","30","0",
+    "0","VERTEX","10","20","20","10","30","0",
+    "0","SEQEND",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  assert.equal(parsed.shapes[0].type, "poly");
+  assert.deepEqual(parsed.shapes[0].points, [
+    {x:0,y:0},{x:20,y:0},{x:20,y:-10}
+  ]);
+  assert.ok(parsed.layers.includes("Classic"));
+});
+
+test("DXF import supports bulged classic POLYLINE and rejects non-planar 3D variants", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const bulged = [
+    "0","SECTION","2","ENTITIES",
+    "0","POLYLINE","70","0",
+    "0","VERTEX","10","0","20","0","42","1",
+    "0","VERTEX","10","10","20","0",
+    "0","SEQEND","0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(bulged);
+  assert.ok(parsed);
+  assert.ok(parsed.shapes[0].points.length > 10);
+  assert.deepEqual(parsed.shapes[0].points[0], {x:0,y:0});
+  assert.deepEqual(parsed.shapes[0].points[parsed.shapes[0].points.length-1], {x:10,y:0});
+
+  const nonPlanar = [
+    "0","SECTION","2","ENTITIES",
+    "0","POLYLINE","70","8",
+    "0","VERTEX","10","0","20","0","30","0",
+    "0","VERTEX","10","10","20","0","30","5",
+    "0","SEQEND","0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const rejected = parseCadDxfImport(nonPlanar);
+  assert.ok(rejected);
+  assert.equal(rejected.shapes.length,0);
+  assert.ok(rejected.warnings?.some(warning=>warning.includes("POLYLINE")));
+});
+
+test("DXF import supports full and partial ELLIPSE entities in millimeters", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const make = (start:string,end:string) => [
+    "0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC",
+    "0","SECTION","2","ENTITIES",
+    "0","ELLIPSE","8","Ellipses","10","100","20","50","11","40","21","0",
+    "40","0.5","41",start,"42",end,
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const full = parseCadDxfImport(make("0",String(2*Math.PI)));
+  assert.ok(full);
+  assert.equal(full.shapes[0].type,"poly");
+  assert.equal(full.shapes[0].points.length,72);
+  assert.ok(Math.abs(full.shapes[0].points[0].x-140)<1e-8);
+  assert.ok(Math.abs(full.shapes[0].points[0].y+50)<1e-8);
+
+  const partial = parseCadDxfImport(make("0",String(Math.PI)));
+  assert.ok(partial);
+  assert.equal(partial.shapes[0].type,"arc");
+  assert.equal(partial.shapes[0].points.length,37);
+  assert.ok(Math.abs(partial.shapes[0].points.at(-1)!.x-60)<1e-8);
+});
+
+test("DXF import applies declared units and point limits to ELLIPSE geometry", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","HEADER","9","$INSUNITS","70","1","0","ENDSEC",
+    "0","SECTION","2","ENTITIES",
+    "0","ELLIPSE","10","1","20","2","11","2","21","0","40","0.5","41","0","42",String(2*Math.PI),
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed=parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.ok(Math.abs(parsed.shapes[0].points[0].x-76.2)<1e-8);
+  assert.ok(Math.abs(parsed.shapes[0].points[0].y+50.8)<1e-8);
+});
