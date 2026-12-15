@@ -91,7 +91,9 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
   const lines = source.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
   while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
-  if (lines.length < 4 || lines.length % 2 !== 0) return null;
+  // Keep pair/record allocation bounded even when a small DXF contains a huge
+  // number of unsupported or empty entities.
+  if (lines.length < 4 || lines.length % 2 !== 0 || lines.length / 2 > 100_000) return null;
 
   const pairs: DxfPair[] = [];
   for (let index = 0; index < lines.length; index += 2) {
@@ -105,10 +107,23 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
 
   // DXF coordinates are converted into BELORA's millimeter workspace units.
   const unitsVariableIndex = pairs.findIndex(pair => pair.code === 9 && pair.value.toUpperCase() === "$INSUNITS");
-  const unitsValue = unitsVariableIndex >= 0
-    ? pairs.slice(unitsVariableIndex + 1).find(pair => pair.code === 70)?.value
-    : undefined;
-  const unitsCode = unitsValue === undefined ? null : Number(unitsValue);
+  let unitsValue: string | undefined;
+  if (unitsVariableIndex >= 0) {
+    // Header variables are delimited by the next group-code 9. Do not let a
+    // later variable's group-code 70 accidentally become the INSUNITS value.
+    for (let index = unitsVariableIndex + 1; index < pairs.length; index++) {
+      const pair = pairs[index];
+      if (pair.code === 9 || pair.code === 0) break;
+      if (pair.code === 70) {
+        unitsValue = pair.value;
+        break;
+      }
+    }
+  }
+  const parsedUnitsCode = unitsValue === undefined ? null : Number(unitsValue);
+  const unitsCode = parsedUnitsCode !== null && Number.isInteger(parsedUnitsCode) && parsedUnitsCode >= 0
+    ? parsedUnitsCode
+    : null;
   const millimetersPerUnit: Record<number, number> = {
     1: 25.4,       // inches
     2: 304.8,      // feet
@@ -165,10 +180,6 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   const addWarning = (message: string) => {
     if (!warnings.includes(message) && warnings.length < 20) warnings.push(message);
   };
-  if (unitsCode === 0) addWarning("ملف DXF يحدد وحدات غير معرّفة؛ تم تفسير القيم على أنها mm.");
-  else if (unitsCode !== null && !Object.prototype.hasOwnProperty.call(millimetersPerUnit, unitsCode)) {
-    addWarning("وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.");
-  }
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
@@ -210,22 +221,38 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const vertices: Array<{ x: number; y: number; bulge: number }> = [];
       let pendingX: number | null = null;
       let pendingBulge = 0;
+      let invalidPolylineData = false;
       for (const pair of record.pairs) {
         if (pair.code === 10) {
-          pendingX = Number.isFinite(Number(pair.value)) ? Number(pair.value) : null;
+          if (pendingX !== null) invalidPolylineData = true;
+          const x = Number(pair.value);
+          pendingX = Number.isFinite(x) ? x : null;
+          if (pendingX === null) invalidPolylineData = true;
           pendingBulge = 0;
-        } else if (pair.code === 20 && pendingX !== null) {
+        } else if (pair.code === 20) {
           const y = Number(pair.value);
-          if (Number.isFinite(y)) vertices.push({ x: pendingX, y: y === 0 ? 0 : -y, bulge: pendingBulge });
+          if (pendingX === null || !Number.isFinite(y)) {
+            invalidPolylineData = true;
+          } else {
+            vertices.push({ x: pendingX, y: y === 0 ? 0 : -y, bulge: pendingBulge });
+          }
           pendingX = null;
         } else if (pair.code === 42) {
           const bulge = Number(pair.value);
-          if (Number.isFinite(bulge)) {
-            if (pendingX !== null) pendingBulge = bulge;
-            else if (vertices.length) vertices[vertices.length - 1].bulge = bulge;
+          if (!Number.isFinite(bulge)) {
+            invalidPolylineData = true;
+          } else if (pendingX !== null) {
+            pendingBulge = bulge;
+          } else if (vertices.length) {
+            vertices[vertices.length - 1].bulge = bulge;
+          } else {
+            invalidPolylineData = true;
           }
         }
       }
+      if (pendingX !== null) invalidPolylineData = true;
+      const declaredVertexCount = dxfNumber(record.pairs, 90);
+      if (declaredVertexCount !== null && declaredVertexCount !== vertices.length) invalidPolylineData = true;
       const flags = dxfNumber(record.pairs, 70) ?? 0;
       const closed = (Math.trunc(flags) & 1) === 1;
       const expanded: { x: number; y: number }[] = [];
@@ -258,12 +285,12 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
           expanded.push({ x: centerX + radius * Math.cos(angle), y: centerY + radius * Math.sin(angle) });
         }
       }
-      imported = vertices.length >= 2 && addShape(
+      imported = !invalidPolylineData && vertices.length >= 2 && addShape(
         closed && vertices.length >= 3 ? "poly" : "pen",
         expanded,
         layer
       );
-      if (!imported) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة.");
+      if (!imported) addWarning("تم تخطي LWPOLYLINE لعدم كفاية الرؤوس أو لوجود بيانات غير صالحة أو غير مكتملة.");
     } else if (record.type === "ARC") {
       const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20);
       const radius = dxfNumber(record.pairs, 40), startAngle = dxfNumber(record.pairs, 50), endAngle = dxfNumber(record.pairs, 51);
@@ -283,6 +310,18 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     if (shapes.length >= 5000) {
       addWarning("تم الوصول إلى الحد الأقصى البالغ 5,000 عنصر؛ لم تتم معالجة بقية الملف.");
       break;
+    }
+  }
+
+  // Unit assumptions matter only when the file actually contains entities.
+  // Keep structurally empty DXF files classified as empty rather than warning-only imports.
+  if (records.length > 0) {
+    if (unitsCode === 0) {
+      addWarning("ملف DXF يحدد وحدات غير معرّفة؛ تم تفسير القيم على أنها mm.");
+    } else if (unitsCode === null) {
+      addWarning("ملف DXF لا يحدد قيمة INSUNITS صالحة؛ تم افتراض mm. تحقق من الوحدات الأصلية قبل اعتماد الأبعاد.");
+    } else if (!Object.prototype.hasOwnProperty.call(millimetersPerUnit, unitsCode)) {
+      addWarning("وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.");
     }
   }
 

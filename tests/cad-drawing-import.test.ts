@@ -213,3 +213,45 @@ test("DXF import warns when the file declares unitless coordinates", async () =>
   assert.deepEqual(parsed.shapes[0].points, [{ x: 0, y: 0 }, { x: 10, y: -5 }]);
   assert.ok(parsed.warnings?.some(warning => warning.includes("وحدات غير معرّفة")));
 });
+
+
+test("DXF import does not read INSUNITS from a later header variable and warns when units are missing", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","HEADER",
+    "9","$INSUNITS",
+    "9","$LUNITS","70","1",
+    "0","ENDSEC",
+    "0","SECTION","2","ENTITIES",
+    "0","LINE","10","1","20","2","11","3","21","4",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.deepEqual(parsed.shapes[0].points, [{ x: 1, y: -2 }, { x: 3, y: -4 }]);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("لا يحدد قيمة INSUNITS صالحة")));
+});
+
+test("DXF import rejects incomplete LWPOLYLINE vertices and non-finite bulges", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","LWPOLYLINE","90","2","70","0",
+    "10","0","20","0","42","NaN",
+    "10","10","20","0",
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 0);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("بيانات غير صالحة أو غير مكتملة")));
+});
+
+
+test("DXF import rejects excessive group-pair counts before building entity records", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const oversized = Array.from({ length: 100_001 }, () => "999\n0").join("\n") + "\n";
+  assert.equal(parseCadDxfImport(oversized), null);
+});
