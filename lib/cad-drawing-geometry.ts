@@ -178,7 +178,7 @@ export function rotateCadSelection(
   return shapes.map(shape => {
     if (!ids.has(shape.id)) return shape;
     const points = (shape.type === "rect" ? rectangleCorners(shape) : shape.points).map(rotate);
-    return { ...shape, type: shape.type === "rect" ? "poly" : shape.type, points };
+    return { ...shape, type: shape.type === "rect" ? "poly" : shape.type, points: assertCadCoordinatesSupported(points) };
   });
 }
 
@@ -248,7 +248,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
     const dx = current > 0 ? (end.x - start.x) / current : 1;
     const dy = current > 0 ? (end.y - start.y) / current : 0;
     points[1] = { x: start.x + dx * value, y: start.y + dy * value };
-    return { ...shape, points };
+    return { ...shape, points: assertCadCoordinatesSupported(points) };
   }
   return shape;
 }
