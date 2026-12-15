@@ -382,6 +382,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     } else if (record.type === "ELLIPSE") {
       const cx=dxfNumber(record.pairs,10), cy=dxfNumber(record.pairs,20);
       const majorX=dxfNumber(record.pairs,11), majorY=dxfNumber(record.pairs,21);
+      const majorZ=dxfNumber(record.pairs,31) ?? 0;
       const ratio=dxfNumber(record.pairs,40);
       const start=dxfNumber(record.pairs,41) ?? 0;
       const end=dxfNumber(record.pairs,42) ?? 2*Math.PI;
@@ -389,7 +390,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const extrusionY=dxfNumber(record.pairs,220) ?? 0;
       const extrusionZ=dxfNumber(record.pairs,230) ?? 1;
       if (cx !== null && cy !== null && majorX !== null && majorY !== null &&
-          Math.hypot(majorX,majorY) > 0 && ratio !== null && ratio > 0 && ratio <= 1 &&
+          Math.hypot(majorX,majorY) > 0 && Math.abs(majorZ) <= 1e-8 && ratio !== null && ratio > 0 && ratio <= 1 &&
           Number.isFinite(start) && Number.isFinite(end) && Math.abs(end-start) <= 2*Math.PI + 1e-8 &&
           Math.abs(extrusionX) <= 1e-8 && Math.abs(extrusionY) <= 1e-8 && Math.abs(extrusionZ-1) <= 1e-8) {
         let sweep=end-start;

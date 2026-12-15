@@ -389,3 +389,19 @@ test("DXF import rejects incomplete classic POLYLINE sequences and degenerate el
   assert.equal(ellipse.shapes.length,0);
   assert.ok(ellipse.warnings?.some(warning=>warning.includes("ELLIPSE")));
 });
+
+
+test("DXF import rejects ELLIPSE entities whose major axis leaves the XY plane", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const nl = String.fromCharCode(10);
+  const dxf = [
+    "0","SECTION","2","ENTITIES",
+    "0","ELLIPSE","10","0","20","0","30","0",
+    "11","10","21","0","31","2","40","0.5","41","0","42",String(2*Math.PI),
+    "0","ENDSEC","0","EOF",""
+  ].join(nl);
+  const parsed = parseCadDxfImport(dxf);
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 0);
+  assert.ok(parsed.warnings?.some(warning => warning.includes("ELLIPSE")));
+});
