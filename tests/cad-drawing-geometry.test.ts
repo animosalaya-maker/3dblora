@@ -111,3 +111,14 @@ test("CAD object snapping includes every rectangle corner and edge midpoint", as
   assert.deepEqual(findCadSnapPoint([rect], {x:100,y:2}, 3)?.point, {x:100,y:0});
   assert.deepEqual(findCadSnapPoint([rect], {x:50,y:1}, 3)?.point, {x:50,y:0});
 });
+
+test("CAD property edits reject coordinates outside the persisted ±10000000 mm limit", async () => {
+  const { updateCadShapeProperty } = await import("../lib/cad-drawing-geometry");
+  const line = { id: 20, type: "line" as const, points: [{ x: 9999999, y: 0 }, { x: 10000000, y: 0 }], layer: "0" };
+  assert.throws(() => updateCadShapeProperty(line, "x", 10000001), /coordinate range/);
+  assert.throws(() => updateCadShapeProperty(line, "length", 2), /coordinate range/);
+  const circle = { id: 21, type: "circle" as const, points: [{ x: 9999999, y: 0 }, { x: 10000000, y: 0 }], layer: "0" };
+  assert.throws(() => updateCadShapeProperty(circle, "diameter", 4), /coordinate range/);
+  const rect = { id: 22, type: "rect" as const, points: [{ x: 9999999, y: 0 }, { x: 10000000, y: 10 }], layer: "0" };
+  assert.throws(() => updateCadShapeProperty(rect, "width", 2), /coordinate range/);
+});
