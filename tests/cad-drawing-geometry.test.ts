@@ -111,3 +111,22 @@ test("CAD object snapping includes every rectangle corner and edge midpoint", as
   assert.deepEqual(findCadSnapPoint([rect], {x:100,y:2}, 3)?.point, {x:100,y:0});
   assert.deepEqual(findCadSnapPoint([rect], {x:50,y:1}, 3)?.point, {x:50,y:0});
 });
+
+
+test("CAD property edits reject coordinates outside the persisted model bounds", async () => {
+  const { updateCadShapeProperty } = await import("../lib/cad-drawing-geometry");
+  const rect = { id: 11, type: "rect" as const, points: [{ x: 0, y: 0 }, { x: 10, y: 20 }], layer: "0" };
+  assert.throws(() => updateCadShapeProperty(rect, "x", 10_000_001), /within ±10,000,000 mm/);
+  assert.throws(() => updateCadShapeProperty(rect, "width", 10_000_001), /within ±10,000,000 mm/);
+});
+
+test("CAD rotation rejects transformed geometry outside the persisted coordinate bounds", async () => {
+  const { rotateCadSelection } = await import("../lib/cad-drawing-geometry");
+  const nearLimit = [{
+    id: 12,
+    type: "rect" as const,
+    points: [{ x: 9_999_999, y: 0 }, { x: 10_000_000, y: 1 }],
+    layer: "0"
+  }];
+  assert.throws(() => rotateCadSelection(nearLimit, [12], 45), /within ±10,000,000 mm/);
+});
