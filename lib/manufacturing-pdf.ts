@@ -9,6 +9,11 @@ import {
   defaultManufacturingOptions
 } from "./manufacturing";
 
+export const manufacturingCutListContinuationColumns = [
+  ["CODE", 36], ["QTY", 145], ["BLANK (MM)", 195],
+  ["LENGTH / THK", 300], ["MASS KG", 350], ["STATUS", 430]
+] as const;
+
 const safeText = (value: string, max = 64) =>
   value.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, max);
 
@@ -36,11 +41,9 @@ export async function buildManufacturingPdf(
     drawPdfText(page, safeText(projectName) || "Engineering project", { x: 36, y: 502, size: 14, font: bold, color: ink });
   };
   const drawContinuationCutListHeader = (target: PDFPage) => {
-    const columns = [
-      ["CODE", 36], ["QTY", 145], ["BLANK (MM)", 195],
-      ["LENGTH / THK", 300], ["MASS KG", 350], ["STATUS", 430]
-    ] as const;
-    columns.forEach(([label, x]) => drawPdfText(target, label, { x, y: 480, size: 7, font: bold, color: gold }));
+    manufacturingCutListContinuationColumns.forEach(([label, x]) =>
+      drawPdfText(target, label, { x, y: 480, size: 7, font: bold, color: gold })
+    );
     target.drawLine({ start: { x: 36, y: 472 }, end: { x: 806, y: 472 }, thickness: 0.5, color: gold });
   };
 
