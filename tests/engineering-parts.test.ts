@@ -169,7 +169,13 @@ test("engineering model rejects ring inner diameters equal to or larger than the
     dimensions: { width: 40, height: 8, depth: 40 }
   };
   const equalDiameter = { ...electronicsModel, customParts: [ring] };
-  assert.equal(engineeringProjectModelSchema.safeParse(equalDiameter).success, false);
+  const equalParsed = engineeringProjectModelSchema.safeParse(equalDiameter);
+  assert.equal(equalParsed.success, false);
+  if (!equalParsed.success) {
+    assert.equal(equalParsed.error.issues.filter(issue =>
+      issue.path.join(".") === "customParts.0.dimensions.depth"
+    ).length, 1);
+  }
 
   const oversizedBore = {
     ...electronicsModel,
@@ -178,9 +184,9 @@ test("engineering model rejects ring inner diameters equal to or larger than the
   const parsed = engineeringProjectModelSchema.safeParse(oversizedBore);
   assert.equal(parsed.success, false);
   if (!parsed.success) {
-    assert.ok(parsed.error.issues.some(issue =>
+    assert.equal(parsed.error.issues.filter(issue =>
       issue.path.join(".") === "customParts.0.dimensions.depth"
-    ));
+    ).length, 1);
   }
 });
 
