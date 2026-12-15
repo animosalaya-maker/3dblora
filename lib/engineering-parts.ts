@@ -143,7 +143,7 @@ export function buildEngineeringAssemblySummary(model: EngineeringProjectModel):
     customPartVolumeMm3: (model.customParts ?? []).reduce((sum, part) => {
       const { width, height, depth } = part.dimensions;
       const volume = part.shape === "cylinder"
-        ? Math.PI * (width / 2) ** 2 * height
+        ? Math.PI * (width / 2) * (depth / 2) * height
         : part.shape === "ring"
           ? Math.PI * ((width / 2) ** 2 - (depth / 2) ** 2) * height
           : width * height * depth;
