@@ -126,7 +126,10 @@ export async function buildManufacturingPdf(
         }
       }
       drawPdfText(profilePage, safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
-      drawPdfText(profilePage, "BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
+      const innerDiameterLabel = item.shape === "ring"
+        ? " | INNER DIA " + (model.customParts.find(part => part.code === item.code)?.dimensions.depth ?? "TBD") + " mm"
+        : "";
+      drawPdfText(profilePage, "BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm" + innerDiameterLabel, { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
     });
     drawPdfText(profilePage, "PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
