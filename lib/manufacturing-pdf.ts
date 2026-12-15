@@ -17,6 +17,25 @@ export const manufacturingCutListContinuationColumns = [
 const safeText = (value: string, max = 64) =>
   value.replace(/[\u0000-\u001F\u007F]/g, " ").slice(0, max);
 
+export function buildManufacturingProfileDimensionLabel(input: {
+  shape: string;
+  blankWidthMm: number | null;
+  blankHeightMm: number | null;
+  thicknessMm: number | null;
+  innerDiameterMm?: number | null;
+}): string {
+  const blank = input.blankWidthMm === null || input.blankHeightMm === null
+    ? "TBD"
+    : input.blankWidthMm + " x " + input.blankHeightMm;
+  const thickness = input.thicknessMm === null
+    ? "TBD"
+    : (input.shape === "cylinder" ? "LENGTH " : input.shape === "ring" ? "AXIAL THK " : "THK ") + input.thicknessMm + " mm";
+  const inner = input.shape === "ring"
+    ? " | INNER DIA " + (input.innerDiameterMm ?? "TBD") + " mm"
+    : "";
+  return "BLANK " + blank + " mm | " + thickness + inner;
+}
+
 export async function buildManufacturingPdf(
   model: EngineeringProjectModel,
   projectName: string,
@@ -139,7 +158,14 @@ export async function buildManufacturingPdf(
         }
       }
       drawPdfText(profilePage, safeText(item.code + " | QTY " + item.quantity, 38), { x: cellX, y: cellY + 50, size: 8, font: bold, color: ink });
-      drawPdfText(profilePage, "BLANK " + item.blankWidthMm + " x " + item.blankHeightMm + " mm | " + (item.shape === "cylinder" ? "LENGTH " : item.shape === "ring" ? "AXIAL THK " : "THK ") + item.thicknessMm + " mm", { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
+      const source = model.customParts.find(part => part.code === item.code);
+      drawPdfText(profilePage, buildManufacturingProfileDimensionLabel({
+        shape: item.shape,
+        blankWidthMm: item.blankWidthMm,
+        blankHeightMm: item.blankHeightMm,
+        thicknessMm: item.thicknessMm,
+        innerDiameterMm: item.shape === "ring" ? source?.dimensions.depth : null
+      }), { x: cellX, y: cellY - 55, size: 7, font: regular, color: muted });
     });
     drawPdfText(profilePage, "PROFILES ARE NOMINAL. APPLY MACHINE-SPECIFIC KERF AND VERIFY TOOLPATH BEFORE CUTTING.", { x: 36, y: 40, size: 7, font: bold, color: muted });
   }
