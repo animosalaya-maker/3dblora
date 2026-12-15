@@ -48,7 +48,8 @@ test("real engineering and manufacturing PDF bytes are readable and have expecte
   assert.equal(new TextDecoder().decode(manufacturingBytes.slice(0, 5)), "%PDF-");
   assert.equal(await engineeringPdf.getTitle(), "BELORA - BELORA sample assembly");
   assert.equal(await manufacturingPdf.getTitle(), "BELORA Manufacturing - BELORA sample assembly");
-  assert.equal(engineeringPdf.getPageCount(), 1);
+  // The fixture includes the concept sheet, positioned-parts layout, and saved CAD drawing.
+  assert.equal(engineeringPdf.getPageCount(), 3);
   assert.ok(manufacturingPdf.getPageCount() >= 3);
   for (const page of [...engineeringPdf.getPages(), ...manufacturingPdf.getPages()]) {
     const size = page.getSize();
