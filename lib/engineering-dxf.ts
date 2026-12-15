@@ -56,9 +56,10 @@ export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): strin
  }
  model.customParts.forEach((part,index)=>{
   const {width,height,depth}=part.dimensions;
-  // Explicit assembly coordinates take precedence; unpositioned parts retain the separated fallback layout.
-  const originX=part.position?.x??0;
-  const originY=part.position?.y??(-180-index*2600);
+  // Saved positions are component centers, matching the 3D viewport and collision analysis.
+  // Legacy unpositioned parts keep their separated fallback origin.
+  const originX=part.position ? part.position.x-width/2 : 0;
+  const originY=part.position ? part.position.y-height/2 : (-180-index*2600);
   const cx=originX+width/2,cy=originY+height/2;
   entities.push(label(originX,originY+Math.max(width,height)+45,part.code+" "+part.name+" x"+part.quantity,10));
   if(part.shape==="ring"){

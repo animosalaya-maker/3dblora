@@ -83,7 +83,7 @@ test("ring collision bounds use the outer diameter, not the inner diameter", () 
   const neighbor = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 8, depth: 10 }, position: { x: 0, y: 20, z: 7 } };
   const overlaps = findPotentialPartIntersections([ring, neighbor]);
   assert.equal(overlaps.length, 1);
-  assert.deepEqual(overlaps[0].overlapMm, { x: 10, y: 8, z: 2 });
+  assert.deepEqual(overlaps[0].overlapMm, { x: 10, y: 8, z: 10 });
 });
 
 test("legacy custom parts without explicit positions are skipped instead of assigned guessed coordinates", () => {
@@ -104,8 +104,29 @@ test("placement analysis includes custom components up to 10000 mm", () => {
 });
 
 
-test("ring collision bounds use torus tube radius vertically, not axial height", () => {
+test("ring collision bounds use axial thickness vertically and outer diameter on both radial axes", () => {
   const ring = { ...part("RING", 0, 40), shape: "ring" as const, dimensions: { width: 40, height: 30, depth: 20 } };
-  const verticallySeparated = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 4, depth: 10 }, position: { x: 0, y: 10, z: 0 } };
-  assert.deepEqual(findPotentialPartIntersections([ring, verticallySeparated]), []);
+  const overlapping = { ...part("BOX", 0, 10), dimensions: { width: 10, height: 4, depth: 10 }, position: { x: 0, y: 10, z: 0 } };
+  const intersections = findPotentialPartIntersections([ring, overlapping]);
+  assert.equal(intersections.length, 1);
+  assert.deepEqual(intersections[0].overlapMm, { x: 10, y: 4, z: 10 });
+});
+
+
+test("repeated non-square cylinders use the same X/Z spacing as the 3D preview", () => {
+  const repeated = {
+    ...part("CYL-REPEAT", 0, 40),
+    quantity: 5,
+    shape: "cylinder" as const,
+    dimensions: { width: 40, height: 20, depth: 10 }
+  };
+  const fifthInstanceNeighbor = {
+    ...part("NEIGHBOR", 0, 10),
+    dimensions: { width: 10, height: 20, depth: 10 },
+    position: { x: 0, y: 20, z: 20 }
+  };
+  const overlaps = findPotentialPartIntersections([repeated, fifthInstanceNeighbor]);
+  assert.equal(overlaps.length, 1);
+  assert.equal(overlaps[0].firstInstance, 5);
+  assert.equal(overlaps[0].secondInstance, 1);
 });

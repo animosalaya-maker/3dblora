@@ -9,7 +9,7 @@ import {
 } from "../lib/engineering-parts";
 import type { EngineeringProjectModel } from "../lib/engineering";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
-import { buildEngineeringPdf } from "../lib/engineering-pdf";
+import { buildEngineeringAssemblyTopViewLayout, buildEngineeringPdf } from "../lib/engineering-pdf";
 import { PDFDocument } from "pdf-lib";
 import { engineeringProjectModelSchema } from "../lib/engineering";
 
@@ -156,7 +156,7 @@ test("engineering DXF export preserves explicit custom-part assembly coordinates
     }]
   };
   const dxf = buildEngineeringDxf(positionedModel);
-  assert.ok(dxf.includes("10\r\n125\r\n20\r\n-20\r\n30\r\n0\r\n11\r\n135\r\n21\r\n-20\r\n"));
+  assert.ok(dxf.includes("10\r\n120\r\n20\r\n-22.5\r\n30\r\n0\r\n11\r\n130\r\n21\r\n-22.5\r\n"));
   assert.ok(dxf.includes("ASSEMBLY Z: 45 mm"));
 });
 
@@ -250,4 +250,32 @@ test("engineering PDF and DXF normalize inch-based models to millimetres", async
   const document = await PDFDocument.load(bytes);
   assert.equal(document.getPageCount(), 3);
   assert.ok((await document.getTitle())?.includes("Inch export test"));
+});
+
+
+test("engineering assembly PDF top-view layout uses saved X/Z centers and ring outer diameter", () => {
+  const parts: EngineeringProjectModel["customParts"] = [
+    {
+      ...electronicsModel.customParts[0],
+      code: "BOX-01",
+      dimensions: { width: 10, height: 5, depth: 4 },
+      position: { x: 125, y: 20, z: 45 }
+    },
+    {
+      ...electronicsModel.customParts[0],
+      code: "RING-01",
+      shape: "ring",
+      dimensions: { width: 40, height: 8, depth: 20 },
+      position: { x: 100, y: 20, z: 200 }
+    }
+  ];
+  const [box, ring] = buildEngineeringAssemblyTopViewLayout(parts);
+  assert.equal(box.originX, 120);
+  assert.equal(box.originZ, 43);
+  assert.equal(box.topViewWidthMm, 10);
+  assert.equal(box.topViewDepthMm, 4);
+  assert.equal(ring.originX, 80);
+  assert.equal(ring.originZ, 180);
+  assert.equal(ring.topViewWidthMm, 40);
+  assert.equal(ring.topViewDepthMm, 40);
 });
