@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { PDFDocument } from "pdf-lib";
 import { engineeringProjectModelSchema, type EngineeringProjectModel } from "../lib/engineering";
 import { buildEngineeringDxf } from "../lib/engineering-dxf";
-import { buildEngineeringPdf } from "../lib/engineering-pdf";
+import { buildEngineeringAssemblyTopViewLayout, buildEngineeringPdf } from "../lib/engineering-pdf";
 import { parseCadDxfImport } from "../lib/cad-drawing-import";
 import { buildManufacturingDxf } from "../lib/manufacturing-dxf";
 import { buildManufacturingPdf } from "../lib/manufacturing-pdf";
@@ -86,4 +86,34 @@ test("3D preview input fixture validates dimensions and flags an actual custom-p
   ]);
   assert.equal(collision.length, 1);
   assert.deepEqual(collision[0].overlapMm, { x: 25, y: 100, z: 100 });
+});
+
+
+test("engineering PDF places unpositioned parts below the saved assembly bounds", () => {
+  const mixedParts: EngineeringProjectModel["customParts"] = [
+    {
+      code: "PLACED-01",
+      name: "Placed part",
+      quantity: 1,
+      shape: "box",
+      dimensions: { width: 100, height: 20, depth: 40 },
+      position: { x: 0, y: 0, z: -2780 },
+      specification: ""
+    },
+    {
+      code: "FREE-01",
+      name: "Unpositioned part",
+      quantity: 1,
+      shape: "box",
+      dimensions: { width: 100, height: 20, depth: 40 },
+      specification: ""
+    }
+  ];
+  const layout = buildEngineeringAssemblyTopViewLayout(mixedParts);
+  const placed = layout[0];
+  const unpositioned = layout[1];
+
+  assert.equal(placed.originZ, -2800);
+  assert.equal(unpositioned.originZ + unpositioned.topViewDepthMm, -2980);
+  assert.ok(unpositioned.originZ + unpositioned.topViewDepthMm < placed.originZ);
 });
