@@ -234,7 +234,7 @@ customParts.forEach((part)=>{
    const tube=Math.max(.004,(outer-inner)/2);
    mesh=new THREE.Mesh(new THREE.TorusGeometry((outer+inner)/2,tube,12,40),customMaterial);
    mesh.rotation.x=Math.PI/2;
-   mesh.scale.y=Math.max(.2,Math.min(2,ph/Math.max(.01,pw)));
+   mesh.scale.z=ph/Math.max(.008,2*tube);
   }else{
    mesh=new THREE.Mesh(new THREE.BoxGeometry(pw,ph,pd),customMaterial);
   }
