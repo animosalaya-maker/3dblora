@@ -37,11 +37,11 @@ function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
     (part.shape === "ring" && depth >= width)
   ) return [];
 
-  // Match the Three.js preview geometry: cylinders use width/2 and depth/2
-  // on X/Z; rings use the torus tube radius on Y and their scaled axial height on Z.
+  // Match the corrected Three.js preview geometry: cylinders use width/depth on X/Z;
+  // rings use the outer diameter on both radial axes and axial thickness on Y.
   const halfX = width / 2;
-  const halfY = part.shape === "ring" ? (width - depth) / 4 : height / 2;
-  const halfZ = part.shape === "ring" ? height / 2 : depth / 2;
+  const halfY = height / 2;
+  const halfZ = part.shape === "ring" ? width / 2 : depth / 2;
   const count = Math.min(8, part.quantity);
   return Array.from({ length: count }, (_, index) => {
     const column = index % 4;
