@@ -8,7 +8,7 @@ A custom furniture and cabinetry design platform for parametric modeling, 3D vis
 - Email/password registration and sign-in, optional Google sign-in, email verification, password reset, profile and session management.
 - Project version snapshots, history, and restore-to-editor controls.
 - Parametric cabinet editor with millimeter dimensions, doors, shelves, board thickness, finishes, interactive Three.js preview, and dimensioned 2D elevations.
-- Cabinet cut lists, preliminary material and cost estimates, CSV exports, PDF manufacturing reports, and DXF cut profiles.
+- Cabinet cut lists, preliminary material and cost estimates, CSV exports, PDF manufacturing reports with repeated column headers on continuation pages, and DXF cut profiles.
 - Cabinet sheet-layout DXF export with a traditional no-rotation layout and an optional rotated MaxRects heuristic. Rotation is opt-in to avoid silently changing grain direction; the layout is not a CNC toolpath.
 - Separate engineering workspaces for electronics, wheelchair, mechanical parts, hydraulic seats, bicycles, scooters, cups/containers, bus concepts, caravans, electric heaters, microwaves, and custom products.
 - Engineering concept previews, editable custom box/cylinder/ring components, a 2D CAD drawing board, dimension and parameter editing, parts lists, assembly summaries, and conservative placement-overlap warnings.
