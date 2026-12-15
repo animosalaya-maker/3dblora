@@ -94,3 +94,8 @@ Assistant language handling supports Arabic, English, and Turkish. This is not f
 ## Capacity and production status
 
 The 1,000-concurrent-user goal is a target, not a measured guarantee. A managed database, Redis, object storage, deployment environment, and realistic load/security tests are still required. See docs/SECURITY-AND-SCALING.md.
+
+
+## CAD coordinate safety
+
+The engineering CAD workspace persists drawing coordinates in millimetres and validates them within ±10,000,000 mm. Direct property edits (position, size, diameter, and line length) reject changes that would exceed this range, rather than returning geometry that cannot be saved. DXF import also applies the same persisted coordinate ceiling after unit conversion.
