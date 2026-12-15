@@ -241,7 +241,7 @@ export function buildManufacturingAssemblySteps(items: ManufacturingCutItem[]) {
         "Deburr; inspect width, height and thickness",
         "Record inspection and confirm fit against the approved assembly drawing"
       ];
-    } else if (item.shape === "cylinder" && item.blankHeightMm !== null && Math.abs(item.blankWidthMm! - item.blankHeightMm) > 1e-9) {
+    } else if (item.shape === "cylinder" && item.blankWidthMm !== null && item.blankHeightMm !== null && Math.abs(item.blankWidthMm - item.blankHeightMm) > 1e-9) {
       operations = [
         "Verify elliptical stock material grade and major/minor axes",
         "Cut elliptical stock to the listed axial length",
