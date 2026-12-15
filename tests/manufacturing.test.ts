@@ -126,3 +126,24 @@ test("custom engineering panels up to 10000 mm remain valid and estimable", () =
   assert.equal(panel.thicknessMm, 18);
   assert.equal(panel.netVolumeMm3, 2400 * 18 * 600 * 2);
 });
+
+
+test("elliptical cylinders use both diameter axes for blank area, volume, and material loss", () => {
+  const elliptical: EngineeringProjectModel = {
+    ...model,
+    customParts: [{
+      ...model.customParts[1],
+      quantity: 2,
+      dimensions: { width: 20, height: 40, depth: 10 }
+    }]
+  };
+  const [item] = buildManufacturingCutList(elliptical);
+  const crossSectionArea = Math.PI * 10 * 5;
+  assert.equal(item.blankWidthMm, 20);
+  assert.equal(item.blankHeightMm, 10);
+  assert.equal(item.thicknessMm, 40);
+  assert.ok(Math.abs((item.netCutAreaMm2 ?? 0) - crossSectionArea * 2) < 1e-9);
+  assert.ok(Math.abs((item.stockBlankAreaMm2 ?? 0) - crossSectionArea * 2) < 1e-9);
+  assert.ok(Math.abs((item.netVolumeMm3 ?? 0) - crossSectionArea * 40 * 2) < 1e-9);
+  assert.ok(Math.abs((item.estimatedKerfLossMm3 ?? 0) - crossSectionArea * 2 * 2) < 1e-9);
+});

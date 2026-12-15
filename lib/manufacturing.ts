@@ -90,12 +90,12 @@ function getCutGeometry(part: EngineeringPart) {
   const area = part.shape === "box"
     ? width * depth
     : part.shape === "cylinder"
-      ? Math.PI * (width / 2) ** 2
+      ? Math.PI * (width / 2) * (depth / 2)
       : Math.PI * ((width / 2) ** 2 - (depth / 2) ** 2);
   const volume = part.shape === "box"
     ? width * height * depth
     : part.shape === "cylinder"
-      ? Math.PI * (width / 2) ** 2 * height
+      ? Math.PI * (width / 2) * (depth / 2) * height
       : Math.PI * ((width / 2) ** 2 - (depth / 2) ** 2) * height;
   return { width, height, depth, area, volume, shape: part.shape };
 }
@@ -143,7 +143,9 @@ export function buildManufacturingCutList(
     const netArea = geometry.area * part.quantity;
     const stockBlankArea = (geometry.shape === "box"
       ? geometry.width * geometry.depth
-      : Math.PI * (geometry.width / 2) ** 2) * part.quantity;
+      : geometry.shape === "ring"
+        ? Math.PI * (geometry.width / 2) ** 2
+        : geometry.area) * part.quantity;
     const netVolume = geometry.volume * part.quantity;
     // Flat panels lose material along the profile perimeter; round stock is
     // cut across its circular/annular cross-section, so kerf is area × blade width.
@@ -155,7 +157,7 @@ export function buildManufacturingCutList(
     return {
       code: part.code, name: part.name, quantity: part.quantity, shape: geometry.shape,
       blankWidthMm: geometry.shape === "box" ? geometry.width : geometry.width,
-      blankHeightMm: geometry.shape === "box" ? geometry.depth : geometry.width,
+      blankHeightMm: geometry.shape === "ring" ? geometry.width : geometry.depth,
       thicknessMm: geometry.height,
       netCutAreaMm2: netArea,
       stockBlankAreaMm2: stockBlankArea,

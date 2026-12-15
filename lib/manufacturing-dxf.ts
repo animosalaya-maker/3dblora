@@ -84,7 +84,22 @@ export function buildManufacturingDxf(
       if (item.shape === "box") {
         shapes.push({ id: shapes.length + 1, type: "rect", layer: "CUT_OUTER", points: [{ x, y }, { x: x + width, y: y + height }] });
       } else if (item.shape === "cylinder") {
-        shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [{ x: x + width / 2, y: y + height / 2 }, { x: x + width, y: y + height / 2 }] });
+        const center = { x: x + width / 2, y: y + height / 2 };
+        if (Math.abs(width - height) <= 1e-9) {
+          shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [center, { x: x + width, y: center.y }] });
+        } else {
+          const ellipsePoints = Array.from({ length: 64 }, (_, index) => {
+            const angle = index * Math.PI * 2 / 64;
+            return {
+              x: center.x + Math.cos(angle) * width / 2,
+              y: center.y + Math.sin(angle) * height / 2
+            };
+          });
+          shapes.push({ id: shapes.length + 1, type: "poly", layer: "CUT_OUTER", points: ellipsePoints });
+          if (unitIndex === 1) {
+            annotations.push(textEntity(x, y - 28, "ELLIPTICAL PROFILE APPROXIMATED WITH 64 SEGMENTS"));
+          }
+        }
       } else if (item.shape === "ring") {
         const outer = { x: x + width / 2, y: y + height / 2 };
         shapes.push({ id: shapes.length + 1, type: "circle", layer: "CUT_OUTER", points: [outer, { x: x + width, y: outer.y }] });
