@@ -159,3 +159,40 @@ test("engineering DXF export preserves explicit custom-part assembly coordinates
   assert.ok(dxf.includes("10\r\n125\r\n20\r\n-20\r\n30\r\n0\r\n11\r\n135\r\n21\r\n-20\r\n"));
   assert.ok(dxf.includes("ASSEMBLY Z: 45 mm"));
 });
+
+
+test("engineering model rejects ring inner diameters equal to or larger than the outer diameter", () => {
+  const ring = {
+    ...electronicsModel.customParts[0],
+    code: "RING-01",
+    shape: "ring" as const,
+    dimensions: { width: 40, height: 8, depth: 40 }
+  };
+  const equalDiameter = { ...electronicsModel, customParts: [ring] };
+  assert.equal(engineeringProjectModelSchema.safeParse(equalDiameter).success, false);
+
+  const oversizedBore = {
+    ...electronicsModel,
+    customParts: [{ ...ring, dimensions: { ...ring.dimensions, depth: 45 } }]
+  };
+  const parsed = engineeringProjectModelSchema.safeParse(oversizedBore);
+  assert.equal(parsed.success, false);
+  if (!parsed.success) {
+    assert.ok(parsed.error.issues.some(issue =>
+      issue.path.join(".") === "customParts.0.dimensions.depth"
+    ));
+  }
+});
+
+test("engineering model accepts a ring with a positive annular cross-section", () => {
+  const ring = {
+    ...electronicsModel.customParts[0],
+    code: "RING-02",
+    shape: "ring" as const,
+    dimensions: { width: 40, height: 8, depth: 20 }
+  };
+  assert.equal(engineeringProjectModelSchema.safeParse({
+    ...electronicsModel,
+    customParts: [ring]
+  }).success, true);
+});
