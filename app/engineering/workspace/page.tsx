@@ -68,6 +68,7 @@ function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensio
 
 export default function EngineeringWorkspace() {
   const [projectId,setProjectId]=useState<string | null>(null);
+  const [baseVersion,setBaseVersion]=useState<number | undefined>(undefined);
   const [name,setName]=useState("مشروع هندسي جديد");
   const [kind,setKind]=useState<Kind>("mechanical");
   const [dimensions,setDimensions]=useState({width:100,height:100,depth:100});
@@ -132,7 +133,7 @@ export default function EngineeringWorkspace() {
     if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
     fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;setName(p.name);const rawModel=p.model as Record<string,unknown>;if(rawModel?.domain==="engineering"){const parsed=engineeringProjectModelSchema.safeParse(rawModel);if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ المشروع لتثبيت النسخة المحوّلة.");const loadedKind=normalized.kind;setKind(loadedKind);setDimensions(normalized.dimensions);setNotes(normalized.notes||"");setParameters(parametersForKind(loadedKind,normalized.parameters));setCustomParts(normalizeEngineeringCustomParts(normalized.customParts));setElectronicsDesign(normalized.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(normalized.cadDrawing?.shapes)?normalized.cadDrawing.shapes:[]);setCadLayers(Array.isArray(normalized.cadDrawing?.layers)&&normalized.cadDrawing.layers.length?normalized.cadDrawing.layers:["0","Construction","Dimensions"]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
+      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;if(typeof p.latestVersion==="number")setBaseVersion(p.latestVersion);setName(p.name);const rawModel=p.model as Record<string,unknown>;if(rawModel?.domain==="engineering"){const parsed=engineeringProjectModelSchema.safeParse(rawModel);if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ المشروع لتثبيت النسخة المحوّلة.");const loadedKind=normalized.kind;setKind(loadedKind);setDimensions(normalized.dimensions);setNotes(normalized.notes||"");setParameters(parametersForKind(loadedKind,normalized.parameters));setCustomParts(normalizeEngineeringCustomParts(normalized.customParts));setElectronicsDesign(normalized.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(normalized.cadDrawing?.shapes)?normalized.cadDrawing.shapes:[]);setCadLayers(Array.isArray(normalized.cadDrawing?.layers)&&normalized.cadDrawing.layers.length?normalized.cadDrawing.layers:["0","Construction","Dimensions"]);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
       .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
       .finally(()=>setLoading(false));
   },[]);
@@ -145,9 +146,10 @@ export default function EngineeringWorkspace() {
       const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
       const data=await r.json();
       if(!r.ok)throw new Error(data.error||"تعذر حفظ اسم المشروع.");
-      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note:"حفظ التصميم الهندسي"})});
+      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note:"حفظ التصميم الهندسي",...(baseVersion!==undefined?{baseVersion}:{})})});
       const saved=await v.json();
       if(!v.ok)throw new Error(saved.error||"تعذر حفظ نسخة التصميم.");
+      setBaseVersion(saved.version.version);
       const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{credentials:"same-origin",cache:"no-store"});
       if(list.ok){const history=await list.json();setVersions(history.versions||[]);}
       setMessage("تم حفظ التصميم ونسخة من سجل التعديلات.");

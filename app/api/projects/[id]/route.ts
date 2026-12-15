@@ -28,7 +28,12 @@ export async function GET(_request: NextRequest, context: Context) {
     select: { id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true }
   });
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
-  return NextResponse.json({ project }, { headers: { "Cache-Control": "no-store" } });
+  const latest = await db.projectVersion.findFirst({
+    where: { projectId: id },
+    orderBy: { version: "desc" },
+    select: { version: true }
+  });
+  return NextResponse.json({ project: { ...project, latestVersion: latest?.version ?? 0 } }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export async function PATCH(request: NextRequest, context: Context) {

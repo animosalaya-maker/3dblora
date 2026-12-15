@@ -7,12 +7,14 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory } from "@/lib/project-model";
+import { isStaleProjectSave, projectSaveConflictMessage } from "@/lib/project-save-conflict";
 
 export const runtime = "nodejs";
 
 const saveSchema = z.object({
   model: z.record(z.string(), z.unknown()),
-  note: z.string().trim().max(240).optional()
+  note: z.string().trim().max(240).optional(),
+  baseVersion: z.number().int().min(0).max(2_147_483_647).optional()
 }).strict();
 
 type Context = { params: Promise<{ id: string }> };
@@ -58,7 +60,7 @@ export async function POST(request: NextRequest, context: Context) {
     if (!parsed.success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة." }, { status: 400 });
 
     const { id } = await context.params;
-    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" = null;
+    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" | { conflict: number } = null;
     for (let attempt = 0; ; attempt++) {
       try {
         result = await db.$transaction(async (tx) => {
@@ -74,6 +76,7 @@ export async function POST(request: NextRequest, context: Context) {
         orderBy: { version: "desc" },
         select: { version: true }
       });
+      if (isStaleProjectSave(parsed.data.baseVersion, latest?.version)) return { conflict: latest?.version ?? 0 };
       const nextVersion = (latest?.version ?? 0) + 1;
 
       await tx.project.update({
@@ -101,6 +104,12 @@ export async function POST(request: NextRequest, context: Context) {
 
     if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم لا تطابق تخصص المشروع." }, { status: 400 });
+    if ("conflict" in result) {
+      return NextResponse.json(
+        { error: projectSaveConflictMessage(result.conflict), code: "VERSION_CONFLICT", latestVersion: result.conflict },
+        { status: 409, headers: { "Cache-Control": "no-store" } }
+      );
+    }
     return NextResponse.json({ version: result }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {

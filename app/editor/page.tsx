@@ -453,6 +453,7 @@ export default function EditorPage() {
   const [viewMode, setViewMode] = useState<"3d" | "2d" | "dimensions" | "interactive" | "manufacturing">("3d");
   const [show3dMeasurements, setShow3dMeasurements] = useState(false);
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [baseVersion, setBaseVersion] = useState<number | undefined>(undefined);
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
@@ -511,6 +512,7 @@ export default function EditorPage() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "تعذر تحميل المشروع.");
         setProjectName(data.project.name);
+        if (typeof data.project.latestVersion === "number") setBaseVersion(data.project.latestVersion);
         const model = data.project.model as Partial<CabinetSpec>;
         if (model && typeof model === "object" && "width" in model) setSpec({ ...defaultCabinet, ...model });
       })
@@ -686,6 +688,8 @@ export default function EditorPage() {
     setSaveMessage("");
     try {
       let id = projectId;
+      // New projects start with no versions; existing ones send the version this tab last loaded or saved.
+      const saveBase = id ? baseVersion : 0;
       if (!id) {
         const created = await fetch("/api/projects", {
           method: "POST",
@@ -696,6 +700,7 @@ export default function EditorPage() {
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
         id = createdData.project.id as string;
+        setBaseVersion(0);
         setProjectId(id);
         router.replace("/editor?project=" + encodeURIComponent(id));
       }
@@ -712,10 +717,11 @@ export default function EditorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ model: spec, note: "حفظ من محرر التصميم" })
+        body: JSON.stringify({ model: spec, note: "حفظ من محرر التصميم", ...(saveBase !== undefined ? { baseVersion: saveBase } : {}) })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
+      setBaseVersion(data.version.version);
       setSaveMessage("تم حفظ التصميم · النسخة " + data.version.version);
       return id;
     } catch (error) {

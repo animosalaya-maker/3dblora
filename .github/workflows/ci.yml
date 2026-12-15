@@ -120,6 +120,8 @@ jobs:
         run: docker exec -e BELORA_ADMIN_EMAIL=ci-admin@example.com belora node dist-scripts/promote-admin.cjs
       - name: Account flows end-to-end (register, verify, sessions, password change/reset, admin)
         run: bash .github/scripts/auth-e2e.sh
+      - name: Conflict-safe project saves end-to-end
+        run: bash .github/scripts/project-save-e2e.sh
       - name: Container logs
         if: always()
         run: docker logs belora 2>&1 | tail -60
