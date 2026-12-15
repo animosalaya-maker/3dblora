@@ -107,9 +107,9 @@ test("unit conversion covers every declared length parameter and preserves non-l
     frameTube: 254,
     wallThickness: 279.4,
     turntableDiameter: 304.8
-  };
-  for (const [key, expected] of Object.entries(expectedLengths)) {
-    assert.ok(Math.abs((converted.parameters[key] ?? 0) - expected) < 1e-12, key + " must be converted");
+  } as const;
+  for (const key of Object.keys(expectedLengths) as (keyof typeof expectedLengths)[]) {
+    assert.ok(Math.abs((converted.parameters[key] ?? 0) - expectedLengths[key]) < 1e-12, key + " must be converted");
   }
 
   for (const key of [
