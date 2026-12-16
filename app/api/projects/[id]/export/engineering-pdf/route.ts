@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { accessibleProjectWhere } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { engineeringCategorySchema, engineeringProjectModelSchema } from "@/lib/engineering";
@@ -21,7 +22,7 @@ export async function GET(_request: Request, context: Context) {
 
   const { id } = await context.params;
   const project = await db.project.findFirst({
-    where: { id, ownerId: user.id },
+    where: { id, ...accessibleProjectWhere(user.id) },
     select: { name: true, category: true, model: true }
   });
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });

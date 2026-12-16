@@ -1,4 +1,4 @@
-const ALLOWED_SECTIONS = ["/editor", "/engineering", "/account", "/admin"];
+const ALLOWED_SECTIONS = ["/editor", "/engineering", "/account", "/admin", "/invite"];
 
 /**
  * Accepts only same-site relative paths into known app sections for post-login redirects

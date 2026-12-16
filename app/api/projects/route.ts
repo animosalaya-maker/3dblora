@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { accessibleProjectWhere } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory, projectCategorySchema } from "@/lib/project-model";
@@ -19,12 +20,21 @@ const createSchema = z.object({
 export async function GET() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
-  const projects = await db.project.findMany({
-    where: { ownerId: user.id },
+  const rows = await db.project.findMany({
+    where: accessibleProjectWhere(user.id),
     orderBy: { updatedAt: "desc" },
     take: 100,
-    select: { id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true }
+    select: {
+      id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true, ownerId: true,
+      owner: { select: { displayName: true } },
+      members: { where: { userId: user.id }, select: { role: true }, take: 1 }
+    }
   });
+  const projects = rows.map(({ ownerId, owner, members, ...project }) => ({
+    ...project,
+    role: ownerId === user.id ? "OWNER" : members[0]?.role ?? "VIEWER",
+    ...(ownerId === user.id ? {} : { ownerName: owner.displayName ?? null })
+  }));
   return NextResponse.json({ projects }, { headers: { "Cache-Control": "no-store" } });
 }
 

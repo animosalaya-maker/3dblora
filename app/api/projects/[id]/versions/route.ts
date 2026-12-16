@@ -4,6 +4,8 @@ import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan, type ProjectRole } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory } from "@/lib/project-model";
@@ -24,11 +26,7 @@ export async function GET(_request: NextRequest, context: Context) {
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
 
   const { id } = await context.params;
-  const project = await db.project.findFirst({
-    where: { id, ownerId: user.id },
-    select: { id: true }
-  });
-  if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  if (!await getProjectAccess(user.id, id)) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
 
   const versions = await db.projectVersion.findMany({
     where: { projectId: id },
@@ -60,15 +58,18 @@ export async function POST(request: NextRequest, context: Context) {
     if (!parsed.success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة." }, { status: 400 });
 
     const { id } = await context.params;
-    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" | { conflict: number } = null;
+    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" | "FORBIDDEN" | { conflict: number } = null;
     for (let attempt = 0; ; attempt++) {
       try {
         result = await db.$transaction(async (tx) => {
-      const project = await tx.project.findFirst({
-        where: { id, ownerId: user.id },
-        select: { id: true, category: true }
+      const project = await tx.project.findUnique({
+        where: { id },
+        select: { id: true, category: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true }, take: 1 } }
       });
       if (!project) return null;
+      const role: ProjectRole | null = project.ownerId === user.id ? "OWNER" : project.members[0]?.role ?? null;
+      if (!role) return null;
+      if (!projectCan(role, "edit")) return "FORBIDDEN" as const;
       if (!isProjectModelValidForCategory(project.category, parsed.data.model)) return "INVALID_MODEL" as const;
 
       const latest = await tx.projectVersion.findFirst({
@@ -103,6 +104,7 @@ export async function POST(request: NextRequest, context: Context) {
     }
 
     if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    if (result === "FORBIDDEN") return NextResponse.json({ error: "صلاحيتك في هذا المشروع للقراءة فقط؛ لا يمكنك حفظ نسخة جديدة." }, { status: 403 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم لا تطابق تخصص المشروع." }, { status: 400 });
     if ("conflict" in result) {
       return NextResponse.json(

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { db } from "@/lib/db";
+import { accessibleProjectWhere } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { readRequestTextLimited } from "@/lib/request-body";
@@ -36,7 +37,7 @@ async function loadManufacturingProject(request: NextRequest, context: Context) 
 
   const { id } = await context.params;
   const project = await db.project.findFirst({
-    where: { id, ownerId: user.id },
+    where: { id, ...accessibleProjectWhere(user.id) },
     select: { name: true, category: true, model: true }
   });
   if (!project) return { response: NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 }) };

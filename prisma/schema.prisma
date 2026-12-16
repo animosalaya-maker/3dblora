@@ -34,6 +34,9 @@ model User {
   sessions     Session[]
   auditEvents  AuditEvent[]
   accountTokens AccountToken[]
+  projectMemberships ProjectMember[] @relation("ProjectMemberUser")
+  invitedMembers ProjectMember[] @relation("ProjectMemberInviter")
+  projectInvitations ProjectInvitation[]
 
   @@index([createdAt])
   @@map("users")
@@ -67,6 +70,8 @@ model Project {
   updatedAt   DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   owner       User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   versions    ProjectVersion[]
+  members     ProjectMember[]
+  invitations ProjectInvitation[]
 
   @@index([ownerId, updatedAt(sort: Desc)])
   @@index([status, updatedAt(sort: Desc)])
@@ -122,4 +127,48 @@ model AccountToken {
   @@index([userId, purpose])
   @@index([expiresAt])
   @@map("account_tokens")
+}
+
+/// Project roles besides the owner (projects.owner_id). Enforced on the server for every project route.
+enum ProjectMemberRole {
+  EDITOR
+  REVIEWER
+  VIEWER
+}
+
+model ProjectMember {
+  id          String            @id @default(uuid()) @db.Uuid
+  projectId   String            @map("project_id") @db.Uuid
+  userId      String            @map("user_id") @db.Uuid
+  role        ProjectMemberRole
+  invitedById String?           @map("invited_by_id") @db.Uuid
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user        User              @relation("ProjectMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  invitedBy   User?             @relation("ProjectMemberInviter", fields: [invitedById], references: [id], onDelete: SetNull)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+  @@map("project_members")
+}
+
+/// Single-use, hashed, expiring invitation links. The invited email must match the accepting account.
+model ProjectInvitation {
+  id          String            @id @default(uuid()) @db.Uuid
+  projectId   String            @map("project_id") @db.Uuid
+  email       String            @db.VarChar(254)
+  role        ProjectMemberRole
+  tokenHash   String            @unique @map("token_hash") @db.Char(64)
+  invitedById String            @map("invited_by_id") @db.Uuid
+  expiresAt   DateTime          @map("expires_at") @db.Timestamptz(3)
+  acceptedAt  DateTime?         @map("accepted_at") @db.Timestamptz(3)
+  revokedAt   DateTime?         @map("revoked_at") @db.Timestamptz(3)
+  createdAt   DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  project     Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  invitedBy   User              @relation(fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([email])
+  @@map("project_invitations")
 }
