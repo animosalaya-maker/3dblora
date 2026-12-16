@@ -179,6 +179,59 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
     };
   }
 
+  if (input.kind === "bed") {
+    const innerWidth = input.widthMm - 2 * input.railThicknessMm;
+    const innerLength = input.lengthMm - 2 * input.railThicknessMm;
+    const slatWidth = Math.floor(innerLength / input.slatCount);
+    parts.push(
+      materialPart("Bed side rail", 2, input.lengthMm, input.platformHeightMm, input.railThicknessMm, input.finish + "-solid-stock", "Confirm rail profile and joints"),
+      materialPart("Bed end rail", 2, innerWidth, input.platformHeightMm, input.railThicknessMm, input.finish + "-solid-stock", "Confirm rail profile and joints"),
+      materialPart("Headboard panel", 1, input.widthMm, input.headboardHeightMm, Math.max(12, Math.round(input.railThicknessMm / 2)), input.finish + "-panel", "Visible face"),
+      materialPart("Bed slat", input.slatCount, innerWidth, Math.max(50, slatWidth - 5), 18, input.finish + "-solid-stock", "Slat section is a planning assumption"),
+      materialPart("Centre support rail", 1, innerLength, 60, 40, input.finish + "-solid-stock", "Required for wide spans; verify support legs")
+    );
+    return {
+      parts,
+      assumptions: [
+        "Bed uses two side rails, two end rails, one headboard panel, evenly spaced slats and one centre support rail.",
+        "Slat thickness is assumed to be 18 mm and slat gaps are not represented as a structural calculation.",
+        "Platform height is used as the nominal rail height for this preliminary cut list."
+      ],
+      warnings: [
+        "This is a concept cut list, not a certified bed frame or mattress support design.",
+        "Verify span capacity, slat spacing, centre support legs, fasteners, joints and mattress compatibility before fabrication.",
+        "No load, fatigue, deflection, tipping or material-grade calculations are included.",
+        "Saw kerf, machining allowance, grain direction and optimized stock nesting are not included."
+      ]
+    };
+  }
+
+  if (input.kind === "shelf") {
+    const sideHeight = input.heightMm;
+    const innerWidth = input.widthMm - 2 * input.boardThicknessMm;
+    parts.push(
+      materialPart("Shelf side panel", 2, sideHeight, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
+      materialPart("Top panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
+      materialPart("Bottom panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
+      materialPart("Adjustable shelf", input.shelfCount, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Verify pin-hole system and load"),
+      materialPart("Back panel", 1, sideHeight, innerWidth, Math.max(3, Math.round(input.boardThicknessMm / 2)), input.finish + "-back-panel", "Thin backing; fastening method not specified")
+    );
+    return {
+      parts,
+      assumptions: [
+        "Shelf unit uses two full-height sides, top and bottom panels, the requested number of shelves and one thin back panel.",
+        "Top and bottom panels fit between the side panels.",
+        "The back panel is a preliminary thin panel; groove, rebate and fixing details are not modeled."
+      ],
+      warnings: [
+        "This is a concept cut list, not a wall-fixing or structural shelf certification.",
+        "Verify shelf span/load, panel material grade, back fixing, wall anchors and anti-tip restraints before use.",
+        "No load, deflection, tipping or wall substrate calculations are included.",
+        "Saw kerf, machining allowance, grain direction and optimized stock nesting are not included."
+      ]
+    };
+  }
+
   const frontLegLength = input.seatHeightMm - input.seatThicknessMm;
   const backLegLength = input.heightMm;
   const clearSeatWidth = input.widthMm - 2 * input.legSectionMm;
