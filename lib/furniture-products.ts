@@ -26,7 +26,28 @@ export type ChairSpec = {
   finish: FurnitureFinish;
 };
 
-export type FurnitureProductSpec = TableSpec | ChairSpec;
+export type BedSpec = {
+  kind: "bed";
+  widthMm: number;
+  lengthMm: number;
+  headboardHeightMm: number;
+  platformHeightMm: number;
+  railThicknessMm: number;
+  slatCount: number;
+  finish: FurnitureFinish;
+};
+
+export type ShelfSpec = {
+  kind: "shelf";
+  widthMm: number;
+  heightMm: number;
+  depthMm: number;
+  boardThicknessMm: number;
+  shelfCount: number;
+  finish: FurnitureFinish;
+};
+
+export type FurnitureProductSpec = TableSpec | ChairSpec | BedSpec | ShelfSpec;
 
 const isIntegerInRange = (value: number, min: number, max: number) =>
   Number.isSafeInteger(value) && value >= min && value <= max;
@@ -63,6 +84,31 @@ export function validateFurnitureProduct(spec: FurnitureProductSpec): string[] {
         spec.heightMm - spec.topThicknessMm < 250) {
       errors.push("ارتفاع الأرجل الصافي يجب ألا يقل عن 250 مم.");
     }
+  } else if (spec.kind === "bed") {
+    const fields: Array<[number, number, number, string]> = [
+      [spec.widthMm, 800, 2400, "عرض السرير"],
+      [spec.lengthMm, 1800, 2400, "طول السرير"],
+      [spec.headboardHeightMm, 500, 1800, "ارتفاع رأس السرير"],
+      [spec.platformHeightMm, 150, 700, "ارتفاع قاعدة السرير"],
+      [spec.railThicknessMm, 18, 80, "سماكة جوانب السرير"]
+    ];
+    for (const [value, min, max, label] of fields) {
+      if (!Number.isSafeInteger(value) || value < min || value > max) errors.push(label + " يجب أن تكون عدداً صحيحاً بين " + min + " و" + max + " مم.");
+    }
+    if (!Number.isSafeInteger(spec.slatCount) || spec.slatCount < 4 || spec.slatCount > 40) errors.push("عدد عوارض قاعدة السرير يجب أن يكون بين 4 و40.");
+    if (spec.headboardHeightMm < spec.platformHeightMm + 250) errors.push("يجب أن يتجاوز رأس السرير القاعدة بما لا يقل عن 250 مم.");
+  } else if (spec.kind === "shelf") {
+    const fields: Array<[number, number, number, string]> = [
+      [spec.widthMm, 200, 2400, "عرض وحدة الرفوف"],
+      [spec.heightMm, 300, 2800, "ارتفاع وحدة الرفوف"],
+      [spec.depthMm, 120, 800, "عمق وحدة الرفوف"],
+      [spec.boardThicknessMm, 12, 50, "سماكة ألواح الرفوف"]
+    ];
+    for (const [value, min, max, label] of fields) {
+      if (!Number.isSafeInteger(value) || value < min || value > max) errors.push(label + " يجب أن تكون عدداً صحيحاً بين " + min + " و" + max + " مم.");
+    }
+    if (!Number.isSafeInteger(spec.shelfCount) || spec.shelfCount < 1 || spec.shelfCount > 20) errors.push("عدد الرفوف يجب أن يكون بين 1 و20.");
+    if (spec.heightMm >= 300 && spec.shelfCount > 0 && spec.heightMm / (spec.shelfCount + 1) < 100) errors.push("المسافة الرأسية بين الرفوف يجب ألا تقل عن 100 مم.");
   } else if (spec.kind === "chair") {
     const fields: Array<[number, number, number, string]> = [
       [spec.widthMm, 350, 900, "عرض الكرسي"],
