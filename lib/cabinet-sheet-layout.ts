@@ -89,7 +89,8 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
   };
 
   for (const item of items) {
-    const orientations = options.allowRotation
+    const canRotate = options.allowRotation && (item.part.grain === undefined || item.part.grain === "none");
+    const orientations = canRotate
       ? [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }, { width: item.part.widthMm, height: item.part.lengthMm, rotated: true }]
       : [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }];
     type Placement = { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number };
@@ -225,9 +226,10 @@ function validateCutParts(parts: CutPart[]): void {
       throw new RangeError("Cabinet cut part labels are invalid at index " + index + ".");
     }
     if (!Number.isSafeInteger(part.quantity) || part.quantity < 1 || part.quantity > MAX_LAYOUT_PART_UNITS ||
-        !Number.isSafeInteger(part.lengthMm) || part.lengthMm < 1 || part.lengthMm > 10000 ||
-        !Number.isSafeInteger(part.widthMm) || part.widthMm < 1 || part.widthMm > 10000 ||
-        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1 || part.thicknessMm > 1000) {
+        !Number.isFinite(part.lengthMm) || part.lengthMm <= 0 || part.lengthMm > 10000 ||
+        !Number.isFinite(part.widthMm) || part.widthMm <= 0 || part.widthMm > 10000 ||
+        !Number.isFinite(part.thicknessMm) || part.thicknessMm <= 0 || part.thicknessMm > 1000 ||
+        (part.grain !== undefined && !["length", "width", "none"].includes(part.grain))) {
       throw new RangeError("Cabinet cut part dimensions or quantity are invalid at index " + index + ".");
     }
     totalUnits += part.quantity;
