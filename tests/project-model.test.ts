@@ -4,15 +4,48 @@ import { isProjectModelValidForCategory, projectCategorySchema } from "../lib/pr
 import { engineeringProjectModelSchema } from "../lib/engineering";
 
 const cabinet = { width: 2400, height: 2200, depth: 600, doors: 4, shelves: 3, thickness: 18, finish: "oak" };
+const table = { kind: "table", widthMm: 1200, depthMm: 700, heightMm: 750, topThicknessMm: 30, legSectionMm: 60, legInsetMm: 50, finish: "oak" };
+const chair = { kind: "chair", widthMm: 460, depthMm: 480, heightMm: 900, seatHeightMm: 450, seatThicknessMm: 25, legSectionMm: 40, backrestThicknessMm: 20, finish: "walnut" };
+const bed = { kind: "bed", widthMm: 1600, lengthMm: 2000, headboardHeightMm: 1100, platformHeightMm: 350, railThicknessMm: 30, slatCount: 14, finish: "oak" };
+const shelf = { kind: "shelf", widthMm: 900, heightMm: 1800, depthMm: 350, boardThicknessMm: 18, shelfCount: 4, finish: "walnut" };
 const engineering = (kind: "electronics" | "wheelchair" | "mechanical") => ({
   schemaVersion: 1, domain: "engineering", kind, units: "mm",
   dimensions: { width: 120, height: 80, depth: 60 }, parameters: {}, customParts: [], notes: ""
 });
 
-test("project model validation accepts matching furniture categories", () => {
+test("project model validation accepts matching cabinet categories", () => {
   for (const category of ["wardrobe", "kitchen", "bedroom", "desk", "cabinet"]) {
     assert.equal(isProjectModelValidForCategory(category, cabinet), true, category);
   }
+});
+
+test("furniture project validation accepts table, chair, bed and shelf models", () => {
+  for (const [category, model] of [["table", table], ["chair", chair], ["bed", bed], ["shelf", shelf]] as const) {
+    assert.equal(projectCategorySchema.safeParse(category).success, true, category);
+    assert.equal(isProjectModelValidForCategory(category, model), true, category);
+    assert.equal(isProjectModelValidForCategory(category, { ...model, kind: "table" }), category === "table", category + " kind mismatch");
+  }
+});
+
+test("furniture project validation accepts a strict costing payload with bounded amounts and supported currency", () => {
+  const model = { ...bed, costing: { currency: "TRY", panelPricePerM2: "100", solidPricePerM3: "5000", hardwareAllowance: "", wastePercent: "10" } };
+  assert.equal(isProjectModelValidForCategory("bed", model), true);
+  assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, currency: "US" } }), false);
+  assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, panelPricePerM2: "-1" } }), false);
+  assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, wastePercent: "51" } }), false);
+  assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, unexpected: true } }), false);
+});
+
+test("table and chair models reject unknown product and costing keys", () => {
+  assert.equal(isProjectModelValidForCategory("table", { ...table, unexpected: true }), false);
+  assert.equal(isProjectModelValidForCategory("chair", { ...chair, extraDimension: 25 }), false);
+  assert.equal(isProjectModelValidForCategory("table", { ...table, costing: { currency: "USD", panelPricePerM2: "", solidPricePerM3: "", hardwareAllowance: "", wastePercent: "10", rogue: 1 } }), false);
+});
+
+test("cabinet models reject unrelated top-level keys and validate nested furniture strictly", () => {
+  assert.equal(isProjectModelValidForCategory("cabinet", { ...cabinet, unexpected: true }), false);
+  assert.equal(isProjectModelValidForCategory("cabinet", { ...cabinet, furniture: { ...bed, unexpected: true } }), false);
+  assert.equal(isProjectModelValidForCategory("cabinet", { ...cabinet, furniture: bed }), true);
 });
 
 test("project model validation requires the engineering model kind to match its category", () => {
@@ -29,7 +62,6 @@ test("project model validation rejects malformed and cross-discipline models", (
   assert.equal(isProjectModelValidForCategory("mechanical", { ...engineering("mechanical"), dimensions: { width: -1, height: 2, depth: 3 } }), false);
   assert.equal(isProjectModelValidForCategory("unknown", {}), false);
 });
-
 
 test("project model validation accepts caravan design and rejects unrelated parameters", () => {
   const caravan = {
@@ -78,9 +110,8 @@ test("engineering project validation rejects CAD control characters and excessiv
   assert.equal(engineeringProjectModelSchema.safeParse({ ...engineering("mechanical"), cadDrawing: oversized }).success, false);
 });
 
-
 test("project category schema accepts every supported category and rejects unknown values", () => {
-  for (const category of ["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]) {
+  for (const category of ["wardrobe", "kitchen", "bedroom", "desk", "cabinet", "table", "chair", "bed", "shelf", "electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]) {
     assert.equal(projectCategorySchema.safeParse(category).success, true, category);
   }
   assert.equal(projectCategorySchema.safeParse("unknown").success, false);
