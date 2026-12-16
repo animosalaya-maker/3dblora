@@ -90,26 +90,43 @@ export function buildCabinetDxf(input: unknown): string {
 
 
 /** Creates a millimetre DXF concept sheet for table/chair elevations and individual cut parts. */
+/** Creates a millimetre DXF concept sheet for all supported configurable furniture types. */
 export function buildFurnitureProductDxf(input: FurnitureProductSpec): string {
   const spec = input;
   const cutList = buildFurnitureProductCutList(spec);
   const entities: Entity[] = [];
-  const width = spec.widthMm, height = spec.heightMm, depth = spec.depthMm;
+  const width = spec.widthMm;
+  const depth = spec.kind === "bed" ? spec.lengthMm : spec.depthMm;
+  const height = spec.kind === "bed" ? spec.headboardHeightMm : spec.heightMm;
+
   entities.push(...rectangle(0, 0, width, height));
   entities.push(...rectangle(width + 500, 0, depth, height, "SIDE"));
+
   if (spec.kind === "table") {
-    const legX = width / 2 - spec.legInsetMm - spec.legSectionMm;
-    const legHeight = height - spec.topThicknessMm;
-    for (const x of [-legX, legX]) {
-      entities.push(line(width / 2 + x, 0, width / 2 + x, legHeight, "PARTS"));
+    const legInset = spec.legInsetMm + spec.legSectionMm;
+    for (const x of [legInset, width - legInset - spec.legSectionMm]) {
+      entities.push(...rectangle(x, 0, spec.legSectionMm, height - spec.topThicknessMm, "PARTS"));
     }
     entities.push(line(0, height - spec.topThicknessMm, width, height - spec.topThicknessMm, "PARTS"));
-    entities.push(line(width + 500, height - spec.topThicknessMm, width + 500 + depth, height - spec.topThicknessMm, "PARTS"));
-  } else {
+  } else if (spec.kind === "chair") {
     entities.push(line(0, spec.seatHeightMm, width, spec.seatHeightMm, "PARTS"));
     entities.push(line(0, spec.heightMm - 100, width, spec.heightMm - 100, "PARTS"));
     entities.push(line(width + 500, spec.seatHeightMm, width + 500 + depth, spec.seatHeightMm, "PARTS"));
+  } else if (spec.kind === "bed") {
+    const railTop = spec.platformHeightMm;
+    entities.push(line(0, railTop, width, railTop, "PARTS"));
+    entities.push(line(width + 500, railTop, width + 500 + depth, railTop, "PARTS"));
+    entities.push(line(0, height, width, height, "PARTS"));
+    entities.push(textEntity("SLATS: " + spec.slatCount, 0, height + 65, 25, "ANNOTATION"));
+  } else {
+    const shelfGap = height / (spec.shelfCount + 1);
+    for (let i = 1; i <= spec.shelfCount; i++) {
+      const y = shelfGap * i;
+      entities.push(line(spec.boardThicknessMm, y, width - spec.boardThicknessMm, y, "PARTS"));
+      entities.push(line(width + 500 + spec.boardThicknessMm, y, width + 500 + depth - spec.boardThicknessMm, y, "PARTS"));
+    }
   }
+
   entities.push(...horizontalDimension(0, width, -210, 0, width));
   entities.push(...verticalDimension(0, height, width + 210, width, height));
   entities.push(...horizontalDimension(width + 500, width + 500 + depth, -210, 0, depth));
@@ -117,6 +134,7 @@ export function buildFurnitureProductDxf(input: FurnitureProductSpec): string {
   entities.push(textEntity("SIDE ELEVATION", width + 500, height + 140));
   entities.push(textEntity("UNITS: MILLIMETERS - CONCEPT ONLY", 0, height + 220, 25, "ANNOTATION"));
   entities.push(textEntity("INDIVIDUAL CUT PARTS", 0, -520, 32, "ANNOTATION"));
+
   cutList.parts.forEach((part, index) => {
     const col = index % 3;
     const row = Math.floor(index / 3);
@@ -131,9 +149,10 @@ export function buildFurnitureProductDxf(input: FurnitureProductSpec): string {
     entities.push(...verticalDimension(py, py + ph, px + pw + 55, px + pw, part.widthMm));
     entities.push(textEntity("THK: " + part.thicknessMm + " mm", px, py - 125, 20, "ANNOTATION"));
   });
+
   const layers = ["OUTLINE", "SIDE", "PARTS", "ANNOTATION"];
   const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70",String(layers.length)];
   const table = layers.flatMap((name,index)=>["0","LAYER","2",name,"70","0","62",String(index===0?7:index===1?5:index===2?3:2),"6","CONTINUOUS"]);
   const footer = ["0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES",...entities.flat(),"0","ENDSEC","0","EOF"];
-  return [...header,...table,...footer].join("\r\n")+"\r\n";
+  return [...header,...table,...footer].join("\\r\\n")+"\\r\\n";
 }
