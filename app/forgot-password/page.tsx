@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
   }
 
   return <main className="auth-shell" dir="rtl">
-    <Link href="/" className="auth-brand"><span>B</span><b>BELORA</b></Link>
+    <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>
     <section className="auth-card">
       <div className="auth-kicker">ACCOUNT RECOVERY</div>
       <h1>نسيت كلمة المرور؟</h1>
@@ -46,6 +46,6 @@ export default function ForgotPasswordPage() {
       </form>}
       <div className="auth-link-row"><span>تذكرت كلمة المرور؟</span><Link href="/login">تسجيل الدخول</Link></div>
     </section>
-    <small className="auth-foot">© 2026 BELORA Studio</small>
+    <small className="auth-foot">© 2026 BLORA CAD</small>
   </main>;
 }

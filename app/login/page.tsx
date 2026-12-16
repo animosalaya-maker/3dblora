@@ -61,9 +61,9 @@ export default function LoginPage() {
   }
 
   return <main className="auth-shell" dir="rtl">
-    <Link href="/" className="auth-brand"><span>B</span><b>BELORA</b></Link>
+    <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>
     <section className="auth-card">
-      <div className="auth-kicker">BELORA DESIGN STUDIO</div>
+      <div className="auth-kicker">BLORA CAD</div>
       <h1>{mode === "login" ? "أهلاً بعودتك" : "أنشئ حسابك"}</h1>
       <p>{mode === "login" ? "سجّل الدخول للمتابعة إلى مساحة تصميمك." : "ابدأ بحفظ مشاريعك وتصاميمك في مكان واحد."}</p>
       <form onSubmit={submit}>
@@ -82,6 +82,6 @@ export default function LoginPage() {
       </a>
       <div className="auth-switch">{mode === "login" ? "ليس لديك حساب؟" : "لديك حساب بالفعل؟"} <button type="button" onClick={()=>{setMode(mode === "login" ? "register" : "login");setError("");setNotice("");}}>{mode === "login" ? "إنشاء حساب" : "تسجيل الدخول"}</button></div>
     </section>
-    <small className="auth-foot">© 2026 BELORA Studio</small>
+    <small className="auth-foot">© 2026 BLORA CAD</small>
   </main>;
 }

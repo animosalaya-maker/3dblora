@@ -76,7 +76,7 @@ test("cabinet manufacturing PDF includes cut list, material requirements, layout
   });
   const pdf = await PDFDocument.load(bytes);
   assert.equal(pdf.getPageCount(), 5);
-  assert.ok((await pdf.getTitle())?.includes("BELORA Cabinet Manufacturing"));
+  assert.ok((await pdf.getTitle())?.includes("BLORA CAD Cabinet Manufacturing"));
 });
 
 test("cabinet manufacturing PDF paginates assumptions and warnings beyond the summary limits", async () => {

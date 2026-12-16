@@ -102,7 +102,7 @@ export default function AccountPage() {
 
   return <main className="account-shell" dir="rtl">
     <header className="account-header">
-      <Link href="/" className="account-brand"><span>B</span>BELORA</Link>
+      <Link href="/" className="account-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span>BLORA CAD</Link>
       <Link href="/" className="account-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link>
     </header>
     <section className="account-content">

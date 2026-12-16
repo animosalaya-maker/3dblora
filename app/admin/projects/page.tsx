@@ -69,7 +69,7 @@ export default function AdminProjectsPage() {
 
   return <main className="admin-shell" dir="rtl">
     <header className="admin-header">
-      <Link href="/" className="admin-brand">BELORA <span>ADMIN</span></Link>
+      <Link href="/" className="admin-brand">BLORA CAD <span>ADMIN</span></Link>
       <div className="admin-projects-header-links"><Link href="/admin" className="admin-back"><ArrowRight size={15}/> لوحة الإدارة</Link><Link href="/" className="admin-back">العودة إلى مساحة العمل</Link></div>
     </header>
     <section className="admin-content">

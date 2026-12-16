@@ -31,9 +31,9 @@ export async function GET(_request: NextRequest, context: Context) {
     const model = project.model as Record<string, unknown>;
     const parts = buildCabinetCutList(model);
     const pdf = await PDFDocument.create();
-    pdf.setTitle("BELORA - " + project.name);
+    pdf.setTitle("BLORA CAD - " + project.name);
     pdf.setSubject("Furniture dimensions and preliminary cut list");
-    pdf.setCreator("BELORA");
+    pdf.setCreator("BLORA CAD");
     const page = pdf.addPage([842, 595]);
     const regular = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -41,7 +41,7 @@ export async function GET(_request: NextRequest, context: Context) {
     const ink = rgb(0.12, 0.13, 0.12);
     const muted = rgb(0.38, 0.39, 0.36);
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: rgb(0.98, 0.975, 0.95) });
-    page.drawText("BELORA", { x: 42, y: 548, size: 22, font: bold, color: gold });
+    page.drawText("BLORA CAD", { x: 42, y: 548, size: 22, font: bold, color: gold });
     page.drawText("FURNITURE TECHNICAL SHEET", { x: 42, y: 526, size: 9, font: bold, color: muted });
     const printableName = /^[\\x20-\\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
     page.drawText(printableName, { x: 42, y: 488, size: 17, font: bold, color: ink });
@@ -81,7 +81,7 @@ export async function GET(_request: NextRequest, context: Context) {
     page.drawText("Preliminary planning document - verify joinery, clearances, hardware and manufacturing allowances before production.", {
       x: 42, y: 52, size: 8, font: regular, color: muted, maxWidth: 750
     });
-    page.drawText("BELORA  |  " + project.updatedAt.toISOString().slice(0, 10), { x: 42, y: 30, size: 7, font: regular, color: muted });
+    page.drawText("BLORA CAD  |  " + project.updatedAt.toISOString().slice(0, 10), { x: 42, y: 30, size: 7, font: regular, color: muted });
 
     const bytes = await pdf.save();
     return new NextResponse(Buffer.from(bytes), {

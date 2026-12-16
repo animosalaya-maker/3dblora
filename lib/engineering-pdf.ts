@@ -37,9 +37,9 @@ export function buildEngineeringAssemblyTopViewLayout(parts: EngineeringProjectM
 export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, projectName: string): Promise<Uint8Array> {
   const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
   const pdf = await PDFDocument.create();
-  pdf.setTitle("BELORA - " + safeText(projectName));
+  pdf.setTitle("BLORA CAD - " + safeText(projectName));
   pdf.setSubject("Preliminary engineering concept sheet");
-  pdf.setCreator("BELORA");
+  pdf.setCreator("BLORA CAD");
   const page = pdf.addPage([842, 595]);
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -48,7 +48,7 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
   const muted = rgb(0.38, 0.39, 0.36);
   const paper = rgb(0.98, 0.975, 0.95);
   page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-  page.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+  page.drawText("BLORA CAD", { x: 40, y: 548, size: 22, font: bold, color: gold });
   page.drawText("ENGINEERING CONCEPT SHEET", { x: 40, y: 526, size: 9, font: bold, color: muted });
   page.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
   page.drawText("DISCIPLINE: " + model.kind.toUpperCase(), { x: 40, y: 472, size: 9, font: bold, color: muted });
@@ -98,7 +98,7 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
   for (let pageIndex = 0; pageIndex < continuationPageCount; pageIndex++) {
     const continuation = pdf.addPage([842, 595]);
     continuation.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    continuation.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    continuation.drawText("BLORA CAD", { x: 40, y: 548, size: 22, font: bold, color: gold });
     continuation.drawText("ENGINEERING CONCEPT SHEET - PARTS LIST CONTINUED", { x: 40, y: 526, size: 9, font: bold, color: muted });
     continuation.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
     continuation.drawText("DISCIPLINE: " + model.kind.toUpperCase() + "  |  PAGE " + (pageIndex + 2) + " OF " + (continuationPageCount + 1), { x: 40, y: 472, size: 9, font: bold, color: muted });
@@ -123,7 +123,7 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
   if (model.customParts.some(part => part.position !== undefined)) {
     const assemblyPage = pdf.addPage([842, 595]);
     assemblyPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    assemblyPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    assemblyPage.drawText("BLORA CAD", { x: 40, y: 548, size: 22, font: bold, color: gold });
     assemblyPage.drawText("CUSTOM PARTS ASSEMBLY LAYOUT", { x: 40, y: 526, size: 9, font: bold, color: muted });
     assemblyPage.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
     assemblyPage.drawText("TOP VIEW · " + model.units.toUpperCase() + " · CONCEPT ONLY", {
@@ -173,7 +173,7 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
   if (model.cadDrawing?.shapes.length) {
     const drawingPage = pdf.addPage([842, 595]);
     drawingPage.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    drawingPage.drawText("BELORA", { x: 40, y: 548, size: 22, font: bold, color: gold });
+    drawingPage.drawText("BLORA CAD", { x: 40, y: 548, size: 22, font: bold, color: gold });
     drawingPage.drawText("SAVED CAD DRAWING", { x: 40, y: 526, size: 9, font: bold, color: muted });
     drawingPage.drawText(safeText(projectName, 56) || "Engineering project", { x: 40, y: 493, size: 16, font: bold, color: ink });
     drawingPage.drawText("2D GEOMETRY  |  UNITS: " + model.units.toUpperCase() + "  |  " + model.cadDrawing.shapes.length + " SHAPES", {

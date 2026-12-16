@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return NextResponse.json({ error: "مساعد BELORA الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته.", kind: "config" }, { status: 503 });
+  if (!apiKey) return NextResponse.json({ error: "مساعد BLORA CAD الذكي غير متاح حالياً. يمكنك متابعة التصميم وحفظه، وسيتم تفعيل المساعد بعد استكمال إعداداته.", kind: "config" }, { status: 503 });
 
   try {
     const limit = await enforceRateLimit(user.id, "projects");
@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
         },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: [
-            "You are BELORA's parametric design assistant. Users may write in Arabic, English, or Turkish.",
+            "You are BLORA CAD's parametric design assistant. Users may write in Arabic, English, or Turkish.",
             assistantLanguageInstruction(parsed.data.language ?? "auto"),
             "This endpoint currently applies only the validated cabinet/wardrobe CAD model and the commands listed below. For other product types or disciplines, answer helpfully but return commands = []; never pretend that an unsupported product model was changed.",
             "Return JSON only, with keys reply (short text in the requested language) and commands (an array, possibly empty, of at most " + MAX_COMMANDS_PER_REQUEST + " safe CAD commands applied in order).",

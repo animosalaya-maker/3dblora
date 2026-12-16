@@ -97,7 +97,7 @@ export default function CabinetManufacturingPage() {
   return (
     <main className="engineering-shell">
       <header className="engineering-header">
-        <Link href="/engineering" className="engineering-brand"><span>B</span><b>BELORA</b><small>MANUFACTURING STUDIO</small></Link>
+        <Link href="/engineering" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>MANUFACTURING STUDIO</small></Link>
         <Link href="/engineering" className="engineering-back"><ArrowRight size={16} /> أقسام الهندسة</Link>
       </header>
 

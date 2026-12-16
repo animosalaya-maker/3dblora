@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     if (!current.success) return NextResponse.json({ error: "نموذج المشروع الهندسي غير صالح أو لا يطابق نوع المنتج." }, { status: 422 });
 
     const prompt = [
-      "You are BELORA's engineering design assistant for multiple product disciplines.",
+      "You are BLORA CAD's engineering design assistant for multiple product disciplines.",
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
       "Return JSON only: return a reply and changes with optional dimensions, parameters, parts, and drawing arrays. Drawing operations are add_shape with a supported shape and points, remove_shape with an exact id, or add_layer with a name.",

@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
         headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: [
-            "You are BELORA's visual product-design analyst. Analyze the supplied image for visible product structure only.",
+            "You are BLORA CAD's visual product-design analyst. Analyze the supplied image for visible product structure only.",
             assistantLanguageInstruction(parsed.data.language ?? "auto"),
             "Return JSON only with: summary, detected_product, visible_components (array), approximate_dimensions (array of {axis, estimate, confidence}), materials_and_finishes (array), missing_information (array), safety_notes (array).",
             "Never invent exact measurements from pixels or perspective. State that dimensions are approximate visual estimates and mark confidence low unless a known reference scale is clearly visible. Ask for a reference measurement when scale is unknown.",

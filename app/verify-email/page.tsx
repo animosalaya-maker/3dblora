@@ -31,7 +31,7 @@ export default function VerifyEmailPage() {
   }, []);
 
   return <main className="auth-shell" dir="rtl">
-    <Link href="/" className="auth-brand"><span>B</span><b>BELORA</b></Link>
+    <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>
     <section className="auth-card">
       <div className="auth-kicker">EMAIL VERIFICATION</div>
       <h1>تأكيد البريد الإلكتروني</h1>
@@ -41,6 +41,6 @@ export default function VerifyEmailPage() {
         {state === "failed" && <><CircleAlert size={40} color="#e59a8c"/><div className="auth-error">{message}</div><Link className="auth-switch" href="/account">إرسال رابط جديد من صفحة الحساب</Link></>}
       </div>
     </section>
-    <small className="auth-foot">© 2026 BELORA Studio</small>
+    <small className="auth-foot">© 2026 BLORA CAD</small>
   </main>;
 }
