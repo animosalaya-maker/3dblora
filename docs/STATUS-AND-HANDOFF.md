@@ -100,3 +100,16 @@ These are requirements, not claims that implementation has begun:
 - Not done in Draft yet: constraints/parametric history, hatching, linetypes, layouts/paper space, blocks as editable references (blocks are exploded on import).
 - Production: still `856d2bf`. Owner said on 2026-12-16 not to deploy until the remaining work is done.
 - Next step: phase 3 — Studio and its link to Draft (same project data), per `docs/BELORA-MASTER-SPEC-AR.md` §5.
+
+
+### 2026-12-16 — Section 10 furniture validation (ChatGPT)
+- Branch: `furniture/phase-10`, based on `main` commit `e0a22bf3eb578bec5ba37252ed2c6e1c60e6b057`.
+- PR: #100 — https://github.com/animosalaya-maker/3dblora/pull/100 (draft; not merged).
+- Commit: `dc08ab07c165fcc6d88a0fdb2a210f1bdd1500be`.
+- Scope: cabinet editor validation via existing `validateCabinet` wiring; `lib/furniture.ts`, `tests/furniture-validation.test.ts`, `e2e/furniture-validation.spec.ts`.
+- Fixed confirmed validation gaps: non-finite dimensions/thickness could pass the helper, and fractional door/shelf counts were accepted. Existing dimension/count ranges and defaults are preserved.
+- Added unit tests for defaults, non-finite values, fractional counts and existing limits; added a Playwright test verifying fractional counts show validation errors and disable save.
+- No database changes/migrations, protected files, assistant files, engineering workspace files, deployment configuration or production environment were changed.
+- Tests: local checkout and local `npm run lint` / `npm test` were unavailable because this execution environment could not resolve GitHub for `git clone`. GitHub Actions PR run #896 was started to execute lint, TypeScript, `npm test`, build and production-container Playwright; it was still in progress when this note was written. Do not treat checks as passed until the final run is green.
+- Merge/deploy: not merged; no Coolify deployment.
+- Next step: verify all checks on the final PR head, fix any failures, and keep the PR in draft until CI is green and owner review is complete.
