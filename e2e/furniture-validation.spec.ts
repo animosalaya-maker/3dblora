@@ -12,7 +12,7 @@ test("cabinet editor blocks fractional door and shelf counts before save", async
     headers,
     data: {
       email: "furniture-validation@example.com",
-      password: "Furniture-Validation-2026",
+      password: "Cedar!4829-Window",
       displayName: "Furniture Validation"
     }
   });
