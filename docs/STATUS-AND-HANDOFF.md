@@ -131,3 +131,12 @@ These are requirements, not claims that implementation has begun:
 - Important limitation: raw-sheet quantity is still the editor's area-only estimate, not an optimized nesting/cut plan. This output is a preliminary estimate, not a final quote.
 - CI run #903 was queued for this code head at inspection. Recheck CI on the latest PR head; no test is considered passed until its final result is green.
 - Section 10 remains incomplete: support for tables/chairs and broader furniture types, and verified board nesting/cut optimization, are still outstanding.
+
+### 2026-12-16 — Furniture editor follow-up and CI correction
+- Latest implementation commit at this note: `d4282c6f099d23f721d1237c60d9f585673529c6`.
+- The first Playwright run (#898) failed because fractional counts were not exposed to the custom validation message in the browser test. The door/shelf number inputs now use `step="any"`, and the Playwright test first asserts the entered fractional value before checking the validation message.
+- The manufacturing panel now derives the sheet count from the existing row-based `buildCabinetSheetLayout` algorithm and the repository's default sheet dimensions, instead of the earlier area-only 2800 × 2070 approximation. It also reports unplaced panel units. The existing MaxRects rotation layout and PDF/DXF exports remain available through the existing manufacturing workflow.
+- CI run #906 on the validation/E2E correction commit `f14cf40dafa7cf9290ad4eafeff9f94463bf78b0`: lint, TypeScript and automated tests were observed passing; production-container smoke/Playwright was still running at inspection.
+- CI run #907 on `d4282c6f099d23f721d1237c60d9f585673529c6` was in progress at inspection. Recheck its final result before calling this increment verified.
+- The master-spec section 10 is not complete: the current editor remains cabinet-focused. Tables, chairs and broader configurable furniture types still need design models, editing flows, manufacturing data and acceptance tests.
+- No changes to protected files, database schema, deployment configuration or production. PR #100 remains draft and unmerged.
