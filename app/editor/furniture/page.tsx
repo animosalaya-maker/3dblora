@@ -288,7 +288,7 @@ export default function FurnitureEditorPage() {
       if (!id) {
         const created = await fetch("/api/projects", {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-          body: JSON.stringify({ name: projectName, category: "furniture", model: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } })
+          body: JSON.stringify({ name: projectName, category: spec.kind, model: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } })
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
