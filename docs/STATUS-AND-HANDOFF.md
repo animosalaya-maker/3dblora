@@ -1,6 +1,6 @@
 # BELORA — Current Status & Cross-Agent Handoff
 
-> Updated: 2026-12-15 UTC (phase 1 session by Claude, see the handoff log at the end). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+> Updated: 2026-12-16 UTC (latest Section 10 CI verification recorded in the handoff log). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
 
 ## Repository snapshot
 - Repository: `animosalaya-maker/3dblora`
@@ -175,6 +175,18 @@ These are requirements, not claims that implementation has begun:
 - Remaining section 10 work: furniture families beyond the current table/chair/cabinet models; configurable joinery, hardware and assembly constraints; reliable stock nesting that models material grain, saw kerf and workshop restrictions; more detailed cost/BOM handling; and manufacturing acceptance tests against real shop constraints. The current PDF/DXF outputs are preliminary concept/cut-list drawings, not certified manufacturing instructions or CNC toolpaths.
 - No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
 
+
+
+
+### 2026-12-16 — Section 10 final CI verification (ChatGPT)
+- Verified final PR head: `cbd72f8205747a9a1ca7a1980d110ee4e0d135ae`.
+- GitHub Actions run #978 (`49870155707`) completed successfully on that head.
+- `validate` job: dependency installation, Prisma client generation, dependency vulnerability threshold, ESLint, TypeScript, automated engineering tests, and production build all completed successfully.
+- `Production image smoke test` job: production image build, container start/migrations, healthcheck, public/protected route checks, registration/account flows, admin script, conflict-safe project saves, Playwright browser installation, and browser smoke tests (dashboard, editors, save conflict and exports) all completed successfully.
+- Both workflow jobs concluded `success`; no failed steps were reported.
+- PR #100 remains open and draft, not merged. No Coolify deployment or production changes were performed.
+- Validation scope is now green on the final PR head. This does not certify furniture designs as structurally safe or production-ready: cut lists/costs remain preliminary; grain/kerf-aware nesting, CNC toolpaths, validated joinery/load calculations and certified manufacturing drawings remain out of scope.
+- Recommended next step: owner review of PR #100 and explicit approval before any merge or deployment.
 
 ### 2026-12-16 — Section 10 furniture continuation (ChatGPT)
 - Branch: `furniture/phase-10`, based on `main` commit `e0a22bf3eb578bec5ba37252ed2c6e1c60e6b057`.
