@@ -5,6 +5,7 @@ export type CabinetCostInputs = {
   sheetCount: number;
   sheetUnitPrice: number | null;
   unitPrices: Record<string, number | null | undefined>;
+  unplacedSheetParts?: number;
 };
 
 export type CabinetCostLine = {
@@ -23,6 +24,7 @@ export type CabinetCostEstimate = {
   pricedSubtotal: number;
   missingPriceCodes: string[];
   fullyPriced: boolean;
+  unresolvedSheetParts: number;
   status: "preliminary-estimate";
 };
 
@@ -51,6 +53,10 @@ export function estimateCabinetCost(
     throw new RangeError("Sheet count must be a whole number between 0 and 10000.");
   }
 
+  const unresolvedSheetParts = inputs.unplacedSheetParts ?? 0;
+  if (!Number.isInteger(unresolvedSheetParts) || unresolvedSheetParts < 0 || unresolvedSheetParts > 5000) {
+    throw new RangeError("Unplaced sheet part count must be a whole number between 0 and 5000.");
+  }
   const sheetPrice = validPrice(inputs.sheetUnitPrice, "Sheet unit price");
   const lines: CabinetCostLine[] = [{
     code: "MAT-SHEET",
@@ -87,7 +93,8 @@ export function estimateCabinetCost(
     lines,
     pricedSubtotal,
     missingPriceCodes,
-    fullyPriced: missingPriceCodes.length === 0,
+    fullyPriced: missingPriceCodes.length === 0 && unresolvedSheetParts === 0,
+    unresolvedSheetParts,
     status: "preliminary-estimate"
   };
 }
