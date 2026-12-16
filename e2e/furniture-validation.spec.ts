@@ -42,4 +42,14 @@ test("cabinet editor blocks fractional door and shelf counts before save", async
   await shelves.fill("2.25");
   await expect(page.getByText("عدد الرفوف يجب أن يكون عدداً صحيحاً.")).toBeVisible();
   await expect(saveButton).toBeDisabled();
+
+  // Return to a valid model and verify the manufacturing panel exposes editable prices.
+  await doors.fill("4");
+  await shelves.fill("3");
+  await expect(saveButton).toBeEnabled();
+  await page.getByRole("button", { name: "تفاصيل التصنيع" }).click();
+  await page.getByLabel("سعر اللوح الخام الواحد").fill("100");
+  await page.getByLabel("سعر الوحدة: مفصلة باب").fill("2");
+  await expect(page.getByText("المجموع الجزئي للأسعار المدخلة")).toBeVisible();
+  await expect(page.getByText("السعر غير مدخل").first()).toBeVisible();
 });
