@@ -342,6 +342,7 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
       currency,
       sheetCount: estimatedSheets,
       sheetUnitPrice: sheetPriceDraft.trim() === "" ? null : Number(sheetPriceDraft),
+      unplacedSheetParts,
       unitPrices: Object.fromEntries(materials.filter((item) => !item.code.startsWith("PANEL-")).map((item) => [
         item.code,
         unitPriceDrafts[item.code]?.trim() ? Number(unitPriceDrafts[item.code]) : null
@@ -390,7 +391,8 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
           {costEstimate.lines.map((line) => <div key={line.code}><span>{line.item}</span><b>{line.total === null ? "السعر غير مدخل" : money(line.total) + " " + costEstimate!.currency}</b></div>)}
           <div><span>المجموع الجزئي للأسعار المدخلة</span><b>{money(costEstimate.pricedSubtotal)} {costEstimate.currency}</b></div>
         </div>
-        {!costEstimate.fullyPriced && <p className="manufacturing-note">أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.</p>}
+        {costEstimate.missingPriceCodes.length > 0 && <p className="manufacturing-note">أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.</p>}
+        {costEstimate.unresolvedSheetParts > 0 && <p className="manufacturing-note" role="alert">التكلفة غير مكتملة: يوجد {costEstimate.unresolvedSheetParts} قطعة لم تتسع لها الألواح القياسية، ولم تُحتسب ألواح إضافية لها.</p>}
       </>}
       <p className="manufacturing-note">هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على توزيع الصفوف الافتراضي، وليس على تخطيط MaxRects المحسّن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.</p>
     </article>
