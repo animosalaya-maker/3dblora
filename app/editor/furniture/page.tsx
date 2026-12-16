@@ -330,6 +330,13 @@ export default function FurnitureEditorPage() {
     if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf";
   }
 
+  async function downloadDxf() {
+    const saved = await save();
+    if (!saved) return;
+    const id = projectId || new URLSearchParams(window.location.search).get("project");
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf";
+  }
+
   function exportCsv() {
     if (!cutList) return;
     const rows = [["Part","Quantity","Length (mm)","Width (mm)","Thickness (mm)","Material"], ...cutList.parts.map(part => [part.part,String(part.quantity),String(part.lengthMm),String(part.widthMm),String(part.thicknessMm),part.material])];
@@ -339,7 +346,7 @@ export default function FurnitureEditorPage() {
   }
 
   return <main className="furniture-shell" dir="rtl">
-    <header className="furniture-topbar"><Link href="/" className="furniture-brand">BLORA CAD</Link><span className="furniture-breadcrumb">/ الأثاث والتصميم</span><input aria-label="اسم المشروع" value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={120}/><div className="furniture-actions"><Link href={projectId ? "/editor?project="+encodeURIComponent(projectId) : "/editor"}>محرر الخزائن</Link><button onClick={exportCsv} disabled={!cutList}><Download size={15}/> قائمة القص CSV</button><button onClick={downloadPdf} disabled={!cutList || saving}><Download size={15}/> PDF</button><button className="primary" onClick={save} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ"}</button></div></header>
+    <header className="furniture-topbar"><Link href="/" className="furniture-brand">BLORA CAD</Link><span className="furniture-breadcrumb">/ الأثاث والتصميم</span><input aria-label="اسم المشروع" value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={120}/><div className="furniture-actions"><Link href={projectId ? "/editor?project="+encodeURIComponent(projectId) : "/editor"}>محرر الخزائن</Link><button onClick={exportCsv} disabled={!cutList}><Download size={15}/> قائمة القص CSV</button><button onClick={downloadPdf} disabled={!cutList || saving}><Download size={15}/> PDF</button><button onClick={downloadDxf} disabled={!cutList || saving}><Download size={15}/> DXF</button><button className="primary" onClick={save} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ"}</button></div></header>
     <div className="furniture-layout">
       <aside className="furniture-properties">
         <div className="furniture-panel-title"><span>إعدادات التصميم</span><small>PARAMETRIC FURNITURE</small></div>
