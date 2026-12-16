@@ -87,7 +87,7 @@
 .manufacturing-heading b{font-size:14px;color:#e4c98e}
 .manufacturing-heading small{font-size:10px;color:#929589;margin-top:4px}
 .manufacturing-heading>span{font-size:8px;letter-spacing:1px;color:#9d8b61}
-.manufacturing-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0}
+.manufacturing-summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0}
 .manufacturing-summary>div{padding:12px 8px;text-align:center;border:1px solid #3e4035;border-radius:6px;background:#20231e}
 .manufacturing-summary b,.manufacturing-summary span{display:block}
 .manufacturing-summary b{font:700 20px 'DM Sans',sans-serif;color:#e1c487}
@@ -100,6 +100,10 @@
 .manufacturing-table-head{border-top:0;color:#888d80;font-size:9px}
 .manufacturing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
 .manufacturing-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.manufacturing-facts label{min-width:0;padding:8px;border-radius:4px;background:#151814;border:1px solid #30352c}
+.manufacturing-facts input,.manufacturing-row input{width:100%;min-width:0;box-sizing:border-box;margin-top:5px;padding:7px 8px;border:1px solid #555344;border-radius:4px;background:#10130f;color:#e5ddc9;font:inherit;font-size:10px}
+.manufacturing-facts input:focus,.manufacturing-row input:focus{outline:1px solid #c7a86c;border-color:#c7a86c}
+.manufacturing-row input{margin:0}
 .manufacturing-facts>div{min-width:0;padding:8px;border-radius:4px;background:#151814;border:1px solid #30352c}
 .manufacturing-facts span,.manufacturing-facts b{display:block}
 .manufacturing-facts span{font-size:9px;line-height:1.5;color:#969a8d}
