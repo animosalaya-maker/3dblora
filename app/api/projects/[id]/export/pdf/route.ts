@@ -50,7 +50,7 @@ export async function GET(_request: NextRequest, context: Context) {
       page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: rgb(0.98, 0.975, 0.95) });
       page.drawText("BLORA CAD", { x: 42, y: 548, size: 22, font: bold, color: gold });
       page.drawText("FURNITURE TECHNICAL SHEET", { x: 42, y: 526, size: 9, font: bold, color: muted });
-      const printableName = /^[\\x20-\\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
+      const printableName = /^[\x20-\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
       page.drawText(printableName, { x: 42, y: 493, size: 16, font: bold, color: ink });
       page.drawText("TYPE: " + furniture.kind.toUpperCase() + "  |  UNITS: mm  |  PRELIMINARY CONCEPT", { x: 42, y: 474, size: 8, font: regular, color: muted });
       page.drawText("OVERALL DIMENSIONS", { x: 42, y: 438, size: 9, font: bold, color: ink });
@@ -69,7 +69,7 @@ export async function GET(_request: NextRequest, context: Context) {
       page.drawLine({ start: { x: 42, y: 142 }, end: { x: 800, y: 142 }, thickness: 0.7, color: gold });
       page.drawText("DESIGN ASSUMPTIONS / WARNINGS", { x: 42, y: 125, size: 8, font: bold, color: ink });
       cutList.warnings.slice(0, 4).forEach((warning, index) => {
-        const safeWarning = warning.replace(/[^\\x20-\\x7E]/g, "?").slice(0, 145);
+        const safeWarning = warning.replace(/[^\x20-\x7E]/g, "?").slice(0, 145);
         page.drawText((index + 1) + ". " + safeWarning, { x: 42, y: 108 - index * 13, size: 6.5, font: regular, color: muted });
       });
       page.drawText("Not certified for structural safety or production. Verify joinery, loads, tolerances, stock, grain, kerf and hardware with a qualified professional.", {
@@ -98,7 +98,7 @@ export async function GET(_request: NextRequest, context: Context) {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: rgb(0.98, 0.975, 0.95) });
     page.drawText("BLORA CAD", { x: 42, y: 548, size: 22, font: bold, color: gold });
     page.drawText("FURNITURE TECHNICAL SHEET", { x: 42, y: 526, size: 9, font: bold, color: muted });
-    const printableName = /^[\\x20-\\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
+    const printableName = /^[\x20-\x7E]*$/.test(project.name) ? project.name.slice(0, 70) : "Furniture project";
     page.drawText(printableName, { x: 42, y: 488, size: 17, font: bold, color: ink });
     page.drawText("All dimensions in millimeters (mm)", { x: 42, y: 468, size: 9, font: regular, color: muted });
 
