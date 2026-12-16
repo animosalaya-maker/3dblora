@@ -20,6 +20,12 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   await expect(page.getByText("Table top")).toBeVisible();
   await page.getByRole("button", { name: "كرسي" }).click();
   await expect(page.getByText("Chair seat")).toBeVisible();
+  await page.getByLabel("رمز العملة").fill("USD");
+  await page.getByLabel("سعر المتر المربع للألواح").fill("50");
+  await expect(page.getByText("المجموع الجزئي للأسعار المدخلة")).toBeVisible();
+  await page.getByLabel("سعر المتر المكعب للخشب المصمت").fill("1000");
+  await page.getByLabel("مخصص الإكسسوارات والتجميع").fill("30");
+  await expect(page.getByText("المجموع التقديري")).toBeVisible();
 
   await page.getByLabel("ارتفاع المقعد").fill("550");
   await page.getByLabel("الارتفاع الكلي").fill("650");
