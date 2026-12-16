@@ -149,3 +149,16 @@ These are requirements, not claims that implementation has begun:
 - CI #907–#912 cover subsequent code/documentation commits and must be checked against the final PR head. Older failures from earlier Playwright attempts are superseded only when the final-head run succeeds.
 - The existing sheet-layout algorithm remains a planning heuristic, not a CNC toolpath. Grain direction, kerf and workshop-specific constraints need review.
 - Section 10 remains incomplete because tables, chairs and broader configurable furniture types are not yet implemented in the cabinet-focused editor.
+
+
+### 2026-12-16 — Table and chair furniture workspace added (PR #100)
+- Added `lib/furniture-products.ts` with validated parametric table and chair specifications and dimension-driven first-pass cut lists.
+- Added `tests/furniture-products.test.ts` for table/chair cut-list dimensions, count assumptions, invalid/non-finite dimensions, and impossible geometry relationships.
+- Added `app/editor/furniture/page.tsx` and `furniture.css`: table/chair selector, editable millimetre dimensions, material finish, concept 2D top view, isometric concept preview, cut-list table, warnings, CSV cut-list export and project save.
+- Added an entry from the cabinet editor to the table/chair workspace.
+- Furniture designs are saved as an additive `model.furniture` section when the existing project already contains a cabinet model. The cabinet editor now preserves unknown model extensions when loading/saving and can retain a table/chair-only model as the furniture section rather than silently overwriting it.
+- Added `e2e/furniture-products.spec.ts` to verify table/chair workspace switching, invalid chair geometry, saving a chair project, and preservation of the furniture section after a cabinet-editor save.
+- Fixed the earlier Playwright selector fragility by adding stable test IDs to the door/shelf count inputs; the test no longer relies on Arabic text filtering.
+- Latest branch head at this note: `abfbba8fc2627829c703cfbd0eba7f2dbb211b4a`. CI run #914 on an earlier head is in progress and does not validate this final head. Recheck CI on the current head before treating any checks as passed.
+- Remaining section 10 work: the new 3D view is a static isometric concept preview, not an orbitable parametric 3D CAD model; table/chair joinery and hardware need explicit models; furniture-specific stock optimization, kerf/grain constraints, cost inputs, and PDF/DXF manufacturing exports remain open. Do not call section 10 complete yet.
+- No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
