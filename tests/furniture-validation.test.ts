@@ -32,3 +32,9 @@ test("cabinet validation retains the existing dimension and count limits", () =>
   assert.ok(validateCabinet({ ...defaultCabinet, doors: 13 }).some((error) => error.includes("1 و12")));
   assert.ok(validateCabinet({ ...defaultCabinet, shelves: -1 }).some((error) => error.includes("0 و20")));
 });
+
+
+test("cabinet dimensions and board thickness must be whole millimetres", () => {
+  assert.ok(validateCabinet({ ...defaultCabinet, width: 2400.5 }).some((error) => error.includes("عدداً صحيحاً")));
+  assert.ok(validateCabinet({ ...defaultCabinet, thickness: 18.5 }).some((error) => error.includes("عدداً صحيحاً")));
+});
