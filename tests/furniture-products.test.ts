@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildFurnitureProductCutList, validateFurnitureProduct, type ChairSpec, type TableSpec } from "../lib/furniture-products";
+import { buildFurnitureProductCutList, validateFurnitureProduct, type BedSpec, type ShelfSpec, type ChairSpec, type TableSpec } from "../lib/furniture-products";
 
 const table: TableSpec = {
   kind: "table", widthMm: 1200, depthMm: 700, heightMm: 750,
@@ -47,4 +47,38 @@ test("chair validation rejects impossible seat and backrest relationships", () =
 test("unsupported product kinds and finishes are rejected", () => {
   assert.ok(validateFurnitureProduct({ ...table, finish: "chrome" as TableSpec["finish"] }).some(error => error.includes("الخامة")));
   assert.ok(validateFurnitureProduct({ ...table, kind: "sofa" } as unknown as TableSpec).some(error => error.includes("نوع قطعة الأثاث")));
+});
+
+
+const bed: BedSpec = {
+  kind: "bed", widthMm: 1600, lengthMm: 2000, headboardHeightMm: 1100,
+  platformHeightMm: 350, railThicknessMm: 30, slatCount: 12, finish: "oak"
+};
+const shelf: ShelfSpec = {
+  kind: "shelf", widthMm: 900, heightMm: 1800, depthMm: 300,
+  boardThicknessMm: 18, shelfCount: 4, finish: "oak"
+};
+
+test("bed model validates and creates platform, rails, headboard and support slats", () => {
+  assert.deepEqual(validateFurnitureProduct(bed), []);
+  const result = buildFurnitureProductCutList(bed);
+  assert.equal(result.parts.find(part => part.part === "Bed side rail")?.quantity, 2);
+  assert.equal(result.parts.find(part => part.part === "Bed support slat")?.quantity, 12);
+  assert.ok(result.warnings.some(warning => warning.includes("human-load")));
+});
+
+test("shelving model validates and creates carcass, shelves and back panel", () => {
+  assert.deepEqual(validateFurnitureProduct(shelf), []);
+  const result = buildFurnitureProductCutList(shelf);
+  assert.equal(result.parts.find(part => part.part === "Shelf side panel")?.quantity, 2);
+  assert.equal(result.parts.find(part => part.part === "Adjustable/fixed shelf")?.quantity, 4);
+  assert.equal(result.parts.find(part => part.part === "Back panel")?.thicknessMm, 9);
+});
+
+test("bed and shelving reject invalid dimensions and counts", () => {
+  assert.ok(validateFurnitureProduct({ ...bed, slatCount: 2 }).length > 0);
+  assert.ok(validateFurnitureProduct({ ...bed, widthMm: 800.5 }).length > 0);
+  assert.ok(validateFurnitureProduct({ ...shelf, shelfCount: 0 }).length > 0);
+  assert.ok(validateFurnitureProduct({ ...shelf, heightMm: 3000 }).length > 0);
+  assert.throws(() => buildFurnitureProductCutList({ ...shelf, boardThicknessMm: Number.NaN }));
 });
