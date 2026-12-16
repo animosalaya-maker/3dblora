@@ -49,6 +49,14 @@ test("cabinet models reject unrelated top-level keys and validate nested furnitu
   assert.equal(isProjectModelValidForCategory("cabinet", { ...cabinet, furniture: bed }), true);
 });
 
+test("furniture-category projects preserve a strictly validated cabinet section", () => {
+  assert.equal(isProjectModelValidForCategory("chair", { ...cabinet, furniture: chair }), true);
+  assert.equal(isProjectModelValidForCategory("bed", { ...cabinet, furniture: bed }), true);
+  assert.equal(isProjectModelValidForCategory("shelf", { ...cabinet, furniture: shelf }), true);
+  assert.equal(isProjectModelValidForCategory("chair", { ...cabinet, furniture: chair, unknown: true }), false);
+  assert.equal(isProjectModelValidForCategory("chair", { ...cabinet, width: -1, furniture: chair }), false);
+});
+
 test("project model validation requires the engineering model kind to match its category", () => {
   for (const kind of ["electronics", "wheelchair", "mechanical"] as const) {
     assert.equal(isProjectModelValidForCategory(kind, engineering(kind)), true, kind);
