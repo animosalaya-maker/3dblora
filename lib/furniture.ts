@@ -30,6 +30,8 @@ export function validateCabinet(spec: CabinetSpec): string[] {
   ) => {
     if (!Number.isFinite(value)) {
       errors.push(label + " يجب أن تكون قيمة رقمية صالحة.");
+    } else if (!Number.isSafeInteger(value)) {
+      errors.push(label + " يجب أن تكون عدداً صحيحاً بالميليمتر.");
     } else if (value < min || value > max) {
       errors.push(rangeMessage);
     }
