@@ -148,7 +148,7 @@ export default function FurnitureEditorPage() {
       }
       const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: baseModel && "width" in baseModel ? { ...baseModel, furniture: spec } : spec, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: baseModel ? { ...baseModel, furniture: spec } : spec, note: "حفظ من محرر الأثاث", baseVersion })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
