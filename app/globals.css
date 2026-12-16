@@ -176,3 +176,40 @@
 .belora-cad.panels-hidden .belora-cad-tools:not(.cad-main-tools),.belora-cad.panels-hidden .cad-transform{display:none}
 .belora-cad .cad-view-toggles{display:flex;gap:6px}
 @media(max-width:760px){.belora-cad .cad-workspace{grid-template-columns:1fr}}
+
+/* Draft / Studio mode switch and BLORA CAD Studio */
+.blora-mode-switch{display:flex;gap:6px;margin:0 0 12px;padding:5px;background:#0d1214;border:1px solid #29343a;border-radius:10px;width:max-content;max-width:100%}
+.blora-mode-switch button{background:transparent;border:0;color:#a9b4b8;padding:8px 16px;border-radius:7px;font:inherit;font-size:13px;cursor:pointer}
+.blora-mode-switch button[aria-selected="true"]{background:#d7b56d;color:#14110a;font-weight:700}
+.blora-studio{background:#101518;border:1px solid #29343a;border-radius:12px;overflow:hidden;margin:0 0 18px;color:#e7ecee;min-width:0;display:flex;flex-direction:column}
+.blora-studio-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #29343a}
+.blora-studio-head>div:first-child{display:flex;flex-direction:column;gap:2px}.blora-studio-head small{color:#8e9a9f;font-size:11px}
+.blora-studio-tools,.blora-studio-views{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.blora-studio-views{padding:8px 14px;border-bottom:1px solid #29343a;background:#0d1316}
+.blora-studio button{display:inline-flex;align-items:center;gap:5px;background:#172026;border:1px solid #2c3a41;color:#dfe6e8;border-radius:7px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer}
+.blora-studio button:hover:not(:disabled){border-color:#d7b56d}
+.blora-studio button:disabled{opacity:.45;cursor:not-allowed}
+.blora-studio button[aria-pressed="true"]{background:#d7b56d;color:#14110a;border-color:#d7b56d}
+.blora-studio-body{display:grid;grid-template-columns:220px minmax(0,1fr) 250px;direction:rtl;min-height:520px;flex:1}
+.blora-studio-viewport{position:relative;min-height:520px;min-width:0;direction:ltr}
+.blora-studio-viewport canvas{display:block;width:100%!important;height:100%!important}
+.blora-studio-tree,.blora-studio-props{padding:12px;background:#11191e;display:flex;flex-direction:column;gap:8px;min-width:0;overflow-y:auto;max-height:640px}
+.blora-studio-tree{border-left:1px solid #29343a}.blora-studio-props{border-right:1px solid #29343a}
+.blora-studio-tree ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.blora-studio-tree li button{width:100%;justify-content:flex-start;flex-wrap:wrap;text-align:right}
+.blora-studio-tree li button small{width:100%;color:#8e9a9f;font-size:10px}
+.blora-studio-tree li button[aria-pressed="true"] small{color:#3a2f15}
+.blora-studio-tree i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid #0006}
+.blora-studio-tree-group{display:flex;flex-direction:column;padding:6px 8px;border:1px dashed #2c3a41;border-radius:7px;font-size:12px}
+.blora-studio-tree-group small,.blora-studio-tree>small{color:#8e9a9f;font-size:10px}
+.blora-studio-empty{font-size:11px;color:#8e9a9f;line-height:1.6}
+.blora-studio-props label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#a9b4b8}
+.blora-studio-props input,.blora-studio-props select{background:#0c1215;border:1px solid #2c3a41;color:#e7ecee;border-radius:6px;padding:6px 8px;font:inherit;font-size:12px;min-width:0}
+.blora-studio-props input[type="color"]{padding:2px;height:30px}
+.blora-studio-props fieldset{border:1px solid #29343a;border-radius:8px;padding:8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.blora-studio-props legend{font-size:11px;color:#d7b56d;padding:0 4px}
+.blora-studio-props p,.blora-studio-props>small{font-size:11px;color:#8e9a9f;line-height:1.6}
+.blora-studio.is-fullscreen{position:fixed;inset:0;z-index:1000;margin:0;border:0;border-radius:0}
+.blora-studio.is-fullscreen .blora-studio-body{min-height:0}
+.blora-studio.is-fullscreen .blora-studio-tree,.blora-studio.is-fullscreen .blora-studio-props{max-height:none}
+@media(max-width:900px){.blora-studio-body{grid-template-columns:1fr}.blora-studio-viewport{min-height:380px;order:-1}.blora-studio-tree,.blora-studio-props{border:0;border-top:1px solid #29343a;max-height:none}}

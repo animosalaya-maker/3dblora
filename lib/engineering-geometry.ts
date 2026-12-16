@@ -5,7 +5,26 @@ export type EngineeringPlacedPart = {
   shape: "box" | "cylinder" | "ring";
   dimensions: { width: number; height: number; depth: number };
   position?: { x: number; y: number; z: number };
+  /** Degrees, applied like Three.js Euler "XYZ" (matrix Rx·Ry·Rz). */
+  rotation?: { x: number; y: number; z: number };
 };
+
+/** Half extents of the axis-aligned box that encloses a rotated box with the given half extents. */
+export function rotatedHalfExtents(
+  half: { x: number; y: number; z: number },
+  rotation?: { x: number; y: number; z: number }
+): { x: number; y: number; z: number } {
+  if (!rotation || (!rotation.x && !rotation.y && !rotation.z)) return half;
+  const [a, b, c] = [rotation.x, rotation.y, rotation.z].map(value => value * Math.PI / 180);
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
+  const m = [
+    [cb * cc, -cb * sc, sb],
+    [ca * sc + sa * sb * cc, ca * cc - sa * sb * sc, -sa * cb],
+    [sa * sc - ca * sb * cc, sa * cc + ca * sb * sc, ca * cb]
+  ];
+  const extent = (row: number[]) => Math.abs(row[0]) * half.x + Math.abs(row[1]) * half.y + Math.abs(row[2]) * half.z;
+  return { x: extent(m[0]), y: extent(m[1]), z: extent(m[2]) };
+}
 
 export type PotentialPartIntersection = {
   firstCode: string;
@@ -39,9 +58,13 @@ function getPreviewInstances(part: EngineeringPlacedPart): PlacedInstance[] {
 
   // Match the corrected Three.js preview geometry: cylinders use width/depth on X/Z;
   // rings use the outer diameter on both radial axes and axial thickness on Y.
-  const halfX = width / 2;
-  const halfY = height / 2;
-  const halfZ = part.shape === "ring" ? width / 2 : depth / 2;
+  const half = rotatedHalfExtents(
+    { x: width / 2, y: height / 2, z: part.shape === "ring" ? width / 2 : depth / 2 },
+    part.rotation
+  );
+  const halfX = half.x;
+  const halfY = half.y;
+  const halfZ = half.z;
   const count = Math.min(8, part.quantity);
   return Array.from({ length: count }, (_, index) => {
     const column = index % 4;
