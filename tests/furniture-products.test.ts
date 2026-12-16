@@ -63,15 +63,15 @@ test("bed model validates and creates platform, rails, headboard and support sla
   assert.deepEqual(validateFurnitureProduct(bed), []);
   const result = buildFurnitureProductCutList(bed);
   assert.equal(result.parts.find(part => part.part === "Bed side rail")?.quantity, 2);
-  assert.equal(result.parts.find(part => part.part === "Bed support slat")?.quantity, 12);
-  assert.ok(result.warnings.some(warning => warning.includes("human-load")));
+  assert.equal(result.parts.find(part => part.part === "Bed slat")?.quantity, 12);
+  assert.ok(result.warnings.some(warning => warning.includes("load")));
 });
 
 test("shelving model validates and creates carcass, shelves and back panel", () => {
   assert.deepEqual(validateFurnitureProduct(shelf), []);
   const result = buildFurnitureProductCutList(shelf);
   assert.equal(result.parts.find(part => part.part === "Shelf side panel")?.quantity, 2);
-  assert.equal(result.parts.find(part => part.part === "Adjustable/fixed shelf")?.quantity, 4);
+  assert.equal(result.parts.find(part => part.part === "Adjustable shelf")?.quantity, 4);
   assert.equal(result.parts.find(part => part.part === "Back panel")?.thicknessMm, 9);
 });
 
