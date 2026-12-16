@@ -11,9 +11,12 @@ const numericInputSchema = z.union([
   z.null()
 ]);
 const wasteInputSchema = z.union([
-  z.number().finite(),
-  z.string().max(8).regex(/^\d+(?:\.\d+)?$/)
-]).pipe(z.coerce.number().finite().min(0).max(50));
+  z.number().finite().min(0).max(50),
+  z.string().max(8).regex(/^\d+(?:\.\d+)?$/).refine(value => {
+    const percent = Number(value);
+    return Number.isFinite(percent) && percent >= 0 && percent <= 50;
+  })
+]);
 
 const costingSchema = z.object({
   currency: currencySchema,
