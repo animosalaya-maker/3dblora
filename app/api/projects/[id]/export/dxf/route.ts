@@ -4,6 +4,8 @@ import { accessibleProjectWhere } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { buildCabinetDxf } from "@/lib/dxf";
+import { buildFurnitureProductDxf } from "@/lib/dxf";
+import type { FurnitureProductSpec } from "@/lib/furniture-products";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -25,7 +27,11 @@ export async function GET(_request: NextRequest, context: Context) {
   });
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
   try {
-    const dxf = buildCabinetDxf(project.model);
+    const model = project.model as Record<string, unknown>;
+    const savedFurniture = model.furniture && typeof model.furniture === "object" ? model.furniture as Record<string, unknown> : model;
+    const dxf = savedFurniture.kind === "table" || savedFurniture.kind === "chair"
+      ? buildFurnitureProductDxf(savedFurniture as unknown as FurnitureProductSpec)
+      : buildCabinetDxf(project.model);
     const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-project";
     return new NextResponse(dxf, {
       headers: {
