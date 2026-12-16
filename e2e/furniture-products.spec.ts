@@ -59,6 +59,11 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
     page.getByRole("button", { name: "PDF" }).click()
   ]);
   expect(pdfDownload.suggestedFilename()).toContain("blora-furniture-technical-sheet.pdf");
+  const [dxfDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "DXF" }).click()
+  ]);
+  expect(dxfDownload.suggestedFilename()).toMatch(/\\.dxf$/i);
 
   // Opening the cabinet editor and saving must not erase the furniture section.
   await page.goto("/editor?project=" + encodeURIComponent(projectId!));
