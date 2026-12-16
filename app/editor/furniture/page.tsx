@@ -72,6 +72,7 @@ export default function FurnitureEditorPage() {
   const [solidRate, setSolidRate] = useState("");
   const [hardwareAllowance, setHardwareAllowance] = useState("");
   const [wastePercent, setWastePercent] = useState("10");
+  const [costingLoaded, setCostingLoaded] = useState(false);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -85,12 +86,25 @@ export default function FurnitureEditorPage() {
         setBaseVersion(data.project.latestVersion || 0);
         setRole(data.project.role || "VIEWER");
         const model = data.project.model as Record<string, unknown>;
+        const applySavedFurniture = (saved: Record<string, unknown>) => {
+          const { costing, ...product } = saved;
+          setSpec(product as FurnitureProductSpec);
+          if (costing && typeof costing === "object") {
+            const prices = costing as Record<string, unknown>;
+            setCurrency(typeof prices.currency === "string" ? prices.currency : "");
+            setPanelRate(typeof prices.panelPricePerM2 === "string" ? prices.panelPricePerM2 : "");
+            setSolidRate(typeof prices.solidPricePerM3 === "string" ? prices.solidPricePerM3 : "");
+            setHardwareAllowance(typeof prices.hardwareAllowance === "string" ? prices.hardwareAllowance : "");
+            setWastePercent(typeof prices.wastePercent === "string" ? prices.wastePercent : "10");
+          }
+          setCostingLoaded(true);
+        };
         if (model && typeof model === "object" && model.furniture && ((model.furniture as Record<string, unknown>).kind === "table" || (model.furniture as Record<string, unknown>).kind === "chair")) {
           setBaseModel(model);
-          setSpec(model.furniture as FurnitureProductSpec);
+          applySavedFurniture(model.furniture as Record<string, unknown>);
         } else if (model?.kind === "table" || model?.kind === "chair") {
           setBaseModel(null);
-          setSpec(model as FurnitureProductSpec);
+          applySavedFurniture(model);
         } else if (model && typeof model === "object" && "width" in model) {
           setBaseModel(model);
           setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
@@ -130,7 +144,7 @@ export default function FurnitureEditorPage() {
       if (!id) {
         const created = await fetch("/api/projects", {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-          body: JSON.stringify({ name: projectName, category: "furniture", model: spec })
+          body: JSON.stringify({ name: projectName, category: "furniture", model: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } })
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
@@ -152,7 +166,7 @@ export default function FurnitureEditorPage() {
       if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
       const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: baseModel ? { ...baseModel, furniture: spec } : spec, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: baseModel ? { ...baseModel, furniture: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } } : { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } }, note: "حفظ من محرر الأثاث", baseVersion })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
