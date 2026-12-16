@@ -203,20 +203,21 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
 
 function ProductPreview({ spec, mode }: { spec: FurnitureProductSpec; mode: "3d" | "2d" }) {
   if (mode === "3d") return <FurnitureThreeViewport spec={spec}/>;
+  const depth = spec.kind === "bed" ? spec.lengthMm : spec.depthMm;
+  const width = spec.widthMm;
   const wood = spec.finish === "walnut" ? "#79553b" : spec.finish === "black" ? "#343638" : "#c5a477";
-  const light = spec.finish === "walnut" ? "#a77a53" : spec.finish === "black" ? "#55595b" : "#e0c397";
-  if (mode === "2d") return <svg viewBox="0 0 720 470" role="img" aria-label={spec.kind === "table" ? "مخطط الطاولة من الأعلى" : "مخطط الكرسي من الأعلى"}>
+  const x = 180, y = 100, w = 360, h = 270;
+  return <svg viewBox="0 0 720 470" role="img" aria-label={"مخطط علوي " + spec.kind}>
     <rect x="1" y="1" width="718" height="468" rx="12" fill="#20231f"/>
     <g stroke="#596052" strokeWidth="1" opacity=".55">{Array.from({length:18},(_,i)=><path key={"v"+i} d={`M ${40+i*38} 28 V442`}/>)}{Array.from({length:11},(_,i)=><path key={"h"+i} d={`M 28 ${35+i*38} H692`}/>)}</g>
-    {spec.kind === "table" ? <><rect x="180" y="110" width="360" height="250" rx="3" fill={wood} stroke="#e1c68f" strokeWidth="3"/><rect x="194" y="124" width="332" height="222" fill="none" stroke="#2b2118" strokeWidth="2"/><text x="360" y="92" fill="#e4d7bb" textAnchor="middle" fontSize="14">العرض · {spec.widthMm} mm</text><text x="558" y="235" fill="#e4d7bb" fontSize="13" transform="rotate(90 558 235)" textAnchor="middle">العمق · {displayDepth} mm</text></> : <><rect x="250" y="100" width="220" height="270" rx="14" fill={wood} stroke="#e1c68f" strokeWidth="3"/><rect x="270" y="120" width="180" height="230" rx="9" fill="none" stroke="#2b2118" strokeWidth="2"/><text x="360" y="80" fill="#e4d7bb" textAnchor="middle" fontSize="14">العرض · {spec.widthMm} mm</text><text x="490" y="235" fill="#e4d7bb" fontSize="13" transform="rotate(90 490 235)" textAnchor="middle">العمق · {spec.depthMm} mm</text></>}
+    <rect x={x} y={y} width={w} height={h} fill={wood} stroke="#e1c68f" strokeWidth="3"/>
+    {spec.kind === "bed" && <><rect x={x} y={y} width={w} height="24" fill="#9b754d" stroke="#e1c68f"/>{Array.from({length:spec.slatCount},(_,i)=><path key={i} d={`M ${x+8} ${y+35+i*(h-45)/spec.slatCount} H${x+w-8}`} stroke="#30251b" strokeWidth="2"/>)}</>}
+    {spec.kind === "shelf" && Array.from({length:spec.shelfCount},(_,i)=><path key={i} d={`M ${x+8} ${y+24+(i+1)*(h-48)/(spec.shelfCount+1)} H${x+w-8}`} stroke="#30251b" strokeWidth="5"/>)}
+    {spec.kind === "table" && <rect x={x+14} y={y+14} width={w-28} height={h-28} fill="none" stroke="#30251b" strokeWidth="2"/>}
+    {spec.kind === "chair" && <rect x={x+20} y={y+20} width={w-40} height={h-40} rx="12" fill="none" stroke="#30251b" strokeWidth="2"/>}
+    <text x="360" y="80" fill="#e4d7bb" textAnchor="middle" fontSize="14">العرض · {width} mm</text>
+    <text x="558" y="235" fill="#e4d7bb" fontSize="13" transform="rotate(90 558 235)" textAnchor="middle">العمق / الطول · {depth} mm</text>
     <text x="360" y="425" fill="#a9aa9e" textAnchor="middle" fontSize="12">مخطط علوي مبدئي · جميع الأبعاد بالميليمتر</text>
-  </svg>;
-  return <svg viewBox="0 0 720 470" role="img" aria-label={spec.kind === "table" ? "تصور ثلاثي الأبعاد للطاولة" : "تصور ثلاثي الأبعاد للكرسي"}>
-    <defs><linearGradient id="woodTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={light}/><stop offset="1" stopColor={wood}/></linearGradient></defs>
-    <rect x="1" y="1" width="718" height="468" rx="12" fill="#20231f"/>
-    <ellipse cx="360" cy="385" rx="220" ry="28" fill="#090b09" opacity=".42"/>
-    {spec.kind === "table" ? <><polygon points="170,180 400,95 575,180 345,270" fill="url(#woodTop)" stroke="#e1c68f" strokeWidth="2"/><polygon points="170,180 345,270 345,292 170,202" fill="#765b3e"/><polygon points="345,270 575,180 575,202 345,292" fill="#9b754d"/><g fill={wood} stroke="#35291d" strokeWidth="2"><polygon points="198,200 222,212 222,365 198,353"/><polygon points="530,205 553,194 553,348 530,360"/><polygon points="337,284 360,274 360,374 337,385"/><polygon points="395,264 417,253 417,350 395,362"/></g><text x="360" y="435" fill="#cfc5b1" textAnchor="middle" fontSize="13">طاولة · {spec.widthMm} × {displayDepth} × {displayHeight} mm</text></> : <><polygon points="230,230 400,165 525,220 355,290" fill="url(#woodTop)" stroke="#e1c68f" strokeWidth="2"/><polygon points="230,230 355,290 355,312 230,252" fill="#765b3e"/><polygon points="355,290 525,220 525,242 355,312" fill="#9b754d"/><g fill={wood} stroke="#35291d" strokeWidth="2"><polygon points="250,248 270,257 270,370 250,360"/><polygon points="485,246 505,237 505,352 485,362"/><polygon points="345,307 365,299 365,385 345,394"/><polygon points="405,283 425,275 425,365 405,374"/><polygon points="245,95 265,105 265,235 245,225"/><polygon points="465,95 485,105 485,225 465,215"/></g><polygon points="245,95 465,95 485,105 265,105" fill={light} stroke="#e1c68f" strokeWidth="2"/><g stroke="#e1c68f" strokeWidth="5"><path d="M265 145 L465 145"/><path d="M265 180 L465 180"/></g><text x="360" y="435" fill="#cfc5b1" textAnchor="middle" fontSize="13">كرسي · {spec.widthMm} × {spec.depthMm} × {spec.heightMm} mm</text></>}
-    <text x="30" y="35" fill="#a9aa9e" fontSize="11">CONCEPT PREVIEW · NOT A STRUCTURAL CERTIFICATION</text>
   </svg>;
 }
 
