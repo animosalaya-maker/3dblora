@@ -5,13 +5,13 @@ import type { CadPoint } from "./cad-drawing-geometry";
  *
  * Points:   `x,y` absolute · `@dx,dy` relative to the last point · `@length<angle` polar relative · `length<angle` polar from 0,0
  * Numbers:  a bare number is a radius (circle), a length along the cursor direction (line/dimension) or the offset distance
- * Commands: L/LINE, REC/RECTANGLE, C/CIRCLE, A/ARC, PL/POLY, DIM, O/OFFSET, TR/TRIM, MI/MIRROR, CO/CP/COPY, E/ERASE/DEL,
+ * Commands: L/LINE, REC/RECTANGLE, C/CIRCLE, A/ARC, PL/POLY, DIM, T/DT/TEXT/MT, O/OFFSET, TR/TRIM, MI/MIRROR, CO/CP/COPY, E/ERASE/DEL,
  *           U/UNDO, REDO, Z/ZE/FIT, RO <degrees>, S/SELECT. An empty entry finishes the current command (Enter).
  * Angles are in degrees, counter-clockwise from the positive X axis as seen on screen (0° right, 90° up).
  * The drawing's Y axis grows downwards, so "up" on screen is negative Y.
  */
 
-export type CadCommandTool = "select" | "line" | "rect" | "circle" | "arc" | "poly" | "dimension" | "offset" | "trim";
+export type CadCommandTool = "select" | "line" | "rect" | "circle" | "arc" | "poly" | "dimension" | "text" | "offset" | "trim";
 
 export type CadCommandAction =
   | { kind: "tool"; tool: CadCommandTool }
@@ -31,6 +31,7 @@ const COMMANDS: Record<string, CadCommandAction> = {
   A: { kind: "tool", tool: "arc" }, ARC: { kind: "tool", tool: "arc" },
   PL: { kind: "tool", tool: "poly" }, POL: { kind: "tool", tool: "poly" }, POLY: { kind: "tool", tool: "poly" }, POLYGON: { kind: "tool", tool: "poly" },
   DIM: { kind: "tool", tool: "dimension" }, DIMLINEAR: { kind: "tool", tool: "dimension" },
+  T: { kind: "tool", tool: "text" }, TEXT: { kind: "tool", tool: "text" }, DT: { kind: "tool", tool: "text" }, MT: { kind: "tool", tool: "text" }, MTEXT: { kind: "tool", tool: "text" },
   O: { kind: "tool", tool: "offset" }, OFFSET: { kind: "tool", tool: "offset" },
   TR: { kind: "tool", tool: "trim" }, TRIM: { kind: "tool", tool: "trim" },
   S: { kind: "tool", tool: "select" }, SELECT: { kind: "tool", tool: "select" },

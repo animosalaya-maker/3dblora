@@ -200,3 +200,51 @@ test("draft imports a DXF with blocks, splines and dimensions and saves it", asy
   expect(drawing.shapes.filter((shape: { type: string }) => shape.type === "dimension")).toHaveLength(1);
   expect(pageErrors).toEqual([]);
 });
+
+test("draft text tool places, edits and saves Arabic text", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.7" },
+    data: { email: "draft-text-e2e@example.com", password: "Saffron-Quarry-Beacon-72", displayName: "Draft Text" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.8" },
+    data: { name: "Draft text", category: "wheelchair", model: {
+      schemaVersion: 1, domain: "engineering", kind: "wheelchair", units: "mm", productName: "Draft text",
+      dimensions: { width: 650, height: 950, depth: 1050 }, customParts: [], notes: ""
+    } }
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const projectId = (await created.json()).project.id as string;
+
+  await page.goto("/engineering/workspace?project=" + projectId);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const board = page.locator(".belora-cad");
+  const command = board.getByLabel("سطر أوامر الرسم");
+  const start = await shapeCount(page);
+  await command.fill("TEXT"); await command.press("Enter");
+  await board.getByLabel("نص الكتابة").fill("خزانة 600");
+  await board.getByLabel("ارتفاع النص بالملليمتر").fill("30");
+  await command.fill("100,100"); await command.press("Enter");
+  await expect.poll(() => shapeCount(page)).toBe(start + 1);
+  await expect(board.locator(".cad-text-shape")).toHaveText("خزانة 600");
+  await board.getByLabel("تعديل نص العنصر المحدد").fill("خزانة علوية");
+  await board.getByLabel("تعديل نص العنصر المحدد").press("Enter");
+  await expect(board.locator(".cad-text-shape")).toHaveText("خزانة علوية");
+
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  const saved = await page.request.get("/api/projects/" + projectId);
+  const shapes = (await saved.json()).project.model.cadDrawing.shapes as Array<{ type: string; text?: string; points: { x: number; y: number }[] }>;
+  const text = shapes.find(shape => shape.type === "text");
+  expect(text?.text).toBe("خزانة علوية");
+  expect(text?.points[0]).toEqual({ x: 100, y: 100 });
+  expect(Math.abs((text?.points[1].y ?? 0) - 70)).toBeLessThan(1e-6);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  await expect(board.locator(".cad-text-shape")).toHaveText("خزانة علوية");
+  expect(pageErrors).toEqual([]);
+});
