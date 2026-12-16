@@ -33,6 +33,16 @@ export function normalizeEngineeringCustomParts(value: unknown): EngineeringProj
         ? { x: coordinate(rawPosition.x), y: coordinate(rawPosition.y), z: coordinate(rawPosition.z) }
         : undefined;
 
+      const rawRotation = typeof item.rotation === "object" && item.rotation !== null && !Array.isArray(item.rotation)
+        ? item.rotation as Record<string, unknown>
+        : null;
+      // Rotation is stored in degrees, normalised into (-360, 360).
+      const angle = (candidate: unknown) =>
+        typeof candidate === "number" && Number.isFinite(candidate) ? (candidate % 360 === 0 ? 0 : candidate % 360) : 0;
+      const rotation = rawRotation ? { x: angle(rawRotation.x), y: angle(rawRotation.y), z: angle(rawRotation.z) } : undefined;
+      const hasRotation = rotation !== undefined && (rotation.x !== 0 || rotation.y !== 0 || rotation.z !== 0);
+      const color = typeof item.color === "string" && /^#[0-9a-fA-F]{6}$/.test(item.color) ? item.color.toLowerCase() : undefined;
+
       return {
         code: typeof item.code === "string" && /^[A-Z0-9_-]{2,24}$/.test(item.code)
           ? item.code
@@ -44,6 +54,8 @@ export function normalizeEngineeringCustomParts(value: unknown): EngineeringProj
         shape,
         dimensions: { width, height, depth },
         ...(position ? { position } : {}),
+        ...(hasRotation ? { rotation } : {}),
+        ...(color ? { color } : {}),
         specification: typeof item.specification === "string" ? item.specification.slice(0, 300) : ""
       };
     });
