@@ -45,6 +45,11 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   const savedProject = await saved.json();
   expect(savedProject.project.model.kind).toBe("chair");
   expect(savedProject.project.model.widthMm).toBe(460);
+  expect(savedProject.project.model.costing.currency).toBe("USD");
+
+  await page.reload();
+  await expect(page.getByLabel("رمز العملة")).toHaveValue("USD");
+  await expect(page.getByLabel("سعر المتر المربع للألواح")).toHaveValue("50");
 
   // Opening the cabinet editor and saving must not erase the furniture section.
   await page.goto("/editor?project=" + encodeURIComponent(projectId!));
@@ -56,4 +61,5 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   const preserved = await afterCabinetSave.json();
   expect(preserved.project.model.furniture.kind).toBe("chair");
   expect(preserved.project.model.furniture.widthMm).toBe(460);
+  expect(preserved.project.model.furniture.costing.currency).toBe("USD");
 });
