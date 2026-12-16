@@ -1,6 +1,6 @@
 # BELORA — Current Status & Cross-Agent Handoff
 
-> Updated: 2026-12-16 UTC (latest Section 10 CI verification recorded in the handoff log). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+> Updated: 2026-12-17 UTC (Section 9 engineering library PR #103 final-head CI verification recorded). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
 
 ## Repository snapshot
 - Repository: `animosalaya-maker/3dblora`
@@ -200,3 +200,20 @@ These are requirements, not claims that implementation has begun:
 - Known engineering limits: cut lists/costs remain preliminary; no verified joinery/connector library, structural/load/deflection/tipping validation, grain-aware stock nesting, saw-kerf optimization, CNC toolpaths or certified manufacturing drawings. User-entered rates are estimates, not supplier quotes. Playwright coverage exists for cabinet validation/costing and table/chair furniture flow; extend/confirm bed/shelf browser coverage before calling the whole section complete.
 - Merge/deploy: not merged and not deployed. Owner approval is still required for both.
 - Next step: wait for run #977, fix any remaining failures on this branch, rerun CI on the resulting HEAD, then update this handoff and PR description with exact test outcomes. Keep PR draft until owner review.
+
+
+### 2026-12-17 — المهمة 4: المكتبة الهندسية (مكتملة التنفيذ والتحقق عبر CI)
+- الفرع: `task-4/library`، مبني على `main` commit `9fb56b032648a8b5011acc7ec114736dadca1f8f`.
+- PR: #103 — https://github.com/animosalaya-maker/3dblora/pull/103 (مفتوح للمراجعة، غير مدمج).
+- رأس الفرع الذي تم التحقق منه: `929b9b1010cfc049ae73cb20af2020f0af7dfbb9`.
+- النطاق: تنفيذ القسم 9 من `docs/BELORA-MASTER-SPEC-AR.md` فقط. أضيفت نماذج Prisma مستقلة للمكتبة ومقاساتها وبيانات التخصص/النوع/المادة/المعيار/المصدر/الترخيص/الدقة/الوحدة، مع Migration إضافية `202612170001_library` لا تعدّل الجداول القائمة.
+- بيانات التهيئة: 46 عنصراً مرجعياً تشمل مثبتات ISO، تجهيزات أثاث، قطاعات ألمنيوم وحديد، ومكونات إلكترونية. لكل عنصر مصدر وحدود ترخيص وبيان دقة؛ الأبعاد المرجعية لا تعني شهادة مطابقة.
+- API: القراءة للمستخدم المسجل، والإضافة والتعديل والحذف المنطقي للأدمن فقط؛ البحث والفلاتر حسب النص والتخصص والنوع والمادة والمعيار والمصدر والمقاس، مع pagination وحد أقصى 24 نتيجة.
+- الواجهة: صفحة عربية `/library` وصفحات تفاصيل العناصر، ورابط من لوحة المشاريع. أضيفت `libraryItemToStudioPart(item)`؛ التحويل لا يتم إلا للأشكال والأبعاد المدعومة صراحة بوحدة mm، وإلا يعيد `null`.
+- اختبارات الوحدة `npm test`، ESLint، TypeScript، توليد Prisma client، تدقيق حد الثغرات، وبناء الإنتاج كلها نجحت في GitHub Actions على رأس الفرع.
+- GitHub Actions run #995 (`49907117039`): الوظيفتان `validate` و`Production image smoke test` انتهتا بنتيجة `success`.
+- اختبار صورة الإنتاج شغّل PostgreSQL وRedis، وبنى الصورة وشغّل التطبيق؛ نجح تطبيق Migration على قاعدة فارغة، healthcheck، صفحات عامة ومسارات محمية، تدفقات الحسابات، وفحوص حفظ المشاريع.
+- Playwright: `npx playwright test` شغّل 15 اختباراً؛ **15 passed**. تضمّن الاختباران الخاصان بالمكتبة: بحث المستخدم العادي وتصفية النتائج وفتح التفاصيل، ورفض محاولة الإضافة من مستخدم عادي (403).
+- لم يتم تشغيل أوامر محلية في بيئة المساعد؛ التحقق النهائي تم عبر GitHub Actions على رأس الفرع المذكور.
+- الحدود: لا تتضمن هذه الدفعة ملفات CAD قابلة للتنزيل لكل العناصر. محوّل Studio لا يخمن الأشكال أو المقاسات الناقصة. يجب التحقق من المصدر وإصدار المنتج والسماحات قبل التصنيع.
+- الدمج والنشر: لم يحدثا. لا تغييرات على `main` أو Coolify أو الإنتاج. المهمة جاهزة لمراجعة PR وقرار المالك.

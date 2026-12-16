@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search, Sparkles,
-  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog } from "lucide-react";
+  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
 
 type Project = {
   id: string; name: string; category: string; status: string;
@@ -168,6 +168,7 @@ export default function Home() {
           <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</Link>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
           <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
+          <Link className="nav-link" href="/library"><BookOpen size={18}/> المكتبة الهندسية</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
           <Link className="nav-link" href="/account"><UserCog size={18}/> حسابي</Link>
