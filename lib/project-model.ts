@@ -77,8 +77,16 @@ export function isProjectModelValidForCategory(category: string, model: unknown)
     const product = record.furniture ?? record;
     if (!validateFurniture(product, category)) return false;
     if (record.furniture !== undefined) {
-      const allowedKeys = new Set(["furniture"]);
-      return Object.keys(record).every(key => allowedKeys.has(key));
+      // The main cabinet editor can update a project that also contains a furniture
+      // section. Preserve that cabinet model while validating both sections strictly.
+      const cabinetKeys = ["width", "height", "depth", "doors", "shelves", "thickness", "finish"];
+      const allowedKeys = new Set([...cabinetKeys, "furniture"]);
+      if (Object.keys(record).some(key => !allowedKeys.has(key))) return false;
+      const cabinetModel = Object.fromEntries(cabinetKeys
+        .filter(key => key in record)
+        .map(key => [key, record[key]]));
+      const hasCabinetModel = cabinetKeys.some(key => key in record);
+      return !hasCabinetModel || cabinetModelSchema.safeParse(cabinetModel).success;
     }
     return true;
   }
