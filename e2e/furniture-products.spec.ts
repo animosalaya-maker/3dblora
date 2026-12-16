@@ -54,6 +54,11 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   await page.reload();
   await expect(page.getByLabel("رمز العملة")).toHaveValue("USD");
   await expect(page.getByLabel("سعر المتر المربع للألواح")).toHaveValue("50");
+  const [pdfDownload] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "PDF" }).click()
+  ]);
+  expect(pdfDownload.suggestedFilename()).toContain("blora-furniture-technical-sheet.pdf");
 
   // Opening the cabinet editor and saving must not erase the furniture section.
   await page.goto("/editor?project=" + encodeURIComponent(projectId!));
