@@ -89,6 +89,11 @@
 .belora-cad .cad-modify-notice{color:#d7b56d;font-size:12px}
 .belora-cad .cad-transform input{width:76px;background:#0c1216;border:1px solid #394750;border-radius:6px;color:#edf1f3;padding:6px}
 .belora-cad .cad-transform input[type=checkbox]{width:auto;padding:0}
+.belora-cad-command{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0c1216;border-top:1px solid #29343a;color:#aebbc1;font-size:12px}
+.belora-cad-command input{flex:0 0 260px;background:#060a0d;border:1px solid #394750;border-radius:6px;color:#edf1f3;padding:6px 8px;font-family:ui-monospace,monospace}
+.belora-cad-command span{color:#d7b56d}
+.cad-layer-chip{display:inline-flex;align-items:center;gap:2px}
+.cad-layer-chip input[type=color]{width:22px;height:22px;padding:0;border:1px solid #394750;border-radius:4px;background:none}
 .belora-cad .cad-transform span{font-size:11px;color:#93a1a8}
 
 
