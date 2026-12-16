@@ -95,7 +95,8 @@ export default function FurnitureEditorPage() {
           setBaseModel(model);
           setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
         } else {
-          setMessage("نوع النموذج الحالي غير مدعوم في محرر الأثاث.");
+          setBaseModel(model);
+          setMessage("سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.");
         }
       })
       .catch(error => setMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
