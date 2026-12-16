@@ -17,6 +17,10 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   expect(register.status(), await register.text()).toBe(201);
 
   await page.goto("/editor/furniture");
+  await expect(page.locator(".furniture-three-viewport canvas")).toBeVisible();
+  await page.getByRole("button", { name: "مخطط 2D" }).click();
+  await expect(page.locator(".furniture-preview svg")).toBeVisible();
+  await page.getByRole("button", { name: "منظور 3D" }).click();
   await expect(page.getByText("Table top")).toBeVisible();
   await page.getByRole("button", { name: "كرسي" }).click();
   await expect(page.getByText("Chair seat")).toBeVisible();
