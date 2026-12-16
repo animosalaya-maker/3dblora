@@ -113,3 +113,12 @@ These are requirements, not claims that implementation has begun:
 - Tests: local checkout and local `npm run lint` / `npm test` were unavailable because this execution environment could not resolve GitHub for `git clone`. GitHub Actions PR run #896 was started to execute lint, TypeScript, `npm test`, build and production-container Playwright; it was still in progress when this note was written. Do not treat checks as passed until the final run is green.
 - Merge/deploy: not merged; no Coolify deployment.
 - Next step: verify all checks on the final PR head, fix any failures, and keep the PR in draft until CI is green and owner review is complete.
+
+### 2026-12-16 — Furniture phase 10 continued (PR #100)
+- Branch: `furniture/phase-10`.
+- Latest implementation commit: `2f3378c635919e7eada4af1e90ba9677edff8882`.
+- Added concealed hinge hardware to the cabinet 3D preview. The hinge cup, arm and mounting plate are positioned on the inside face so the closed front remains visually clean; opening a door reveals the hardware.
+- Existing cabinet validation now rejects non-finite dimensions/thickness and fractional door/shelf counts. Unit and Playwright coverage were added in the preceding commits.
+- CI run #898 on the previous head `010b5592596258cf914ada745932d25c295d560c` was still running at the time of inspection. CI run #899 was queued for the latest hinge-rendering commit. Do not treat either as passed until both jobs complete on the latest head.
+- No database schema or migration changes. No protected assistant/engineering workspace files changed. No production deployment, Coolify change, merge or main-branch update.
+- Section 10 remains in progress: the current editor is still primarily a cabinet designer. Tables, chairs and broader configurable furniture types, and a fully verified cost/board-optimization workflow remain to be implemented and tested before section 10 can be called complete.
