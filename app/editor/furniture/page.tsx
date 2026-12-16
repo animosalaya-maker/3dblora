@@ -134,10 +134,12 @@ export default function FurnitureEditorPage() {
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
-        id = createdData.project.id;
-        setProjectId(id);
+        const createdId = String(createdData.project.id || "");
+        if (!createdId) throw new Error("لم يرجع الخادم معرّف المشروع.");
+        id = createdId;
+        setProjectId(createdId);
         setBaseVersion(0);
-        window.history.replaceState(null, "", "/editor/furniture?project=" + encodeURIComponent(id));
+        window.history.replaceState(null, "", "/editor/furniture?project=" + encodeURIComponent(createdId));
       } else {
         const rename = await fetch("/api/projects/" + encodeURIComponent(id), {
           method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
@@ -146,7 +148,9 @@ export default function FurnitureEditorPage() {
         const renamed = await rename.json();
         if (!rename.ok) throw new Error(renamed.error || "تعذر تحديث اسم المشروع.");
       }
-      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/versions", {
+      const savedProjectId = id;
+      if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
+      const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
         body: JSON.stringify({ model: baseModel ? { ...baseModel, furniture: spec } : spec, note: "حفظ من محرر الأثاث", baseVersion })
       });
