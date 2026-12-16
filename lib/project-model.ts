@@ -6,7 +6,7 @@ import { validateFurnitureProduct, type FurnitureProductSpec } from "./furniture
 const currencySchema = z.enum(["USD", "EUR", "GBP", "TRY", "SYP"]);
 const numericInputSchema = z.union([
   z.literal(""),
-  z.string().max(32).regex(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i),
+  z.string().max(32).regex(/^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i).refine(value => { const amount = Number(value); return Number.isFinite(amount) && amount >= 0 && amount <= 1_000_000_000; }),
   z.number().finite().min(0).max(1_000_000_000),
   z.null()
 ]);
