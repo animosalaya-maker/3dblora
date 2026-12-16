@@ -72,7 +72,6 @@ export default function FurnitureEditorPage() {
   const [solidRate, setSolidRate] = useState("");
   const [hardwareAllowance, setHardwareAllowance] = useState("");
   const [wastePercent, setWastePercent] = useState("10");
-  const [costingLoaded, setCostingLoaded] = useState(false);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -97,7 +96,6 @@ export default function FurnitureEditorPage() {
             setHardwareAllowance(typeof prices.hardwareAllowance === "string" ? prices.hardwareAllowance : "");
             setWastePercent(typeof prices.wastePercent === "string" ? prices.wastePercent : "10");
           }
-          setCostingLoaded(true);
         };
         if (model && typeof model === "object" && model.furniture && ((model.furniture as Record<string, unknown>).kind === "table" || (model.furniture as Record<string, unknown>).kind === "chair")) {
           setBaseModel(model);
