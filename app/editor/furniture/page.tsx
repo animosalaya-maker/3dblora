@@ -60,6 +60,7 @@ export default function FurnitureEditorPage() {
   const [spec, setSpec] = useState<FurnitureProductSpec>(defaultTable);
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
+  const [baseModel, setBaseModel] = useState<Record<string, unknown> | null>(null);
   const [projectName, setProjectName] = useState("تصميم أثاث جديد");
   const [baseVersion, setBaseVersion] = useState(0);
   const [role, setRole] = useState("OWNER");
@@ -77,8 +78,19 @@ export default function FurnitureEditorPage() {
         setProjectName(data.project.name);
         setBaseVersion(data.project.latestVersion || 0);
         setRole(data.project.role || "VIEWER");
-        if (data.project.model?.kind === "table" || data.project.model?.kind === "chair") setSpec(data.project.model);
-        else setMessage("هذا المشروع لا يحتوي نموذج طاولة أو كرسي؛ اختر نوعاً جديداً أو افتح مشروع الأثاث المناسب.");
+        const model = data.project.model as Record<string, unknown>;
+        if (model && typeof model === "object" && model.furniture && ((model.furniture as Record<string, unknown>).kind === "table" || (model.furniture as Record<string, unknown>).kind === "chair")) {
+          setBaseModel(model);
+          setSpec(model.furniture as FurnitureProductSpec);
+        } else if (model?.kind === "table" || model?.kind === "chair") {
+          setBaseModel(null);
+          setSpec(model as FurnitureProductSpec);
+        } else if (model && typeof model === "object" && "width" in model) {
+          setBaseModel(model);
+          setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
+        } else {
+          setMessage("نوع النموذج الحالي غير مدعوم في محرر الأثاث.");
+        }
       })
       .catch(error => setMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
@@ -119,7 +131,7 @@ export default function FurnitureEditorPage() {
       }
       const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: spec, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: baseModel && "width" in baseModel ? { ...baseModel, furniture: spec } : spec, note: "حفظ من محرر الأثاث", baseVersion })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
