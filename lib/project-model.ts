@@ -50,12 +50,12 @@ const bedSchema = z.object({
   kind: z.literal("bed"), widthMm: whole(800, 2400), lengthMm: whole(1800, 2400),
   headboardHeightMm: whole(500, 1800), platformHeightMm: whole(150, 700),
   railThicknessMm: whole(18, 80), slatCount: whole(4, 40),
-  finish: finishSchema, costing: costingSchema.optional()
+  finish: finishSchema, costing: costingSchema.optional(), manufacturing: manufacturingSchema.optional()
 }).strict();
 const shelfSchema = z.object({
   kind: z.literal("shelf"), widthMm: whole(200, 2400), heightMm: whole(300, 2800),
   depthMm: whole(120, 800), boardThicknessMm: whole(12, 50),
-  shelfCount: whole(1, 20), finish: finishSchema, costing: costingSchema.optional()
+  shelfCount: whole(1, 20), finish: finishSchema, costing: costingSchema.optional(), manufacturing: manufacturingSchema.optional()
 }).strict();
 const furnitureSchema = z.discriminatedUnion("kind", [tableSchema, chairSchema, bedSchema, shelfSchema]);
 
