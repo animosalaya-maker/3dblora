@@ -162,3 +162,15 @@ These are requirements, not claims that implementation has begun:
 - Latest branch head at this note: `abfbba8fc2627829c703cfbd0eba7f2dbb211b4a`. CI run #914 on an earlier head is in progress and does not validate this final head. Recheck CI on the current head before treating any checks as passed.
 - Remaining section 10 work: the new 3D view is a static isometric concept preview, not an orbitable parametric 3D CAD model; table/chair joinery and hardware need explicit models; furniture-specific stock optimization, kerf/grain constraints, cost inputs, and PDF/DXF manufacturing exports remain open. Do not call section 10 complete yet.
 - No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
+
+
+### 2026-12-16 — Furniture 3D, costing and manufacturing exports follow-up (PR #100)
+- Replaced the table/chair static isometric concept view with an actual Three.js parametric preview using OrbitControls. Table top/legs/aprons and chair seat/legs/rails/backrest slats rebuild from the validated dimension model; the user can orbit and zoom the scene. The 2D top-view drawing remains available.
+- Added a separate preliminary cost estimator for panel area and solid-stock volume, with user-entered currency, unit rates, hardware allowance and waste percentage. Missing rates remain explicit; no supplier prices are assumed.
+- Persisted the furniture pricing inputs alongside the furniture model section so they survive reloads and later saves.
+- Added authenticated table/chair PDF technical-sheet and DXF concept-sheet exports through the existing project export routes.
+- Updated cabinet cut-list, PDF and DXF endpoints to select only cabinet model fields before schema validation, so additive furniture sections do not break existing cabinet exports.
+- Added unit coverage for table/chair DXF generation and Playwright coverage for 2D/3D views, costing persistence, PDF/DXF downloads, and preservation of the furniture section after saving through the cabinet editor.
+- Latest implementation head at this note: `4ba76c471c961899b7cf0b2b88f3d09089592461`. CI run #955 for this exact head is queued; earlier runs are on earlier commits and do not validate this head. Recheck the latest-head run before treating any test as passed.
+- Remaining section 10 work: furniture families beyond the current table/chair/cabinet models; configurable joinery, hardware and assembly constraints; reliable stock nesting that models material grain, saw kerf and workshop restrictions; more detailed cost/BOM handling; and manufacturing acceptance tests against real shop constraints. The current PDF/DXF outputs are preliminary concept/cut-list drawings, not certified manufacturing instructions or CNC toolpaths.
+- No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
