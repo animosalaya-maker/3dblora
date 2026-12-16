@@ -1,3 +1,4 @@
+import { cadTextCorners } from "./cad-text";
 export type CadPoint = { x: number; y: number };
 
 export type CadShapeMetrics = {
@@ -46,6 +47,7 @@ export function getCadShapeMetrics(
   const distance = (a: CadPoint, b: CadPoint) => Math.hypot(b.x - a.x, b.y - a.y);
   const [first, last] = [points[0], points[points.length - 1]];
 
+  if (shape.type === "text") return { height: distance(first, last) };
   if (shape.type === "circle") {
     const radius = distance(first, last);
     return { radius, diameter: radius * 2, perimeter: 2 * Math.PI * radius, area: Math.PI * radius * radius };
@@ -74,7 +76,8 @@ export function getCadShapeMetrics(
 
 export type CadEditableShape = {
   id: number;
-  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
+  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text";
+  text?: string;
   points: CadPoint[];
   layer: string;
 };
@@ -91,6 +94,15 @@ function distanceToCadSegment(point: CadPoint, start: CadPoint, end: CadPoint): 
 function cadShapeContainsPoint(shape: CadEditableShape, point: CadPoint, tolerance: number): boolean {
   const points = shape.points;
   if (points.length < 2) return false;
+  if (shape.type === "text") {
+    const corners = cadTextCorners(points, shape.text ?? "");
+    let inside = false;
+    for (let i = 0, j = corners.length - 1; i < corners.length; j = i++) {
+      const a = corners[i], b = corners[j];
+      if ((a.y > point.y) !== (b.y > point.y) && point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside || corners.some((start, index) => distanceToCadSegment(point, start, corners[(index + 1) % 4]) <= tolerance);
+  }
   if (shape.type === "rect") {
     const [a, b] = points;
     const inside = point.x >= Math.min(a.x, b.x) && point.x <= Math.max(a.x, b.x) &&
@@ -208,7 +220,9 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   }
 
   if (property === "x" || property === "y") {
-    const current = Math.min(...points.map(point => property === "x" ? point.x : point.y));
+    const current = shape.type === "text"
+      ? (property === "x" ? points[0].x : points[0].y)
+      : Math.min(...points.map(point => property === "x" ? point.x : point.y));
     const delta = value - current;
     return { ...shape, points: assertCadCoordinatesSupported(points.map(point => property === "x"
       ? { ...point, x: point.x + delta }
@@ -216,6 +230,14 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   }
 
   if (value <= 0) throw new Error("CAD dimensions must be greater than zero.");
+  if (property === "height" && shape.type === "text") {
+    const [anchor, up] = points;
+    const current = Math.hypot(up.x - anchor.x, up.y - anchor.y);
+    const ux = current > 0 ? (up.x - anchor.x) / current : 0;
+    const uy = current > 0 ? (up.y - anchor.y) / current : -1;
+    points[1] = { x: anchor.x + ux * value, y: anchor.y + uy * value };
+    return { ...shape, points: assertCadCoordinatesSupported(points) };
+  }
   if (property === "width" || property === "height") {
     if (shape.type !== "rect") throw new Error("Width and height edits require an unrotated rectangle.");
     const first = points[0];
@@ -276,6 +298,10 @@ export function findCadSnapPoint(
     const points = shape.points;
     if (shape.type === "circle") {
       consider(shape, points[0], "center");
+      continue;
+    }
+    if (shape.type === "text") {
+      consider(shape, points[0], "endpoint");
       continue;
     }
     const snapPoints = shape.type === "rect"

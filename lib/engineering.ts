@@ -21,11 +21,12 @@ export const engineeringProjectModelSchema = z.object({
   cadDrawing: z.object({
     shapes: z.array(z.object({
       id: z.number().int().safe(),
-      type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly"]),
+      type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]),
       points: z.array(z.object({
         x: z.number().finite().min(-10000000).max(10000000),
         y: z.number().finite().min(-10000000).max(10000000)
       }).strict()).min(2).max(10000),
+      text: z.string().min(1).max(500).refine((value) => !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value)).optional(),
       layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))
     }).strict()).max(5000),
     layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))).max(100),
@@ -45,6 +46,9 @@ export const engineeringProjectModelSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "id"], message: "CAD shape IDs must be unique." });
       }
       ids.add(shape.id);
+      if ((shape.type === "text") !== (shape.text !== undefined)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "text"], message: "Only text shapes carry text, and every text shape needs it." });
+      }
       if (!model.cadDrawing!.layers.includes(shape.layer)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "layer"], message: "Every CAD shape must reference a declared layer." });
       }

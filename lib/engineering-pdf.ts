@@ -1,4 +1,6 @@
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
+import { cadTextCorners, cadTextFrame } from "./cad-text";
+import { drawPdfText, embedArabicPdfFonts } from "./pdf-fonts";
 import type { EngineeringProjectModel } from "./engineering";
 import { buildEngineeringPartsList } from "./engineering-parts";
 import { convertEngineeringModelUnits } from "./engineering-units";
@@ -182,7 +184,9 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
     const validShapes = model.cadDrawing.shapes.filter(shape =>
       shape.points.length >= 2 && shape.points.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))
     );
-    const allPoints = validShapes.flatMap(shape => shape.points);
+    const allPoints = validShapes.flatMap(shape => shape.type === "text" ? cadTextCorners(shape.points, shape.text ?? "") : shape.points);
+    // Drawing text may be Arabic; the Noto Sans Arabic font is embedded only when needed.
+    const textFont = validShapes.some(shape => shape.type === "text") ? (await embedArabicPdfFonts(pdf)).regular : null;
     if (allPoints.length) {
       const minX = Math.min(...allPoints.map(point => point.x));
       const maxX = Math.max(...allPoints.map(point => point.x));
@@ -195,6 +199,21 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
       });
       for (const shape of validShapes) {
         const points = shape.points.map(mapPoint);
+        if (shape.type === "text") {
+          if (!textFont || !shape.text) continue;
+          const { anchor, height, rotation } = cadTextFrame(shape.points);
+          const size = Math.max(2, height * scale);
+          const angle = rotation * Math.PI / 180;
+          const origin = mapPoint(anchor);
+          shape.text.split("\n").forEach((line, index) => {
+            const drop = index * size * 1.4;
+            drawPdfText(drawingPage, line, {
+              x: origin.x + Math.sin(angle) * drop, y: origin.y - Math.cos(angle) * drop,
+              size, font: textFont, color: ink, rotate: degrees(rotation)
+            });
+          });
+          continue;
+        }
         if (shape.type === "rect") {
           const a = points[0], b = points[points.length - 1];
           drawingPage.drawRectangle({

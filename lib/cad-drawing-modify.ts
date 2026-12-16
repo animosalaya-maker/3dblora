@@ -1,4 +1,5 @@
 import type { CadEditableShape, CadPoint } from "./cad-drawing-geometry";
+import { cadTextCorners, cadTextFrame, cadTextPoints, cadTextWidth } from "./cad-text";
 
 /**
  * Drafting modify commands for BELORA Draft: Mirror, Offset and Trim.
@@ -41,7 +42,8 @@ export function mirrorCadSelection(
   const ids = new Set(selectedIds);
   const selected = shapes.filter(shape => ids.has(shape.id));
   if (!selected.length) return { shapes, resultIds: [] };
-  const all = selected.flatMap(shape => shape.type === "rect" ? rectCorners(shape) : shape.type === "circle" ? circleBounds(shape) : shape.points);
+  const all = selected.flatMap(shape => shape.type === "rect" ? rectCorners(shape) : shape.type === "circle" ? circleBounds(shape)
+    : shape.type === "text" ? cadTextCorners(shape.points, shape.text ?? "") : shape.points);
   const minX = Math.min(...all.map(p => p.x)), maxX = Math.max(...all.map(p => p.x));
   const minY = Math.min(...all.map(p => p.y)), maxY = Math.max(...all.map(p => p.y));
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
@@ -49,11 +51,21 @@ export function mirrorCadSelection(
   const mirrored = selected.map((shape, index) => ({
     ...shape,
     id: options.keepOriginal ? options.nextId + index : shape.id,
-    points: assertSupported(shape.points.map(reflect))
+    points: assertSupported(shape.type === "text" ? mirrorText(shape, axis, reflect) : shape.points.map(reflect))
   }));
   if (options.keepOriginal) return { shapes: [...shapes, ...mirrored], resultIds: mirrored.map(shape => shape.id) };
   const byId = new Map(mirrored.map(shape => [shape.id, shape]));
   return { shapes: shapes.map(shape => byId.get(shape.id) ?? shape), resultIds: mirrored.map(shape => shape.id) };
+}
+
+/** Mirrors a text's position but keeps it readable (like AutoCAD with MIRRTEXT = 0). */
+function mirrorText(shape: CadEditableShape, axis: CadMirrorAxis, reflect: (p: CadPoint) => CadPoint): CadPoint[] {
+  const { anchor, height, rotation } = cadTextFrame(shape.points);
+  const angle = rotation * Math.PI / 180;
+  const corner = axis === "vertical"
+    ? { x: anchor.x + Math.cos(angle) * cadTextWidth(shape.text ?? "", height), y: anchor.y - Math.sin(angle) * cadTextWidth(shape.text ?? "", height) }
+    : { x: anchor.x - Math.sin(angle) * height, y: anchor.y - Math.cos(angle) * height };
+  return cadTextPoints(reflect(corner), height, -rotation);
 }
 
 function circleBounds(shape: CadEditableShape): CadPoint[] {
@@ -141,6 +153,7 @@ export function offsetCadShape(shape: CadEditableShape, distance: number, side: 
   if (points.length < 2) throw new CadModifyError("العنصر لا يحتوي على نقاط كافية للإزاحة.");
 
   if (shape.type === "dimension") throw new CadModifyError("لا يمكن إزاحة خطوط القياس. أزح الخط الأصلي ثم أعد القياس.");
+  if (shape.type === "text") throw new CadModifyError("لا يمكن إزاحة النصوص إزاحة موازية. استخدم النسخ (Ctrl+D) ثم حرّك النسخة.");
 
   if (shape.type === "line") {
     const [a, b] = [points[0], points[points.length - 1]];
@@ -211,6 +224,7 @@ function edgesOf(shape: CadEditableShape): { segments: Segment[]; circle?: { c: 
     return { segments: c.map((a, i) => [a, c[(i + 1) % 4]] as Segment) };
   }
   if (shape.type === "line" || shape.type === "dimension") return { segments: [[p[0], p[p.length - 1]]] };
+  if (shape.type === "text") return { segments: [] };
   const segments: Segment[] = p.slice(1).map((b, i) => [p[i], b] as Segment);
   if (shape.type === "poly" && p.length >= 3) segments.push([p[p.length - 1], p[0]]);
   return { segments };
@@ -247,7 +261,7 @@ export function trimCadShape(
   pick: CadPoint,
   newId: number
 ): CadEditableShape[] {
-  if (target.type === "rect" || target.type === "circle" || target.type === "poly" || target.type === "dimension") {
+  if (target.type === "rect" || target.type === "circle" || target.type === "poly" || target.type === "dimension" || target.type === "text") {
     throw new CadModifyError("القص يعمل حالياً على الخطوط والأقواس والخطوط الحرة فقط.");
   }
   const points = target.type === "line" ? [target.points[0], target.points[target.points.length - 1]] : target.points;

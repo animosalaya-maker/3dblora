@@ -29,7 +29,8 @@ export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
 export type AssistantCadDrawingCommand = z.infer<typeof assistantCadDrawingCommandSchema>;
 export type AssistantCadShape = {
   id: number;
-  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
+  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text";
+  text?: string;
   points: { x: number; y: number }[];
   layer: string;
 };

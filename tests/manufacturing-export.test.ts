@@ -136,7 +136,10 @@ test("manufacturing DXF exports elliptical cylinders as closed 64-segment profil
   const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
   const parsed = parseCadDxfImport(dxf);
   assert.ok(parsed);
-  assert.equal(parsed.shapes.length, 1);
-  assert.equal(parsed.shapes[0].type, "poly");
-  assert.equal(parsed.shapes[0].points.length, 64);
+  // The sheet's TEXT notes now import as text shapes; the geometry is the single 64-point profile.
+  const geometry = parsed.shapes.filter(shape => shape.type !== "text");
+  assert.equal(geometry.length, 1);
+  assert.equal(geometry[0].type, "poly");
+  assert.equal(geometry[0].points.length, 64);
+  assert.ok(parsed.shapes.some(shape => shape.type === "text" && shape.text?.includes("ELLIPTICAL PROFILE")));
 });

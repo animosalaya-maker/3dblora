@@ -1,6 +1,8 @@
+import { cadTextWidth, plainDxfMText, plainDxfText, sanitizeCadText } from "./cad-text";
 export type CadDrawingImportShape = {
   id: number;
-  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly";
+  type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text";
+  text?: string;
   points: { x: number; y: number }[];
   layer: string;
 };
@@ -29,7 +31,7 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
 
   const ids = new Set<number>();
   let pointCount = 0;
-  const validTypes = new Set(["pen", "line", "rect", "circle", "arc", "dimension", "poly"]);
+  const validTypes = new Set(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]);
   const shapes: CadDrawingImportShape[] = [];
 
   for (const candidate of data.shapes) {
@@ -61,6 +63,8 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
       points.push({ x: point.x, y: point.y });
     }
 
+    const text = shape.type === "text" ? sanitizeCadText(shape.text) : null;
+    if (shape.type === "text" && (text === null || points.length !== 2)) return null;
     pointCount += points.length;
     if (pointCount > 20000) return null;
     ids.add(shape.id as number);
@@ -68,7 +72,8 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
       id: shape.id as number,
       type: shape.type as CadDrawingImportShape["type"],
       points,
-      layer: shape.layer
+      layer: shape.layer,
+      ...(text !== null ? { text } : {})
     });
   }
 
@@ -162,7 +167,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   for (let index = 0; index < lines.length; index += 2) {
     const code = Number(lines[index].trim());
     if (!Number.isInteger(code) || code < 0 || code > 1071) return null;
-    pairs.push({ code, value: lines[index + 1].trim() });
+    // Text values (codes 1 and 3) keep their spaces: MTEXT splits long strings into chunks.
+    pairs.push({ code, value: code === 1 || code === 3 ? lines[index + 1] : lines[index + 1].trim() });
   }
 
   // Reject truncated streams instead of silently importing partial drawings.
@@ -273,7 +279,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   let currentTransform: DxfTransform = IDENTITY_TRANSFORM;
   let processedRecords = 0;
   let stopped = false;
-  const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
+  const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string, text?: string): boolean => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
@@ -296,8 +302,46 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     if (pointCount + normalizedPoints.length > 20000) return false;
     layers.add(safeLayer);
     pointCount += normalizedPoints.length;
-    shapes.push({ id: shapes.length + 1, type, points: normalizedPoints, layer: safeLayer });
+    shapes.push({ id: shapes.length + 1, type, points: normalizedPoints, layer: safeLayer, ...(text !== undefined ? { text } : {}) });
     return true;
+  };
+
+  const importText = (record: DxfRecord, layer: string, multiline: boolean): boolean => {
+    const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20);
+    const height = dxfNumber(record.pairs, 40);
+    if (x === null || y === null || height === null || !(height > 0) || height > 1e6) return false;
+    const raw = multiline
+      ? record.pairs.filter(pair => pair.code === 3).map(pair => pair.value).join("") + (record.pairs.find(pair => pair.code === 1)?.value ?? "")
+      : record.pairs.find(pair => pair.code === 1)?.value ?? "";
+    const text = sanitizeCadText(multiline ? plainDxfMText(raw) : plainDxfText(raw));
+    if (!text) return false;
+    let rotation = dxfNumber(record.pairs, 50) ?? 0; // degrees for TEXT/ATTRIB
+    if (multiline) {
+      const dirX = dxfNumber(record.pairs, 11), dirY = dxfNumber(record.pairs, 21);
+      // MTEXT stores rotation in radians in code 50; a direction vector (11/21) wins when present.
+      rotation = dirX !== null && dirY !== null && Math.hypot(dirX, dirY) > 0
+        ? Math.atan2(dirY, dirX) * 180 / Math.PI
+        : rotation * 180 / Math.PI;
+    }
+    if (!Number.isFinite(rotation)) return false;
+    const angle = rotation * Math.PI / 180;
+    const along = { x: Math.cos(angle), y: Math.sin(angle) }; // DXF Y-up
+    const up = { x: -Math.sin(angle), y: Math.cos(angle) };
+    let anchorX = x, anchorY = y;
+    if (multiline) {
+      const attachment = Math.trunc(dxfNumber(record.pairs, 71) ?? 1);
+      const lines = text.split("\n").length;
+      const total = height + (lines - 1) * height * 1.4;
+      const vertical = attachment <= 3 ? -height : attachment <= 6 ? total / 2 - height : (lines - 1) * height * 1.4;
+      const column = (attachment - 1) % 3;
+      const horizontal = column === 0 ? 0 : -cadTextWidth(text, height) * (column === 1 ? 0.5 : 1);
+      anchorX = x + up.x * vertical + along.x * horizontal;
+      anchorY = y + up.y * vertical + along.y * horizontal;
+    }
+    return addShape("text", [
+      { x: anchorX, y: -anchorY },
+      { x: anchorX + up.x * height, y: -(anchorY + up.y * height) }
+    ], layer, text);
   };
 
   const importSpline = (record: DxfRecord, layer: string): boolean => {
@@ -691,14 +735,24 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       imported = importDimension(record, layer, depth, blockStack);
     } else if (record.type === "INSERT") {
       imported = importInsert(record, depth, blockStack);
-      // Attribute values (ATTRIB ... SEQEND) belong to this INSERT; they are text and are skipped with it.
+      // Attribute values (ATTRIB ... SEQEND) follow their INSERT and are positioned in the same
+      // coordinate system as the INSERT itself; visible ones become text shapes.
       let cursor = recordIndex + 1;
-      while (cursor < list.length && list[cursor].type === "ATTRIB") cursor++;
+      while (cursor < list.length && list[cursor].type === "ATTRIB") {
+        const attribute = list[cursor];
+        const invisible = (Math.trunc(dxfNumber(attribute.pairs, 70) ?? 0) & 1) === 1;
+        if (!invisible && !importText(attribute, attribute.pairs.find(pair => pair.code === 8)?.value ?? layer, false)) {
+          addWarning("تم تخطي قيمة ATTRIB لوجود نص أو موضع غير صالح.");
+        }
+        cursor++;
+      }
       if (cursor > recordIndex + 1) {
-        unsupported.set("ATTRIB", (unsupported.get("ATTRIB") ?? 0) + (cursor - recordIndex - 1));
         if (cursor < list.length && list[cursor].type === "SEQEND") cursor++;
         recordIndex = cursor - 1;
       }
+    } else if (record.type === "TEXT" || record.type === "MTEXT") {
+      imported = importText(record, layer, record.type === "MTEXT");
+      if (!imported) addWarning(`تم تخطي ${record.type} لوجود نص فارغ أو موضع أو ارتفاع غير صالح.`);
     } else if (record.type !== "SEQEND" && record.type !== "ENDSEC") {
       unsupported.set(record.type, (unsupported.get(record.type) ?? 0) + 1);
     }
@@ -726,7 +780,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
 
   if (unsupported.size) {
     const summary = [...unsupported.entries()].map(([type,count]) => `${type} (${count})`).join("، ");
-    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وARC وELLIPSE وLWPOLYLINE وPOLYLINE وSPLINE وDIMENSION وINSERT.`);
+    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وARC وELLIPSE وLWPOLYLINE وPOLYLINE وSPLINE وDIMENSION وINSERT وTEXT وMTEXT.`);
   }
   if (layers.size > 100) return null;
   if (pointCount >= 20000) addWarning("تم الوصول إلى حد 20,000 نقطة؛ قد تكون بعض العناصر قد تخطّيت.");
