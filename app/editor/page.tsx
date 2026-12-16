@@ -518,6 +518,7 @@ export default function EditorPage() {
   const [projectRole, setProjectRole] = useState<"OWNER" | "EDITOR" | "REVIEWER" | "VIEWER">("OWNER");
   const canEdit = projectRole === "OWNER" || projectRole === "EDITOR";
   const [baseVersion, setBaseVersion] = useState<number | undefined>(undefined);
+  const [modelExtensions, setModelExtensions] = useState<Record<string, unknown>>({});
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
@@ -578,8 +579,12 @@ export default function EditorPage() {
         setProjectName(data.project.name);
         if (typeof data.project.latestVersion === "number") setBaseVersion(data.project.latestVersion);
         if (["OWNER", "EDITOR", "REVIEWER", "VIEWER"].includes(data.project.role)) setProjectRole(data.project.role);
-        const model = data.project.model as Partial<CabinetSpec>;
-        if (model && typeof model === "object" && "width" in model) setSpec({ ...defaultCabinet, ...model });
+        const model = data.project.model as Record<string, unknown>;
+        if (model && typeof model === "object" && "width" in model) {
+          const { width, height, depth, doors, shelves, thickness, finish, ...extensions } = model;
+          setModelExtensions(extensions);
+          setSpec({ ...defaultCabinet, width: width as number, height: height as number, depth: depth as number, doors: doors as number, shelves: shelves as number, thickness: thickness as number, finish: finish as CabinetSpec["finish"] });
+        }
       })
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
@@ -704,7 +709,9 @@ export default function EditorPage() {
   }
 
   function restoreVersion(version: { model: Partial<CabinetSpec>; version: number }) {
-    commitSpec({ ...defaultCabinet, ...version.model });
+    const { width, height, depth, doors, shelves, thickness, finish, ...extensions } = version.model as Partial<CabinetSpec> & Record<string, unknown>;
+    setModelExtensions(extensions);
+    commitSpec({ ...defaultCabinet, width: width ?? defaultCabinet.width, height: height ?? defaultCabinet.height, depth: depth ?? defaultCabinet.depth, doors: doors ?? defaultCabinet.doors, shelves: shelves ?? defaultCabinet.shelves, thickness: thickness ?? defaultCabinet.thickness, finish: finish ?? defaultCabinet.finish });
     setHistoryOpen(false);
     setSaveMessage("تم تحميل النسخة " + version.version + " في المحرر. احفظها لتثبيت التغييرات.");
   }
@@ -765,7 +772,7 @@ export default function EditorPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
-          body: JSON.stringify({ name: projectName, category: "wardrobe", model: spec })
+          body: JSON.stringify({ name: projectName, category: "wardrobe", model: { ...modelExtensions, ...spec } })
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
@@ -787,7 +794,7 @@ export default function EditorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ model: spec, note: "حفظ من محرر التصميم", ...(saveBase !== undefined ? { baseVersion: saveBase } : {}) })
+        body: JSON.stringify({ model: { ...modelExtensions, ...spec }, note: "حفظ من محرر التصميم", ...(saveBase !== undefined ? { baseVersion: saveBase } : {}) })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
