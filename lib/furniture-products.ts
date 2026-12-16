@@ -177,7 +177,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
         "This is a dimension-driven concept cut list, not a verified joinery drawing or structural design.",
         "Confirm apron joints, fasteners, corner blocks, edge treatment and actual stock dimensions before cutting.",
         "No live-load, stability, tipping, deflection, grain or moisture calculations are included.",
-        "Saw kerf, machining allowance, grain matching and optimized stock nesting are not included."
+        "CNC machining allowance, grain matching and machine-specific toolpaths are not included; kerf and sheet nesting are estimated in the manufacturing panel."
       ]
     };
   }
@@ -204,7 +204,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
         "This is a concept cut list, not a certified bed frame or mattress support design.",
         "Verify span capacity, slat spacing, centre support legs, fasteners, joints and mattress compatibility before fabrication.",
         "No load, fatigue, deflection, tipping or material-grade calculations are included.",
-        "Saw kerf, machining allowance, grain direction and optimized stock nesting are not included."
+        "CNC machining allowance, grain matching and machine-specific toolpaths are not included; kerf and sheet nesting are estimated in the manufacturing panel."
       ]
     };
   }
