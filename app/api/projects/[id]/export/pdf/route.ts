@@ -84,7 +84,11 @@ export async function GET(_request: NextRequest, context: Context) {
         }
       });
     }
-    const parts = buildCabinetCutList(model);
+    const cabinetModel = {
+      width: model.width, height: model.height, depth: model.depth,
+      doors: model.doors, shelves: model.shelves, thickness: model.thickness, finish: model.finish
+    };
+    const parts = buildCabinetCutList(cabinetModel);
     const pdf = await PDFDocument.create();
     pdf.setTitle("BLORA CAD - " + project.name);
     pdf.setSubject("Furniture dimensions and preliminary cut list");
