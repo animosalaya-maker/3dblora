@@ -200,3 +200,16 @@ These are requirements, not claims that implementation has begun:
 - Known engineering limits: cut lists/costs remain preliminary; no verified joinery/connector library, structural/load/deflection/tipping validation, grain-aware stock nesting, saw-kerf optimization, CNC toolpaths or certified manufacturing drawings. User-entered rates are estimates, not supplier quotes. Playwright coverage exists for cabinet validation/costing and table/chair furniture flow; extend/confirm bed/shelf browser coverage before calling the whole section complete.
 - Merge/deploy: not merged and not deployed. Owner approval is still required for both.
 - Next step: wait for run #977, fix any remaining failures on this branch, rerun CI on the resulting HEAD, then update this handoff and PR description with exact test outcomes. Keep PR draft until owner review.
+
+
+### 2026-12-17 — المهمة 4: المكتبة الهندسية (قيد التحقق)
+- الفرع: `task-4/library`، مبني على أحدث `main` المرصود وقت بدء العمل: `9fb56b032648a8b5011acc7ec114736dadca1f8f`.
+- نطاق التنفيذ: القسم 9 من `docs/BELORA-MASTER-SPEC-AR.md` فقط.
+- أضيفت نماذج Prisma مستقلة للمكتبة ومقاساتها ومراجع التخصص/النوع/المادة/المعيار/المصدر/الترخيص/الدقة/الوحدة، مع Migration إضافية باسم `202612170001_library`. لا تعدّل الـ Migration أي جدول سابق.
+- تتضمن بيانات التهيئة 46 عنصراً مرجعياً: مثبتات ISO، وردات، تجهيزات أثاث، قطاعات ألمنيوم وحديد، ومكونات إلكترونية. لكل سجل مصدر وترخيص/حدود استخدام وبيان دقة؛ لا تُسجّل مطابقة معيار كاعتماد منتج.
+- أضيفت واجهات API محمية بتسجيل الدخول للقراءة، وبصلاحية ADMIN للإضافة والتعديل والحذف (حذف منطقي)، مع ترقيم صفحات وحد أقصى 24 نتيجة.
+- أضيفت صفحة `/library` وصفحات تفاصيل العناصر بالعربية، ودالة `libraryItemToStudioPart(item)` التي لا تحوّل إلا الأشكال ذات الأبعاد الصريحة المدعومة؛ الأشكال غير المعروفة تعيد `null`.
+- أضيفت اختبارات وحدة وPlaywright للمكتبة. لم تُشغّل الاختبارات محلياً بعد بسبب عدم توفر اتصال GitHub من بيئة التنفيذ؛ يجب انتظار CI على رأس الفرع والتحقق من نتائج lint وTypeScript وnpm test وPlaywright قبل اعتبار المهمة مكتملة.
+- PR: سيُسجّل رقمه ورابطه بعد إنشائه.
+- الدمج والنشر: لم يحدثا؛ لا تغييرات على `main` أو الإنتاج.
+- الخطوة التالية: مراجعة الـ Migration ومخطط Prisma عبر CI، إصلاح أي فشل، ثم تحديث هذا السجل بنتائج الفحوص وفتح PR عادي بعنوان يتضمن «المهمة 4».

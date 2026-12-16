@@ -210,3 +210,122 @@ model ProjectPresence {
   @@index([projectId, lastSeenAt(sort: Desc)])
   @@map("project_presence")
 }
+
+
+model LibrarySpecialty {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(40)
+  name        String        @db.VarChar(100)
+  items       LibraryItem[]
+  @@map("library_specialties")
+}
+
+model LibraryType {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(40)
+  name        String        @db.VarChar(100)
+  items       LibraryItem[]
+  @@map("library_types")
+}
+
+model LibraryMaterial {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(40)
+  name        String        @db.VarChar(100)
+  items       LibraryItem[]
+  @@map("library_materials")
+}
+
+model LibraryStandard {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(80)
+  title       String        @db.VarChar(180)
+  sourceUrl   String?       @map("source_url") @db.VarChar(500)
+  items       LibraryItem[]
+  @@map("library_standards")
+}
+
+model LibrarySource {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(50)
+  name        String        @db.VarChar(160)
+  url         String        @db.VarChar(500)
+  sourceType  String        @map("source_type") @db.VarChar(40)
+  items       LibraryItem[]
+  @@map("library_sources")
+}
+
+model LibraryLicense {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(50)
+  name        String        @db.VarChar(160)
+  termsUrl    String?       @map("terms_url") @db.VarChar(500)
+  items       LibraryItem[]
+  @@map("library_licenses")
+}
+
+model LibraryAccuracy {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(50)
+  label       String        @db.VarChar(120)
+  note        String        @db.VarChar(300)
+  items       LibraryItem[]
+  @@map("library_accuracies")
+}
+
+model LibraryUnit {
+  id          String        @id @default(uuid()) @db.Uuid
+  code        String        @unique @db.VarChar(20)
+  symbol      String        @db.VarChar(12)
+  label       String        @db.VarChar(80)
+  measurements LibraryMeasurement[]
+  items       LibraryItem[]
+  @@map("library_units")
+}
+
+model LibraryItem {
+  id             String               @id @default(uuid()) @db.Uuid
+  code           String               @unique @db.VarChar(80)
+  name           String               @db.VarChar(180)
+  description    String               @db.VarChar(1000)
+  specialtyId    String               @map("specialty_id") @db.Uuid
+  typeId         String               @map("type_id") @db.Uuid
+  materialId     String?              @map("material_id") @db.Uuid
+  standardId     String?              @map("standard_id") @db.Uuid
+  sourceId       String               @map("source_id") @db.Uuid
+  licenseId      String               @map("license_id") @db.Uuid
+  accuracyId     String               @map("accuracy_id") @db.Uuid
+  unitId         String               @map("unit_id") @db.Uuid
+  studioShape    String?              @map("studio_shape") @db.VarChar(20)
+  active         Boolean              @default(true)
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  specialty      LibrarySpecialty     @relation(fields: [specialtyId], references: [id], onDelete: Restrict)
+  type           LibraryType          @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  material       LibraryMaterial?     @relation(fields: [materialId], references: [id], onDelete: Restrict)
+  standard       LibraryStandard?     @relation(fields: [standardId], references: [id], onDelete: Restrict)
+  source         LibrarySource        @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  license        LibraryLicense       @relation(fields: [licenseId], references: [id], onDelete: Restrict)
+  accuracy       LibraryAccuracy      @relation(fields: [accuracyId], references: [id], onDelete: Restrict)
+  unit           LibraryUnit          @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  measurements   LibraryMeasurement[]
+  @@index([specialtyId, typeId])
+  @@index([materialId, standardId])
+  @@index([sourceId])
+  @@index([active, name])
+  @@map("library_items")
+}
+
+model LibraryMeasurement {
+  id          String      @id @default(uuid()) @db.Uuid
+  itemId      String      @map("item_id") @db.Uuid
+  name        String      @db.VarChar(80)
+  value       Decimal     @db.Decimal(14, 4)
+  unitId      String      @map("unit_id") @db.Uuid
+  sortOrder   Int         @default(0) @map("sort_order")
+  item        LibraryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  unit        LibraryUnit @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  @@index([itemId, sortOrder])
+  @@index([name, value])
+  @@map("library_measurements")
+}
