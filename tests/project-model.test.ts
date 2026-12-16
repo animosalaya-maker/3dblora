@@ -32,6 +32,7 @@ test("furniture project validation accepts a strict costing payload with bounded
   assert.equal(isProjectModelValidForCategory("bed", model), true);
   assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, currency: "US" } }), false);
   assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, panelPricePerM2: "-1" } }), false);
+  assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, panelPricePerM2: "1000000001" } }), false);
   assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, wastePercent: "51" } }), false);
   assert.equal(isProjectModelValidForCategory("bed", { ...bed, costing: { ...model.costing, unexpected: true } }), false);
 });
