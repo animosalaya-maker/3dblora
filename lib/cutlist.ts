@@ -100,7 +100,7 @@ export function buildCabinetCutListDetailed(input: unknown): CutListResult {
   const parts: CutPart[] = [
     { part: "Side panel", quantity: 2, lengthMm: spec.height, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front long edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
     { part: "Top panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
-    { part: "Bottom panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" },
+    { part: "Bottom panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
     { part: "Back panel", quantity: 1, lengthMm: innerHeight, widthMm: innerWidth, thicknessMm: backThickness, material: "6mm-back-board", edgeBanding: "None", grain: "none", edgeBandingEdges: { length: 0, width: 0 } },
   ];
   const doorGroups = new Map<number, number>();
