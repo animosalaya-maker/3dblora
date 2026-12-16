@@ -83,8 +83,8 @@ export function validateFurnitureProduct(spec: FurnitureProductSpec): string[] {
       errors.push("ارتفاع مسند الظهر فوق المقعد يجب ألا يقل عن 150 مم.");
     }
     if (Number.isFinite(spec.widthMm) && Number.isFinite(spec.legSectionMm) &&
-        spec.widthMm - 2 * spec.legSectionMm < 180) {
-      errors.push("العرض الصافي للمقعد بين الأرجل يجب ألا يقل عن 180 مم.");
+        spec.widthMm - 2 * spec.legSectionMm < 200) {
+      errors.push("العرض الصافي للمقعد بين الأرجل يجب ألا يقل عن 200 مم.");
     }
   } else {
     errors.push("نوع قطعة الأثاث غير مدعوم.");
