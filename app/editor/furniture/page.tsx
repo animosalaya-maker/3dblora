@@ -279,9 +279,9 @@ export default function FurnitureEditorPage() {
     setSpec(current => ({ ...current, [key]: value }) as FurnitureProductSpec);
   }
 
-  async function save() {
-    if (errors.length) { setMessage("صحّح القياسات قبل الحفظ."); return; }
-    if (!canEdit) { setMessage("صلاحيتك للقراءة فقط؛ لم يتم حفظ أي تعديل."); return; }
+  async function save(): Promise<boolean> {
+    if (errors.length) { setMessage("صحّح القياسات قبل الحفظ."); return false; }
+    if (!canEdit) { setMessage("صلاحيتك للقراءة فقط؛ لم يتم حفظ أي تعديل."); return false; }
     setSaving(true); setMessage("");
     try {
       let id = projectId;
@@ -316,9 +316,18 @@ export default function FurnitureEditorPage() {
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
       setBaseVersion(data.version.version);
       setMessage("تم حفظ التصميم · النسخة " + data.version.version);
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "حدث خطأ أثناء الحفظ.");
+      return false;
     } finally { setSaving(false); }
+  }
+
+  async function downloadPdf() {
+    const saved = await save();
+    if (!saved) return;
+    const id = projectId || new URLSearchParams(window.location.search).get("project");
+    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf";
   }
 
   function exportCsv() {
@@ -330,7 +339,7 @@ export default function FurnitureEditorPage() {
   }
 
   return <main className="furniture-shell" dir="rtl">
-    <header className="furniture-topbar"><Link href="/" className="furniture-brand">BLORA CAD</Link><span className="furniture-breadcrumb">/ الأثاث والتصميم</span><input aria-label="اسم المشروع" value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={120}/><div className="furniture-actions"><Link href={projectId ? "/editor?project="+encodeURIComponent(projectId) : "/editor"}>محرر الخزائن</Link><button onClick={exportCsv} disabled={!cutList}><Download size={15}/> قائمة القص CSV</button><button className="primary" onClick={save} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ"}</button></div></header>
+    <header className="furniture-topbar"><Link href="/" className="furniture-brand">BLORA CAD</Link><span className="furniture-breadcrumb">/ الأثاث والتصميم</span><input aria-label="اسم المشروع" value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={120}/><div className="furniture-actions"><Link href={projectId ? "/editor?project="+encodeURIComponent(projectId) : "/editor"}>محرر الخزائن</Link><button onClick={exportCsv} disabled={!cutList}><Download size={15}/> قائمة القص CSV</button><button onClick={downloadPdf} disabled={!cutList || saving}><Download size={15}/> PDF</button><button className="primary" onClick={save} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ"}</button></div></header>
     <div className="furniture-layout">
       <aside className="furniture-properties">
         <div className="furniture-panel-title"><span>إعدادات التصميم</span><small>PARAMETRIC FURNITURE</small></div>
