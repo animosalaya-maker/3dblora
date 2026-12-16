@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import { ArrowRight, Download, Save, Sofa, Table2 } from "lucide-react";
 import { buildFurnitureProductCutList, validateFurnitureProduct, type FurnitureProductSpec } from "@/lib/furniture-products";
@@ -39,7 +41,152 @@ function fieldsFor(spec: FurnitureProductSpec): Field[] {
   ];
 }
 
+function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
+  const mountRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<THREE.Scene | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const groupRef = useRef<THREE.Group | null>(null);
+
+  useEffect(() => {
+    const host = mountRef.current;
+    if (!host) return;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color("#20231f");
+    const camera = new THREE.PerspectiveCamera(38, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 1, 30000);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(host.clientWidth, host.clientHeight, false);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 250;
+    controls.maxDistance = 12000;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x45443c, 2));
+    const key = new THREE.DirectionalLight(0xffe2ae, 2.8);
+    key.position.set(2200, 3600, 2600);
+    key.castShadow = true;
+    scene.add(key);
+    const fill = new THREE.PointLight(0xffd58a, 1.1, 12000);
+    fill.position.set(-1200, 1800, 900);
+    scene.add(fill);
+    const floor = new THREE.GridHelper(6000, 30, 0x55594e, 0x383c35);
+    floor.position.y = -2;
+    scene.add(floor);
+    const group = new THREE.Group();
+    scene.add(group);
+    sceneRef.current = scene;
+    cameraRef.current = camera;
+    controlsRef.current = controls;
+    rendererRef.current = renderer;
+    groupRef.current = group;
+    let frame = 0;
+    const animate = () => { frame = requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); };
+    animate();
+    const resize = () => {
+      if (!host.clientWidth || !host.clientHeight) return;
+      camera.aspect = host.clientWidth / host.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(host.clientWidth, host.clientHeight, false);
+    };
+    window.addEventListener("resize", resize);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+    observer?.observe(host);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+      observer?.disconnect();
+      group.traverse(object => {
+        const mesh = object as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(material => material.dispose());
+      });
+      floor.geometry.dispose();
+      (Array.isArray(floor.material) ? floor.material : [floor.material]).forEach(material => material.dispose());
+      controls.dispose();
+      renderer.dispose();
+      if (renderer.domElement.parentElement === host) host.removeChild(renderer.domElement);
+      sceneRef.current = null; cameraRef.current = null; controlsRef.current = null; rendererRef.current = null; groupRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const group = groupRef.current;
+    const camera = cameraRef.current;
+    const controls = controlsRef.current;
+    if (!group || !camera || !controls) return;
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    group.traverse(object => {
+      const mesh = object as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      geometries.add(mesh.geometry);
+      (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach(material => materials.add(material));
+    });
+    group.clear();
+    geometries.forEach(geometry => geometry.dispose());
+    materials.forEach(material => material.dispose());
+    const wood = spec.finish === "walnut" ? 0x79553b : spec.finish === "black" ? 0x343638 : 0xc5a477;
+    const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.7 });
+    const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(wood).lerp(new THREE.Color(0xffffff), 0.13), roughness: 0.62 });
+    const addBox = (width: number, height: number, depth: number, x: number, y: number, z: number, mat = material) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), mat);
+      mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; group.add(mesh);
+    };
+    if (spec.kind === "table") {
+      const { widthMm: w, depthMm: d, heightMm: h, topThicknessMm: t, legSectionMm: s, legInsetMm: inset } = spec;
+      const legLength = h - t;
+      const apronHeight = Math.max(80, Math.min(140, Math.round(h * 0.12)));
+      addBox(w, t, d, 0, h - t / 2, 0, edge);
+      for (const x of [-1, 1]) for (const z of [-1, 1]) {
+        const px = x * (w / 2 - inset - s / 2);
+        const pz = z * (d / 2 - inset - s / 2);
+        addBox(s, legLength, s, px, legLength / 2, pz);
+      }
+      const clearW = w - 2 * (inset + s);
+      const clearD = d - 2 * (inset + s);
+      addBox(clearW, apronHeight, s, 0, h - t - apronHeight / 2, d / 2 - inset - s / 2);
+      addBox(clearW, apronHeight, s, 0, h - t - apronHeight / 2, -d / 2 + inset + s / 2);
+      addBox(s, apronHeight, clearD, w / 2 - inset - s / 2, h - t - apronHeight / 2, 0);
+      addBox(s, apronHeight, clearD, -w / 2 + inset + s / 2, h - t - apronHeight / 2, 0);
+    } else {
+      const { widthMm: w, depthMm: d, heightMm: h, seatHeightMm: sh, seatThicknessMm: st, legSectionMm: s, backrestThicknessMm: bt } = spec;
+      const frontLength = sh - st;
+      const railHeight = Math.max(50, Math.min(90, Math.round(sh * 0.16)));
+      addBox(w, st, d, 0, sh - st / 2, 0, edge);
+      for (const x of [-1, 1]) {
+        addBox(s, frontLength, s, x * (w / 2 - s / 2), frontLength / 2, d / 2 - s / 2);
+        addBox(s, h, s, x * (w / 2 - s / 2), h / 2, -d / 2 + s / 2);
+      }
+      addBox(w - 2 * s, railHeight, s, 0, sh - st - railHeight / 2, d / 2 - s / 2);
+      addBox(w - 2 * s, railHeight, s, 0, sh - st - railHeight / 2, -d / 2 + s / 2);
+      addBox(s, railHeight, d - 2 * s, w / 2 - s / 2, sh - st - railHeight / 2, 0);
+      addBox(s, railHeight, d - 2 * s, -w / 2 + s / 2, sh - st - railHeight / 2, 0);
+      const slatHeight = Math.max(45, Math.floor((w - 2 * s) / 3));
+      for (let i = 0; i < 3; i++) {
+        const y = sh + (h - sh) * (i + 1) / 4;
+        addBox(w - 2 * s, Math.max(45, (h - sh) / 4), bt, 0, y, -d / 2 + s / 2, edge);
+      }
+    }
+    const maxDimension = Math.max(spec.widthMm, spec.depthMm, spec.heightMm);
+    controls.target.set(0, spec.heightMm / 2, 0);
+    camera.position.set(maxDimension * 1.8, maxDimension * 1.45, maxDimension * 2.1);
+    camera.far = Math.max(30000, maxDimension * 8);
+    camera.updateProjectionMatrix();
+    controls.update();
+  }, [spec]);
+
+  return <div className="furniture-three-viewport" ref={mountRef}><span>اسحب للتدوير · عجلة الفأرة للتقريب</span></div>;
+}
+
 function ProductPreview({ spec, mode }: { spec: FurnitureProductSpec; mode: "3d" | "2d" }) {
+  if (mode === "3d") return <FurnitureThreeViewport spec={spec}/>;
   const wood = spec.finish === "walnut" ? "#79553b" : spec.finish === "black" ? "#343638" : "#c5a477";
   const light = spec.finish === "walnut" ? "#a77a53" : spec.finish === "black" ? "#55595b" : "#e0c397";
   if (mode === "2d") return <svg viewBox="0 0 720 470" role="img" aria-label={spec.kind === "table" ? "مخطط الطاولة من الأعلى" : "مخطط الكرسي من الأعلى"}>
