@@ -3,8 +3,7 @@ import { db } from "@/lib/db";
 import { accessibleProjectWhere } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import { buildCabinetDxf } from "@/lib/dxf";
-import { buildFurnitureProductDxf } from "@/lib/dxf";
+import { buildCabinetDxf, buildFurnitureProductDxf } from "@/lib/dxf";
 import type { FurnitureProductSpec } from "@/lib/furniture-products";
 
 export const runtime = "nodejs";
@@ -33,7 +32,7 @@ export async function GET(_request: NextRequest, context: Context) {
       width: model.width, height: model.height, depth: model.depth,
       doors: model.doors, shelves: model.shelves, thickness: model.thickness, finish: model.finish
     };
-    const dxf = savedFurniture.kind === "table" || savedFurniture.kind === "chair"
+    const dxf = ["table", "chair", "bed", "shelf"].includes(String(savedFurniture.kind))
       ? buildFurnitureProductDxf(savedFurniture as unknown as FurnitureProductSpec)
       : buildCabinetDxf(cabinetModel);
     const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-project";
