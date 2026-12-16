@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import type { CutPart } from "../lib/cutlist";
 import { buildCabinetSheetLayout } from "../lib/cabinet-sheet-layout";
+import { buildCabinetCutListDetailed } from "../lib/cutlist";
+import { isProjectModelValidForCategory } from "../lib/project-model";
 import { buildFurnitureManufacturingPlan, prepareFurnitureManufacturingParts } from "../lib/furniture-manufacturing";
 
 const part = (overrides: Partial<CutPart> = {}): CutPart => ({
@@ -52,4 +54,27 @@ test("sheet count is calculated from actual nesting and changes with stock width
   assert.ok(narrow.layout.sheets.length > wide.layout.sheets.length);
   assert.equal(narrow.layout.sheets.reduce((sum, sheet) => sum + sheet.parts.length, 0), 5);
   assert.equal(wide.layout.sheets.reduce((sum, sheet) => sum + sheet.parts.length, 0), 5);
+});
+
+test("cabinet cut-list parts expose grain and explicit edge-banding sides", () => {
+  const cabinet = buildCabinetCutListDetailed({
+    width: 1800, height: 2200, depth: 600, doors: 2, shelves: 3, thickness: 18, finish: "oak"
+  });
+  assert.ok(cabinet.parts.every(item => ["length", "width", "none"].includes(item.grain ?? "")));
+  assert.ok(cabinet.parts.every(item => item.edgeBandingEdges !== undefined));
+  assert.equal(cabinet.parts.find(item => item.part === "Back panel")?.grain, "none");
+});
+
+test("legacy furniture projects remain valid without manufacturing fields; new fields stay strict", () => {
+  const legacyTable = {
+    kind: "table", widthMm: 1200, depthMm: 700, heightMm: 750,
+    topThicknessMm: 30, legSectionMm: 60, legInsetMm: 50, finish: "oak"
+  };
+  assert.equal(isProjectModelValidForCategory("table", legacyTable), true);
+  assert.equal(isProjectModelValidForCategory("table", {
+    ...legacyTable, manufacturing: { kerfMm: 3, edgeBandingThicknessMm: 0.4, sheetWidthMm: 2800, sheetHeightMm: 2070 }
+  }), true);
+  assert.equal(isProjectModelValidForCategory("table", {
+    ...legacyTable, manufacturing: { kerfMm: 3, unexpected: true }
+  }), false);
 });
