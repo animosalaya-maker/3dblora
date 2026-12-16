@@ -18,6 +18,9 @@ export type CutPart = {
   thicknessMm: number;
   material: string;
   edgeBanding: string;
+  grain?: "length" | "width" | "none";
+  /** Number of taped edges parallel to the named finished dimension. */
+  edgeBandingEdges?: { length: number; width: number };
 };
 
 export type CutListResult = {
