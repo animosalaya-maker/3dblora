@@ -26,19 +26,25 @@ const costingSchema = z.object({
   wastePercent: wasteInputSchema
 }).strict();
 
+const manufacturingSchema = z.object({
+  kerfMm: z.number().finite().min(0).max(20).optional(),
+  edgeBandingThicknessMm: z.union([z.literal(0.4), z.literal(1), z.literal(2)]).optional(),
+  sheetWidthMm: z.number().finite().int().min(100).max(10000).optional(),
+  sheetHeightMm: z.number().finite().int().min(100).max(10000).optional()
+}).strict();
 const whole = (min: number, max: number) => z.number().finite().int().safe().min(min).max(max);
 const finishSchema = z.enum(["oak", "walnut", "black"]);
 const tableSchema = z.object({
   kind: z.literal("table"), widthMm: whole(400, 3000), depthMm: whole(300, 1500),
   heightMm: whole(350, 1200), topThicknessMm: whole(12, 80),
   legSectionMm: whole(30, 150), legInsetMm: whole(0, 250), finish: finishSchema,
-  costing: costingSchema.optional()
+  costing: costingSchema.optional(), manufacturing: manufacturingSchema.optional()
 }).strict();
 const chairSchema = z.object({
   kind: z.literal("chair"), widthMm: whole(350, 900), depthMm: whole(350, 900),
   heightMm: whole(650, 1400), seatHeightMm: whole(350, 550),
   seatThicknessMm: whole(12, 60), legSectionMm: whole(25, 80),
-  backrestThicknessMm: whole(12, 50), finish: finishSchema, costing: costingSchema.optional()
+  backrestThicknessMm: whole(12, 50), finish: finishSchema, costing: costingSchema.optional(), manufacturing: manufacturingSchema.optional()
 }).strict();
 const bedSchema = z.object({
   kind: z.literal("bed"), widthMm: whole(800, 2400), lengthMm: whole(1800, 2400),
