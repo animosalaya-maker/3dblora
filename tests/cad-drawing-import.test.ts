@@ -405,3 +405,164 @@ test("DXF import rejects ELLIPSE entities whose major axis leaves the XY plane",
   assert.equal(parsed.shapes.length, 0);
   assert.ok(parsed.warnings?.some(warning => warning.includes("ELLIPSE")));
 });
+
+const dxfWith = (entities: string[], blocks: string[][] = []) => {
+  const lines = ["0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC"];
+  if (blocks.length) {
+    lines.push("0","SECTION","2","BLOCKS");
+    for (const block of blocks) lines.push(...block);
+    lines.push("0","ENDSEC");
+  }
+  lines.push("0","SECTION","2","ENTITIES",...entities,"0","ENDSEC","0","EOF","");
+  return lines.join(String.fromCharCode(10));
+};
+const near = (actual: number, expected: number, tolerance = 1e-6) =>
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} should be close to ${expected}`);
+
+test("DXF import samples a clamped B-spline exactly", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  // Quadratic Bezier (0,0)-(10,20)-(20,0) as a degree-2 SPLINE: apex at (10,10).
+  const parsed = parseCadDxfImport(dxfWith([
+    "0","SPLINE","8","Curves","70","8","71","2","72","6","73","3",
+    "40","0","40","0","40","0","40","1","40","1","40","1",
+    "10","0","20","0","30","0","10","10","20","20","30","0","10","20","20","0","30","0"
+  ]));
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  const shape = parsed.shapes[0];
+  assert.equal(shape.type, "pen");
+  assert.equal(shape.layer, "Curves");
+  assert.deepEqual(shape.points[0], { x: 0, y: 0 });
+  assert.deepEqual(shape.points[shape.points.length - 1], { x: 20, y: 0 });
+  const apex = shape.points[Math.floor(shape.points.length / 2)];
+  near(apex.x, 10); near(apex.y, -10);
+  assert.equal(parsed.warnings?.some(warning => warning.includes("SPLINE")), false);
+});
+
+test("DXF import honours rational SPLINE weights (exact quarter circle)", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const w = String(Math.SQRT1_2);
+  const parsed = parseCadDxfImport(dxfWith([
+    "0","SPLINE","70","12","71","2","72","6","73","3",
+    "40","0","40","0","40","0","40","1","40","1","40","1",
+    "41","1","41",w,"41","1",
+    "10","100","20","0","10","100","20","100","10","0","20","100"
+  ]));
+  assert.ok(parsed);
+  for (const point of parsed.shapes[0].points) near(Math.hypot(point.x, point.y), 100, 1e-6);
+});
+
+test("DXF import closes periodic splines and rejects inconsistent knot vectors", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  // Closed quadratic built from a repeated control point (clamped).
+  const closed = parseCadDxfImport(dxfWith([
+    "0","SPLINE","70","9","71","1","72","6","73","4",
+    "40","0","40","0","40","1","40","2","40","3","40","3",
+    "10","0","20","0","10","10","20","0","10","10","20","10","10","0","20","0"
+  ]));
+  assert.ok(closed);
+  assert.equal(closed.shapes[0].type, "poly");
+  const broken = parseCadDxfImport(dxfWith([
+    "0","SPLINE","70","8","71","2","72","3","73","3","40","0","40","1","40","2",
+    "10","0","20","0","10","10","20","20","10","20","20","0"
+  ]));
+  assert.ok(broken);
+  assert.equal(broken.shapes.length, 0);
+  assert.ok(broken.warnings?.some(warning => warning.includes("SPLINE")));
+});
+
+test("DXF import draws fit-point splines through every fit point", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const parsed = parseCadDxfImport(dxfWith([
+    "0","SPLINE","70","8","71","3","74","3","11","0","21","0","11","50","21","30","11","100","21","0"
+  ]));
+  assert.ok(parsed);
+  const points = parsed.shapes[0].points;
+  assert.ok(points.some(point => Math.abs(point.x - 50) < 1e-9 && Math.abs(point.y + 30) < 1e-9));
+  assert.deepEqual(points[points.length - 1], { x: 100, y: 0 });
+});
+
+test("DXF import rebuilds rotated and aligned linear DIMENSION entities with the CAD measurement", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const parsed = parseCadDxfImport(dxfWith([
+    // Horizontal dimension of a slanted edge: measures 300 along X, line drawn at y=150.
+    "0","DIMENSION","8","Dims","2","*D1","70","32","50","0","10","0","20","150","13","0","23","0","14","300","24","100",
+    // Aligned dimension between (0,0) and (300,400): measures 500.
+    "0","DIMENSION","8","Dims","70","33","10","-80","20","60","13","0","23","0","14","300","24","400"
+  ]));
+  assert.ok(parsed);
+  const dims = parsed.shapes.filter(shape => shape.type === "dimension");
+  assert.equal(dims.length, 2);
+  const length = (shape: { points: { x: number; y: number }[] }) =>
+    Math.hypot(shape.points[1].x - shape.points[0].x, shape.points[1].y - shape.points[0].y);
+  near(length(dims[0]), 300);
+  near(dims[0].points[0].y, -150); near(dims[0].points[1].y, -150);
+  near(length(dims[1]), 500);
+  assert.ok(parsed.shapes.filter(shape => shape.type === "line").length >= 2, "extension lines are imported");
+});
+
+test("DXF import falls back to the geometry block for angular DIMENSION", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const parsed = parseCadDxfImport(dxfWith(
+    ["0","DIMENSION","8","Dims","2","*D7","70","34"],
+    [["0","BLOCK","2","*D7","10","0","20","0","0","LINE","8","Dims","10","0","20","0","11","5","21","5","0","ENDBLK"]]
+  ));
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1);
+  assert.equal(parsed.shapes[0].type, "line");
+  assert.ok(parsed.warnings?.some(warning => warning.includes("زاوية")));
+});
+
+test("DXF import expands INSERT blocks with base point, scale, rotation, arrays and nesting", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const blocks = [
+    ["0","BLOCK","2","Bar","10","10","20","0","0","LINE","8","Parts","10","10","20","0","11","20","21","0","0","ENDBLK"],
+    ["0","BLOCK","2","Pair","10","0","20","0","0","INSERT","2","Bar","10","0","20","0","0","INSERT","2","Bar","10","0","20","50","0","ENDBLK"]
+  ];
+  const parsed = parseCadDxfImport(dxfWith([
+    // Bar rotated 90° and scaled ×2 at (100,100): base (10,0) moves to (100,100), end at (100,120).
+    "0","INSERT","2","Bar","10","100","20","100","41","2","42","2","50","90",
+    // 3 columns × 2 rows, spacing 30 × 40.
+    "0","INSERT","2","Bar","10","0","20","-200","70","3","71","2","44","30","45","40",
+    // Nested block.
+    "0","INSERT","2","pair","10","500","20","0"
+  ], blocks));
+  assert.ok(parsed);
+  assert.equal(parsed.shapes.length, 1 + 6 + 2);
+  const [first] = parsed.shapes;
+  near(first.points[0].x, 100); near(first.points[0].y, -100);
+  near(first.points[1].x, 100); near(first.points[1].y, -120);
+  assert.equal(first.layer, "Parts");
+  const arrayed = parsed.shapes.slice(1, 7).map(shape => `${shape.points[0].x},${shape.points[0].y}`).sort();
+  assert.deepEqual(arrayed, ["0,160","0,200","30,160","30,200","60,160","60,200"].sort());
+  const nested = parsed.shapes.slice(7).map(shape => shape.points[0]);
+  near(nested[0].x, 500); near(nested[0].y, 0);
+  near(nested[1].x, 500); near(nested[1].y, -50);
+});
+
+test("DXF INSERT handles mirrored extrusion, non-uniform circles, attributes and bad references", async () => {
+  const { parseCadDxfImport } = await import("../lib/cad-drawing-import");
+  const blocks = [
+    ["0","BLOCK","2","Hole","10","0","20","0","0","CIRCLE","10","10","20","0","40","5","0","ENDBLK"],
+    ["0","BLOCK","2","Loop","10","0","20","0","0","INSERT","2","Loop","0","LINE","10","0","20","0","11","1","21","1","0","ENDBLK"]
+  ];
+  const parsed = parseCadDxfImport(dxfWith([
+    "0","INSERT","2","Hole","10","0","20","0","230","-1",
+    "0","INSERT","2","Hole","10","0","20","0","41","2","42","1","66","1",
+    "0","ATTRIB","1","Tag value","0","SEQEND",
+    "0","INSERT","2","Missing",
+    "0","INSERT","2","Loop"
+  ], blocks));
+  assert.ok(parsed);
+  const mirrored = parsed.shapes[0];
+  assert.equal(mirrored.type, "circle");
+  near(mirrored.points[0].x, -10);
+  const stretched = parsed.shapes[1];
+  assert.equal(stretched.type, "poly");
+  near(Math.max(...stretched.points.map(point => point.x)), 30);
+  near(Math.min(...stretched.points.map(point => point.y)), -5);
+  assert.ok(parsed.shapes.some(shape => shape.type === "line"), "the self-referencing block keeps its other geometry");
+  assert.ok(parsed.warnings?.some(warning => warning.includes("Missing")));
+  assert.ok(parsed.warnings?.some(warning => warning.includes("يشير إلى نفسه")));
+  assert.ok(parsed.warnings?.some(warning => warning.includes("ATTRIB")));
+});

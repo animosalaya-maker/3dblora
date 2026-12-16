@@ -147,3 +147,56 @@ test("draft command line, layer colour and lock persist after save", async ({ pa
   await expect(board.getByRole("button", { name: "فتح قفل الطبقة Construction" })).toHaveAttribute("aria-pressed", "true");
   expect(pageErrors, "uncaught page errors").toEqual([]);
 });
+
+test("draft imports a DXF with blocks, splines and dimensions and saves it", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.5" },
+    data: { email: "draft-dxf-e2e@example.com", password: "Juniper-Anvil-Harbor-48", displayName: "Draft DXF" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.6" },
+    data: { name: "Draft DXF import", category: "wheelchair", model: {
+      schemaVersion: 1, domain: "engineering", kind: "wheelchair", units: "mm", productName: "Draft DXF import",
+      dimensions: { width: 650, height: 950, depth: 1050 }, customParts: [], notes: ""
+    } }
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const projectId = (await created.json()).project.id as string;
+
+  const dxf = [
+    "0","SECTION","2","HEADER","9","$INSUNITS","70","4","0","ENDSEC",
+    "0","SECTION","2","BLOCKS",
+    "0","BLOCK","2","Leg","10","0","20","0","0","LINE","8","Frame","10","0","20","0","11","0","21","400","0","ENDBLK",
+    "0","ENDSEC",
+    "0","SECTION","2","ENTITIES",
+    "0","INSERT","2","Leg","10","0","20","0","70","2","44","600",
+    "0","SPLINE","8","Curves","70","8","71","2","72","6","73","3",
+    "40","0","40","0","40","0","40","1","40","1","40","1",
+    "10","0","20","400","10","300","20","600","10","600","20","400",
+    "0","DIMENSION","8","Dims","70","32","50","0","10","0","20","-80","13","0","23","0","14","600","24","0",
+    "0","TEXT","1","ignored",
+    "0","ENDSEC","0","EOF",""
+  ].join("\n");
+
+  await page.goto("/engineering/workspace?project=" + projectId);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const dialogs: string[] = [];
+  page.on("dialog", dialog => { dialogs.push(dialog.message()); void dialog.accept(); });
+  await page.locator('.belora-cad input[type="file"]').setInputFiles({ name: "table.dxf", mimeType: "text/plain", buffer: Buffer.from(dxf) });
+  // 2 legs + spline + dimension + 2 extension lines.
+  await expect.poll(() => shapeCount(page)).toBe(6);
+  await expect.poll(() => dialogs.join("\n")).toContain("TEXT");
+  await expect(page.locator(".belora-cad-canvas text").filter({ hasText: "600.0 mm" })).toHaveCount(1);
+
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  const saved = await page.request.get("/api/projects/" + projectId);
+  const drawing = (await saved.json()).project.model.cadDrawing;
+  expect(drawing.shapes).toHaveLength(6);
+  expect(drawing.layers).toEqual(expect.arrayContaining(["Frame", "Curves", "Dims"]));
+  expect(drawing.shapes.filter((shape: { type: string }) => shape.type === "dimension")).toHaveLength(1);
+  expect(pageErrors).toEqual([]);
+});
