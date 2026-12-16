@@ -48,6 +48,10 @@ export function validateCabinet(spec: CabinetSpec): string[] {
     errors.push("عدد الأبواب يجب أن يكون بين 1 و12.");
   }
 
+  if (!(["oak", "walnut", "black"] as const).includes(spec.finish)) {
+    errors.push("الخامة المختارة غير صالحة.");
+  }
+
   if (!Number.isFinite(spec.shelves)) {
     errors.push("عدد الرفوف يجب أن يكون قيمة رقمية صالحة.");
   } else if (!Number.isInteger(spec.shelves)) {
