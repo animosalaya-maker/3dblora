@@ -140,3 +140,12 @@ These are requirements, not claims that implementation has begun:
 - CI run #907 on `d4282c6f099d23f721d1237c60d9f585673529c6` was in progress at inspection. Recheck its final result before calling this increment verified.
 - The master-spec section 10 is not complete: the current editor remains cabinet-focused. Tables, chairs and broader configurable furniture types still need design models, editing flows, manufacturing data and acceptance tests.
 - No changes to protected files, database schema, deployment configuration or production. PR #100 remains draft and unmerged.
+
+### 2026-12-16 — Cost completeness and manufacturing panel refinements
+- Current code commits include `220d5e5`, `518ed4d`, `d36d75c`, and `d27d7d4`; branch head before this handoff update: `d27d7d40bf9905e5a147a18a48fbc2e430dba87e`.
+- The cost engine now marks the estimate incomplete when any cut-list panel cannot be placed on the configured raw sheets; the UI explains that those panels are excluded from the sheet subtotal rather than silently undercounting.
+- The manufacturing summary now has six responsive metrics and styled editable price inputs.
+- CI #906 on `f14cf40` had lint, TypeScript, unit tests and production build all successful; its production-container browser smoke test was still running at last check.
+- CI #907–#912 cover subsequent code/documentation commits and must be checked against the final PR head. Older failures from earlier Playwright attempts are superseded only when the final-head run succeeds.
+- The existing sheet-layout algorithm remains a planning heuristic, not a CNC toolpath. Grain direction, kerf and workshop-specific constraints need review.
+- Section 10 remains incomplete because tables, chairs and broader configurable furniture types are not yet implemented in the cabinet-focused editor.
