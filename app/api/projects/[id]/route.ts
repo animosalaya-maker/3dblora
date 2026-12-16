@@ -3,6 +3,8 @@ import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan, type ProjectRole } from "@/lib/project-access";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory, projectCategorySchema } from "@/lib/project-model";
@@ -23,11 +25,14 @@ export async function GET(_request: NextRequest, context: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   const { id } = await context.params;
-  const project = await db.project.findFirst({
-    where: { id, ownerId: user.id },
+  const role = await getProjectAccess(user.id, id);
+  if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  const found = await db.project.findUnique({
+    where: { id },
     select: { id: true, name: true, category: true, status: true, model: true, createdAt: true, updatedAt: true }
   });
-  if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  if (!found) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  const project = { ...found, role };
   const latest = await db.projectVersion.findFirst({
     where: { projectId: id },
     orderBy: { version: "desc" },
@@ -52,11 +57,16 @@ export async function PATCH(request: NextRequest, context: Context) {
     const { id } = await context.params;
     const { model, ...fields } = parsed.data;
     const result = await db.$transaction(async (tx) => {
-      const current = await tx.project.findFirst({
-        where: { id, ownerId: user.id },
-        select: { category: true, model: true }
+      const current = await tx.project.findUnique({
+        where: { id },
+        select: { category: true, model: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true }, take: 1 } }
       });
       if (!current) return "NOT_FOUND" as const;
+      const role: ProjectRole | null = current.ownerId === user.id ? "OWNER" : current.members[0]?.role ?? null;
+      if (!role) return "NOT_FOUND" as const;
+      // Editors may rename and change the design; category and status belong to the owner.
+      if ((fields.category !== undefined || fields.status !== undefined) && !projectCan(role, "manage")) return "FORBIDDEN" as const;
+      if ((fields.name !== undefined || model !== undefined) && !projectCan(role, "edit")) return "FORBIDDEN" as const;
 
       const targetCategory = parsed.data.category ?? current.category;
       if ((parsed.data.category !== undefined || model !== undefined) &&
@@ -68,13 +78,14 @@ export async function PATCH(request: NextRequest, context: Context) {
         ...fields,
         ...(model !== undefined ? { model: model as Prisma.InputJsonObject } : {})
       };
-      await tx.project.updateMany({ where: { id, ownerId: user.id }, data: updateData });
+      await tx.project.updateMany({ where: { id }, data: updateData });
       return tx.project.findFirst({
-        where: { id, ownerId: user.id },
+        where: { id },
         select: { id: true, name: true, category: true, status: true, model: true, updatedAt: true }
       });
     });
     if (result === "NOT_FOUND" || !result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+    if (result === "FORBIDDEN") return NextResponse.json({ error: "صلاحيتك في هذا المشروع لا تسمح بهذا التعديل." }, { status: 403 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "لا يمكن تغيير تخصص المشروع لأن النموذج الحالي لا يطابق التخصص الجديد. حدّث النموذج والتخصص معاً." }, { status: 400 });
     return NextResponse.json({ project: result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {

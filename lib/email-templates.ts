@@ -49,3 +49,10 @@ export function passwordChangedEmail(input: { name?: string | null }): RenderedE
   const text = `${input.name ? `مرحباً ${input.name}،` : "مرحباً،"}\nتم تغيير كلمة مرور حسابك في BLORA CAD. إذا لم تقم بذلك فاستخدم «نسيت كلمة المرور» فوراً.\n`;
   return { subject, html, text };
 }
+
+export function projectInvitationEmail(input: { inviterName: string; projectName: string; roleLabel: string; url: string }): RenderedEmail {
+  const subject = `دعوة للمشاركة في مشروع «${input.projectName}» على BLORA CAD`;
+  const html = layout(subject, `<p>مرحباً،</p><p>دعاك <b>${escapeHtml(input.inviterName)}</b> للمشاركة في مشروع <b>${escapeHtml(input.projectName)}</b> بصلاحية <b>${escapeHtml(input.roleLabel)}</b>. سجّل الدخول (أو أنشئ حساباً) بهذا البريد نفسه ثم اقبل الدعوة. الرابط صالح لمدة 7 أيام ويُستخدم مرة واحدة.</p>${button(input.url, "قبول الدعوة")}`);
+  const text = `دعاك ${input.inviterName} للمشاركة في مشروع «${input.projectName}» على BLORA CAD بصلاحية ${input.roleLabel}.\nلقبول الدعوة (صالحة 7 أيام) افتح الرابط وسجّل الدخول بهذا البريد نفسه:\n${input.url}\n`;
+  return { subject, html, text };
+}
