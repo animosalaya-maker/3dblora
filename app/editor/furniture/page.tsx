@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Download, Save, Sofa, Table2 } from "lucide-react";
 import { buildFurnitureProductCutList, validateFurnitureProduct, type FurnitureProductSpec } from "@/lib/furniture-products";
+import { estimateFurnitureProductCost } from "@/lib/furniture-product-costing";
 import "./furniture.css";
 
 const defaultTable: FurnitureProductSpec = {
@@ -66,6 +67,11 @@ export default function FurnitureEditorPage() {
   const [role, setRole] = useState("OWNER");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [currency, setCurrency] = useState("");
+  const [panelRate, setPanelRate] = useState("");
+  const [solidRate, setSolidRate] = useState("");
+  const [hardwareAllowance, setHardwareAllowance] = useState("");
+  const [wastePercent, setWastePercent] = useState("10");
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -99,6 +105,16 @@ export default function FurnitureEditorPage() {
   const cutList = useMemo(() => errors.length ? null : buildFurnitureProductCutList(spec), [spec, errors]);
   const canEdit = role === "OWNER" || role === "EDITOR";
   const fields = fieldsFor(spec);
+  const costEstimate = useMemo(() => {
+    if (!cutList || !/^[A-Z]{3,8}$/.test(currency.trim().toUpperCase())) return null;
+    const parseRate = (value: string) => value.trim() === "" ? null : Number(value);
+    try {
+      return estimateFurnitureProductCost(cutList.parts, {
+        currency, panelPricePerM2: parseRate(panelRate), solidPricePerM3: parseRate(solidRate),
+        hardwareAllowance: parseRate(hardwareAllowance), wastePercent: Number(wastePercent)
+      });
+    } catch { return null; }
+  }, [cutList, currency, panelRate, solidRate, hardwareAllowance, wastePercent]);
 
   function changeField(key: string, value: number) {
     setSpec(current => ({ ...current, [key]: value }) as FurnitureProductSpec);
@@ -167,6 +183,7 @@ export default function FurnitureEditorPage() {
         <div className="furniture-preview"><ProductPreview spec={spec} mode={mode}/></div>
         <div className="furniture-summary"><div><small>العرض</small><b>{spec.widthMm} mm</b></div><div><small>العمق</small><b>{spec.depthMm} mm</b></div><div><small>الارتفاع</small><b>{spec.heightMm} mm</b></div><div><small>عدد القطع</small><b>{cutList?.parts.reduce((sum,part)=>sum+part.quantity,0) ?? 0}</b></div></div>
         <section className="furniture-cutlist"><div><h2>قائمة القطع والتصنيع</h2><small>مقاسات القطع المحسوبة من النموذج الحالي</small></div>{cutList ? <><div className="furniture-cutlist-table"><div className="furniture-cutlist-row header"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة (mm)</span></div>{cutList.parts.map((part,index)=><div className="furniture-cutlist-row" key={part.part+index}><span>{part.part}</span><span>{part.quantity}</span><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm}</span></div>)}</div><ul>{cutList.warnings.map(warning=><li key={warning}>{warning}</li>)}</ul></> : <p>أصلح القياسات لعرض قائمة القطع.</p>}</section>
+        <section className="furniture-costing"><div><h2>تقدير تكلفة المواد</h2><small>أدخل أسعارك الفعلية؛ لا نستخدم أسعار موردين افتراضية</small></div><div className="furniture-price-fields"><label>رمز العملة<input value={currency} onChange={event=>setCurrency(event.target.value.toUpperCase())} maxLength={8} placeholder="TRY / USD / EUR"/></label><label>سعر المتر المربع للألواح<input type="number" min="0" step="any" value={panelRate} onChange={event=>setPanelRate(event.target.value)} placeholder="أدخل السعر"/></label><label>سعر المتر المكعب للخشب المصمت<input type="number" min="0" step="any" value={solidRate} onChange={event=>setSolidRate(event.target.value)} placeholder="أدخل السعر"/></label><label>مخصص الإكسسوارات والتجميع<input type="number" min="0" step="any" value={hardwareAllowance} onChange={event=>setHardwareAllowance(event.target.value)} placeholder="أدخل المبلغ"/></label><label>نسبة الهدر %<input type="number" min="0" max="50" step="1" value={wastePercent} onChange={event=>setWastePercent(event.target.value)}/></label></div>{costEstimate ? <><div className="furniture-cost-lines">{costEstimate.lines.map(line=><div key={line.code}><span>{line.label} · {line.quantity.toFixed(line.unit === "allowance" ? 0 : 3)} {line.unit}</span><b>{line.total === null ? "السعر غير مدخل" : costEstimate.currency+" "+line.total.toFixed(2)}</b></div>)}</div><div className="furniture-cost-total"><span>{costEstimate.fullyPriced ? "المجموع التقديري" : "المجموع الجزئي للأسعار المدخلة"}</span><b>{costEstimate.currency} {costEstimate.pricedSubtotal.toFixed(2)}</b></div>{!costEstimate.fullyPriced && <small className="furniture-cost-warning">التقدير غير مكتمل؛ أدخل الأسعار الناقصة قبل الاعتماد.</small>}</> : <p className="furniture-cost-warning">أدخل رمز عملة صحيحاً وأسعار المواد لعرض التقدير. الأسعار الفارغة لا تُحسب.</p>}<small className="furniture-cost-warning">التقدير أولي ويحسب مساحة الألواح وحجم الخشب المصمت مع نسبة الهدر المدخلة؛ لا يشمل عرض سعر مورّد أو حساب تصنيع معتمد.</small></section>
         <p className="furniture-save-message" role="status">{message}</p>
       </section>
     </div>
