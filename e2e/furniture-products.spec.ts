@@ -76,4 +76,7 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   expect(preserved.project.model.furniture.kind).toBe("chair");
   expect(preserved.project.model.furniture.widthMm).toBe(460);
   expect(preserved.project.model.furniture.costing.currency).toBe("USD");
+  const cabinetCsv = await page.request.get("/api/projects/" + encodeURIComponent(projectId!) + "/cut-list?format=csv");
+  expect(cabinetCsv.status()).toBe(200);
+  expect(await cabinetCsv.text()).toContain("Side panel");
 });
