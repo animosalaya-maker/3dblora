@@ -1,4 +1,5 @@
 import { cabinetModelSchema, buildCabinetCutListDetailed } from "@/lib/cutlist";
+import { buildFurnitureProductCutList, type FurnitureProductSpec } from "@/lib/furniture-products";
 
 type Entity = string[];
 
@@ -87,7 +88,6 @@ export function buildCabinetDxf(input: unknown): string {
   return [...header,...table,...footer].join("\r\n")+"\r\n";
 }
 
-import { buildFurnitureProductCutList, type FurnitureProductSpec } from "@/lib/furniture-products";
 
 /** Creates a millimetre DXF concept sheet for table/chair elevations and individual cut parts. */
 export function buildFurnitureProductDxf(input: FurnitureProductSpec): string {
