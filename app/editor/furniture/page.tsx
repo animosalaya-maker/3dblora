@@ -172,7 +172,7 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
       addBox(clearW, apronHeight, s, 0, h - t - apronHeight / 2, -d / 2 + inset + s / 2);
       addBox(s, apronHeight, clearD, w / 2 - inset - s / 2, h - t - apronHeight / 2, 0);
       addBox(s, apronHeight, clearD, -w / 2 + inset + s / 2, h - t - apronHeight / 2, 0);
-    } else {
+    } else if (spec.kind === "chair") {
       const { widthMm: w, depthMm: d, heightMm: h, seatHeightMm: sh, seatThicknessMm: st, legSectionMm: s, backrestThicknessMm: bt } = spec;
       const frontLength = sh - st;
       const railHeight = Math.max(50, Math.min(90, Math.round(sh * 0.16)));
@@ -189,9 +189,25 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
         const y = sh + (h - sh) * (i + 1) / 4;
         addBox(w - 2 * s, Math.max(45, (h - sh) / 4), bt, 0, y, -d / 2 + s / 2, edge);
       }
+    } else if (spec.kind === "bed") {
+      const { widthMm:w, lengthMm:l, headboardHeightMm:hh, platformHeightMm:ph, railThicknessMm:t, slatCount } = spec;
+      addBox(w - 2*t, t, l, 0, ph, 0, edge);
+      addBox(t, ph, l, -w/2+t/2, ph/2, 0);
+      addBox(t, ph, l, w/2-t/2, ph/2, 0);
+      addBox(w, hh, t, 0, ph + hh/2, -l/2+t/2, edge);
+      addBox(w-2*t, t, t, 0, ph/2, l/2-t/2);
+      for(let i=0;i<slatCount;i++) addBox(w-2*t, Math.max(18,t), Math.max(40,t*2), 0, ph-t/2, -l/2+t+(i+0.5)*(l-2*t)/slatCount);
+    } else {
+      const { widthMm:w, heightMm:h, depthMm:d, boardThicknessMm:t, shelfCount } = spec;
+      addBox(t,h,d,-w/2+t/2,h/2,0,edge); addBox(t,h,d,w/2-t/2,h/2,0,edge);
+      addBox(w-2*t,t,d,0,h-t/2,0,edge); addBox(w-2*t,t,d,0,t/2,0,edge);
+      addBox(w-2*t,Math.max(3,Math.round(t/2)),d,0,h/2,-d/2+t/4);
+      for(let i=1;i<=shelfCount;i++) addBox(w-2*t,t,d,0,t+(h-2*t)*i/(shelfCount+1),0,edge);
     }
-    const maxDimension = Math.max(spec.widthMm, spec.depthMm, spec.heightMm);
-    controls.target.set(0, spec.heightMm / 2, 0);
+    const modelDepth = spec.kind === "bed" ? spec.lengthMm : spec.depthMm;
+    const modelHeight = spec.kind === "bed" ? spec.headboardHeightMm + spec.platformHeightMm : spec.heightMm;
+    const maxDimension = Math.max(spec.widthMm, modelDepth, modelHeight);
+    controls.target.set(0, modelHeight / 2, 0);
     camera.position.set(maxDimension * 1.8, maxDimension * 1.45, maxDimension * 2.1);
     camera.far = Math.max(30000, maxDimension * 8);
     camera.updateProjectionMatrix();
