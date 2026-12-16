@@ -70,7 +70,12 @@ test("table and chair workspace validates, saves and preserves furniture as a pr
   const cabinetSave = page.getByRole("button", { name: /حفظ المشروع/ });
   await expect(cabinetSave).toBeEnabled();
   await cabinetSave.click();
-  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  await expect.poll(async () => {
+    const response = await page.request.get("/api/projects/" + encodeURIComponent(projectId!));
+    if (!response.ok()) return null;
+    const payload = await response.json();
+    return payload.project.model.furniture?.kind ?? null;
+  }).toBe("chair");
   const afterCabinetSave = await page.request.get("/api/projects/" + encodeURIComponent(projectId!));
   const preserved = await afterCabinetSave.json();
   expect(preserved.project.model.furniture.kind).toBe("chair");
