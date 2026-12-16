@@ -86,3 +86,17 @@ These are requirements, not claims that implementation has begun:
 - Production: the live site still runs `856d2bf` (deployed 2026-12-15 18:26 UTC, healthy). Commits merged after that are NOT deployed yet; deployment waits for owner approval.
 - GitHub has no push webhook to Coolify; deploys are started manually in Coolify or with `node scripts/coolify.mjs ship`.
 - Next step: owner approves deployment of current `main`, then chooses phase 2 (Draft, Studio, or furniture/manufacturing).
+
+### 2026-12-16 — Phase 2 (Draft editor), owner-approved ("build everything, phase by phase")
+- Agent: Claude. Owner renamed the product to **BLORA CAD / بلورا كاد** (logo in `public/brand/`); internal ids, `BELORA-CAD` JSON format id, `X-BELORA-*` headers and the domain are unchanged.
+- Merged, CI green (validate + production-image smoke with Playwright):
+  - #90 Draft 2a — modify tools: Mirror (keep original), Offset (miter joins, inward collapse detected), Trim (segment/circle intersections). `lib/cad-drawing-modify.ts`.
+  - #91 Draft 2b — AutoCAD-style command line (`lib/cad-command-line.ts`: absolute, `@dx,dy`, `@len<angle`, Arabic digits), per-layer colour and lock saved in `cadDrawing.layerStyles`.
+  - #92 rename to BLORA CAD + logo.
+  - #93 Draft 2c — full-screen workspace (Ctrl+Shift+F / Esc), collapsible properties panel, focus mode; fixed RTL grid bug that left the canvas 220 px wide.
+  - #94 Draft 2d — DXF import of SPLINE (rational B-spline, fit points), DIMENSION (linear/aligned rebuilt with the CAD value; other types as geometry block), INSERT/BLOCKS (scale, rotation, arrays, nesting ≤ 8, mirrored extrusion, 200k record budget).
+  - #95 Draft 2d-2 — `text` shapes: text tool (X, T/DT/TEXT/MT), inspector editing, TEXT/MTEXT/ATTRIB import, DXF/SVG/PDF export (Noto Sans Arabic). Additive JSON field, no migration.
+- Playwright browser tests (`e2e/`): modify tools, command line + layer styles persistence, DXF import + save, Arabic text place/edit/save/reload, plus the phase-1 smoke test.
+- Not done in Draft yet: constraints/parametric history, hatching, linetypes, layouts/paper space, blocks as editable references (blocks are exploded on import).
+- Production: still `856d2bf`. Owner said on 2026-12-16 not to deploy until the remaining work is done.
+- Next step: phase 3 — Studio and its link to Draft (same project data), per `docs/BELORA-MASTER-SPEC-AR.md` §5.
