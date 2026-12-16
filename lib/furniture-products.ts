@@ -93,7 +93,7 @@ export function validateFurnitureProduct(spec: FurnitureProductSpec): string[] {
 }
 
 function materialPart(part: string, quantity: number, lengthMm: number, widthMm: number,
-  thicknessMm: number, material: FurnitureFinish, edgeBanding: string): CutPart {
+  thicknessMm: number, material: string, edgeBanding: string): CutPart {
   return { part, quantity, lengthMm, widthMm, thicknessMm, material, edgeBanding };
 }
 
@@ -112,10 +112,10 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
     const clearWidth = input.widthMm - 2 * (input.legInsetMm + input.legSectionMm);
     const clearDepth = input.depthMm - 2 * (input.legInsetMm + input.legSectionMm);
     parts.push(
-      materialPart("Table top", 1, input.widthMm, input.depthMm, input.topThicknessMm, input.finish, "All visible edges"),
-      materialPart("Table leg", 4, legLength, input.legSectionMm, input.legSectionMm, input.finish, "Solid stock; grain direction required"),
-      materialPart("Long apron", 2, clearWidth, apronHeight, input.legSectionMm, input.finish, "Lower visible edge"),
-      materialPart("Short apron", 2, clearDepth, apronHeight, input.legSectionMm, input.finish, "Lower visible edge")
+      materialPart("Table top", 1, input.widthMm, input.depthMm, input.topThicknessMm, input.finish + "-panel", "All visible edges"),
+      materialPart("Table leg", 4, legLength, input.legSectionMm, input.legSectionMm, input.finish + "-solid-stock", "Solid stock; grain direction required"),
+      materialPart("Long apron", 2, clearWidth, apronHeight, input.legSectionMm, input.finish + "-solid-stock", "Lower visible edge"),
+      materialPart("Short apron", 2, clearDepth, apronHeight, input.legSectionMm, input.finish + "-solid-stock", "Lower visible edge")
     );
     return {
       parts,
@@ -138,12 +138,12 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
   const clearSeatWidth = input.widthMm - 2 * input.legSectionMm;
   const railHeight = Math.max(50, Math.min(90, Math.round(input.seatHeightMm * 0.16)));
   parts.push(
-    materialPart("Chair seat", 1, input.widthMm, input.depthMm, input.seatThicknessMm, input.finish, "All visible edges"),
-    materialPart("Front chair leg", 2, frontLegLength, input.legSectionMm, input.legSectionMm, input.finish, "Solid stock; grain direction required"),
-    materialPart("Rear chair upright", 2, backLegLength, input.legSectionMm, input.legSectionMm, input.finish, "Solid stock; grain direction required"),
-    materialPart("Side seat rail", 2, input.depthMm - 2 * input.legSectionMm, railHeight, input.legSectionMm, input.finish, "Hidden joint edges"),
-    materialPart("Front and rear seat rail", 2, clearSeatWidth, railHeight, input.legSectionMm, input.finish, "Hidden joint edges"),
-    materialPart("Backrest slat", 3, input.heightMm - input.seatHeightMm, Math.max(45, Math.floor(clearSeatWidth / 3)), input.backrestThicknessMm, input.finish, "Visible edges")
+    materialPart("Chair seat", 1, input.widthMm, input.depthMm, input.seatThicknessMm, input.finish + "-panel", "All visible edges"),
+    materialPart("Front chair leg", 2, frontLegLength, input.legSectionMm, input.legSectionMm, input.finish + "-solid-stock", "Solid stock; grain direction required"),
+    materialPart("Rear chair upright", 2, backLegLength, input.legSectionMm, input.legSectionMm, input.finish + "-solid-stock", "Solid stock; grain direction required"),
+    materialPart("Side seat rail", 2, input.depthMm - 2 * input.legSectionMm, railHeight, input.legSectionMm, input.finish + "-solid-stock", "Hidden joint edges"),
+    materialPart("Front and rear seat rail", 2, clearSeatWidth, railHeight, input.legSectionMm, input.finish + "-solid-stock", "Hidden joint edges"),
+    materialPart("Backrest slat", 3, input.heightMm - input.seatHeightMm, Math.max(45, Math.floor(clearSeatWidth / 3)), input.backrestThicknessMm, input.finish + "-solid-stock", "Visible edges")
   );
   return {
     parts,
