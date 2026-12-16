@@ -83,6 +83,19 @@ test("draft modify tools: trim, offset, mirror, undo", async ({ page }) => {
   await page.keyboard.press("Control+z");
   await expect.poll(() => shapeCount(page)).toBe(start + 5);
 
+  // Full-screen workspace: the canvas takes most of the window; the properties panel can be closed; Escape exits.
+  await board.getByRole("button", { name: /ملء الشاشة/ }).click();
+  await expect(page.locator(".belora-cad.is-fullscreen")).toHaveCount(1);
+  const viewport = page.viewportSize()!;
+  const fullBox = await canvas.boundingBox();
+  expect(fullBox!.width).toBeGreaterThan(viewport.width * 0.75);
+  await board.getByRole("button", { name: /^الخصائص$/ }).click();
+  await expect.poll(async () => (await canvas.boundingBox())!.width).toBeGreaterThan(viewport.width * 0.95);
+  await expect.poll(() => shapeCount(page)).toBe(start + 5);
+  await board.locator(".belora-cad-tools").getByRole("button", { name: "تحديد", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".belora-cad.is-fullscreen")).toHaveCount(0);
+
   expect(pageErrors, "uncaught page errors").toEqual([]);
 });
 

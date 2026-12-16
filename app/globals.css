@@ -150,7 +150,7 @@
 
 
 /* CAD property inspector: persistent right-side editing panel */
-.belora-cad .cad-workspace{display:grid;grid-template-columns:minmax(0,1fr) 220px;direction:rtl;min-width:0}
+.belora-cad .cad-workspace{display:grid;grid-template-columns:240px minmax(0,1fr);direction:rtl;min-width:0}
 .belora-cad .cad-property-inspector{padding:12px;background:#11191e;border-left:1px solid #29343a;display:flex;flex-direction:column;gap:10px;min-width:0}
 .belora-cad .cad-property-inspector>strong{font-size:13px;color:#e5c889}
 .belora-cad .cad-property-inspector>small{font-size:11px;color:#93a1a8;line-height:1.6}
@@ -165,3 +165,14 @@
 .brand-mark:has(.brand-logo),.brand-mark-logo{overflow:hidden;border-color:transparent!important;padding:0!important;background:none!important}
 .brand-mark-logo{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;flex:none}
 .brand-logo{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+
+/* Draft full-screen workspace and collapsible panels */
+.belora-cad.inspector-closed .cad-workspace{grid-template-columns:minmax(0,1fr)}
+.belora-cad.inspector-closed .cad-property-inspector{display:none}
+.belora-cad.is-fullscreen{position:fixed;inset:0;z-index:1000;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}
+.belora-cad.is-fullscreen .cad-workspace{flex:1;min-height:0}
+.belora-cad.is-fullscreen .belora-cad-canvas{height:100%}
+.belora-cad.is-fullscreen .cad-property-inspector{overflow-y:auto}
+.belora-cad.panels-hidden .belora-cad-tools:not(.cad-main-tools),.belora-cad.panels-hidden .cad-transform{display:none}
+.belora-cad .cad-view-toggles{display:flex;gap:6px}
+@media(max-width:760px){.belora-cad .cad-workspace{grid-template-columns:1fr}}
