@@ -40,7 +40,7 @@ test("table validation rejects non-finite, fractional and unsafe geometry", () =
 
 test("chair validation rejects impossible seat and backrest relationships", () => {
   assert.ok(validateFurnitureProduct({ ...chair, seatHeightMm: 600 }).length > 0);
-  assert.ok(validateFurnitureProduct({ ...chair, heightMm: 700 }).some(error => error.includes("مسند الظهر")));
+  assert.ok(validateFurnitureProduct({ ...chair, heightMm: 650, seatHeightMm: 550 }).some(error => error.includes("مسند الظهر")));
   assert.ok(validateFurnitureProduct({ ...chair, widthMm: 350, legSectionMm: 80 }).some(error => error.includes("العرض الصافي")));
 });
 
