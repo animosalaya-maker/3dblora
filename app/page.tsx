@@ -17,6 +17,20 @@ const sharedRoleLabels: Record<string, string> = { EDITOR: "محرر", REVIEWER:
 type User = { id: string; email: string; displayName: string | null; role: string };
 
 function projectDimensionsLabel(model: Record<string, unknown>): string {
+  const furniture = typeof model.furniture === "object" && model.furniture !== null
+    ? model.furniture as Record<string, unknown>
+    : model;
+  const kind = furniture.kind;
+  if (["table", "chair", "bed", "shelf"].includes(String(kind))) {
+    const width = furniture.widthMm;
+    const depth = kind === "bed" ? furniture.lengthMm : furniture.depthMm;
+    const height = kind === "bed"
+      ? Number(furniture.headboardHeightMm) + Number(furniture.platformHeightMm)
+      : furniture.heightMm;
+    if ([width, depth, height].every((value) => typeof value === "number" && Number.isFinite(value) && value > 0)) {
+      return [width, depth, height].map((value) => (value as number).toLocaleString("en-US")).join(" × ") + " mm";
+    }
+  }
   const nested = typeof model.dimensions === "object" && model.dimensions !== null
     ? model.dimensions as Record<string, unknown>
     : model;
@@ -30,8 +44,18 @@ function projectDimensionsLabel(model: Record<string, unknown>): string {
 }
 
 const categoryNames: Record<string, string> = {
+  table: "طاولة", chair: "كرسي", bed: "سرير", shelf: "رف",
   wardrobe: "خزائن", kitchen: "مطابخ", bedroom: "غرف نوم", desk: "مكاتب", cabinet: "خزائن ووحدات", electronics: "تصميم إلكتروني", wheelchair: "كرسي متحرك", mechanical: "قطع ميكانيكية", "hydraulic-seat": "مقعد هيدروليكي", bicycle: "دراجة هوائية", scooter: "سكوتر", cup: "أكواب وأواني", "bus-model": "موديل باص", caravan: "كرفان", "electric-heater": "صوبة كهربائية", microwave: "ميكروويف", "custom-product": "منتج مخصص"
 };
+
+function projectEditorHref(project: Pick<Project, "id" | "category">): string {
+  const engineeringCategories = ["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"];
+  const furnitureCategories = ["table", "chair", "bed", "shelf"];
+  const editorPath = engineeringCategories.includes(project.category)
+    ? "/engineering/workspace"
+    : furnitureCategories.includes(project.category) ? "/editor/furniture" : "/editor";
+  return editorPath + "?project=" + encodeURIComponent(project.id);
+}
 
 function ProjectArtwork({ category }: { category: string }) {
   const isEngineering = ["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"].includes(category);
@@ -179,7 +203,7 @@ export default function Home() {
 
           <section className="project-grid">
             {loading && <div className="empty-state">جارٍ تحميل مشاريعك...</div>}
-            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)}><ProjectArtwork category={project.category}/><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={(["electronics","wheelchair","mechanical","hydraulic-seat","bicycle","scooter","cup","bus-model","caravan","electric-heater","microwave","custom-product"].includes(project.category) ? "/engineering/workspace?project=" : "/editor?project=") + encodeURIComponent(project.id)} aria-label="فتح المشروع">↗</Link>{(project.role??"OWNER")==="OWNER"&&<button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button>}</div></div><p>{projectDimensionsLabel(project.model || {})}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span>{project.role&&project.role!=="OWNER"&&<span className="project-shared-badge" title={project.ownerName?"مشترك من "+project.ownerName:"مشروع مشترك"}>مشترك · {sharedRoleLabels[project.role]}</span>}<small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
+            {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={projectEditorHref(project)}><ProjectArtwork category={project.category}/><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={projectEditorHref(project)} aria-label="فتح المشروع">↗</Link>{(project.role??"OWNER")==="OWNER"&&<button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button>}</div></div><p>{projectDimensionsLabel(project.model || {})}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span>{project.role&&project.role!=="OWNER"&&<span className="project-shared-badge" title={project.ownerName?"مشترك من "+project.ownerName:"مشروع مشترك"}>مشترك · {sharedRoleLabels[project.role]}</span>}<small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
             {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
