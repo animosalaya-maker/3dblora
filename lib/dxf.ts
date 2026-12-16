@@ -154,5 +154,5 @@ export function buildFurnitureProductDxf(input: FurnitureProductSpec): string {
   const header = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","TABLES","0","TABLE","2","LAYER","70",String(layers.length)];
   const table = layers.flatMap((name,index)=>["0","LAYER","2",name,"70","0","62",String(index===0?7:index===1?5:index===2?3:2),"6","CONTINUOUS"]);
   const footer = ["0","ENDTAB","0","ENDSEC","0","SECTION","2","ENTITIES",...entities.flat(),"0","ENDSEC","0","EOF"];
-  return [...header,...table,...footer].join("\\r\\n")+"\\r\\n";
+  return [...header,...table,...footer].join("\r\n")+"\r\n";
 }
