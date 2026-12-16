@@ -316,13 +316,24 @@ export default function FurnitureEditorPage() {
   async function save(): Promise<boolean> {
     if (errors.length) { setMessage("صحّح القياسات قبل الحفظ."); return false; }
     if (!canEdit) { setMessage("صلاحيتك للقراءة فقط؛ لم يتم حفظ أي تعديل."); return false; }
+    const normalizedCurrency = currency.trim().toUpperCase();
+    const supportedCurrencies = ["USD", "EUR", "GBP", "TRY", "SYP"];
+    if (normalizedCurrency && !supportedCurrencies.includes(normalizedCurrency)) {
+      setMessage("رمز العملة غير مدعوم. استخدم USD أو EUR أو GBP أو TRY أو SYP، أو اتركه فارغاً لحفظ التصميم دون تكلفة.");
+      return false;
+    }
+    const costing = normalizedCurrency
+      ? { currency: normalizedCurrency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent }
+      : undefined;
+    const furnitureModel = { ...spec, ...(costing ? { costing } : {}) };
+    const modelToSave = baseModel ? { ...baseModel, furniture: furnitureModel } : furnitureModel;
     setSaving(true); setMessage("");
     try {
       let id = projectId;
       if (!id) {
         const created = await fetch("/api/projects", {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-          body: JSON.stringify({ name: projectName, category: spec.kind, model: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } })
+          body: JSON.stringify({ name: projectName, category: spec.kind, model: modelToSave })
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
@@ -344,7 +355,7 @@ export default function FurnitureEditorPage() {
       if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
       const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: baseModel ? { ...baseModel, furniture: { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } } } : { ...spec, costing: { currency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent } }, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: modelToSave, note: "حفظ من محرر الأثاث", baseVersion })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
