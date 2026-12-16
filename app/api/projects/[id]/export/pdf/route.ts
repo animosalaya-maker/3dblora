@@ -34,12 +34,12 @@ export async function GET(_request: NextRequest, context: Context) {
     const savedFurniture = model.furniture && typeof model.furniture === "object"
       ? model.furniture as Record<string, unknown>
       : model;
-    if (savedFurniture.kind === "table" || savedFurniture.kind === "chair") {
+    if (savedFurniture.kind === "table" || savedFurniture.kind === "chair" || savedFurniture.kind === "bed" || savedFurniture.kind === "shelf") {
       const furniture = savedFurniture as unknown as FurnitureProductSpec;
       const cutList = buildFurnitureProductCutList(furniture);
       const pdf = await PDFDocument.create();
       pdf.setTitle("BLORA CAD - " + project.name);
-      pdf.setSubject("Preliminary table/chair technical sheet");
+      pdf.setSubject("Preliminary furniture technical sheet");
       pdf.setCreator("BLORA CAD");
       const page = pdf.addPage([842, 595]);
       const regular = await pdf.embedFont(StandardFonts.Helvetica);
@@ -55,8 +55,10 @@ export async function GET(_request: NextRequest, context: Context) {
       page.drawText("TYPE: " + furniture.kind.toUpperCase() + "  |  UNITS: mm  |  PRELIMINARY CONCEPT", { x: 42, y: 474, size: 8, font: regular, color: muted });
       page.drawText("OVERALL DIMENSIONS", { x: 42, y: 438, size: 9, font: bold, color: ink });
       page.drawText("WIDTH: " + furniture.widthMm + " mm", { x: 42, y: 418, size: 8, font: regular, color: muted });
-      page.drawText("DEPTH: " + furniture.depthMm + " mm", { x: 42, y: 402, size: 8, font: regular, color: muted });
-      page.drawText("HEIGHT: " + furniture.heightMm + " mm", { x: 42, y: 386, size: 8, font: regular, color: muted });
+      const depthValue = furniture.kind === "bed" ? furniture.lengthMm : furniture.depthMm;
+      const heightValue = furniture.kind === "bed" ? furniture.headboardHeightMm : furniture.heightMm;
+      page.drawText((furniture.kind === "bed" ? "LENGTH: " : "DEPTH: ") + depthValue + " mm", { x: 42, y: 402, size: 8, font: regular, color: muted });
+      page.drawText((furniture.kind === "bed" ? "HEADBOARD: " : "HEIGHT: ") + heightValue + " mm", { x: 42, y: 386, size: 8, font: regular, color: muted });
       page.drawText("PRELIMINARY CUT LIST", { x: 300, y: 438, size: 9, font: bold, color: ink });
       const columns = [300, 465, 505, 575, 650, 720];
       const headings = ["PART", "QTY", "L (mm)", "W (mm)", "T (mm)", "MATERIAL"];
