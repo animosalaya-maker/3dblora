@@ -46,13 +46,16 @@ export function estimateFurnitureProductCost(parts: CutPart[], inputs: Furniture
   if (!Array.isArray(parts) || parts.length > 500) throw new RangeError("Furniture cut list is invalid.");
   let panelAreaMm2 = 0;
   let solidVolumeMm3 = 0;
+  let totalUnits = 0;
   for (const part of parts) {
-    if (!Number.isSafeInteger(part.quantity) || part.quantity < 1 ||
-        !Number.isSafeInteger(part.lengthMm) || part.lengthMm < 1 ||
-        !Number.isSafeInteger(part.widthMm) || part.widthMm < 1 ||
-        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1) {
+    if (!Number.isSafeInteger(part.quantity) || part.quantity < 1 || part.quantity > 5000 ||
+        !Number.isSafeInteger(part.lengthMm) || part.lengthMm < 1 || part.lengthMm > 10000 ||
+        !Number.isSafeInteger(part.widthMm) || part.widthMm < 1 || part.widthMm > 10000 ||
+        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1 || part.thicknessMm > 1000) {
       throw new RangeError("Furniture cut-list dimensions and quantities must be positive whole numbers.");
     }
+    totalUnits += part.quantity;
+    if (totalUnits > 5000) throw new RangeError("Furniture cost estimate exceeds 5000 individual parts.");
     const area = part.quantity * part.lengthMm * part.widthMm;
     if (part.material.endsWith("-panel")) panelAreaMm2 += area;
     else if (part.material.endsWith("-solid-stock")) solidVolumeMm3 += area * part.thicknessMm;
@@ -61,6 +64,7 @@ export function estimateFurnitureProductCost(parts: CutPart[], inputs: Furniture
   const factor = 1 + inputs.wastePercent / 100;
   const panelAreaM2 = panelAreaMm2 / 1e6 * factor;
   const solidVolumeM3 = solidVolumeMm3 / 1e9 * factor;
+  if (!Number.isFinite(panelAreaM2) || !Number.isFinite(solidVolumeM3)) throw new RangeError("Furniture material quantities exceed supported calculation limits.");
   const panelPrice = checkedPrice(inputs.panelPricePerM2, "Panel price");
   const solidPrice = checkedPrice(inputs.solidPricePerM3, "Solid-stock price");
   const hardware = checkedPrice(inputs.hardwareAllowance, "Hardware allowance");
