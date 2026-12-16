@@ -37,6 +37,9 @@ model User {
   projectMemberships ProjectMember[] @relation("ProjectMemberUser")
   invitedMembers ProjectMember[] @relation("ProjectMemberInviter")
   projectInvitations ProjectInvitation[]
+  projectVersions ProjectVersion[]
+  projectMessages ProjectMessage[]
+  projectPresence ProjectPresence[]
 
   @@index([createdAt])
   @@map("users")
@@ -72,6 +75,8 @@ model Project {
   versions    ProjectVersion[]
   members     ProjectMember[]
   invitations ProjectInvitation[]
+  messages    ProjectMessage[]
+  presence    ProjectPresence[]
 
   @@index([ownerId, updatedAt(sort: Desc)])
   @@index([status, updatedAt(sort: Desc)])
@@ -84,8 +89,10 @@ model ProjectVersion {
   version    Int
   model      Json
   note       String?  @db.VarChar(240)
+  authorId   String?  @map("author_id") @db.Uuid
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@unique([projectId, version])
   @@index([projectId, createdAt(sort: Desc)])
@@ -171,4 +178,35 @@ model ProjectInvitation {
   @@index([projectId, createdAt(sort: Desc)])
   @@index([email])
   @@map("project_invitations")
+}
+
+/// Project group chat and element comments (elementRef such as "cad:17" or "part:PART-001").
+model ProjectMessage {
+  id         String    @id @default(uuid()) @db.Uuid
+  projectId  String    @map("project_id") @db.Uuid
+  authorId   String?   @map("author_id") @db.Uuid
+  body       String    @db.VarChar(2000)
+  elementRef String?   @map("element_ref") @db.VarChar(80)
+  resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
+  deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author     User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@map("project_messages")
+}
+
+/// Who has the project open right now (heartbeat every ~15 s) and in which editor mode.
+model ProjectPresence {
+  projectId  String   @map("project_id") @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  mode       String   @db.VarChar(20)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([projectId, userId])
+  @@index([projectId, lastSeenAt(sort: Desc)])
+  @@map("project_presence")
 }

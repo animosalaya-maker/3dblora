@@ -119,3 +119,56 @@ test("owner invites a member; roles are enforced by the server", async ({ browse
   expect(pageErrors).toEqual([]);
   await Promise.all([owner.close(), member.close(), stranger.close()]);
 });
+
+test("members see each other, get notified of newer versions and chat", async ({ browser }) => {
+  const owner = await signUp(browser, "sync-owner@example.com", "Granite-Willow-Compass-82", "10.89.3.1");
+  const editor = await signUp(browser, "sync-editor@example.com", "Lantern-Coral-Summit-26", "10.89.3.2");
+  const viewer = await signUp(browser, "sync-viewer@example.com", "Meadow-Anchor-Quartz-91", "10.89.3.3");
+  const created = await owner.request.post("/api/projects", { headers: json, data: { name: "Sync project", category: "custom-product", model: engineeringModel("Sync project") } });
+  const projectId = (await created.json()).project.id as string;
+  for (const [context, email, role] of [[editor, "sync-editor@example.com", "EDITOR"], [viewer, "sync-viewer@example.com", "VIEWER"]] as const) {
+    const invite = await owner.request.post("/api/projects/" + projectId + "/invitations", { headers: json, data: { email, role } });
+    expect(invite.status(), await invite.text()).toBe(201);
+    const token = new URL((await invite.json()).link).searchParams.get("token");
+    expect((await context.request.post("/api/invitations/accept", { headers: json, data: { token } })).status()).toBe(200);
+  }
+  const pageErrors: string[] = [];
+  const ownerPage = await owner.newPage();
+  ownerPage.on("pageerror", error => pageErrors.push(error.message));
+  await ownerPage.goto("/engineering/workspace?project=" + projectId + "&mode=draft");
+  await expect(ownerPage.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+
+  // The editor opens the project in Studio; the owner sees them online with their mode.
+  const editorPage = await editor.newPage();
+  editorPage.on("pageerror", error => pageErrors.push(error.message));
+  await editorPage.goto("/engineering/workspace?project=" + projectId + "&mode=studio");
+  await expect(editorPage.locator(".blora-studio")).toBeVisible();
+  await expect(ownerPage.locator(".project-collab-avatar")).toContainText("Studio", { timeout: 15_000 });
+
+  // The editor saves; the owner is told a newer version exists.
+  expect((await saveVersion(editor.request, projectId, "editor change")).status()).toBe(201);
+  await expect(ownerPage.locator(".project-collab-newer")).toContainText("sync-editor", { timeout: 15_000 });
+
+  // Chat: editor writes, owner reads, viewer can read but not write.
+  const post = await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "غيّرت عرض اللوح إلى 600", elementRef: "part:PART-001" } });
+  expect(post.status(), await post.text()).toBe(201);
+  await ownerPage.getByRole("button", { name: /المحادثة/ }).first().click();
+  const panel = ownerPage.getByRole("complementary", { name: "محادثة المشروع" });
+  await expect(panel).toContainText("غيّرت عرض اللوح إلى 600");
+  await panel.getByLabel("رسالة إلى فريق المشروع").fill("تمام، شكراً");
+  await panel.getByRole("button", { name: "إرسال" }).click();
+  await expect(panel).toContainText("تمام، شكراً");
+  const viewerRead = await (await viewer.request.get("/api/projects/" + projectId + "/messages")).json();
+  expect(viewerRead.messages.map((item: { body: string }) => item.body)).toEqual(["غيّرت عرض اللوح إلى 600", "تمام، شكراً"]);
+  expect(viewerRead.canPost).toBe(false);
+  expect((await viewer.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "hi" } })).status()).toBe(403);
+  expect((await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "x", elementRef: "javascript:alert(1)" } })).status()).toBe(400);
+  // Only the author or the owner can delete; the activity log names who saved.
+  const ownerMessageId = viewerRead.messages[1].id ?? (await (await owner.request.get("/api/projects/" + projectId + "/messages")).json()).messages[1].id;
+  expect((await editor.request.delete("/api/projects/" + projectId + "/messages/" + ownerMessageId, { headers: json })).status()).toBe(403);
+  const activity = await (await viewer.request.get("/api/projects/" + projectId + "/activity")).json();
+  expect(activity.activity.some((item: { who: string; text: string }) => item.who === "sync-editor" && item.text.includes("حفظ النسخة 1"))).toBe(true);
+
+  expect(pageErrors).toEqual([]);
+  await Promise.all([owner.close(), editor.close(), viewer.close()]);
+});
