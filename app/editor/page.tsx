@@ -584,6 +584,8 @@ export default function EditorPage() {
           const { width, height, depth, doors, shelves, thickness, finish, ...extensions } = model;
           setModelExtensions(extensions);
           setSpec({ ...defaultCabinet, width: width as number, height: height as number, depth: depth as number, doors: doors as number, shelves: shelves as number, thickness: thickness as number, finish: finish as CabinetSpec["finish"] });
+        } else if (model && (model.kind === "table" || model.kind === "chair")) {
+          setModelExtensions({ furniture: model });
         }
       })
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
