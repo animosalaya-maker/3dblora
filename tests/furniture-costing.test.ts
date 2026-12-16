@@ -37,6 +37,19 @@ test("missing supplier prices remain explicitly unpriced", () => {
   assert.equal(estimate.lines.find(line => line.code === "MAT-EDGE")?.total, null);
 });
 
+test("unplaced panels prevent the estimate from being marked fully priced", () => {
+  const estimate = estimateCabinetCost(materials, {
+    currency: "USD",
+    sheetCount: 2,
+    sheetUnitPrice: 20,
+    unitPrices: { "HW-HINGE": 2, "MAT-EDGE": 0.5 },
+    unplacedSheetParts: 1
+  });
+
+  assert.equal(estimate.unresolvedSheetParts, 1);
+  assert.equal(estimate.fullyPriced, false);
+});
+
 test("cabinet cost estimate rejects invalid prices, currency and sheet counts", () => {
   assert.throws(() => estimateCabinetCost(materials, {
     currency: "USD", sheetCount: 1.5, sheetUnitPrice: 10, unitPrices: {}
