@@ -33,13 +33,13 @@ test("cabinet editor blocks fractional door and shelf counts before save", async
   const saveButton = page.getByRole("button", { name: /حفظ المشروع/ });
   await expect(saveButton).toBeEnabled();
 
-  const doors = page.locator(".properties-panel .number-field").filter({ hasText: "عدد الأبواب" }).locator("input");
+  const doors = page.getByTestId("cabinet-doors-count");
   await doors.fill("1.5");
   await expect(doors).toHaveValue("1.5");
   await expect(page.getByText(/عدد الأبواب.*عددًا صحيحًا|عدد الأبواب.*عدداً صحيحاً/)).toBeVisible();
   await expect(saveButton).toBeDisabled();
 
-  const shelves = page.locator(".properties-panel .number-field").filter({ hasText: "عدد الرفوف" }).locator("input");
+  const shelves = page.getByTestId("cabinet-shelves-count");
   await shelves.fill("2.25");
   await expect(shelves).toHaveValue("2.25");
   await expect(page.getByText(/عدد الرفوف.*عددًا صحيحًا|عدد الرفوف.*عدداً صحيحاً/)).toBeVisible();
