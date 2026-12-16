@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Download, Save, Sofa, Table2 } from "lucide-react";
 import { buildFurnitureProductCutList, validateFurnitureProduct, type FurnitureProductSpec } from "@/lib/furniture-products";
 import { estimateFurnitureProductCost } from "@/lib/furniture-product-costing";
+import { buildFurnitureManufacturingPlan, buildFurnitureSheetDxf, defaultFurnitureManufacturingSettings } from "@/lib/furniture-manufacturing";
 import "./furniture.css";
 
 const defaultTable: FurnitureProductSpec = {
@@ -252,6 +253,10 @@ export default function FurnitureEditorPage() {
   const [solidRate, setSolidRate] = useState("");
   const [hardwareAllowance, setHardwareAllowance] = useState("");
   const [wastePercent, setWastePercent] = useState("10");
+  const [kerfMm, setKerfMm] = useState(String(defaultFurnitureManufacturingSettings.kerfMm));
+  const [edgeBandingThicknessMm, setEdgeBandingThicknessMm] = useState<0.4 | 1 | 2>(defaultFurnitureManufacturingSettings.edgeBandingThicknessMm);
+  const [sheetWidthMm, setSheetWidthMm] = useState(String(defaultFurnitureManufacturingSettings.sheetWidthMm));
+  const [sheetHeightMm, setSheetHeightMm] = useState(String(defaultFurnitureManufacturingSettings.sheetHeightMm));
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("project");
@@ -266,8 +271,15 @@ export default function FurnitureEditorPage() {
         setRole(data.project.role || "VIEWER");
         const model = data.project.model as Record<string, unknown>;
         const applySavedFurniture = (saved: Record<string, unknown>) => {
-          const { costing, ...product } = saved;
+          const { costing, manufacturing, ...product } = saved;
           setSpec(product as FurnitureProductSpec);
+          if (manufacturing && typeof manufacturing === "object") {
+            const settings = manufacturing as Record<string, unknown>;
+            setKerfMm(String(settings.kerfMm ?? defaultFurnitureManufacturingSettings.kerfMm));
+            setEdgeBandingThicknessMm([0.4, 1, 2].includes(Number(settings.edgeBandingThicknessMm)) ? Number(settings.edgeBandingThicknessMm) as 0.4 | 1 | 2 : 0.4);
+            setSheetWidthMm(String(settings.sheetWidthMm ?? defaultFurnitureManufacturingSettings.sheetWidthMm));
+            setSheetHeightMm(String(settings.sheetHeightMm ?? defaultFurnitureManufacturingSettings.sheetHeightMm));
+          }
           if (costing && typeof costing === "object") {
             const prices = costing as Record<string, unknown>;
             setCurrency(typeof prices.currency === "string" ? prices.currency : "");
@@ -296,6 +308,17 @@ export default function FurnitureEditorPage() {
 
   const errors = useMemo(() => validateFurnitureProduct(spec), [spec]);
   const cutList = useMemo(() => errors.length ? null : buildFurnitureProductCutList(spec), [spec, errors]);
+  const manufacturingPlan = useMemo(() => {
+    if (!cutList) return null;
+    try {
+      return buildFurnitureManufacturingPlan(cutList.parts, {
+        kerfMm: Number(kerfMm),
+        edgeBandingThicknessMm,
+        sheetWidthMm: Number(sheetWidthMm),
+        sheetHeightMm: Number(sheetHeightMm)
+      });
+    } catch { return null; }
+  }, [cutList, kerfMm, edgeBandingThicknessMm, sheetWidthMm, sheetHeightMm]);
   const canEdit = role === "OWNER" || role === "EDITOR";
   const fields = fieldsFor(spec);
   const costEstimate = useMemo(() => {
@@ -325,7 +348,19 @@ export default function FurnitureEditorPage() {
     const costing = normalizedCurrency
       ? { currency: normalizedCurrency, panelPricePerM2: panelRate, solidPricePerM3: solidRate, hardwareAllowance, wastePercent }
       : undefined;
-    const furnitureModel = { ...spec, ...(costing ? { costing } : {}) };
+    const manufacturing = {
+      kerfMm: Number(kerfMm),
+      edgeBandingThicknessMm,
+      sheetWidthMm: Number(sheetWidthMm),
+      sheetHeightMm: Number(sheetHeightMm)
+    };
+    if (!Number.isFinite(manufacturing.kerfMm) || manufacturing.kerfMm < 0 || manufacturing.kerfMm > 20 ||
+        !Number.isInteger(manufacturing.sheetWidthMm) || manufacturing.sheetWidthMm < 100 || manufacturing.sheetWidthMm > 10000 ||
+        !Number.isInteger(manufacturing.sheetHeightMm) || manufacturing.sheetHeightMm < 100 || manufacturing.sheetHeightMm > 10000) {
+      setMessage("تحقق من سماكة المنشار ومقاس اللوح قبل الحفظ.");
+      return false;
+    }
+    const furnitureModel = { ...spec, ...(costing ? { costing } : {}), manufacturing };
     const modelToSave = baseModel ? { ...baseModel, furniture: furnitureModel } : furnitureModel;
     setSaving(true); setMessage("");
     try {
@@ -382,6 +417,17 @@ export default function FurnitureEditorPage() {
     if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf";
   }
 
+  function downloadSheetDxf() {
+    if (!manufacturingPlan) return;
+    const dxf = buildFurnitureSheetDxf(manufacturingPlan.layout);
+    const url = URL.createObjectURL(new Blob([dxf], { type: "application/dxf" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = spec.kind + "-sheet-layout.dxf";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   function exportCsv() {
     if (!cutList) return;
     const rows = [["Part","Quantity","Length (mm)","Width (mm)","Thickness (mm)","Material"], ...cutList.parts.map(part => [part.part,String(part.quantity),String(part.lengthMm),String(part.widthMm),String(part.thicknessMm),part.material])];
@@ -406,7 +452,10 @@ export default function FurnitureEditorPage() {
         <div className="furniture-toolbar"><div><button className={mode === "3d" ? "active" : ""} onClick={() => setMode("3d")}>منظور 3D</button><button className={mode === "2d" ? "active" : ""} onClick={() => setMode("2d")}>مخطط 2D</button></div><span>{spec.kind.toUpperCase() + " DESIGN"} · MILLIMETERS</span></div>
         <div className="furniture-preview"><ProductPreview spec={spec} mode={mode}/></div>
         <div className="furniture-summary"><div><small>العرض</small><b>{spec.widthMm} mm</b></div><div><small>العمق</small><b>{spec.kind === "bed" ? spec.lengthMm : spec.depthMm} mm</b></div><div><small>الارتفاع</small><b>{spec.kind === "bed" ? spec.headboardHeightMm + spec.platformHeightMm : spec.heightMm} mm</b></div><div><small>عدد القطع</small><b>{cutList?.parts.reduce((sum,part)=>sum+part.quantity,0) ?? 0}</b></div></div>
-        <section className="furniture-cutlist"><div><h2>قائمة القطع والتصنيع</h2><small>مقاسات القطع المحسوبة من النموذج الحالي</small></div>{cutList ? <><div className="furniture-cutlist-table"><div className="furniture-cutlist-row header"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة (mm)</span></div>{cutList.parts.map((part,index)=><div className="furniture-cutlist-row" key={part.part+index}><span>{part.part}</span><span>{part.quantity}</span><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm}</span></div>)}</div><ul>{cutList.warnings.map(warning=><li key={warning}>{warning}</li>)}</ul></> : <p>أصلح القياسات لعرض قائمة القطع.</p>}</section>
+        <section className="furniture-cutlist"><div><h2>قائمة القطع والتصنيع</h2><small>المقاس النهائي ومقاس القص بعد خصم شريط الحواف</small></div>{cutList ? <><div className="furniture-cutlist-table"><div className="furniture-cutlist-row header"><span>القطعة</span><span>العدد</span><span>المقاس النهائي (mm)</span><span>مقاس القص (mm)</span><span>العروق</span></div>{cutList.parts.map((part,index)=>{const manufactured=manufacturingPlan?.parts[index];return <div className="furniture-cutlist-row" key={part.part+index}><span>{part.part}</span><span>{part.quantity}</span><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm}</span><span>{manufactured ? manufactured.lengthMm+" × "+manufactured.widthMm+" × "+part.thicknessMm : "—"}</span><span>{manufactured?.grain ?? part.grain ?? "length"}</span></div>;})}</div><ul>{cutList.warnings.map(warning=><li key={warning}>{warning}</li>)}</ul></> : <p>أصلح القياسات لعرض قائمة القطع.</p>}</section>
+        <section className="furniture-manufacturing-settings"><h2>إعدادات التصنيع وتوزيع الألواح</h2><div className="furniture-price-fields"><label>سماكة المنشار (mm)<input aria-label="سماكة المنشار (mm)" type="number" min="0" max="20" step="0.1" value={kerfMm} onChange={event=>setKerfMm(event.target.value)}/></label><label>سماكة شريط الحواف<select aria-label="سماكة شريط الحواف" value={String(edgeBandingThicknessMm)} onChange={event=>setEdgeBandingThicknessMm(Number(event.target.value) as 0.4 | 1 | 2)}><option value="0.4">0.4 mm</option><option value="1">1 mm</option><option value="2">2 mm</option></select></label><label>عرض اللوح (mm)<input aria-label="عرض اللوح (mm)" type="number" min="100" max="10000" step="1" value={sheetWidthMm} onChange={event=>setSheetWidthMm(event.target.value)}/></label><label>ارتفاع اللوح (mm)<input aria-label="ارتفاع اللوح (mm)" type="number" min="100" max="10000" step="1" value={sheetHeightMm} onChange={event=>setSheetHeightMm(event.target.value)}/></label></div>
+        {manufacturingPlan ? <><div className="furniture-manufacturing-metrics"><div><small>عدد الألواح</small><b data-testid="sheet-count">{manufacturingPlan.layout.sheets.length}</b></div><div><small>نسبة الهدر التقريبية</small><b data-testid="waste-percent">{manufacturingPlan.wastePercent.toFixed(1)}%</b></div><div><small>قطع لم توضع</small><b>{manufacturingPlan.layout.unplaced.length}</b></div></div>{manufacturingPlan.layout.unplaced.length > 0 && <div className="furniture-manufacturing-warning" role="alert"><b>تحذير: توجد قطع لم تدخل ضمن مقاس اللوح.</b><ul>{manufacturingPlan.layout.unplaced.map((item,index)=><li key={item.part+index}>{item.part} · قطعة {item.unitIndex}: {item.reason} لم تُدرج في الرسم أو DXF.</li>)}</ul></div>}<div className="furniture-sheet-grid">{manufacturingPlan.layout.sheets.map(sheet=><article className="furniture-sheet-card" key={sheet.number}><h3>اللوح {sheet.number} · {sheet.material} · {sheet.thicknessMm} mm</h3><svg viewBox={"0 0 "+sheetWidthMm+" "+sheetHeightMm} role="img" aria-label={"توزيع اللوح "+sheet.number}><rect x="0" y="0" width={sheetWidthMm} height={sheetHeightMm} fill="#20231f" stroke="#c5a66b" strokeWidth="3"/>{sheet.parts.map((part,index)=><g key={part.part+part.unitIndex+index}><rect x={part.x} y={part.y} width={part.placedWidthMm ?? part.lengthMm} height={part.placedHeightMm ?? part.widthMm} fill="#8c7048" stroke="#ead4a4" strokeWidth="3"/><text x={part.x+8} y={part.y+Math.min((part.placedHeightMm ?? part.widthMm)/2,35)} fill="#fff4da" fontSize="28">{index + 1}</text></g>)}</svg></article>)}</div><button type="button" className="furniture-sheet-export" onClick={downloadSheetDxf} disabled={manufacturingPlan.layout.sheets.length===0}><Download size={15}/> تصدير DXF لتوزيع الألواح</button></> : <p className="furniture-manufacturing-warning" role="alert">إعدادات التصنيع غير صالحة. تحقق من سماكة المنشار وأبعاد اللوح.</p>}
+        <p className="furniture-manufacturing-disclaimer">هذا التوزيع تقدير أولي وليس مخطط تصنيع معتمداً أو مسارات CNC. راجع القياسات واتجاه العروق وسماحات الورشة قبل القص.</p></section>
         <section className="furniture-costing"><div><h2>تقدير تكلفة المواد</h2><small>أدخل أسعارك الفعلية؛ لا نستخدم أسعار موردين افتراضية</small></div><div className="furniture-price-fields"><label>رمز العملة<input value={currency} onChange={event=>setCurrency(event.target.value.toUpperCase())} maxLength={8} placeholder="TRY / USD / EUR"/></label><label>سعر المتر المربع للألواح<input type="number" min="0" step="any" value={panelRate} onChange={event=>setPanelRate(event.target.value)} placeholder="أدخل السعر"/></label><label>سعر المتر المكعب للخشب المصمت<input type="number" min="0" step="any" value={solidRate} onChange={event=>setSolidRate(event.target.value)} placeholder="أدخل السعر"/></label><label>مخصص الإكسسوارات والتجميع<input type="number" min="0" step="any" value={hardwareAllowance} onChange={event=>setHardwareAllowance(event.target.value)} placeholder="أدخل المبلغ"/></label><label>نسبة الهدر %<input type="number" min="0" max="50" step="1" value={wastePercent} onChange={event=>setWastePercent(event.target.value)}/></label></div>{costEstimate ? <><div className="furniture-cost-lines">{costEstimate.lines.map(line=><div key={line.code}><span>{line.label} · {line.quantity.toFixed(line.unit === "allowance" ? 0 : 3)} {line.unit}</span><b>{line.total === null ? "السعر غير مدخل" : costEstimate.currency+" "+line.total.toFixed(2)}</b></div>)}</div><div className="furniture-cost-total"><span>{costEstimate.fullyPriced ? "المجموع التقديري" : "المجموع الجزئي للأسعار المدخلة"}</span><b>{costEstimate.currency} {costEstimate.pricedSubtotal.toFixed(2)}</b></div>{!costEstimate.fullyPriced && <small className="furniture-cost-warning">التقدير غير مكتمل؛ أدخل الأسعار الناقصة قبل الاعتماد.</small>}</> : <p className="furniture-cost-warning">أدخل رمز عملة صحيحاً وأسعار المواد لعرض التقدير. الأسعار الفارغة لا تُحسب.</p>}<small className="furniture-cost-warning">التقدير أولي ويحسب مساحة الألواح وحجم الخشب المصمت مع نسبة الهدر المدخلة؛ لا يشمل عرض سعر مورّد أو حساب تصنيع معتمد.</small></section>
         <p className="furniture-save-message" role="status">{message}</p>
       </section>

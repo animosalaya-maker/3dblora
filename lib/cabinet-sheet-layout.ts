@@ -7,6 +7,8 @@ export type CabinetSheetOptions = {
   gapMm: number;
   /** Allow 90-degree panel rotation when material grain/orientation permits. */
   allowRotation?: boolean;
+  /** Permit fractional cut dimensions after edge-banding allowance has been deducted. */
+  allowFractionalParts?: boolean;
 };
 
 export const defaultCabinetSheetOptions: CabinetSheetOptions = {
@@ -37,7 +39,8 @@ function validateSheetOptions(options: CabinetSheetOptions): void {
       !Number.isFinite(options.sheetHeightMm) || options.sheetHeightMm < 100 || options.sheetHeightMm > 10000 ||
       !Number.isFinite(options.marginMm) || options.marginMm < 0 || options.marginMm > 100 ||
       !Number.isFinite(options.gapMm) || options.gapMm < 0 || options.gapMm > 50 ||
-      (options.allowRotation !== undefined && typeof options.allowRotation !== "boolean")) {
+      (options.allowRotation !== undefined && typeof options.allowRotation !== "boolean") ||
+      (options.allowFractionalParts !== undefined && typeof options.allowFractionalParts !== "boolean")) {
     throw new RangeError("Invalid cabinet sheet layout settings.");
   }
   if (options.sheetWidthMm <= options.marginMm * 2 || options.sheetHeightMm <= options.marginMm * 2) {
@@ -89,7 +92,8 @@ function buildRotatableSheetLayout(parts: CutPart[], options: CabinetSheetOption
   };
 
   for (const item of items) {
-    const orientations = options.allowRotation
+    const canRotate = options.allowRotation && (item.part.grain === undefined || item.part.grain === "none");
+    const orientations = canRotate
       ? [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }, { width: item.part.widthMm, height: item.part.lengthMm, rotated: true }]
       : [{ width: item.part.lengthMm, height: item.part.widthMm, rotated: false }];
     type Placement = { x: number; y: number; width: number; height: number; rotated: boolean; short: number; long: number };
@@ -214,7 +218,7 @@ function buildRowSheetLayout(parts: CutPart[], options: CabinetSheetOptions): Ca
  */
 const MAX_LAYOUT_PART_UNITS = 5000;
 
-function validateCutParts(parts: CutPart[]): void {
+function validateCutParts(parts: CutPart[], allowFractionalParts = false): void {
   if (!Array.isArray(parts)) throw new RangeError("Cabinet cut parts must be an array.");
   let totalUnits = 0;
   for (const [index, part] of parts.entries()) {
@@ -224,10 +228,12 @@ function validateCutParts(parts: CutPart[]): void {
         typeof part.edgeBanding !== "string" || part.edgeBanding.length > 160) {
       throw new RangeError("Cabinet cut part labels are invalid at index " + index + ".");
     }
+    const validCutDimension = (value: number) => Number.isFinite(value) && value > 0 && value <= 10000 &&
+      (allowFractionalParts || Number.isSafeInteger(value));
     if (!Number.isSafeInteger(part.quantity) || part.quantity < 1 || part.quantity > MAX_LAYOUT_PART_UNITS ||
-        !Number.isSafeInteger(part.lengthMm) || part.lengthMm < 1 || part.lengthMm > 10000 ||
-        !Number.isSafeInteger(part.widthMm) || part.widthMm < 1 || part.widthMm > 10000 ||
-        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1 || part.thicknessMm > 1000) {
+        !validCutDimension(part.lengthMm) || !validCutDimension(part.widthMm) ||
+        !Number.isSafeInteger(part.thicknessMm) || part.thicknessMm < 1 || part.thicknessMm > 1000 ||
+        (part.grain !== undefined && !["length", "width", "none"].includes(part.grain))) {
       throw new RangeError("Cabinet cut part dimensions or quantity are invalid at index " + index + ".");
     }
     totalUnits += part.quantity;
@@ -242,7 +248,7 @@ export function buildCabinetSheetLayout(
   options: CabinetSheetOptions = defaultCabinetSheetOptions
 ): CabinetSheetLayout {
   validateSheetOptions(options);
-  validateCutParts(parts);
+  validateCutParts(parts, options.allowFractionalParts === true);
   const groups = new Map<string, CutPart[]>();
   for (const part of parts) {
     const key = JSON.stringify([part.material, part.thicknessMm]);

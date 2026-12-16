@@ -139,8 +139,11 @@ export function validateFurnitureProduct(spec: FurnitureProductSpec): string[] {
 }
 
 function materialPart(part: string, quantity: number, lengthMm: number, widthMm: number,
-  thicknessMm: number, material: string, edgeBanding: string): CutPart {
-  return { part, quantity, lengthMm, widthMm, thicknessMm, material, edgeBanding };
+  thicknessMm: number, material: string, edgeBanding: string, grain: "length" | "width" | "none" = "length"): CutPart {
+  const edgeBandingEdges = /all visible edges/i.test(edgeBanding)
+    ? { length: 2, width: 2 }
+    : /front|lower visible/i.test(edgeBanding) ? { length: 1, width: 0 } : { length: 0, width: 0 };
+  return { part, quantity, lengthMm, widthMm, thicknessMm, material, edgeBanding, grain, edgeBandingEdges };
 }
 
 /**
@@ -174,7 +177,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
         "This is a dimension-driven concept cut list, not a verified joinery drawing or structural design.",
         "Confirm apron joints, fasteners, corner blocks, edge treatment and actual stock dimensions before cutting.",
         "No live-load, stability, tipping, deflection, grain or moisture calculations are included.",
-        "Saw kerf, machining allowance, grain matching and optimized stock nesting are not included."
+        "CNC machining allowance, grain matching and machine-specific toolpaths are not included; kerf and sheet nesting are estimated in the manufacturing panel."
       ]
     };
   }
@@ -201,7 +204,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
         "This is a concept cut list, not a certified bed frame or mattress support design.",
         "Verify span capacity, slat spacing, centre support legs, fasteners, joints and mattress compatibility before fabrication.",
         "No load, fatigue, deflection, tipping or material-grade calculations are included.",
-        "Saw kerf, machining allowance, grain direction and optimized stock nesting are not included."
+        "CNC machining allowance, grain matching and machine-specific toolpaths are not included; kerf and sheet nesting are estimated in the manufacturing panel."
       ]
     };
   }
@@ -214,7 +217,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
       materialPart("Top panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
       materialPart("Bottom panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
       materialPart("Adjustable shelf", input.shelfCount, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Verify pin-hole system and load"),
-      materialPart("Back panel", 1, sideHeight, innerWidth, Math.max(3, Math.round(input.boardThicknessMm / 2)), input.finish + "-back-panel", "Thin backing; fastening method not specified")
+      materialPart("Back panel", 1, sideHeight, innerWidth, Math.max(3, Math.round(input.boardThicknessMm / 2)), input.finish + "-back-panel", "Thin backing; fastening method not specified", "none")
     );
     return {
       parts,

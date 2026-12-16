@@ -18,6 +18,9 @@ export type CutPart = {
   thicknessMm: number;
   material: string;
   edgeBanding: string;
+  grain?: "length" | "width" | "none";
+  /** Number of taped edges parallel to the named finished dimension. */
+  edgeBandingEdges?: { length: number; width: number };
 };
 
 export type CutListResult = {
@@ -95,10 +98,10 @@ export function buildCabinetCutListDetailed(input: unknown): CutListResult {
   }
 
   const parts: CutPart[] = [
-    { part: "Side panel", quantity: 2, lengthMm: spec.height, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front long edge" },
-    { part: "Top panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" },
-    { part: "Bottom panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" },
-    { part: "Back panel", quantity: 1, lengthMm: innerHeight, widthMm: innerWidth, thicknessMm: backThickness, material: "6mm-back-board", edgeBanding: "None" },
+    { part: "Side panel", quantity: 2, lengthMm: spec.height, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front long edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
+    { part: "Top panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
+    { part: "Bottom panel", quantity: 1, lengthMm: innerWidth, widthMm: spec.depth, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } },
+    { part: "Back panel", quantity: 1, lengthMm: innerHeight, widthMm: innerWidth, thicknessMm: backThickness, material: "6mm-back-board", edgeBanding: "None", grain: "none", edgeBandingEdges: { length: 0, width: 0 } },
   ];
   const doorGroups = new Map<number, number>();
   for (const width of doorWidths) doorGroups.set(width, (doorGroups.get(width) ?? 0) + 1);
@@ -110,11 +113,11 @@ export function buildCabinetCutListDetailed(input: unknown): CutListResult {
       widthMm: width,
       thicknessMm: spec.thickness,
       material: spec.finish,
-      edgeBanding: "All visible edges"
+      edgeBanding: "All visible edges", grain: "length", edgeBandingEdges: { length: 2, width: 2 }
     });
   }
   if (spec.shelves > 0) {
-    parts.push({ part: "Shelf", quantity: spec.shelves, lengthMm: innerWidth, widthMm: spec.depth - backThickness, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge" });
+    parts.push({ part: "Shelf", quantity: spec.shelves, lengthMm: innerWidth, widthMm: spec.depth - backThickness, thicknessMm: spec.thickness, material: spec.finish, edgeBanding: "Front edge", grain: "length", edgeBandingEdges: { length: 1, width: 0 } });
   }
 
   return {
