@@ -11,6 +11,8 @@ import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, Sl
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
 import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
+import { estimateCabinetCost } from "@/lib/furniture-costing";
+import { buildCabinetSheetLayout, defaultCabinetSheetOptions } from "@/lib/cabinet-sheet-layout";
 import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
@@ -181,6 +183,20 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
         const leafCenterX = hingesOnLeft ? doorWidth/2 : -doorWidth/2;
         addBox(hinge,doorWidth,H-2*T,T,leafCenterX,0,T/2,edgeMaterial);
         addBox(hinge,9,110,18,leafCenterX+(hingesOnLeft?doorWidth*0.36:-doorWidth*0.36),0,T+12,metal);
+        // Concealed cup hinges: hardware sits on the inside face and is hidden in the closed front view.
+        const hingeDirection = hingesOnLeft ? 1 : -1;
+        const hingeYs = H > 1800 ? [-H * 0.34, 0, H * 0.34] : H > 900 ? [-H * 0.32, H * 0.32] : [-H * 0.28, H * 0.28];
+        hingeYs.forEach((hingeY) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 8, 24), metal);
+          cup.rotation.x = Math.PI / 2;
+          cup.position.set(hingeDirection * 40, hingeY, -3);
+          cup.castShadow = true;
+          hinge.add(cup);
+          const plateX = -hingeDirection * (T / 2 + 8);
+          addBox(hinge, 34, 58, 8, plateX, hingeY, -7, metal);
+          const armLength = Math.abs(hingeDirection * 40 - plateX);
+          addBox(hinge, armLength, 12, 10, (hingeDirection * 40 + plateX) / 2, hingeY, -5, metal);
+        });
         hinge.rotation.y = openDoorsRef.current.includes(i) ? (hingesOnLeft ? -0.95 : 0.95) : 0;
         group.add(hinge);
         doorGroupsRef.current.push(hinge);
@@ -298,12 +314,15 @@ function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (
 }
 
 function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
+  const [currency, setCurrency] = useState("USD");
+  const [sheetPriceDraft, setSheetPriceDraft] = useState("");
+  const [unitPriceDrafts, setUnitPriceDrafts] = useState<Record<string, string>>({});
   const cut = buildCabinetCutListDetailed(spec);
   const materials = buildCabinetMaterialsList(spec);
   const panelPieces = cut.parts.reduce((sum, part) => sum + part.quantity, 0);
-  const panelArea = cut.parts.reduce((sum, part) => sum + part.quantity * part.lengthMm * part.widthMm, 0);
-  const standardSheetArea = 2800 * 2070;
-  const estimatedSheets = Math.ceil(panelArea / standardSheetArea);
+  const sheetLayout = buildCabinetSheetLayout(cut.parts, defaultCabinetSheetOptions);
+  const estimatedSheets = sheetLayout.sheets.length;
+  const unplacedSheetParts = sheetLayout.unplaced.length;
   const hingesPerDoor = spec.height <= 900 ? 2 : spec.height <= 1800 ? 3 : 4;
   const hinges = spec.doors * hingesPerDoor;
   const drawers = 3;
@@ -316,11 +335,29 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
   const drawerScrews = drawers * 8;
   const assemblyScrews = 16;
   const totalEstimatedScrews = screwsForHinges + shelfSupports + drawerScrews + assemblyScrews;
+  let costEstimate: ReturnType<typeof estimateCabinetCost> | null = null;
+  let costError = "";
+  try {
+    costEstimate = estimateCabinetCost(materials, {
+      currency,
+      sheetCount: estimatedSheets,
+      sheetUnitPrice: sheetPriceDraft.trim() === "" ? null : Number(sheetPriceDraft),
+      unplacedSheetParts,
+      unitPrices: Object.fromEntries(materials.filter((item) => !item.code.startsWith("PANEL-")).map((item) => [
+        item.code,
+        unitPriceDrafts[item.code]?.trim() ? Number(unitPriceDrafts[item.code]) : null
+      ]))
+    });
+  } catch (error) {
+    costError = error instanceof Error ? error.message : "تعذر حساب التكلفة.";
+  }
+  const money = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return <section className="manufacturing-panel">
     <div className="manufacturing-heading"><div><b>ملف تصنيع الخزينة</b><small>قائمة القطع والإكسسوارات وطريقة التجميع</small></div><span>PRELIMINARY WORKSHOP PLAN</span></div>
     <div className="manufacturing-summary">
       <div><b>{panelPieces}</b><span>قطعة لوح محسوبة</span></div>
-      <div><b>{estimatedSheets}*</b><span>ألواح خام تقديرية</span></div>
+      <div><b>{estimatedSheets}</b><span>ألواح خام حسب توزيع الصفوف</span></div>
+      <div><b>{unplacedSheetParts}</b><span>قطع لم توضع على الألواح</span></div>
       <div><b>{hinges}</b><span>مفصلة باب</span></div>
       <div><b>{slidePairs}</b><span>زوج سحّاب</span></div>
       <div><b>{totalEstimatedScrews}</b><span>برغي تقديري</span></div>
@@ -328,7 +365,7 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
     <div className="manufacturing-section">
       <h4>الألواح وقائمة القص</h4>
       <div className="manufacturing-table"><div className="manufacturing-row manufacturing-table-head"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة</span></div>{cut.parts.map((part,index)=><div className="manufacturing-row" key={part.part+index}><span>{part.part==="Side panel"?"جنب الخزينة":part.part==="Top panel"?"السقف":part.part==="Bottom panel"?"القاعدة":part.part==="Back panel"?"الظهر":part.part==="Overlay door"?"واجهة باب":"رف داخلي"}</span><b>{part.quantity}</b><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm} مم</span></div>)}</div>
-      <p className="manufacturing-note">* تقدير مساحة فقط على أساس لوح خام 2800 × 2070 مم، وليس توزيع قص فعلياً. العدد النهائي يتغير حسب اتجاه العروق، الهدر، عرض المنشار، ونوع اللوح. القائمة الحالية لا تشمل مجاري أو حفر CNC.</p>
+      <p className="manufacturing-note">عدد الألواح هنا ناتج عن توزيع صفوف فعلي على مقاس اللوح القياسي {defaultCabinetSheetOptions.sheetWidthMm} × {defaultCabinetSheetOptions.sheetHeightMm} مم، مع فصل الخامات والسماكات. القطع غير الموضوعة تظهر أعلاه. هذا ليس تحسين قص MaxRects ولا مسار CNC؛ راجع اتجاه العروق وخلوص المنشار ونوع اللوح قبل التصنيع.</p>
     </div>
     <div className="manufacturing-grid">
       <article className="manufacturing-section"><h4>المفصلات والأبواب</h4><div className="manufacturing-facts"><div><span>عدد الأبواب</span><b>{spec.doors}</b></div><div><span>مفصلات لكل باب</span><b>{hingesPerDoor}</b></div><div><span>إجمالي المفصلات</span><b>{hinges}</b></div><div><span>عرض واجهة الباب التقريبي</span><b>{Math.floor((spec.width-3*(spec.doors+1))/spec.doors)} مم</b></div><div><span>ارتفاع واجهة الباب التقريبي</span><b>{spec.height-6} مم</b></div><div><span>نوع المفصلة</span><b>كوب مخفي 35 مم · اختيار مبدئي</b></div></div><p className="manufacturing-note">موضع الكوب على الباب ومكان قاعدة المفصلة على جنب الخزينة يتحددان بعد اختيار زاوية الفتح ونوع التراكب وكتالوج الشركة. لا تعتمد ثقوب الحفر قبل اعتماد الموديل.</p></article>
@@ -336,6 +373,29 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
       <article className="manufacturing-section"><h4>التثبيت والبراغي</h4><div className="manufacturing-facts"><div><span>براغي المفصلات</span><b>{screwsForHinges} (4 لكل مفصلة)</b></div><div><span>حوامل الرفوف</span><b>{shelfSupports} (4 لكل رف)</b></div><div><span>براغي الأدراج</span><b>{drawerScrews} تقديري</b></div><div><span>براغي تجميع الهيكل</span><b>{assemblyScrews} تقديري</b></div><div><span>إجمالي البراغي</span><b>{totalEstimatedScrews} تقديري</b></div><div><span>التثبيت المخفي</span><b>كونفرمات أو دَوِل حسب الاعتماد</b></div></div><p className="manufacturing-note">لا يمكن تحديد طول وقطر البرغي أو نقاط الحفر المخفية بدقة قبل تحديد نظام الوصلات وسماكة الظهر وطريقة تثبيته. هذه كميات أولية للمراجعة وليست أمر شراء نهائي.</p></article>
       <article className="manufacturing-section"><h4>طريقة التجميع المقترحة</h4><ol className="assembly-steps"><li>تجهيز الجنبين والسقف والقاعدة، ثم تحديد ثقوب الوصلات المخفية.</li><li>تركيب القاعدة والسقف بين الجنبين باستخدام نظام وصلات معتمد.</li><li>تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.</li><li>تركيب الرفوف وحواملها وضبط مواقعها.</li><li>تركيب واجهات الأبواب، ثم قواعد المفصلات وضبط الفواصل.</li><li>تجميع صناديق الأدراج وتركيب أزواج السحّابات والمسكات.</li><li>فحص التربيع والاستواء والخلوص وفتح الأبواب والأدراج.</li></ol></article>
     </div>
+    <article className="manufacturing-section">
+      <h4>تقدير تكلفة المواد والإكسسوارات</h4>
+      <div className="manufacturing-facts">
+        <label><span>رمز العملة</span><input aria-label="رمز العملة" value={currency} maxLength={8} onChange={(event) => setCurrency(event.target.value.toUpperCase())}/></label>
+        <label><span>سعر اللوح الخام الواحد</span><input aria-label="سعر اللوح الخام الواحد" type="number" min="0" step="any" value={sheetPriceDraft} onChange={(event) => setSheetPriceDraft(event.target.value)}/></label>
+      </div>
+      <div className="manufacturing-table">
+        <div className="manufacturing-row manufacturing-table-head"><span>المادة / القطعة</span><span>الكمية</span><span>سعر الوحدة</span></div>
+        {materials.filter((item) => !item.code.startsWith("PANEL-")).map((item) => <label className="manufacturing-row" key={item.code}>
+          <span>{item.item}</span><b>{item.quantity} {item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</b>
+          <input aria-label={"سعر الوحدة: " + item.item} type="number" min="0" step="any" placeholder="أدخل السعر" value={unitPriceDrafts[item.code] ?? ""} onChange={(event) => setUnitPriceDrafts((current) => ({ ...current, [item.code]: event.target.value }))}/>
+        </label>)}
+      </div>
+      {costError ? <p className="manufacturing-note" role="alert">{costError}</p> : costEstimate && <>
+        <div className="manufacturing-facts">
+          {costEstimate.lines.map((line) => <div key={line.code}><span>{line.item}</span><b>{line.total === null ? "السعر غير مدخل" : money(line.total) + " " + costEstimate!.currency}</b></div>)}
+          <div><span>المجموع الجزئي للأسعار المدخلة</span><b>{money(costEstimate.pricedSubtotal)} {costEstimate.currency}</b></div>
+        </div>
+        {costEstimate.missingPriceCodes.length > 0 && <p className="manufacturing-note">أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.</p>}
+        {costEstimate.unresolvedSheetParts > 0 && <p className="manufacturing-note" role="alert">التكلفة غير مكتملة: يوجد {costEstimate.unresolvedSheetParts} قطعة لم تتسع لها الألواح القياسية، ولم تُحتسب ألواح إضافية لها.</p>}
+      </>}
+      <p className="manufacturing-note">هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على توزيع الصفوف الافتراضي، وليس على تخطيط MaxRects المحسّن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.</p>
+    </article>
     <div className="manufacturing-warning"><b>قبل التصنيع الفعلي</b><span>{cut.warnings.join(" · ")} كما أن نوع المفصلات والسحّابات والوصلات المخفية لم يُعتمد بعد؛ لذلك الكميات المعلّمة تقديرية ويجب مطابقتها مع كتالوج القطع المختارة.</span></div>
   </section>;
 }
@@ -458,6 +518,7 @@ export default function EditorPage() {
   const [projectRole, setProjectRole] = useState<"OWNER" | "EDITOR" | "REVIEWER" | "VIEWER">("OWNER");
   const canEdit = projectRole === "OWNER" || projectRole === "EDITOR";
   const [baseVersion, setBaseVersion] = useState<number | undefined>(undefined);
+  const [modelExtensions, setModelExtensions] = useState<Record<string, unknown>>({});
   const [projectName, setProjectName] = useState("خزانة ملابس جديدة");
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");
@@ -518,8 +579,14 @@ export default function EditorPage() {
         setProjectName(data.project.name);
         if (typeof data.project.latestVersion === "number") setBaseVersion(data.project.latestVersion);
         if (["OWNER", "EDITOR", "REVIEWER", "VIEWER"].includes(data.project.role)) setProjectRole(data.project.role);
-        const model = data.project.model as Partial<CabinetSpec>;
-        if (model && typeof model === "object" && "width" in model) setSpec({ ...defaultCabinet, ...model });
+        const model = data.project.model as Record<string, unknown>;
+        if (model && typeof model === "object" && "width" in model) {
+          const { width, height, depth, doors, shelves, thickness, finish, ...extensions } = model;
+          setModelExtensions(extensions);
+          setSpec({ ...defaultCabinet, width: width as number, height: height as number, depth: depth as number, doors: doors as number, shelves: shelves as number, thickness: thickness as number, finish: finish as CabinetSpec["finish"] });
+        } else if (model && (model.kind === "table" || model.kind === "chair")) {
+          setModelExtensions({ furniture: model });
+        }
       })
       .catch((error) => setSaveMessage(error instanceof Error ? error.message : "تعذر تحميل المشروع."));
   }, []);
@@ -644,7 +711,9 @@ export default function EditorPage() {
   }
 
   function restoreVersion(version: { model: Partial<CabinetSpec>; version: number }) {
-    commitSpec({ ...defaultCabinet, ...version.model });
+    const { width, height, depth, doors, shelves, thickness, finish, ...extensions } = version.model as Partial<CabinetSpec> & Record<string, unknown>;
+    setModelExtensions(extensions);
+    commitSpec({ ...defaultCabinet, width: width ?? defaultCabinet.width, height: height ?? defaultCabinet.height, depth: depth ?? defaultCabinet.depth, doors: doors ?? defaultCabinet.doors, shelves: shelves ?? defaultCabinet.shelves, thickness: thickness ?? defaultCabinet.thickness, finish: finish ?? defaultCabinet.finish });
     setHistoryOpen(false);
     setSaveMessage("تم تحميل النسخة " + version.version + " في المحرر. احفظها لتثبيت التغييرات.");
   }
@@ -705,7 +774,7 @@ export default function EditorPage() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
-          body: JSON.stringify({ name: projectName, category: "wardrobe", model: spec })
+          body: JSON.stringify({ name: projectName, category: "wardrobe", model: { ...modelExtensions, ...spec } })
         });
         const createdData = await created.json();
         if (!created.ok) throw new Error(createdData.error || "تعذر إنشاء المشروع.");
@@ -727,7 +796,7 @@ export default function EditorPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
-        body: JSON.stringify({ model: spec, note: "حفظ من محرر التصميم", ...(saveBase !== undefined ? { baseVersion: saveBase } : {}) })
+        body: JSON.stringify({ model: { ...modelExtensions, ...spec }, note: "حفظ من محرر التصميم", ...(saveBase !== undefined ? { baseVersion: saveBase } : {}) })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
@@ -742,21 +811,22 @@ export default function EditorPage() {
     }
   }
   const errors = useMemo(() => validateCabinet(spec), [spec]);
-  const materials = useMemo(() => buildCabinetMaterialsList(spec), [spec]);
+  // Never let a malformed/legacy model crash the entire editor while validation is visible.
+  const materials = useMemo(() => errors.length ? [] : buildCabinetMaterialsList(spec), [spec, errors]);
   const update = (key: keyof CabinetSpec, value: number | string) => commitSpec({ ...spec, [key]: value });
   const reset = () => setResetConfirmOpen(true);
   const confirmReset = () => { commitSpec(defaultCabinet); setResetConfirmOpen(false); };
 
   return <main className="editor-shell">
-    <header className="editor-topbar"><Link href="/" className="editor-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span> BLORA CAD</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? (canEdit ? "محفوظ" : "قراءة فقط") : "مشروع جديد"}</small></div><div className="editor-actions">{projectId && <ProjectMembers projectId={projectId} role={projectRole} onLeft={() => { window.location.href = "/"; }}/>}{projectId && <ProjectCollab projectId={projectId} mode="cabinet" baseVersion={baseVersion} onLoadLatest={() => window.location.reload()}/>}<button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع · Ctrl/⌘ + Z"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة · Ctrl/⌘ + Y"><Redo2 size={15}/> إعادة</button><div className="editor-more-actions"><button className="editor-ghost editor-more-trigger" type="button" aria-expanded={moreActionsOpen} aria-haspopup="menu" onClick={() => setMoreActionsOpen((open) => !open)}><ChevronDown size={15}/> تصدير</button>{moreActionsOpen&&<div className="editor-more-menu" role="menu"><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadDxf(); }} disabled={!projectId}><Download size={15}/> DXF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadPdf(); }} disabled={!projectId}><Download size={15}/> PDF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadCutList(); }} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadMaterialsList(); }} disabled={!projectId}><Download size={15}/> قائمة المشتريات CSV</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadManufacturingPdf(); }} disabled={!projectId}><Download size={15}/> ملف التصنيع PDF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadSheetLayoutDxf(); }} disabled={!projectId}><Download size={15}/> توزيع الألواح DXF (بدون تدوير)</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadRotatedSheetLayoutDxf(); }} disabled={!projectId}><Download size={15}/> توزيع محسّن للألواح DXF (مع التدوير)</button></div>}</div><div className="editor-more-actions"><button className="editor-ghost editor-more-trigger" type="button" aria-expanded={designMenuOpen} aria-haspopup="menu" onClick={() => setDesignMenuOpen((open) => !open)} title="سجل النسخ وإعادة ضبط التصميم"><ChevronDown size={15}/> خيارات</button>{designMenuOpen&&<div className="editor-more-menu" role="menu"><button role="menuitem" onClick={() => { setDesignMenuOpen(false); void openHistory(); }} disabled={!projectId}><History size={15}/> سجل النسخ</button><button role="menuitem" onClick={() => { setDesignMenuOpen(false); reset(); }} title="شرح قبل إعادة التصميم للقيم الافتراضية"><RotateCcw size={15}/> إعادة ضبط التصميم</button></div>}</div><button className="editor-save" title="حفظ · Ctrl/⌘ + S" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
+    <header className="editor-topbar"><Link href="/" className="editor-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span> BLORA CAD</Link><div className="editor-project-name"><span>المشاريع</span><b>/</b><input aria-label="اسم المشروع" value={projectName} onChange={(e) => setProjectName(e.target.value)} maxLength={120}/><small>{projectId ? (canEdit ? "محفوظ" : "قراءة فقط") : "مشروع جديد"}</small></div><div className="editor-actions"><Link className="editor-ghost" href={"/editor/furniture" + (projectId ? "?project=" + encodeURIComponent(projectId) : "")}>أثاث متنوع</Link>{projectId && <ProjectMembers projectId={projectId} role={projectRole} onLeft={() => { window.location.href = "/"; }}/>}{projectId && <ProjectCollab projectId={projectId} mode="cabinet" baseVersion={baseVersion} onLoadLatest={() => window.location.reload()}/>}<button className="editor-ghost" onClick={undoChange} disabled={!undoStack.length} title="تراجع · Ctrl/⌘ + Z"><Undo2 size={15}/> تراجع</button><button className="editor-ghost" onClick={redoChange} disabled={!redoStack.length} title="إعادة · Ctrl/⌘ + Y"><Redo2 size={15}/> إعادة</button><div className="editor-more-actions"><button className="editor-ghost editor-more-trigger" type="button" aria-expanded={moreActionsOpen} aria-haspopup="menu" onClick={() => setMoreActionsOpen((open) => !open)}><ChevronDown size={15}/> تصدير</button>{moreActionsOpen&&<div className="editor-more-menu" role="menu"><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadDxf(); }} disabled={!projectId}><Download size={15}/> DXF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadPdf(); }} disabled={!projectId}><Download size={15}/> PDF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadCutList(); }} disabled={!projectId}><Download size={15}/> قائمة القص CSV</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadMaterialsList(); }} disabled={!projectId}><Download size={15}/> قائمة المشتريات CSV</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadManufacturingPdf(); }} disabled={!projectId}><Download size={15}/> ملف التصنيع PDF</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadSheetLayoutDxf(); }} disabled={!projectId}><Download size={15}/> توزيع الألواح DXF (بدون تدوير)</button><button role="menuitem" onClick={() => { setMoreActionsOpen(false); void downloadRotatedSheetLayoutDxf(); }} disabled={!projectId}><Download size={15}/> توزيع محسّن للألواح DXF (مع التدوير)</button></div>}</div><div className="editor-more-actions"><button className="editor-ghost editor-more-trigger" type="button" aria-expanded={designMenuOpen} aria-haspopup="menu" onClick={() => setDesignMenuOpen((open) => !open)} title="سجل النسخ وإعادة ضبط التصميم"><ChevronDown size={15}/> خيارات</button>{designMenuOpen&&<div className="editor-more-menu" role="menu"><button role="menuitem" onClick={() => { setDesignMenuOpen(false); void openHistory(); }} disabled={!projectId}><History size={15}/> سجل النسخ</button><button role="menuitem" onClick={() => { setDesignMenuOpen(false); reset(); }} title="شرح قبل إعادة التصميم للقيم الافتراضية"><RotateCcw size={15}/> إعادة ضبط التصميم</button></div>}</div><button className="editor-save" title="حفظ · Ctrl/⌘ + S" onClick={saveProject} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ المشروع"}</button></div></header>
     <div className="editor-workspace">
       <aside className="properties-panel"><div className="panel-title"><SlidersHorizontal size={17}/><div><b>خصائص التصميم</b><small>PARAMETRIC CONTROLS</small></div></div>
         <div className="property-section"><h3>الأبعاد الأساسية <span>MM</span></h3>
           {([{key:"width",label:"العرض"},{key:"height",label:"الارتفاع"},{key:"depth",label:"العمق"}] as const).map((item) => <label className="number-field" key={item.key}><span>{item.label}</span><div><input type="number" inputMode="decimal" min="1" step="0.1" value={dimensionDraft[item.key]} onChange={(e) => setDimensionDraft((current) => ({ ...current, [item.key]: e.target.value }))} onBlur={() => commitDimension(item.key)} onKeyDown={(e) => { if (e.key === "Enter") { e.currentTarget.blur(); } }}/><small>سم</small></div></label>)}
         </div>
         <div className="property-section"><h3>التقسيم الداخلي</h3>
-          <label className="number-field"><span>عدد الأبواب</span><div><input type="number" min="1" max="12" value={spec.doors} onChange={(e) => update("doors", Number(e.target.value))}/><small>باب</small></div></label>
-          <label className="number-field"><span>عدد الرفوف</span><div><input type="number" min="0" max="20" value={spec.shelves} onChange={(e) => update("shelves", Number(e.target.value))}/><small>رف</small></div></label>
+          <label className="number-field"><span>عدد الأبواب</span><div><input data-testid="cabinet-doors-count" type="number" min="1" max="12" step="any" value={spec.doors} onChange={(e) => update("doors", Number(e.target.value))}/><small>باب</small></div></label>
+          <label className="number-field"><span>عدد الرفوف</span><div><input data-testid="cabinet-shelves-count" type="number" min="0" max="20" step="any" value={spec.shelves} onChange={(e) => update("shelves", Number(e.target.value))}/><small>رف</small></div></label>
           <label className="number-field"><span>سماكة الألواح</span><div><input type="number" min="12" max="40" value={spec.thickness} onChange={(e) => update("thickness", Number(e.target.value))}/><small>مم</small></div></label>
         </div>
         <div className="property-section"><h3>الخامة والتشطيب</h3><label className="select-field"><span>اللون / الخامة</span><select value={spec.finish} onChange={(e) => update("finish", e.target.value)}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select><ChevronDown size={15}/></label></div>

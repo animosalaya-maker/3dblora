@@ -1,6 +1,6 @@
 # BELORA — Current Status & Cross-Agent Handoff
 
-> Updated: 2026-12-15 UTC (phase 1 session by Claude, see the handoff log at the end). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+> Updated: 2026-12-16 UTC (latest Section 10 CI verification recorded in the handoff log). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
 
 ## Repository snapshot
 - Repository: `animosalaya-maker/3dblora`
@@ -100,3 +100,103 @@ These are requirements, not claims that implementation has begun:
 - Not done in Draft yet: constraints/parametric history, hatching, linetypes, layouts/paper space, blocks as editable references (blocks are exploded on import).
 - Production: still `856d2bf`. Owner said on 2026-12-16 not to deploy until the remaining work is done.
 - Next step: phase 3 — Studio and its link to Draft (same project data), per `docs/BELORA-MASTER-SPEC-AR.md` §5.
+
+
+### 2026-12-16 — Section 10 furniture validation (ChatGPT)
+- Branch: `furniture/phase-10`, based on `main` commit `e0a22bf3eb578bec5ba37252ed2c6e1c60e6b057`.
+- PR: #100 — https://github.com/animosalaya-maker/3dblora/pull/100 (draft; not merged).
+- Commit: `dc08ab07c165fcc6d88a0fdb2a210f1bdd1500be`.
+- Scope: cabinet editor validation via existing `validateCabinet` wiring; `lib/furniture.ts`, `tests/furniture-validation.test.ts`, `e2e/furniture-validation.spec.ts`.
+- Fixed confirmed validation gaps: non-finite dimensions/thickness could pass the helper, and fractional door/shelf counts were accepted. Existing dimension/count ranges and defaults are preserved.
+- Added unit tests for defaults, non-finite values, fractional counts and existing limits; added a Playwright test verifying fractional counts show validation errors and disable save.
+- No database changes/migrations, protected files, assistant files, engineering workspace files, deployment configuration or production environment were changed.
+- Tests: local checkout and local `npm run lint` / `npm test` were unavailable because this execution environment could not resolve GitHub for `git clone`. GitHub Actions PR run #896 was started to execute lint, TypeScript, `npm test`, build and production-container Playwright; it was still in progress when this note was written. Do not treat checks as passed until the final run is green.
+- Merge/deploy: not merged; no Coolify deployment.
+- Next step: verify all checks on the final PR head, fix any failures, and keep the PR in draft until CI is green and owner review is complete.
+
+### 2026-12-16 — Furniture phase 10 continued (PR #100)
+- Branch: `furniture/phase-10`.
+- Latest implementation commit: `2f3378c635919e7eada4af1e90ba9677edff8882`.
+- Added concealed hinge hardware to the cabinet 3D preview. The hinge cup, arm and mounting plate are positioned on the inside face so the closed front remains visually clean; opening a door reveals the hardware.
+- Existing cabinet validation now rejects non-finite dimensions/thickness and fractional door/shelf counts. Unit and Playwright coverage were added in the preceding commits.
+- CI run #898 on the previous head `010b5592596258cf914ada745932d25c295d560c` was still running at the time of inspection. CI run #899 was queued for the latest hinge-rendering commit. Do not treat either as passed until both jobs complete on the latest head.
+- No database schema or migration changes. No protected assistant/engineering workspace files changed. No production deployment, Coolify change, merge or main-branch update.
+- Section 10 remains in progress: the current editor is still primarily a cabinet designer. Tables, chairs and broader configurable furniture types, and a fully verified cost/board-optimization workflow remain to be implemented and tested before section 10 can be called complete.
+
+### 2026-12-16 — Furniture cost breakdown added (PR #100)
+- Latest code commit: `c4bba38578d7d7bc38723b63d6ad5508904a60b9`.
+- Added `lib/furniture-costing.ts` with validated, user-entered unit pricing for raw sheets and listed hardware/consumables. Missing prices remain explicit and are excluded from the partial subtotal; no supplier prices or currency are assumed.
+- Added `tests/furniture-costing.test.ts` for arithmetic, missing prices, currency and invalid-input handling.
+- Integrated editable price fields and a preliminary cost breakdown into the cabinet manufacturing panel.
+- Important limitation: raw-sheet quantity is still the editor's area-only estimate, not an optimized nesting/cut plan. This output is a preliminary estimate, not a final quote.
+- CI run #903 was queued for this code head at inspection. Recheck CI on the latest PR head; no test is considered passed until its final result is green.
+- Section 10 remains incomplete: support for tables/chairs and broader furniture types, and verified board nesting/cut optimization, are still outstanding.
+
+### 2026-12-16 — Furniture editor follow-up and CI correction
+- Latest implementation commit at this note: `d4282c6f099d23f721d1237c60d9f585673529c6`.
+- The first Playwright run (#898) failed because fractional counts were not exposed to the custom validation message in the browser test. The door/shelf number inputs now use `step="any"`, and the Playwright test first asserts the entered fractional value before checking the validation message.
+- The manufacturing panel now derives the sheet count from the existing row-based `buildCabinetSheetLayout` algorithm and the repository's default sheet dimensions, instead of the earlier area-only 2800 × 2070 approximation. It also reports unplaced panel units. The existing MaxRects rotation layout and PDF/DXF exports remain available through the existing manufacturing workflow.
+- CI run #906 on the validation/E2E correction commit `f14cf40dafa7cf9290ad4eafeff9f94463bf78b0`: lint, TypeScript and automated tests were observed passing; production-container smoke/Playwright was still running at inspection.
+- CI run #907 on `d4282c6f099d23f721d1237c60d9f585673529c6` was in progress at inspection. Recheck its final result before calling this increment verified.
+- The master-spec section 10 is not complete: the current editor remains cabinet-focused. Tables, chairs and broader configurable furniture types still need design models, editing flows, manufacturing data and acceptance tests.
+- No changes to protected files, database schema, deployment configuration or production. PR #100 remains draft and unmerged.
+
+### 2026-12-16 — Cost completeness and manufacturing panel refinements
+- Current code commits include `220d5e5`, `518ed4d`, `d36d75c`, and `d27d7d4`; branch head before this handoff update: `d27d7d40bf9905e5a147a18a48fbc2e430dba87e`.
+- The cost engine now marks the estimate incomplete when any cut-list panel cannot be placed on the configured raw sheets; the UI explains that those panels are excluded from the sheet subtotal rather than silently undercounting.
+- The manufacturing summary now has six responsive metrics and styled editable price inputs.
+- CI #906 on `f14cf40` had lint, TypeScript, unit tests and production build all successful; its production-container browser smoke test was still running at last check.
+- CI #907–#912 cover subsequent code/documentation commits and must be checked against the final PR head. Older failures from earlier Playwright attempts are superseded only when the final-head run succeeds.
+- The existing sheet-layout algorithm remains a planning heuristic, not a CNC toolpath. Grain direction, kerf and workshop-specific constraints need review.
+- Section 10 remains incomplete because tables, chairs and broader configurable furniture types are not yet implemented in the cabinet-focused editor.
+
+
+### 2026-12-16 — Table and chair furniture workspace added (PR #100)
+- Added `lib/furniture-products.ts` with validated parametric table and chair specifications and dimension-driven first-pass cut lists.
+- Added `tests/furniture-products.test.ts` for table/chair cut-list dimensions, count assumptions, invalid/non-finite dimensions, and impossible geometry relationships.
+- Added `app/editor/furniture/page.tsx` and `furniture.css`: table/chair selector, editable millimetre dimensions, material finish, concept 2D top view, isometric concept preview, cut-list table, warnings, CSV cut-list export and project save.
+- Added an entry from the cabinet editor to the table/chair workspace.
+- Furniture designs are saved as an additive `model.furniture` section when the existing project already contains a cabinet model. The cabinet editor now preserves unknown model extensions when loading/saving and can retain a table/chair-only model as the furniture section rather than silently overwriting it.
+- Added `e2e/furniture-products.spec.ts` to verify table/chair workspace switching, invalid chair geometry, saving a chair project, and preservation of the furniture section after a cabinet-editor save.
+- Fixed the earlier Playwright selector fragility by adding stable test IDs to the door/shelf count inputs; the test no longer relies on Arabic text filtering.
+- Latest branch head at this note: `abfbba8fc2627829c703cfbd0eba7f2dbb211b4a`. CI run #914 on an earlier head is in progress and does not validate this final head. Recheck CI on the current head before treating any checks as passed.
+- Remaining section 10 work: the new 3D view is a static isometric concept preview, not an orbitable parametric 3D CAD model; table/chair joinery and hardware need explicit models; furniture-specific stock optimization, kerf/grain constraints, cost inputs, and PDF/DXF manufacturing exports remain open. Do not call section 10 complete yet.
+- No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
+
+
+### 2026-12-16 — Furniture 3D, costing and manufacturing exports follow-up (PR #100)
+- Replaced the table/chair static isometric concept view with an actual Three.js parametric preview using OrbitControls. Table top/legs/aprons and chair seat/legs/rails/backrest slats rebuild from the validated dimension model; the user can orbit and zoom the scene. The 2D top-view drawing remains available.
+- Added a separate preliminary cost estimator for panel area and solid-stock volume, with user-entered currency, unit rates, hardware allowance and waste percentage. Missing rates remain explicit; no supplier prices are assumed.
+- Persisted the furniture pricing inputs alongside the furniture model section so they survive reloads and later saves.
+- Added authenticated table/chair PDF technical-sheet and DXF concept-sheet exports through the existing project export routes.
+- Updated cabinet cut-list, PDF and DXF endpoints to select only cabinet model fields before schema validation, so additive furniture sections do not break existing cabinet exports.
+- Added unit coverage for table/chair DXF generation and Playwright coverage for 2D/3D views, costing persistence, PDF/DXF downloads, and preservation of the furniture section after saving through the cabinet editor.
+- Latest implementation head at this note: `4ba76c471c961899b7cf0b2b88f3d09089592461`. CI run #955 for this exact head is queued; earlier runs are on earlier commits and do not validate this head. Recheck the latest-head run before treating any test as passed.
+- Remaining section 10 work: furniture families beyond the current table/chair/cabinet models; configurable joinery, hardware and assembly constraints; reliable stock nesting that models material grain, saw kerf and workshop restrictions; more detailed cost/BOM handling; and manufacturing acceptance tests against real shop constraints. The current PDF/DXF outputs are preliminary concept/cut-list drawings, not certified manufacturing instructions or CNC toolpaths.
+- No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
+
+
+
+
+### 2026-12-16 — Section 10 final CI verification (ChatGPT)
+- Verified final PR head: `cbd72f8205747a9a1ca7a1980d110ee4e0d135ae`.
+- GitHub Actions run #978 (`49870155707`) completed successfully on that head.
+- `validate` job: dependency installation, Prisma client generation, dependency vulnerability threshold, ESLint, TypeScript, automated engineering tests, and production build all completed successfully.
+- `Production image smoke test` job: production image build, container start/migrations, healthcheck, public/protected route checks, registration/account flows, admin script, conflict-safe project saves, Playwright browser installation, and browser smoke tests (dashboard, editors, save conflict and exports) all completed successfully.
+- Both workflow jobs concluded `success`; no failed steps were reported.
+- PR #100 remains open and draft, not merged. No Coolify deployment or production changes were performed.
+- Validation scope is now green on the final PR head. This does not certify furniture designs as structurally safe or production-ready: cut lists/costs remain preliminary; grain/kerf-aware nesting, CNC toolpaths, validated joinery/load calculations and certified manufacturing drawings remain out of scope.
+- Recommended next step: owner review of PR #100 and explicit approval before any merge or deployment.
+
+### 2026-12-16 — Section 10 furniture continuation (ChatGPT)
+- Branch: `furniture/phase-10`, based on `main` commit `e0a22bf3eb578bec5ba37252ed2c6e1c60e6b057`.
+- PR: #100 — https://github.com/animosalaya-maker/3dblora/pull/100 (open draft; not merged).
+- Latest commit at this handoff: `8a27a40ba0440a1845775223eb89b3fe1509c7c6`.
+- Scope remains only master-spec §10 furniture/design and cabinet-editor integration. No protected assistant or engineering-workspace files changed; no migration, secret, deployment or production configuration changes.
+- Existing PR implementation includes cabinet validation, concealed hinges, user-priced cabinet costing, table/chair/bed/shelf configurable furniture models, 2D/3D previews, dimension-driven preliminary cut lists/cost estimates, and CSV/PDF/DXF concept exports. Furniture model data is preserved alongside cabinet data.
+- Fixed the furniture-product DXF line-ending defect: output now uses actual CRLF separators rather than literal backslash sequences. Added DXF export tests for bed and shelf alongside existing table/chair tests.
+- CI run #977 for commit `8a27a40ba0440a1845775223eb89b3fe1509c7c6` was started. The previous run #976 showed ESLint and TypeScript passing, but the unit-test suite failed on the table DXF line-ending assertion; production image build and initial smoke checks passed while Playwright was still running. Run #977 must finish before claiming validation.
+- Tests locally: not run in this GitHub-only execution environment. CI is the verification path; report its exact final outcomes.
+- Known engineering limits: cut lists/costs remain preliminary; no verified joinery/connector library, structural/load/deflection/tipping validation, grain-aware stock nesting, saw-kerf optimization, CNC toolpaths or certified manufacturing drawings. User-entered rates are estimates, not supplier quotes. Playwright coverage exists for cabinet validation/costing and table/chair furniture flow; extend/confirm bed/shelf browser coverage before calling the whole section complete.
+- Merge/deploy: not merged and not deployed. Owner approval is still required for both.
+- Next step: wait for run #977, fix any remaining failures on this branch, rerun CI on the resulting HEAD, then update this handoff and PR description with exact test outcomes. Keep PR draft until owner review.
