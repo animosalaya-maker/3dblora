@@ -1,0 +1,53 @@
+import { test, expect } from "@playwright/test";
+
+const headers = {
+  Origin: process.env.BELORA_BASE_URL || "http://localhost:3000",
+  "X-Forwarded-For": "10.88.10.11"
+};
+
+test("table and chair workspace validates, saves and preserves furniture as a project section", async ({ page }) => {
+  const register = await page.request.post("/api/auth/register", {
+    headers,
+    data: {
+      email: "furniture-products@example.com",
+      password: "Cedar!4829-Window",
+      displayName: "Furniture Products"
+    }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+
+  await page.goto("/editor/furniture");
+  await expect(page.getByText("Table top")).toBeVisible();
+  await page.getByRole("button", { name: "كرسي" }).click();
+  await expect(page.getByText("Chair seat")).toBeVisible();
+
+  await page.getByLabel("ارتفاع المقعد").fill("550");
+  await page.getByLabel("الارتفاع الكلي").fill("650");
+  await expect(page.getByText(/ارتفاع مسند الظهر فوق المقعد/)).toBeVisible();
+  const save = page.getByRole("button", { name: /حفظ/ });
+  await expect(save).toBeDisabled();
+
+  await page.getByLabel("الارتفاع الكلي").fill("900");
+  await expect(save).toBeEnabled();
+  await save.click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+
+  const projectId = new URL(page.url()).searchParams.get("project");
+  expect(projectId).toBeTruthy();
+  const saved = await page.request.get("/api/projects/" + encodeURIComponent(projectId!));
+  expect(saved.status()).toBe(200);
+  const savedProject = await saved.json();
+  expect(savedProject.project.model.kind).toBe("chair");
+  expect(savedProject.project.model.widthMm).toBe(460);
+
+  // Opening the cabinet editor and saving must not erase the furniture section.
+  await page.goto("/editor?project=" + encodeURIComponent(projectId!));
+  const cabinetSave = page.getByRole("button", { name: /حفظ المشروع/ });
+  await expect(cabinetSave).toBeEnabled();
+  await cabinetSave.click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  const afterCabinetSave = await page.request.get("/api/projects/" + encodeURIComponent(projectId!));
+  const preserved = await afterCabinetSave.json();
+  expect(preserved.project.model.furniture.kind).toBe("chair");
+  expect(preserved.project.model.furniture.widthMm).toBe(460);
+});
