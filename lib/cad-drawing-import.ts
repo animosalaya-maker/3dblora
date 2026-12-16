@@ -79,6 +79,69 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
 
 
 type DxfPair = { code: number; value: string };
+type DxfRecord = { type: string; pairs: DxfPair[] };
+/** 2D affine transform in DXF (Y-up) coordinates: x' = a*x + c*y + e, y' = b*x + d*y + f. */
+type DxfTransform = { a: number; b: number; c: number; d: number; e: number; f: number };
+const IDENTITY_TRANSFORM: DxfTransform = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+const composeTransforms = (outer: DxfTransform, inner: DxfTransform): DxfTransform => ({
+  a: outer.a * inner.a + outer.c * inner.b,
+  b: outer.b * inner.a + outer.d * inner.b,
+  c: outer.a * inner.c + outer.c * inner.d,
+  d: outer.b * inner.c + outer.d * inner.d,
+  e: outer.a * inner.e + outer.c * inner.f + outer.e,
+  f: outer.b * inner.e + outer.d * inner.f + outer.f
+});
+/** True when the transform keeps circles circular (rotation, mirror and uniform scale only). */
+const isConformalTransform = (t: DxfTransform) =>
+  Math.abs(Math.hypot(t.a, t.b) - Math.hypot(t.c, t.d)) <= 1e-9 * Math.max(1, Math.hypot(t.a, t.b)) &&
+  Math.abs(t.a * t.c + t.b * t.d) <= 1e-9 * Math.max(1, t.a * t.a + t.b * t.b);
+
+/**
+ * Evaluates a (rational) B-spline with de Boor's algorithm. Returns null when the
+ * knot vector, weights or control points are inconsistent.
+ */
+export function sampleDxfSpline(
+  degree: number,
+  knots: number[],
+  control: { x: number; y: number }[],
+  weights: number[] | null,
+  samples: number
+): { x: number; y: number }[] | null {
+  const count = control.length;
+  if (!Number.isInteger(degree) || degree < 1 || degree > 11 || count < degree + 1) return null;
+  if (knots.length !== count + degree + 1 || knots.some((knot, index) => index > 0 && knot < knots[index - 1])) return null;
+  if (weights && (weights.length !== count || weights.some(weight => !(weight > 0) || !Number.isFinite(weight)))) return null;
+  const start = knots[degree];
+  const end = knots[count];
+  if (!(end > start)) return null;
+  const homogeneous = control.map((point, index) => {
+    const weight = weights ? weights[index] : 1;
+    return { x: point.x * weight, y: point.y * weight, w: weight };
+  });
+  const result: { x: number; y: number }[] = [];
+  for (let sample = 0; sample <= samples; sample++) {
+    const u = sample === samples ? end : start + (end - start) * sample / samples;
+    let span = degree;
+    while (span < count - 1 && knots[span + 1] <= u) span++;
+    const d = Array.from({ length: degree + 1 }, (_, j) => ({ ...homogeneous[span - degree + j] }));
+    for (let r = 1; r <= degree; r++) {
+      for (let j = degree; j >= r; j--) {
+        const i = span - degree + j;
+        const denominator = knots[i + degree - r + 1] - knots[i];
+        const alpha = denominator === 0 ? 0 : (u - knots[i]) / denominator;
+        d[j] = {
+          x: (1 - alpha) * d[j - 1].x + alpha * d[j].x,
+          y: (1 - alpha) * d[j - 1].y + alpha * d[j].y,
+          w: (1 - alpha) * d[j - 1].w + alpha * d[j].w
+        };
+      }
+    }
+    const point = d[degree];
+    if (!(point.w > 0)) return null;
+    result.push({ x: point.x / point.w, y: point.y / point.w });
+  }
+  return result;
+}
 const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
   const value = pairs.find(pair => pair.code === code)?.value;
   if (value === undefined || value.trim() === "") return null;
@@ -86,7 +149,7 @@ const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-/** Imports common ASCII DXF entities emitted by BELORA and basic external CAD tools. */
+/** Imports common ASCII DXF entities (including SPLINE, DIMENSION and INSERT blocks) emitted by BLORA CAD and external CAD tools. */
 export function parseCadDxfImport(source: string): CadDrawingImport | null {
   if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
   const lines = source.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
@@ -140,37 +203,64 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     ? millimetersPerUnit[unitsCode] ?? 1
     : 1;
 
-  let inEntities = false;
+  let section: string | null = null;
   let sawEntitiesSection = false;
   let closedEntitiesSection = false;
-  const records: Array<{ type: string; pairs: DxfPair[] }> = [];
-  let current: { type: string; pairs: DxfPair[] } | null = null;
+  const records: DxfRecord[] = [];
+  const blockRecords: DxfRecord[] = [];
+  let current: DxfRecord | null = null;
   for (let index = 0; index < pairs.length; index++) {
     const pair = pairs[index];
     if (pair.code === 0 && pair.value === "SECTION" && pairs[index + 1]?.code === 2) {
-      inEntities = pairs[index + 1].value.toUpperCase() === "ENTITIES";
-      if (inEntities) {
+      if (section !== null) return null;
+      section = pairs[index + 1].value.toUpperCase();
+      if (section === "ENTITIES") {
         if (sawEntitiesSection) return null;
         sawEntitiesSection = true;
       }
       index++;
       continue;
     }
-    if (!inEntities) continue;
+    if (section !== "ENTITIES" && section !== "BLOCKS") {
+      if (pair.code === 0 && pair.value === "ENDSEC") section = null;
+      continue;
+    }
+    const target = section === "ENTITIES" ? records : blockRecords;
     if (pair.code === 0 && pair.value === "ENDSEC") {
-      if (current) records.push(current);
+      if (current) target.push(current);
       current = null;
-      inEntities = false;
-      if (sawEntitiesSection) closedEntitiesSection = true;
+      if (section === "ENTITIES") closedEntitiesSection = true;
+      section = null;
       continue;
     }
     if (pair.code === 0) {
-      if (current) records.push(current);
+      if (current) target.push(current);
       current = { type: pair.value.toUpperCase(), pairs: [] };
     } else if (current) current.pairs.push(pair);
   }
 
-  if (!sawEntitiesSection || !closedEntitiesSection || inEntities || current) return null;
+  if (!sawEntitiesSection || !closedEntitiesSection || section !== null || current) return null;
+
+  // BLOCK ... ENDBLK definitions, referenced by INSERT and by DIMENSION geometry blocks.
+  const blocks = new Map<string, { baseX: number; baseY: number; records: DxfRecord[] }>();
+  for (let index = 0; index < blockRecords.length; index++) {
+    const record = blockRecords[index];
+    if (record.type !== "BLOCK") continue;
+    const name = record.pairs.find(pair => pair.code === 2)?.value ?? "";
+    const body: DxfRecord[] = [];
+    let cursor = index + 1;
+    while (cursor < blockRecords.length && blockRecords[cursor].type !== "ENDBLK" && blockRecords[cursor].type !== "BLOCK") {
+      body.push(blockRecords[cursor]);
+      cursor++;
+    }
+    index = cursor - (blockRecords[cursor]?.type === "BLOCK" ? 1 : 0);
+    if (!name || blocks.has(name.toUpperCase())) continue;
+    blocks.set(name.toUpperCase(), {
+      baseX: dxfNumber(record.pairs, 10) ?? 0,
+      baseY: dxfNumber(record.pairs, 20) ?? 0,
+      records: body
+    });
+  }
 
   const shapes: CadDrawingImportShape[] = [];
   const layers = new Set<string>(["0"]);
@@ -180,6 +270,9 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   const addWarning = (message: string) => {
     if (!warnings.includes(message) && warnings.length < 20) warnings.push(message);
   };
+  let currentTransform: DxfTransform = IDENTITY_TRANSFORM;
+  let processedRecords = 0;
+  let stopped = false;
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string): boolean => {
     if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
@@ -189,10 +282,14 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const scaled = value * unitScale;
       return scaled === 0 ? 0 : scaled;
     };
-    const normalizedPoints = points.map(point => ({
-      x: normalizeCoordinate(point.x),
-      y: normalizeCoordinate(point.y)
-    }));
+    const t = currentTransform;
+    const normalizedPoints = points.map(point => {
+      const dxfY = -point.y;
+      return {
+        x: normalizeCoordinate(t.a * point.x + t.c * dxfY + t.e),
+        y: normalizeCoordinate(-(t.b * point.x + t.d * dxfY + t.f))
+      };
+    });
     if (normalizedPoints.some(point => !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000)) return false;
     const safeLayer = validLayerName(layer) ? layer : "0";
@@ -203,8 +300,166 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     return true;
   };
 
-  for (let recordIndex = 0; recordIndex < records.length; recordIndex++) {
-    const record = records[recordIndex];
+  const importSpline = (record: DxfRecord, layer: string): boolean => {
+    const degree = dxfNumber(record.pairs, 71);
+    const flags = Math.trunc(dxfNumber(record.pairs, 70) ?? 0);
+    const knots: number[] = [];
+    const weights: number[] = [];
+    const control: { x: number; y: number; z: number }[] = [];
+    const fit: { x: number; y: number; z: number }[] = [];
+    let lastList: typeof control | null = null;
+    for (const pair of record.pairs) {
+      if (![10, 20, 30, 11, 21, 31, 40, 41].includes(pair.code)) continue;
+      const value = Number(pair.value);
+      if (!Number.isFinite(value)) return false;
+      if (pair.code === 40) knots.push(value);
+      else if (pair.code === 41) weights.push(value);
+      else if (pair.code === 10 || pair.code === 11) {
+        lastList = pair.code === 10 ? control : fit;
+        lastList.push({ x: value, y: Number.NaN, z: 0 });
+      } else if (lastList && lastList === (pair.code === 20 || pair.code === 30 ? control : fit)) {
+        const point = lastList[lastList.length - 1];
+        if (pair.code === 20 || pair.code === 21) point.y = value;
+        else point.z = value;
+      }
+      if (control.length > 5000 || fit.length > 5000 || knots.length > 5100) return false;
+    }
+    const usable = (points: typeof control) => points.length >= 2 && points.every(point => Number.isFinite(point.y)) &&
+      points.every(point => Math.abs(point.z - points[0].z) <= 1e-8);
+    const closed = (flags & 1) === 1 || (flags & 2) === 2;
+    let sampled: { x: number; y: number }[] | null = null;
+    if (degree !== null && control.length && knots.length) {
+      if (!usable(control)) return false;
+      const samples = Math.max(16, Math.min(4000, 16 * (control.length - degree)));
+      sampled = sampleDxfSpline(degree, knots, control, weights.length ? weights : null, samples);
+    } else if (usable(fit)) {
+      // Fit-point-only splines: Catmull-Rom curve through every fit point.
+      sampled = [];
+      for (let index = 0; index < fit.length - 1; index++) {
+        const p0 = fit[Math.max(0, index - 1)], p1 = fit[index], p2 = fit[index + 1], p3 = fit[Math.min(fit.length - 1, index + 2)];
+        for (let step = 0; step < 12; step++) {
+          const t = step / 12, t2 = t * t, t3 = t2 * t;
+          sampled.push({
+            x: 0.5 * (2 * p1.x + (-p0.x + p2.x) * t + (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 + (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3),
+            y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
+          });
+        }
+      }
+      sampled.push({ x: fit[fit.length - 1].x, y: fit[fit.length - 1].y });
+    }
+    if (!sampled || sampled.length < 2 || sampled.length > 10000 || pointCount + sampled.length > 20000) return false;
+    const points = sampled.map(point => ({ x: point.x, y: point.y === 0 ? 0 : -point.y }));
+    const first = points[0], last = points[points.length - 1];
+    const gap = Math.hypot(last.x - first.x, last.y - first.y);
+    if (closed && points.length > 3 && gap <= 1e-9 * Math.max(1, Math.abs(first.x) + Math.abs(first.y))) {
+      return addShape("poly", points.slice(0, -1), layer);
+    }
+    return addShape("pen", points, layer);
+  };
+
+  const importDimension = (record: DxfRecord, layer: string, depth: number, blockStack: string[]): boolean => {
+    const kind = Math.trunc(dxfNumber(record.pairs, 70) ?? 0) & 7;
+    const x13 = dxfNumber(record.pairs, 13), y13 = dxfNumber(record.pairs, 23);
+    const x14 = dxfNumber(record.pairs, 14), y14 = dxfNumber(record.pairs, 24);
+    const x10 = dxfNumber(record.pairs, 10), y10 = dxfNumber(record.pairs, 20);
+    if ((kind === 0 || kind === 1) && x13 !== null && y13 !== null && x14 !== null && y14 !== null && x10 !== null && y10 !== null) {
+      // Linear (rotated/horizontal/vertical) or aligned: rebuild the dimension line
+      // through point 10 so the BLORA CAD measurement equals the CAD measurement.
+      let ux: number, uy: number;
+      if (kind === 1) {
+        const length = Math.hypot(x14 - x13, y14 - y13);
+        if (!(length > 0)) return false;
+        ux = (x14 - x13) / length; uy = (y14 - y13) / length;
+      } else {
+        const angle = (dxfNumber(record.pairs, 50) ?? 0) * Math.PI / 180;
+        ux = Math.cos(angle); uy = Math.sin(angle);
+      }
+      const project = (x: number, y: number) => {
+        const along = (x - x10) * ux + (y - y10) * uy;
+        return { x: x10 + ux * along, y: y10 + uy * along };
+      };
+      const a = project(x13, y13), b = project(x14, y14);
+      if (!(Math.hypot(b.x - a.x, b.y - a.y) > 0)) return false;
+      const ok = addShape("dimension", [{ x: a.x, y: -a.y }, { x: b.x, y: -b.y }], layer);
+      if (ok) {
+        if (Math.hypot(a.x - x13, a.y - y13) > 1e-9) addShape("line", [{ x: x13, y: -y13 }, { x: a.x, y: -a.y }], layer);
+        if (Math.hypot(b.x - x14, b.y - y14) > 1e-9) addShape("line", [{ x: x14, y: -y14 }, { x: b.x, y: -b.y }], layer);
+      }
+      return ok;
+    }
+    // Angular, radial, diameter and ordinate dimensions: import the dimension's
+    // own geometry block (lines/arcs, already in drawing coordinates) as plain shapes.
+    const blockName = record.pairs.find(pair => pair.code === 2)?.value.toUpperCase();
+    const block = blockName ? blocks.get(blockName) : undefined;
+    const names: Record<number, string> = { 2: "زاوية", 3: "قطر", 4: "نصف قطر", 5: "زاوية بثلاث نقاط", 6: "إحداثي" };
+    if (block && blockName && depth < 8 && !blockStack.includes(blockName)) {
+      const before = shapes.length;
+      processRecords(block.records, depth + 1, [...blockStack, blockName]);
+      if (shapes.length > before) {
+        addWarning(`أبعاد DIMENSION من نوع (${names[kind] ?? kind}) استُوردت كخطوط وأقواس عادية بدون قيمة قياس قابلة للتعديل.`);
+        return true;
+      }
+    }
+    addWarning(`تم تخطي DIMENSION من نوع (${names[kind] ?? kind}) لعدم وجود نقاط تعريف أو بلوك هندسي صالح.`);
+    return false;
+  };
+
+  const importInsert = (record: DxfRecord, depth: number, blockStack: string[]): boolean => {
+    const rawName = record.pairs.find(pair => pair.code === 2)?.value ?? "";
+    const name = rawName.toUpperCase();
+    const block = blocks.get(name);
+    if (!block) {
+      addWarning(`تم تخطي INSERT لأن البلوك "${rawName.slice(0, 60)}" غير موجود في قسم BLOCKS.`);
+      return false;
+    }
+    if (blockStack.includes(name) || depth >= 8) {
+      addWarning("تم تخطي INSERT متداخل بعمق كبير أو يشير إلى نفسه.");
+      return false;
+    }
+    const x = dxfNumber(record.pairs, 10) ?? 0, y = dxfNumber(record.pairs, 20) ?? 0;
+    const sx = dxfNumber(record.pairs, 41) ?? 1, sy = dxfNumber(record.pairs, 42) ?? 1;
+    const rotation = (dxfNumber(record.pairs, 50) ?? 0) * Math.PI / 180;
+    const columns = Math.trunc(dxfNumber(record.pairs, 70) ?? 1) || 1, rows = Math.trunc(dxfNumber(record.pairs, 71) ?? 1) || 1;
+    const columnSpacing = dxfNumber(record.pairs, 44) ?? 0, rowSpacing = dxfNumber(record.pairs, 45) ?? 0;
+    const ex = dxfNumber(record.pairs, 210) ?? 0, ey = dxfNumber(record.pairs, 220) ?? 0, ez = dxfNumber(record.pairs, 230) ?? 1;
+    if (!(sx !== 0 && sy !== 0 && Math.abs(sx) < 1e6 && Math.abs(sy) < 1e6) || columns < 1 || rows < 1 || columns * rows > 1000 ||
+        Math.abs(ex) > 1e-8 || Math.abs(ey) > 1e-8 || Math.abs(Math.abs(ez) - 1) > 1e-8) {
+      addWarning("تم تخطي INSERT لوجود مقياس أو مصفوفة أو اتجاه Extrusion غير مدعوم.");
+      return false;
+    }
+    const cos = Math.cos(rotation), sin = Math.sin(rotation);
+    const parent = currentTransform;
+    const before = shapes.length;
+    for (let row = 0; row < rows && !stopped; row++) {
+      for (let column = 0; column < columns && !stopped; column++) {
+        const offsetX = column * columnSpacing, offsetY = row * rowSpacing;
+        // Insertion point + rotated array offset, then rotation and scale about the block base point.
+        const local: DxfTransform = {
+          a: cos * sx, b: sin * sx, c: -sin * sy, d: cos * sy,
+          e: x + cos * offsetX - sin * offsetY - (cos * sx * block.baseX - sin * sy * block.baseY),
+          f: y + sin * offsetX + cos * offsetY - (sin * sx * block.baseX + cos * sy * block.baseY)
+        };
+        // Extrusion (0,0,-1) mirrors the OCS X axis into world coordinates.
+        const world = ez < 0 ? composeTransforms({ a: -1, b: 0, c: 0, d: 1, e: 0, f: 0 }, local) : local;
+        currentTransform = composeTransforms(parent, world);
+        try {
+          processRecords(block.records, depth + 1, [...blockStack, name]);
+        } finally {
+          currentTransform = parent;
+        }
+      }
+    }
+    return shapes.length > before;
+  };
+
+  const processRecords = (list: DxfRecord[], depth: number, blockStack: string[]): void => {
+  for (let recordIndex = 0; recordIndex < list.length && !stopped; recordIndex++) {
+    const record = list[recordIndex];
+    if (++processedRecords > 200_000) {
+      addWarning("تم إيقاف توسيع البلوكات بعد معالجة 200,000 عنصر لحماية المتصفح.");
+      stopped = true;
+      break;
+    }
     const layer = record.pairs.find(pair => pair.code === 8)?.value ?? "0";
     let imported = false;
     if (record.type === "LINE") {
@@ -215,8 +470,12 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       if (!imported) addWarning("تم تخطي LINE لوجود إحداثيات غير صالحة أو حدود غير مسموحة.");
     } else if (record.type === "CIRCLE") {
       const x = dxfNumber(record.pairs, 10), y = dxfNumber(record.pairs, 20), radius = dxfNumber(record.pairs, 40);
-      imported = x !== null && y !== null && radius !== null && radius > 0 &&
-        addShape("circle", [{x,y:-y},{x:x+radius,y:-y}], layer);
+      imported = x !== null && y !== null && radius !== null && radius > 0 && (isConformalTransform(currentTransform)
+        ? addShape("circle", [{x,y:-y},{x:x+radius,y:-y}], layer)
+        : addShape("poly", Array.from({ length: 72 }, (_, index) => {
+          const angle = index * Math.PI / 36;
+          return { x: x + radius * Math.cos(angle), y: -(y + radius * Math.sin(angle)) };
+        }), layer));
       if (!imported) addWarning("تم تخطي CIRCLE لوجود مركز أو نصف قطر غير صالح.");
     } else if (record.type === "LWPOLYLINE") {
       const vertices: Array<{ x: number; y: number; bulge: number }> = [];
@@ -317,8 +576,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
       const extrusionZ = dxfNumber(record.pairs, 230) ?? 1;
       const vertices: Array<{x:number;y:number;bulge:number;z:number}> = [];
       let cursor = recordIndex + 1;
-      while (cursor < records.length && records[cursor].type === "VERTEX") {
-        const vertex = records[cursor];
+      while (cursor < list.length && list[cursor].type === "VERTEX") {
+        const vertex = list[cursor];
         const x = dxfNumber(vertex.pairs, 10);
         const y = dxfNumber(vertex.pairs, 20);
         const z = dxfNumber(vertex.pairs, 30) ?? 0;
@@ -330,7 +589,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         vertices.push({x,y:-y,z,bulge});
         cursor++;
       }
-      const hasSeqEnd = cursor < records.length && records[cursor].type === "SEQEND";
+      const hasSeqEnd = cursor < list.length && list[cursor].type === "SEQEND";
       if (hasSeqEnd) recordIndex = cursor;
       const unsupportedFlags = (flags & (2 | 4 | 8 | 16 | 64)) !== 0;
       const planar = vertices.length >= 2 && vertices.every(vertex => Math.abs(vertex.z - vertices[0].z) <= 1e-8);
@@ -425,14 +684,33 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
         imported = addShape("arc", points, layer);
       }
       if (!imported) addWarning("تم تخطي ARC لوجود مركز أو نصف قطر أو زوايا غير صالحة.");
+    } else if (record.type === "SPLINE") {
+      imported = importSpline(record, layer);
+      if (!imported) addWarning("تم تخطي SPLINE لوجود درجة أو عُقد أو نقاط تحكم غير متناسقة أو لأنه غير مستوٍ.");
+    } else if (record.type === "DIMENSION") {
+      imported = importDimension(record, layer, depth, blockStack);
+    } else if (record.type === "INSERT") {
+      imported = importInsert(record, depth, blockStack);
+      // Attribute values (ATTRIB ... SEQEND) belong to this INSERT; they are text and are skipped with it.
+      let cursor = recordIndex + 1;
+      while (cursor < list.length && list[cursor].type === "ATTRIB") cursor++;
+      if (cursor > recordIndex + 1) {
+        unsupported.set("ATTRIB", (unsupported.get("ATTRIB") ?? 0) + (cursor - recordIndex - 1));
+        if (cursor < list.length && list[cursor].type === "SEQEND") cursor++;
+        recordIndex = cursor - 1;
+      }
     } else if (record.type !== "SEQEND" && record.type !== "ENDSEC") {
       unsupported.set(record.type, (unsupported.get(record.type) ?? 0) + 1);
     }
     if (shapes.length >= 5000) {
       addWarning("تم الوصول إلى الحد الأقصى البالغ 5,000 عنصر؛ لم تتم معالجة بقية الملف.");
+      stopped = true;
       break;
     }
   }
+  };
+
+  processRecords(records, 0, []);
 
   // Unit assumptions matter only when the file actually contains entities.
   // Keep structurally empty DXF files classified as empty rather than warning-only imports.
@@ -448,7 +726,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
 
   if (unsupported.size) {
     const summary = [...unsupported.entries()].map(([type,count]) => `${type} (${count})`).join("، ");
-    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وLWPOLYLINE وPOLYLINE وELLIPSE وARC.`);
+    addWarning(`عناصر DXF غير مدعومة وتم تجاهلها: ${summary}. الأنواع المدعومة حالياً: LINE وCIRCLE وARC وELLIPSE وLWPOLYLINE وPOLYLINE وSPLINE وDIMENSION وINSERT.`);
   }
   if (layers.size > 100) return null;
   if (pointCount >= 20000) addWarning("تم الوصول إلى حد 20,000 نقطة؛ قد تكون بعض العناصر قد تخطّيت.");
