@@ -20,7 +20,7 @@ test("furniture manufacturing settings recalculate boards and export the sheet l
   await page.getByLabel("سماكة المنشار (mm)").fill("8");
   await page.getByLabel("عرض اللوح (mm)").fill("1000");
   await expect.poll(async () => Number(await page.getByTestId("sheet-count").textContent())).not.toBe(initialCount);
-  await expect(page.getByRole("alert")).toContainText("Table top");
+  await expect(page.locator(".furniture-manufacturing-warning")).toContainText("Table top");
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
