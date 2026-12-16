@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BELORA — Furniture Design Studio",
-  description: "Parametric furniture design, 3D visualization, and production-ready drawings."
+  title: "BLORA CAD — بلورا كاد للتصميم الهندسي",
+  description: "BLORA CAD: منصة تصميم هندسي ثنائي وثلاثي الأبعاد للأثاث والآلات والمنتجات، مع رسومات وملفات تصنيع جاهزة."
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

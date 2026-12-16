@@ -115,7 +115,7 @@ export function buildManufacturingDxf(
     }
   }
 
-  annotations.push(textEntity(0, cursorY + rowHeight + 80, "BELORA MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
+  annotations.push(textEntity(0, cursorY + rowHeight + 80, "BLORA CAD MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
   annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + options.materialName + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
   annotations.push(textEntity(0, cursorY + rowHeight + 40, "NOT NESTED. NO KERF COMPENSATION. VERIFY STOCK, TOOLPATH, TOLERANCES AND FIXTURES."));
   const dxf = buildCadDrawingDxf(shapes);

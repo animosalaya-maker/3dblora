@@ -45,9 +45,9 @@ export async function buildManufacturingPdf(
   const summary = buildManufacturingSummary(items, options);
   const steps = buildManufacturingAssemblySteps(items);
   const pdf = await PDFDocument.create();
-  pdf.setTitle("BELORA Manufacturing - " + safeText(projectName));
+  pdf.setTitle("BLORA CAD Manufacturing - " + safeText(projectName));
   pdf.setSubject("Preliminary manufacturing cut list and material estimate");
-  pdf.setCreator("BELORA");
+  pdf.setCreator("BLORA CAD");
   const { regular, bold } = await embedArabicPdfFonts(pdf);
   const ink = rgb(0.12, 0.13, 0.12);
   const muted = rgb(0.38, 0.39, 0.36);
@@ -55,7 +55,7 @@ export async function buildManufacturingPdf(
   const paper = rgb(0.98, 0.975, 0.95);
   const addHeader = (page: PDFPage, title: string) => {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    drawPdfText(page, "BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
+    drawPdfText(page, "BLORA CAD", { x: 36, y: 552, size: 20, font: bold, color: gold });
     drawPdfText(page, title, { x: 36, y: 529, size: 9, font: bold, color: muted });
     drawPdfText(page, safeText(projectName) || "Engineering project", { x: 36, y: 502, size: 14, font: bold, color: ink });
   };

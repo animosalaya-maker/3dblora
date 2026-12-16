@@ -75,21 +75,21 @@ export type AssistantUiKey =
 
 const assistantUiLabels: Record<Exclude<AssistantLanguage, "auto">, Record<AssistantUiKey, string>> = {
   ar: {
-    assistantName: "مساعد BELORA", engineeringAssistantName: "مساعد BELORA الهندسي",
+    assistantName: "مساعد BLORA CAD", engineeringAssistantName: "مساعد BLORA CAD الهندسي",
     language: "لغة المساعد", automatic: "تلقائي", arabic: "العربية", english: "English", turkish: "Türkçe",
     analyzeImage: "تحليل صورة", analyzingImage: "جارٍ تحليل الصورة...", speak: "تحدث", listening: "يستمع...",
     voiceOn: "الصوت مفعّل", voiceOff: "الصوت متوقف", messagePlaceholder: "اكتب العرض أو الارتفاع أو طلبك...",
     engineeringPlaceholder: "اكتب أمراً لتعديل المنتج الحالي...", send: "إرسال", imageUpload: "إرفاق صورة للتحليل", working: "جارٍ العمل...", engineeringExample: "مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.", engineeringDisclaimer: "المساعد يطبق الأبعاد والمعاملات المدعومة فقط. لا تعتمد مواصفات السلامة أو التحميل للتصنيع دون مراجعة هندسية."
   },
   en: {
-    assistantName: "BELORA Assistant", engineeringAssistantName: "BELORA Engineering Assistant",
+    assistantName: "BLORA CAD Assistant", engineeringAssistantName: "BLORA CAD Engineering Assistant",
     language: "Assistant language", automatic: "Automatic", arabic: "Arabic", english: "English", turkish: "Turkish",
     analyzeImage: "Analyze image", analyzingImage: "Analyzing image...", speak: "Speak", listening: "Listening...",
     voiceOn: "Voice on", voiceOff: "Voice off", messagePlaceholder: "Enter a dimension or describe what to change...",
     engineeringPlaceholder: "Describe a change to the current product...", send: "Send", imageUpload: "Attach image for analysis", working: "Working...", engineeringExample: "Example: Set the chair width to 480 mm or the wheel diameter to 650 mm.", engineeringDisclaimer: "Only supported dimensions and parameters are applied. Safety and load specifications require engineering review before manufacturing."
   },
   tr: {
-    assistantName: "BELORA Asistanı", engineeringAssistantName: "BELORA Mühendislik Asistanı",
+    assistantName: "BLORA CAD Asistanı", engineeringAssistantName: "BLORA CAD Mühendislik Asistanı",
     language: "Asistan dili", automatic: "Otomatik", arabic: "Arapça", english: "İngilizce", turkish: "Türkçe",
     analyzeImage: "Görseli analiz et", analyzingImage: "Görsel analiz ediliyor...", speak: "Konuş", listening: "Dinliyor...",
     voiceOn: "Ses açık", voiceOff: "Ses kapalı", messagePlaceholder: "Bir ölçü girin veya değişikliği açıklayın...",

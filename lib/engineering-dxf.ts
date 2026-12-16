@@ -20,7 +20,7 @@ function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text
 export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): string {
  const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
  const entities:Entity[]=[];
- entities.push(label(0,model.dimensions.height+80,"BELORA ENGINEERING - "+model.kind.toUpperCase()));
+ entities.push(label(0,model.dimensions.height+80,"BLORA CAD ENGINEERING - "+model.kind.toUpperCase()));
  entities.push(label(0,model.dimensions.height+55,"UNITS: "+model.units.toUpperCase()+" | CONCEPT ONLY"));
  if(model.kind==="wheelchair"){
   const r=(model.parameters.wheelDiameter??600)/2, y=r+35, x1=r+35, x2=x1+Math.max(250,model.parameters.seatWidth??450);

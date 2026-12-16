@@ -136,7 +136,7 @@ export default function Home() {
   return (
     <main className="studio-shell">
       <aside className="sidebar">
-        <Link className="brand" href="/"><span className="brand-mark">B</span><span><b>BELORA</b><small>DESIGN STUDIO</small></span></Link>
+        <Link className="brand" href="/"><span className="brand-mark"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={36} height={36}/></span><span><b>BLORA CAD</b><small>DESIGN STUDIO</small></span></Link>
         <div className="workspace-label">مساحة العمل <ChevronDown size={15} /></div>
         <nav>
           <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</Link>
@@ -147,7 +147,7 @@ export default function Home() {
           <Link className="nav-link" href="/account"><UserCog size={18}/> حسابي</Link>
         </nav>
         <div className="sidebar-bottom">
-          <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BELORA Studio"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>
+          <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BLORA CAD"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>
         </div>
       </aside>
 
@@ -162,7 +162,7 @@ export default function Home() {
 
         <div className="content">
           <section className="welcome-row">
-            <div><div className="eyebrow"><span/> مساحة التصميم الخاصة بك</div><h1>أهلاً بك في <em>BELORA</em></h1><p>حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.</p></div>
+            <div><div className="eyebrow"><span/> مساحة التصميم الخاصة بك</div><h1>أهلاً بك في <em>BLORA CAD</em></h1><p>حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.</p></div>
             <button className="primary-button" onClick={() => setShowNew(true)}><Plus size={18}/> مشروع جديد</button>
           </section>
 
@@ -181,8 +181,8 @@ export default function Home() {
             {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
-          <section className="assistant-banner" id="assistant"><div className="assistant-symbol"><Sparkles size={24}/></div><div><span className="eyebrow">BELORA INTELLIGENCE</span><h2>خلّي مساعد التصميم يبدأ معك</h2><p>مساعد التصميم الذكي سيتم ربطه بمحرك النمذجة في المرحلة القادمة.</p></div><button onClick={() => setShowNew(true)}>ابدأ التصميم <WandSparkles size={17}/></button></section>
-          <footer>© 2026 BELORA Studio <span>صُمّم للدقة والإبداع</span></footer>
+          <section className="assistant-banner" id="assistant"><div className="assistant-symbol"><Sparkles size={24}/></div><div><span className="eyebrow">BLORA CAD AI</span><h2>خلّي مساعد التصميم يبدأ معك</h2><p>مساعد التصميم الذكي سيتم ربطه بمحرك النمذجة في المرحلة القادمة.</p></div><button onClick={() => setShowNew(true)}>ابدأ التصميم <WandSparkles size={17}/></button></section>
+          <footer>© 2026 BLORA CAD <span>صُمّم للدقة والإبداع</span></footer>
         </div>
       </section>
 

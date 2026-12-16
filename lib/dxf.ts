@@ -59,7 +59,7 @@ export function buildCabinetDxf(input: unknown): string {
   entities.push(...horizontalDimension(0, s.width, -210, 0, s.width));
   entities.push(...verticalDimension(0, s.height, s.width + 210, s.width, s.height));
   entities.push(...horizontalDimension(s.width + 500, s.width + 500 + s.depth, -210, 0, s.depth));
-  entities.push(textEntity("BELORA - FRONT ELEVATION",0,s.height+140));
+  entities.push(textEntity("BLORA CAD - FRONT ELEVATION",0,s.height+140));
   entities.push(textEntity("WIDTH: "+s.width+" mm",0,-100));
   entities.push(textEntity("HEIGHT: "+s.height+" mm",s.width+40,s.height/2));
   entities.push(textEntity("SIDE DEPTH: "+s.depth+" mm",s.width+500,-100));

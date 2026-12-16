@@ -64,7 +64,7 @@ test("manufacturing PDF includes estimate, cut profile, and workshop traveler pa
   const pdf = await PDFDocument.load(bytes);
   assert.equal(pdf.getPageCount(), 3);
   assert.equal(pdf.getPages()[0].getSize().width, 842);
-  assert.ok((await pdf.getTitle())?.includes("BELORA Manufacturing"));
+  assert.ok((await pdf.getTitle())?.includes("BLORA CAD Manufacturing"));
   assert.ok(buildManufacturingProfileDimensionLabel({ shape: "ring", blankWidthMm: 50, blankHeightMm: 50, thicknessMm: 8, innerDiameterMm: 30 }).includes("INNER DIA 30 mm"));
 });
 

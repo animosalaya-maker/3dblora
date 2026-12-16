@@ -15,7 +15,7 @@ export async function mapGeminiFailure(response: Response): Promise<AssistantFai
 
   const badKey = reason === "API_KEY_INVALID" || reason === "API_KEY_SERVICE_BLOCKED" || response.status === 401 || response.status === 403 || status === "PERMISSION_DENIED" || status === "UNAUTHENTICATED";
   if (badKey) {
-    return { status: 503, error: "مساعد BELORA غير متاح حالياً بسبب إعدادات الخدمة. يمكنك متابعة التصميم يدوياً.", kind: "config" };
+    return { status: 503, error: "مساعد BLORA CAD غير متاح حالياً بسبب إعدادات الخدمة. يمكنك متابعة التصميم يدوياً.", kind: "config" };
   }
   if (response.status === 404 || status === "NOT_FOUND") {
     return { status: 503, error: "نموذج الذكاء الاصطناعي المحدد غير متاح حالياً. يمكنك متابعة التصميم يدوياً.", kind: "config" };

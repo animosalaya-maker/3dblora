@@ -74,7 +74,7 @@ export function buildCabinetSheetDxf(
     annotations.push(textEntity(0, -30 - index * 12, "UNPLACED " + item.part + " #" + item.unitIndex + " - " + item.reason));
   });
   annotations.push(textEntity(0, -12,
-    options.allowRotation ? "BELORA CABINET CUT LAYOUT - MAXRECTS HEURISTIC WITH ROTATION - NO CNC TOOLPATH" : "BELORA CABINET CUT LAYOUT - ROW PLACEMENT ONLY - NO ROTATION OR CNC TOOLPATH"));
+    options.allowRotation ? "BLORA CAD CABINET CUT LAYOUT - MAXRECTS HEURISTIC WITH ROTATION - NO CNC TOOLPATH" : "BLORA CAD CABINET CUT LAYOUT - ROW PLACEMENT ONLY - NO ROTATION OR CNC TOOLPATH"));
   annotations.push(textEntity(0, -24,
     "GAP " + options.gapMm + " MM - MARGIN " + options.marginMm + " MM - VERIFY KERF, GRAIN AND STOCK"));
 
@@ -93,9 +93,9 @@ export async function buildCabinetManufacturingPdf(
 ): Promise<Uint8Array> {
   const layout = buildCabinetSheetLayout(result.parts, options);
   const pdf = await PDFDocument.create();
-  pdf.setTitle("BELORA Cabinet Manufacturing - " + safeLabel(projectName));
+  pdf.setTitle("BLORA CAD Cabinet Manufacturing - " + safeLabel(projectName));
   pdf.setSubject("Preliminary cabinet cut list, material requirements and sheet layout");
-  pdf.setCreator("BELORA");
+  pdf.setCreator("BLORA CAD");
   const { regular, bold } = await embedArabicPdfFonts(pdf);
   const ink = rgb(0.12, 0.13, 0.12);
   const muted = rgb(0.38, 0.39, 0.36);
@@ -103,7 +103,7 @@ export async function buildCabinetManufacturingPdf(
   const paper = rgb(0.98, 0.975, 0.95);
   const addHeader = (page: ReturnType<typeof pdf.addPage>, title: string) => {
     page.drawRectangle({ x: 0, y: 0, width: 842, height: 595, color: paper });
-    drawPdfText(page, "BELORA", { x: 36, y: 552, size: 20, font: bold, color: gold });
+    drawPdfText(page, "BLORA CAD", { x: 36, y: 552, size: 20, font: bold, color: gold });
     drawPdfText(page, title, { x: 36, y: 528, size: 9, font: bold, color: muted });
     drawPdfText(page, safeLabel(projectName) || "Cabinet project", { x: 36, y: 500, size: 14, font: bold, color: ink });
   };

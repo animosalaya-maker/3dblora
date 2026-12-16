@@ -43,11 +43,11 @@ export default function EngineeringStudio() {
 
   return <main className="engineering-shell">
     <header className="engineering-header">
-      <Link href="/" className="engineering-brand"><span>B</span><b>BELORA</b><small>ENGINEERING STUDIO</small></Link>
+      <Link href="/" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>ENGINEERING STUDIO</small></Link>
       <Link href="/" className="engineering-back"><ArrowRight size={16}/> العودة لمساحة العمل</Link>
     </header>
     <section className="engineering-hero">
-      <div className="engineering-eyebrow"><Sparkles size={15}/> BELORA ENGINEERING</div>
+      <div className="engineering-eyebrow"><Sparkles size={15}/> BLORA CAD ENGINEERING</div>
       <h1>اختر <em>قسم الهندسة</em></h1>
       <p>اختر تخصصاً جاهزاً أو ابدأ منتجاً حراً من الصفر؛ لا توجد قائمة مغلقة للأفكار التي يمكنك تصميمها.</p>
     </section>

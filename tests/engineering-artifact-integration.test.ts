@@ -46,8 +46,8 @@ test("real engineering and manufacturing PDF bytes are readable and have expecte
   assert.ok(manufacturingBytes.byteLength > 1000);
   assert.equal(new TextDecoder().decode(engineeringBytes.slice(0, 5)), "%PDF-");
   assert.equal(new TextDecoder().decode(manufacturingBytes.slice(0, 5)), "%PDF-");
-  assert.equal(await engineeringPdf.getTitle(), "BELORA - BELORA sample assembly");
-  assert.equal(await manufacturingPdf.getTitle(), "BELORA Manufacturing - BELORA sample assembly");
+  assert.equal(await engineeringPdf.getTitle(), "BLORA CAD - BELORA sample assembly");
+  assert.equal(await manufacturingPdf.getTitle(), "BLORA CAD Manufacturing - BELORA sample assembly");
   // The fixture includes the concept sheet, positioned-parts layout, and saved CAD drawing.
   assert.equal(engineeringPdf.getPageCount(), 3);
   assert.ok(manufacturingPdf.getPageCount() >= 3);

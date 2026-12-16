@@ -92,7 +92,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    if(file.size>5*1024*1024)throw new Error("Drawing file is too large");
    const isDxf=file.name.toLowerCase().endsWith(".dxf");
    const content=await file.text();const parsed=isDxf?parseCadDxfImport(content):parseCadDrawingImport(JSON.parse(content) as unknown);
-   if(!parsed)throw new Error("تعذر قراءة الملف. تأكد من صحة تنسيق BELORA CAD JSON أو ASCII DXF.");
+   if(!parsed)throw new Error("تعذر قراءة الملف. تأكد من صحة تنسيق BLORA CAD JSON أو ASCII DXF.");
    if(!parsed.shapes.length)throw new Error(parsed.warnings?.join("\n")||"لم يتم العثور على عناصر هندسية مدعومة في الملف.");
    setPast(v=>[...v,shapes]);setFuture([]);setShapes(parsed.shapes);setLayers(parsed.layers);
    setLayer(parsed.layers.includes(layer)?layer:parsed.layers[0]);setSelectedIds([]);setDraft(null);setActive(null);
