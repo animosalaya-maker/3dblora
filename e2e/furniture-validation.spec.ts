@@ -35,12 +35,14 @@ test("cabinet editor blocks fractional door and shelf counts before save", async
 
   const doors = page.locator(".properties-panel .number-field").filter({ hasText: "عدد الأبواب" }).locator("input");
   await doors.fill("1.5");
-  await expect(page.getByText("عدد الأبواب يجب أن يكون عدداً صحيحاً.")).toBeVisible();
+  await expect(doors).toHaveValue("1.5");
+  await expect(page.getByText(/عدد الأبواب.*عددًا صحيحًا|عدد الأبواب.*عدداً صحيحاً/)).toBeVisible();
   await expect(saveButton).toBeDisabled();
 
   const shelves = page.locator(".properties-panel .number-field").filter({ hasText: "عدد الرفوف" }).locator("input");
   await shelves.fill("2.25");
-  await expect(page.getByText("عدد الرفوف يجب أن يكون عدداً صحيحاً.")).toBeVisible();
+  await expect(shelves).toHaveValue("2.25");
+  await expect(page.getByText(/عدد الرفوف.*عددًا صحيحًا|عدد الرفوف.*عدداً صحيحاً/)).toBeVisible();
   await expect(saveButton).toBeDisabled();
 
   // Return to a valid model and verify the manufacturing panel exposes editable prices.
