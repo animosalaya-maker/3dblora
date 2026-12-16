@@ -122,3 +122,12 @@ These are requirements, not claims that implementation has begun:
 - CI run #898 on the previous head `010b5592596258cf914ada745932d25c295d560c` was still running at the time of inspection. CI run #899 was queued for the latest hinge-rendering commit. Do not treat either as passed until both jobs complete on the latest head.
 - No database schema or migration changes. No protected assistant/engineering workspace files changed. No production deployment, Coolify change, merge or main-branch update.
 - Section 10 remains in progress: the current editor is still primarily a cabinet designer. Tables, chairs and broader configurable furniture types, and a fully verified cost/board-optimization workflow remain to be implemented and tested before section 10 can be called complete.
+
+### 2026-12-16 — Furniture cost breakdown added (PR #100)
+- Latest code commit: `c4bba38578d7d7bc38723b63d6ad5508904a60b9`.
+- Added `lib/furniture-costing.ts` with validated, user-entered unit pricing for raw sheets and listed hardware/consumables. Missing prices remain explicit and are excluded from the partial subtotal; no supplier prices or currency are assumed.
+- Added `tests/furniture-costing.test.ts` for arithmetic, missing prices, currency and invalid-input handling.
+- Integrated editable price fields and a preliminary cost breakdown into the cabinet manufacturing panel.
+- Important limitation: raw-sheet quantity is still the editor's area-only estimate, not an optimized nesting/cut plan. This output is a preliminary estimate, not a final quote.
+- CI run #903 was queued for this code head at inspection. Recheck CI on the latest PR head; no test is considered passed until its final result is green.
+- Section 10 remains incomplete: support for tables/chairs and broader furniture types, and verified board nesting/cut optimization, are still outstanding.
