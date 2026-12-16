@@ -29,9 +29,13 @@ export async function GET(_request: NextRequest, context: Context) {
   try {
     const model = project.model as Record<string, unknown>;
     const savedFurniture = model.furniture && typeof model.furniture === "object" ? model.furniture as Record<string, unknown> : model;
+    const cabinetModel = {
+      width: model.width, height: model.height, depth: model.depth,
+      doors: model.doors, shelves: model.shelves, thickness: model.thickness, finish: model.finish
+    };
     const dxf = savedFurniture.kind === "table" || savedFurniture.kind === "chair"
       ? buildFurnitureProductDxf(savedFurniture as unknown as FurnitureProductSpec)
-      : buildCabinetDxf(project.model);
+      : buildCabinetDxf(cabinetModel);
     const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-project";
     return new NextResponse(dxf, {
       headers: {
