@@ -13,7 +13,9 @@ const defaultTable: FurnitureProductSpec = {
   kind: "table", widthMm: 1200, depthMm: 700, heightMm: 750,
   topThicknessMm: 30, legSectionMm: 60, legInsetMm: 50, finish: "oak"
 };
-const defaultBed: FurnitureProductSpec = { kind: "bed", widthMm: 1600, lengthMm: 2000, headboardHeightMm: 1100, platformHeightMm: 350, railThicknessMm: 30, slatCount: 12, finish: "oak" };\nconst defaultShelf: FurnitureProductSpec = { kind: "shelf", widthMm: 900, heightMm: 1800, depthMm: 300, boardThicknessMm: 18, shelfCount: 4, finish: "oak" };\nconst defaultChair: FurnitureProductSpec = {
+const defaultBed: FurnitureProductSpec = { kind: "bed", widthMm: 1600, lengthMm: 2000, headboardHeightMm: 1100, platformHeightMm: 350, railThicknessMm: 30, slatCount: 12, finish: "oak" };
+const defaultShelf: FurnitureProductSpec = { kind: "shelf", widthMm: 900, heightMm: 1800, depthMm: 300, boardThicknessMm: 18, shelfCount: 4, finish: "oak" };
+const defaultChair: FurnitureProductSpec = {
   kind: "chair", widthMm: 460, depthMm: 480, heightMm: 900,
   seatHeightMm: 450, seatThicknessMm: 25, legSectionMm: 40,
   backrestThicknessMm: 20, finish: "oak"
@@ -29,6 +31,21 @@ function fieldsFor(spec: FurnitureProductSpec): Field[] {
     { key: "topThicknessMm", label: "سماكة السطح", min: 12, max: 80, value: spec.topThicknessMm, unit: "mm" },
     { key: "legSectionMm", label: "مقطع الأرجل", min: 30, max: 150, value: spec.legSectionMm, unit: "mm" },
     { key: "legInsetMm", label: "إزاحة الأرجل", min: 0, max: 250, value: spec.legInsetMm, unit: "mm" }
+  ];
+  if (spec.kind === "bed") return [
+    { key: "widthMm", label: "عرض السرير", min: 800, max: 2400, value: spec.widthMm, unit: "mm" },
+    { key: "lengthMm", label: "طول السرير", min: 1800, max: 2400, value: spec.lengthMm, unit: "mm" },
+    { key: "headboardHeightMm", label: "ارتفاع رأس السرير", min: 500, max: 1800, value: spec.headboardHeightMm, unit: "mm" },
+    { key: "platformHeightMm", label: "ارتفاع القاعدة", min: 150, max: 700, value: spec.platformHeightMm, unit: "mm" },
+    { key: "railThicknessMm", label: "سماكة الجوانب", min: 18, max: 80, value: spec.railThicknessMm, unit: "mm" },
+    { key: "slatCount", label: "عدد عوارض القاعدة", min: 4, max: 40, value: spec.slatCount, unit: "قطعة" }
+  ];
+  if (spec.kind === "shelf") return [
+    { key: "widthMm", label: "عرض وحدة الرفوف", min: 200, max: 2400, value: spec.widthMm, unit: "mm" },
+    { key: "heightMm", label: "ارتفاع وحدة الرفوف", min: 300, max: 2800, value: spec.heightMm, unit: "mm" },
+    { key: "depthMm", label: "عمق وحدة الرفوف", min: 120, max: 800, value: spec.depthMm, unit: "mm" },
+    { key: "boardThicknessMm", label: "سماكة الألواح", min: 12, max: 50, value: spec.boardThicknessMm, unit: "mm" },
+    { key: "shelfCount", label: "عدد الرفوف الداخلية", min: 1, max: 20, value: spec.shelfCount, unit: "قطعة" }
   ];
   return [
     { key: "widthMm", label: "عرض الكرسي", min: 350, max: 900, value: spec.widthMm, unit: "mm" },
@@ -340,7 +357,8 @@ export default function FurnitureEditorPage() {
   function exportCsv() {
     if (!cutList) return;
     const rows = [["Part","Quantity","Length (mm)","Width (mm)","Thickness (mm)","Material"], ...cutList.parts.map(part => [part.part,String(part.quantity),String(part.lengthMm),String(part.widthMm),String(part.thicknessMm),part.material])];
-    const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(",")).join("\r\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(",")).join("\r
+");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = spec.kind + "-cut-list.csv"; anchor.click(); URL.revokeObjectURL(url);
   }
