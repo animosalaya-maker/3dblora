@@ -11,6 +11,7 @@ import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, Sl
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
 import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
+import { estimateCabinetCost } from "@/lib/furniture-costing";
 import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
@@ -312,6 +313,9 @@ function DimensionInspector({ spec, onUpdate }: { spec: CabinetSpec; onUpdate: (
 }
 
 function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
+  const [currency, setCurrency] = useState("USD");
+  const [sheetPriceDraft, setSheetPriceDraft] = useState("");
+  const [unitPriceDrafts, setUnitPriceDrafts] = useState<Record<string, string>>({});
   const cut = buildCabinetCutListDetailed(spec);
   const materials = buildCabinetMaterialsList(spec);
   const panelPieces = cut.parts.reduce((sum, part) => sum + part.quantity, 0);
@@ -330,6 +334,22 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
   const drawerScrews = drawers * 8;
   const assemblyScrews = 16;
   const totalEstimatedScrews = screwsForHinges + shelfSupports + drawerScrews + assemblyScrews;
+  let costEstimate: ReturnType<typeof estimateCabinetCost> | null = null;
+  let costError = "";
+  try {
+    costEstimate = estimateCabinetCost(materials, {
+      currency,
+      sheetCount: estimatedSheets,
+      sheetUnitPrice: sheetPriceDraft.trim() === "" ? null : Number(sheetPriceDraft),
+      unitPrices: Object.fromEntries(materials.filter((item) => !item.code.startsWith("PANEL-")).map((item) => [
+        item.code,
+        unitPriceDrafts[item.code]?.trim() ? Number(unitPriceDrafts[item.code]) : null
+      ]))
+    });
+  } catch (error) {
+    costError = error instanceof Error ? error.message : "تعذر حساب التكلفة.";
+  }
+  const money = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
   return <section className="manufacturing-panel">
     <div className="manufacturing-heading"><div><b>ملف تصنيع الخزينة</b><small>قائمة القطع والإكسسوارات وطريقة التجميع</small></div><span>PRELIMINARY WORKSHOP PLAN</span></div>
     <div className="manufacturing-summary">
@@ -350,6 +370,28 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
       <article className="manufacturing-section"><h4>التثبيت والبراغي</h4><div className="manufacturing-facts"><div><span>براغي المفصلات</span><b>{screwsForHinges} (4 لكل مفصلة)</b></div><div><span>حوامل الرفوف</span><b>{shelfSupports} (4 لكل رف)</b></div><div><span>براغي الأدراج</span><b>{drawerScrews} تقديري</b></div><div><span>براغي تجميع الهيكل</span><b>{assemblyScrews} تقديري</b></div><div><span>إجمالي البراغي</span><b>{totalEstimatedScrews} تقديري</b></div><div><span>التثبيت المخفي</span><b>كونفرمات أو دَوِل حسب الاعتماد</b></div></div><p className="manufacturing-note">لا يمكن تحديد طول وقطر البرغي أو نقاط الحفر المخفية بدقة قبل تحديد نظام الوصلات وسماكة الظهر وطريقة تثبيته. هذه كميات أولية للمراجعة وليست أمر شراء نهائي.</p></article>
       <article className="manufacturing-section"><h4>طريقة التجميع المقترحة</h4><ol className="assembly-steps"><li>تجهيز الجنبين والسقف والقاعدة، ثم تحديد ثقوب الوصلات المخفية.</li><li>تركيب القاعدة والسقف بين الجنبين باستخدام نظام وصلات معتمد.</li><li>تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.</li><li>تركيب الرفوف وحواملها وضبط مواقعها.</li><li>تركيب واجهات الأبواب، ثم قواعد المفصلات وضبط الفواصل.</li><li>تجميع صناديق الأدراج وتركيب أزواج السحّابات والمسكات.</li><li>فحص التربيع والاستواء والخلوص وفتح الأبواب والأدراج.</li></ol></article>
     </div>
+    <article className="manufacturing-section">
+      <h4>تقدير تكلفة المواد والإكسسوارات</h4>
+      <div className="manufacturing-facts">
+        <label><span>رمز العملة</span><input aria-label="رمز العملة" value={currency} maxLength={8} onChange={(event) => setCurrency(event.target.value.toUpperCase())}/></label>
+        <label><span>سعر اللوح الخام الواحد</span><input aria-label="سعر اللوح الخام الواحد" type="number" min="0" step="any" value={sheetPriceDraft} onChange={(event) => setSheetPriceDraft(event.target.value)}/></label>
+      </div>
+      <div className="manufacturing-table">
+        <div className="manufacturing-row manufacturing-table-head"><span>المادة / القطعة</span><span>الكمية</span><span>سعر الوحدة</span></div>
+        {materials.filter((item) => !item.code.startsWith("PANEL-")).map((item) => <label className="manufacturing-row" key={item.code}>
+          <span>{item.item}</span><b>{item.quantity} {item.unit === "piece" ? "قطعة" : item.unit === "meter" ? "متر" : "لوح"}</b>
+          <input aria-label={"سعر الوحدة: " + item.item} type="number" min="0" step="any" placeholder="أدخل السعر" value={unitPriceDrafts[item.code] ?? ""} onChange={(event) => setUnitPriceDrafts((current) => ({ ...current, [item.code]: event.target.value }))}/>
+        </label>)}
+      </div>
+      {costError ? <p className="manufacturing-note" role="alert">{costError}</p> : costEstimate && <>
+        <div className="manufacturing-facts">
+          {costEstimate.lines.map((line) => <div key={line.code}><span>{line.item}</span><b>{line.total === null ? "السعر غير مدخل" : money(line.total) + " " + costEstimate!.currency}</b></div>)}
+          <div><span>المجموع الجزئي للأسعار المدخلة</span><b>{money(costEstimate.pricedSubtotal)} {costEstimate.currency}</b></div>
+        </div>
+        {!costEstimate.fullyPriced && <p className="manufacturing-note">أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.</p>}
+      </>}
+      <p className="manufacturing-note">هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على عدد ألواح مساحة تقريبي فقط، وليس على تخطيط قص محسن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.</p>
+    </article>
     <div className="manufacturing-warning"><b>قبل التصنيع الفعلي</b><span>{cut.warnings.join(" · ")} كما أن نوع المفصلات والسحّابات والوصلات المخفية لم يُعتمد بعد؛ لذلك الكميات المعلّمة تقديرية ويجب مطابقتها مع كتالوج القطع المختارة.</span></div>
   </section>;
 }
