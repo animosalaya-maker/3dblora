@@ -139,8 +139,11 @@ export function validateFurnitureProduct(spec: FurnitureProductSpec): string[] {
 }
 
 function materialPart(part: string, quantity: number, lengthMm: number, widthMm: number,
-  thicknessMm: number, material: string, edgeBanding: string): CutPart {
-  return { part, quantity, lengthMm, widthMm, thicknessMm, material, edgeBanding };
+  thicknessMm: number, material: string, edgeBanding: string, grain: "length" | "width" | "none" = "length"): CutPart {
+  const edgeBandingEdges = /all visible edges/i.test(edgeBanding)
+    ? { length: 2, width: 2 }
+    : /front|lower visible/i.test(edgeBanding) ? { length: 1, width: 0 } : { length: 0, width: 0 };
+  return { part, quantity, lengthMm, widthMm, thicknessMm, material, edgeBanding, grain, edgeBandingEdges };
 }
 
 /**
@@ -214,7 +217,7 @@ export function buildFurnitureProductCutList(input: FurnitureProductSpec): CutLi
       materialPart("Top panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
       materialPart("Bottom panel", 1, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Visible front edge"),
       materialPart("Adjustable shelf", input.shelfCount, innerWidth, input.depthMm, input.boardThicknessMm, input.finish + "-panel", "Verify pin-hole system and load"),
-      materialPart("Back panel", 1, sideHeight, innerWidth, Math.max(3, Math.round(input.boardThicknessMm / 2)), input.finish + "-back-panel", "Thin backing; fastening method not specified")
+      materialPart("Back panel", 1, sideHeight, innerWidth, Math.max(3, Math.round(input.boardThicknessMm / 2)), input.finish + "-back-panel", "Thin backing; fastening method not specified", "none")
     );
     return {
       parts,
