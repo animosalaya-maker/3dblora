@@ -85,3 +85,52 @@ test("draft modify tools: trim, offset, mirror, undo", async ({ page }) => {
 
   expect(pageErrors, "uncaught page errors").toEqual([]);
 });
+
+test("draft command line, layer colour and lock persist after save", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.3" },
+    data: { email: "draft-cmd-e2e@example.com", password: "Orchid-Bastion-Lattice-63", displayName: "Draft Cmd" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.0.4" },
+    data: { name: "Draft commands", category: "wheelchair", model: {
+      schemaVersion: 1, domain: "engineering", kind: "wheelchair", units: "mm", productName: "Draft commands",
+      dimensions: { width: 650, height: 950, depth: 1050 }, customParts: [], notes: ""
+    } }
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const projectId = (await created.json()).project.id as string;
+
+  await page.goto("/engineering/workspace?project=" + projectId);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const board = page.locator(".belora-cad");
+  const command = board.getByLabel("سطر أوامر الرسم");
+  const run = async (text: string) => { await command.fill(text); await command.press("Enter"); };
+  const start = await shapeCount(page);
+
+  await run("L"); await run("0,0"); await run("@100,0"); await run("@0,100"); await run("");
+  await run("C"); await run("200,200"); await run("50");
+  await run("REC"); await run("300,0"); await run("@60,40");
+  await expect.poll(() => shapeCount(page)).toBe(start + 4);
+  await run("nonsense");
+  await expect(board.getByText(/أمر غير معروف/)).toBeVisible();
+
+  await board.getByLabel("لون الطبقة 0").fill("#ff8800");
+  await board.getByRole("button", { name: "قفل الطبقة Construction" }).click();
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+
+  const saved = await page.request.get("/api/projects/" + projectId);
+  const drawing = (await saved.json()).project.model.cadDrawing;
+  expect(drawing.layerStyles).toEqual({ "0": { color: "#ff8800" }, Construction: { locked: true } });
+  expect(drawing.shapes.length).toBe(start + 4);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  await expect(board.getByLabel("لون الطبقة 0")).toHaveValue("#ff8800");
+  await expect(board.getByRole("button", { name: "فتح قفل الطبقة Construction" })).toHaveAttribute("aria-pressed", "true");
+  expect(pageErrors, "uncaught page errors").toEqual([]);
+});

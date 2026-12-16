@@ -43,3 +43,20 @@ test("direct distance entry follows the cursor direction", () => {
   assert.equal(pointTowards({ x: 0, y: 0 }, { x: 0, y: 0 }, 100), null);
   assert.equal(pointTowards({ x: 0, y: 0 }, { x: 1, y: 0 }, -5), null);
 });
+
+import { engineeringProjectModelSchema } from "../lib/engineering";
+
+test("engineering model accepts layer colours and locks, and rejects bad colours", () => {
+  const base = {
+    schemaVersion: 1, domain: "engineering", kind: "wheelchair", units: "mm",
+    dimensions: { width: 650, height: 950, depth: 1050 }, customParts: [], notes: "",
+    cadDrawing: { shapes: [], layers: ["0", "Construction"], layerStyles: { "0": { color: "#ff8800" }, Construction: { locked: true } } }
+  };
+  assert.equal(engineeringProjectModelSchema.safeParse(base).success, true);
+  const withoutStyles = { ...base, cadDrawing: { shapes: [], layers: ["0"] } };
+  assert.equal(engineeringProjectModelSchema.safeParse(withoutStyles).success, true, "older drawings without layerStyles stay valid");
+  const badColour = { ...base, cadDrawing: { ...base.cadDrawing, layerStyles: { "0": { color: "red" } } } };
+  assert.equal(engineeringProjectModelSchema.safeParse(badColour).success, false);
+  const extraKey = { ...base, cadDrawing: { ...base.cadDrawing, layerStyles: { "0": { color: "#ffffff", script: "x" } } } };
+  assert.equal(engineeringProjectModelSchema.safeParse(extraKey).success, false);
+});
