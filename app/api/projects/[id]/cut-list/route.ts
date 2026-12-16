@@ -29,9 +29,14 @@ export async function GET(request: NextRequest, context: Context) {
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
 
   try {
-    const result = buildCabinetCutListDetailed(project.model);
+    const savedModel = project.model as Record<string, unknown>;
+    const cabinetModel = {
+      width: savedModel.width, height: savedModel.height, depth: savedModel.depth,
+      doors: savedModel.doors, shelves: savedModel.shelves, thickness: savedModel.thickness, finish: savedModel.finish
+    };
+    const result = buildCabinetCutListDetailed(cabinetModel);
     const parts = result.parts;
-    const materials = buildCabinetMaterialsList(project.model);
+    const materials = buildCabinetMaterialsList(cabinetModel);
     const format = request.nextUrl.searchParams.get("format");
     const filename = project.name.replace(/[^a-zA-Z0-9-_]/g, "_").slice(0, 50) || "belora-cabinet";
     if (format === "pdf") {
