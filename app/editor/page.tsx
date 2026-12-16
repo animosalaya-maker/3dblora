@@ -181,6 +181,20 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
         const leafCenterX = hingesOnLeft ? doorWidth/2 : -doorWidth/2;
         addBox(hinge,doorWidth,H-2*T,T,leafCenterX,0,T/2,edgeMaterial);
         addBox(hinge,9,110,18,leafCenterX+(hingesOnLeft?doorWidth*0.36:-doorWidth*0.36),0,T+12,metal);
+        // Concealed cup hinges: hardware sits on the inside face and is hidden in the closed front view.
+        const hingeDirection = hingesOnLeft ? 1 : -1;
+        const hingeYs = H > 1800 ? [-H * 0.34, 0, H * 0.34] : H > 900 ? [-H * 0.32, H * 0.32] : [-H * 0.28, H * 0.28];
+        hingeYs.forEach((hingeY) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 8, 24), metal);
+          cup.rotation.x = Math.PI / 2;
+          cup.position.set(hingeDirection * 40, hingeY, -3);
+          cup.castShadow = true;
+          hinge.add(cup);
+          const plateX = -hingeDirection * (T / 2 + 8);
+          addBox(hinge, 34, 58, 8, plateX, hingeY, -7, metal);
+          const armLength = Math.abs(hingeDirection * 40 - plateX);
+          addBox(hinge, armLength, 12, 10, (hingeDirection * 40 + plateX) / 2, hingeY, -5, metal);
+        });
         hinge.rotation.y = openDoorsRef.current.includes(i) ? (hingesOnLeft ? -0.95 : 0.95) : 0;
         group.add(hinge);
         doorGroupsRef.current.push(hinge);
