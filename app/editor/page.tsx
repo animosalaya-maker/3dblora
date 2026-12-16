@@ -12,6 +12,7 @@ import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
 import { buildCabinetMaterialsList, buildCabinetCutListDetailed } from "@/lib/cutlist";
 import { estimateCabinetCost } from "@/lib/furniture-costing";
+import { buildCabinetSheetLayout, defaultCabinetSheetOptions } from "@/lib/cabinet-sheet-layout";
 import "./editor.css";
 
 /** Places the camera so the whole cabinet fits the view, keeping the same 3/4 viewing angle. */
@@ -319,9 +320,9 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
   const cut = buildCabinetCutListDetailed(spec);
   const materials = buildCabinetMaterialsList(spec);
   const panelPieces = cut.parts.reduce((sum, part) => sum + part.quantity, 0);
-  const panelArea = cut.parts.reduce((sum, part) => sum + part.quantity * part.lengthMm * part.widthMm, 0);
-  const standardSheetArea = 2800 * 2070;
-  const estimatedSheets = Math.ceil(panelArea / standardSheetArea);
+  const sheetLayout = buildCabinetSheetLayout(cut.parts, defaultCabinetSheetOptions);
+  const estimatedSheets = sheetLayout.sheets.length;
+  const unplacedSheetParts = sheetLayout.unplaced.length;
   const hingesPerDoor = spec.height <= 900 ? 2 : spec.height <= 1800 ? 3 : 4;
   const hinges = spec.doors * hingesPerDoor;
   const drawers = 3;
@@ -354,7 +355,8 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
     <div className="manufacturing-heading"><div><b>ملف تصنيع الخزينة</b><small>قائمة القطع والإكسسوارات وطريقة التجميع</small></div><span>PRELIMINARY WORKSHOP PLAN</span></div>
     <div className="manufacturing-summary">
       <div><b>{panelPieces}</b><span>قطعة لوح محسوبة</span></div>
-      <div><b>{estimatedSheets}*</b><span>ألواح خام تقديرية</span></div>
+      <div><b>{estimatedSheets}</b><span>ألواح خام حسب توزيع الصفوف</span></div>
+      <div><b>{unplacedSheetParts}</b><span>قطع لم توضع على الألواح</span></div>
       <div><b>{hinges}</b><span>مفصلة باب</span></div>
       <div><b>{slidePairs}</b><span>زوج سحّاب</span></div>
       <div><b>{totalEstimatedScrews}</b><span>برغي تقديري</span></div>
@@ -362,7 +364,7 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
     <div className="manufacturing-section">
       <h4>الألواح وقائمة القص</h4>
       <div className="manufacturing-table"><div className="manufacturing-row manufacturing-table-head"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة</span></div>{cut.parts.map((part,index)=><div className="manufacturing-row" key={part.part+index}><span>{part.part==="Side panel"?"جنب الخزينة":part.part==="Top panel"?"السقف":part.part==="Bottom panel"?"القاعدة":part.part==="Back panel"?"الظهر":part.part==="Overlay door"?"واجهة باب":"رف داخلي"}</span><b>{part.quantity}</b><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm} مم</span></div>)}</div>
-      <p className="manufacturing-note">* تقدير مساحة فقط على أساس لوح خام 2800 × 2070 مم، وليس توزيع قص فعلياً. العدد النهائي يتغير حسب اتجاه العروق، الهدر، عرض المنشار، ونوع اللوح. القائمة الحالية لا تشمل مجاري أو حفر CNC.</p>
+      <p className="manufacturing-note">عدد الألواح هنا ناتج عن توزيع صفوف فعلي على مقاس اللوح القياسي {defaultCabinetSheetOptions.sheetWidthMm} × {defaultCabinetSheetOptions.sheetHeightMm} مم، مع فصل الخامات والسماكات. القطع غير الموضوعة تظهر أعلاه. هذا ليس تحسين قص MaxRects ولا مسار CNC؛ راجع اتجاه العروق وخلوص المنشار ونوع اللوح قبل التصنيع.</p>
     </div>
     <div className="manufacturing-grid">
       <article className="manufacturing-section"><h4>المفصلات والأبواب</h4><div className="manufacturing-facts"><div><span>عدد الأبواب</span><b>{spec.doors}</b></div><div><span>مفصلات لكل باب</span><b>{hingesPerDoor}</b></div><div><span>إجمالي المفصلات</span><b>{hinges}</b></div><div><span>عرض واجهة الباب التقريبي</span><b>{Math.floor((spec.width-3*(spec.doors+1))/spec.doors)} مم</b></div><div><span>ارتفاع واجهة الباب التقريبي</span><b>{spec.height-6} مم</b></div><div><span>نوع المفصلة</span><b>كوب مخفي 35 مم · اختيار مبدئي</b></div></div><p className="manufacturing-note">موضع الكوب على الباب ومكان قاعدة المفصلة على جنب الخزينة يتحددان بعد اختيار زاوية الفتح ونوع التراكب وكتالوج الشركة. لا تعتمد ثقوب الحفر قبل اعتماد الموديل.</p></article>
@@ -390,7 +392,7 @@ function CabinetManufacturingPanel({ spec }: { spec: CabinetSpec }) {
         </div>
         {!costEstimate.fullyPriced && <p className="manufacturing-note">أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.</p>}
       </>}
-      <p className="manufacturing-note">هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على عدد ألواح مساحة تقريبي فقط، وليس على تخطيط قص محسن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.</p>
+      <p className="manufacturing-note">هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على توزيع الصفوف الافتراضي، وليس على تخطيط MaxRects المحسّن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.</p>
     </article>
     <div className="manufacturing-warning"><b>قبل التصنيع الفعلي</b><span>{cut.warnings.join(" · ")} كما أن نوع المفصلات والسحّابات والوصلات المخفية لم يُعتمد بعد؛ لذلك الكميات المعلّمة تقديرية ويجب مطابقتها مع كتالوج القطع المختارة.</span></div>
   </section>;
