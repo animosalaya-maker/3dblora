@@ -32,7 +32,7 @@ export async function GET(_request: NextRequest, context: Context) {
     where: { projectId: id },
     orderBy: { version: "desc" },
     take: 50,
-    select: { id: true, version: true, note: true, createdAt: true, model: true }
+    select: { id: true, version: true, note: true, createdAt: true, model: true, author: { select: { displayName: true } } }
   });
   return NextResponse.json({ versions }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -89,7 +89,8 @@ export async function POST(request: NextRequest, context: Context) {
           projectId: id,
           version: nextVersion,
           model: parsed.data.model as Prisma.InputJsonObject,
-          note: parsed.data.note ?? "حفظ التصميم"
+          note: parsed.data.note ?? "حفظ التصميم",
+          authorId: user.id
         },
         select: { id: true, version: true, note: true, createdAt: true }
       });

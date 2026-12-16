@@ -1,0 +1,154 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CheckCheck, History, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
+import { EDITOR_MODE_LABELS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
+
+type Presence = { userId: string; name: string; mode: string; you: boolean };
+type Sync = {
+  present: Presence[];
+  latestVersion: { version: number; at: string; byYou: boolean; by: string | null } | null;
+  lastMessage: { id: string; at: string; byYou: boolean } | null;
+};
+type Message = { id: string; body: string; elementRef: string | null; resolvedAt: string | null; createdAt: string; mine: boolean; author: string };
+type Activity = { kind: "version" | "team"; at: string; who: string; text: string };
+
+const initials = (name: string) => name.trim().split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase() || "؟";
+const time = (value: string) => new Date(value).toLocaleString("en-GB", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+
+/**
+ * Presence avatars, "someone saved a newer version" notice and the project chat / activity panel.
+ * Polls the server every 10 s while the tab is visible; all permissions are enforced by the APIs.
+ */
+export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLatest }: {
+  projectId: string;
+  mode: EditorMode;
+  baseVersion: number | undefined;
+  onLoadLatest: () => void;
+}) {
+  const [sync, setSync] = useState<Sync | null>(null);
+  const [open, setOpen] = useState(false);
+  const [tab, setTab] = useState<"chat" | "activity">("chat");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [canPost, setCanPost] = useState(false);
+  const [canModerate, setCanModerate] = useState(false);
+  const [activity, setActivity] = useState<Activity[]>([]);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [seenMessageAt, setSeenMessageAt] = useState<string | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const base = `/api/projects/${encodeURIComponent(projectId)}`;
+
+  const poll = useCallback(async () => {
+    if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+    try {
+      const response = await fetch(base + "/sync", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: modeRef.current }) });
+      if (response.ok) setSync(await response.json());
+    } catch { /* offline: try again on the next tick */ }
+  }, [base]);
+  useEffect(() => {
+    void poll();
+    const timer = window.setInterval(() => void poll(), SYNC_INTERVAL_MS);
+    const onVisible = () => { if (document.visibilityState === "visible") void poll(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
+  }, [poll]);
+  useEffect(() => { void poll(); }, [mode, poll]);
+
+  const loadMessages = useCallback(async () => {
+    const response = await fetch(base + "/messages", { credentials: "same-origin" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) { setError(data.error || "تعذر تحميل المحادثة."); return; }
+    setMessages(data.messages ?? []);
+    setCanPost(!!data.canPost);
+    setCanModerate(!!data.canModerate);
+    const last = (data.messages as Message[] | undefined)?.at(-1);
+    if (last) setSeenMessageAt(last.createdAt);
+  }, [base]);
+  const loadActivity = useCallback(async () => {
+    const response = await fetch(base + "/activity", { credentials: "same-origin" });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) setActivity(data.activity ?? []);
+  }, [base]);
+
+  // While the panel is open, refresh the chat whenever the sync feed reports a newer message.
+  const lastMessageAt = sync?.lastMessage?.at ?? null;
+  useEffect(() => { if (open && tab === "chat") void loadMessages(); }, [open, tab, lastMessageAt, loadMessages]);
+  useEffect(() => { if (open && tab === "activity") void loadActivity(); }, [open, tab, sync?.latestVersion?.version, loadActivity]);
+  useEffect(() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight }); }, [messages]);
+
+  const send = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!draft.trim() || sending) return;
+    setSending(true); setError("");
+    try {
+      const response = await fetch(base + "/messages", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: draft }) });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
+      setDraft("");
+      setMessages(value => [...value, data.message]);
+      setSeenMessageAt(data.message.createdAt);
+    } catch (failure) { setError(failure instanceof Error ? failure.message : "تعذر إرسال الرسالة."); }
+    finally { setSending(false); }
+  };
+  const act = async (url: string, init: RequestInit) => {
+    const response = await fetch(url, { credentials: "same-origin", headers: { "Content-Type": "application/json" }, ...init });
+    if (!response.ok) { const data = await response.json().catch(() => ({})); setError(data.error || "تعذر تنفيذ العملية."); return; }
+    await loadMessages();
+  };
+
+  const others = (sync?.present ?? []).filter(person => !person.you);
+  const newer = sync?.latestVersion && baseVersion !== undefined && sync.latestVersion.version > baseVersion && !sync.latestVersion.byYou ? sync.latestVersion : null;
+  const unread = !!sync?.lastMessage && !sync.lastMessage.byYou && (!seenMessageAt || new Date(sync.lastMessage.at) > new Date(seenMessageAt)) && !open;
+
+  return <>
+    <div className="project-collab-bar" aria-label="المتصلون الآن">
+      {others.map(person => <span key={person.userId} className="project-collab-avatar" title={person.name + " · " + (EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode)}>
+        {initials(person.name)}<small>{EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode}</small>
+      </span>)}
+      {others.length > 0 && <span className="project-collab-count">{others.length === 1 ? "عضو آخر متصل" : others.length + " أعضاء متصلون"}</span>}
+      <button type="button" className="project-collab-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
+        <MessageSquare size={16}/>المحادثة{unread && <i className="project-collab-dot" aria-label="رسائل جديدة"/>}
+      </button>
+    </div>
+    {newer && <div className="project-collab-newer" role="status">
+      <span>حفظ {newer.by ?? "عضو آخر"} نسخة أحدث ({newer.version}) من هذا المشروع. أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.</span>
+      <button type="button" onClick={() => { if (window.confirm("تحميل أحدث نسخة؟ ستفقد التعديلات غير المحفوظة في هذه الصفحة.")) onLoadLatest(); }}><RefreshCw size={14}/> تحميل أحدث نسخة</button>
+    </div>}
+    {open && <aside className="project-collab-panel" aria-label="محادثة المشروع">
+      <header>
+        <div role="tablist">
+          <button type="button" role="tab" aria-selected={tab === "chat"} onClick={() => setTab("chat")}><MessageSquare size={14}/> المحادثة</button>
+          <button type="button" role="tab" aria-selected={tab === "activity"} onClick={() => setTab("activity")}><History size={14}/> السجل</button>
+        </div>
+        <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق المحادثة"><X size={15}/></button>
+      </header>
+      {tab === "chat" ? <>
+        <div className="project-collab-messages" ref={listRef}>
+          {messages.length === 0 && <p className="project-collab-empty">لا توجد رسائل بعد. اكتب ملاحظة لفريق المشروع.</p>}
+          {messages.map(message => <article key={message.id} className={"project-collab-message" + (message.mine ? " mine" : "") + (message.resolvedAt ? " resolved" : "")}>
+            <header><b>{message.author}</b><small>{time(message.createdAt)}</small></header>
+            {message.elementRef && <span className="project-collab-ref">{message.elementRef}</span>}
+            <p>{message.body}</p>
+            {(canPost || message.mine || canModerate) && <footer>
+              {canPost && <button type="button" onClick={() => void act(base + "/messages/" + message.id, { method: "PATCH", body: JSON.stringify({ resolved: !message.resolvedAt }) })}><CheckCheck size={13}/>{message.resolvedAt ? "إعادة فتح" : "تمت المعالجة"}</button>}
+              {(message.mine || canModerate) && <button type="button" aria-label="حذف الرسالة" onClick={() => { if (window.confirm("حذف الرسالة؟")) void act(base + "/messages/" + message.id, { method: "DELETE" }); }}><Trash2 size={13}/></button>}
+            </footer>}
+          </article>)}
+        </div>
+        {canPost
+          ? <form className="project-collab-form" onSubmit={send}>
+              <textarea aria-label="رسالة إلى فريق المشروع" value={draft} maxLength={2000} rows={2} placeholder="اكتب رسالة للفريق…" onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(event); } }}/>
+              <button type="submit" disabled={sending || !draft.trim()} aria-label="إرسال"><Send size={15}/></button>
+            </form>
+          : <p className="project-collab-empty">صلاحية المشاهدة تسمح بقراءة المحادثة فقط.</p>}
+      </> : <ol className="project-collab-activity">
+        {activity.length === 0 && <li className="project-collab-empty">لا يوجد نشاط بعد.</li>}
+        {activity.map((item, index) => <li key={index}><b>{item.who}</b> {item.text}<small>{time(item.at)}</small></li>)}
+      </ol>}
+      {error && <p className="engineering-error" role="alert">{error}</p>}
+    </aside>}
+  </>;
+}
