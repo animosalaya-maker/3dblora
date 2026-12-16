@@ -72,7 +72,8 @@ export function buildFurnitureManufacturingPlan(
     sheetHeightMm: settings.sheetHeightMm,
     marginMm: 10,
     gapMm: settings.kerfMm,
-    allowRotation: true
+    allowRotation: true,
+    allowFractionalParts: true
   });
   const sheetArea = settings.sheetWidthMm * settings.sheetHeightMm * layout.sheets.length;
   const placedArea = layout.sheets.reduce((total, sheet) =>
