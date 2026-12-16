@@ -168,7 +168,6 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
       addBox(w - 2 * s, railHeight, s, 0, sh - st - railHeight / 2, -d / 2 + s / 2);
       addBox(s, railHeight, d - 2 * s, w / 2 - s / 2, sh - st - railHeight / 2, 0);
       addBox(s, railHeight, d - 2 * s, -w / 2 + s / 2, sh - st - railHeight / 2, 0);
-      const slatHeight = Math.max(45, Math.floor((w - 2 * s) / 3));
       for (let i = 0; i < 3; i++) {
         const y = sh + (h - sh) * (i + 1) / 4;
         addBox(w - 2 * s, Math.max(45, (h - sh) / 4), bt, 0, y, -d / 2 + s / 2, edge);
