@@ -13,7 +13,7 @@ const defaultTable: FurnitureProductSpec = {
   kind: "table", widthMm: 1200, depthMm: 700, heightMm: 750,
   topThicknessMm: 30, legSectionMm: 60, legInsetMm: 50, finish: "oak"
 };
-const defaultChair: FurnitureProductSpec = {
+const defaultBed: FurnitureProductSpec = { kind: "bed", widthMm: 1600, lengthMm: 2000, headboardHeightMm: 1100, platformHeightMm: 350, railThicknessMm: 30, slatCount: 12, finish: "oak" };\nconst defaultShelf: FurnitureProductSpec = { kind: "shelf", widthMm: 900, heightMm: 1800, depthMm: 300, boardThicknessMm: 18, shelfCount: 4, finish: "oak" };\nconst defaultChair: FurnitureProductSpec = {
   kind: "chair", widthMm: 460, depthMm: 480, heightMm: 900,
   seatHeightMm: 450, seatThicknessMm: 25, legSectionMm: 40,
   backrestThicknessMm: 20, finish: "oak"
@@ -243,10 +243,10 @@ export default function FurnitureEditorPage() {
             setWastePercent(typeof prices.wastePercent === "string" ? prices.wastePercent : "10");
           }
         };
-        if (model && typeof model === "object" && model.furniture && ((model.furniture as Record<string, unknown>).kind === "table" || (model.furniture as Record<string, unknown>).kind === "chair")) {
+        if (model && typeof model === "object" && model.furniture && ["table","chair","bed","shelf"].includes(String((model.furniture as Record<string, unknown>).kind))) {
           setBaseModel(model);
           applySavedFurniture(model.furniture as Record<string, unknown>);
-        } else if (model?.kind === "table" || model?.kind === "chair") {
+        } else if (model && ["table","chair","bed","shelf"].includes(String(model.kind))) {
           setBaseModel(null);
           applySavedFurniture(model);
         } else if (model && typeof model === "object" && "width" in model) {
@@ -342,7 +342,7 @@ export default function FurnitureEditorPage() {
     const rows = [["Part","Quantity","Length (mm)","Width (mm)","Thickness (mm)","Material"], ...cutList.parts.map(part => [part.part,String(part.quantity),String(part.lengthMm),String(part.widthMm),String(part.thicknessMm),part.material])];
     const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
-    const anchor = document.createElement("a"); anchor.href = url; anchor.download = (spec.kind === "table" ? "table" : "chair") + "-cut-list.csv"; anchor.click(); URL.revokeObjectURL(url);
+    const anchor = document.createElement("a"); anchor.href = url; anchor.download = spec.kind + "-cut-list.csv"; anchor.click(); URL.revokeObjectURL(url);
   }
 
   return <main className="furniture-shell" dir="rtl">
@@ -350,7 +350,7 @@ export default function FurnitureEditorPage() {
     <div className="furniture-layout">
       <aside className="furniture-properties">
         <div className="furniture-panel-title"><span>إعدادات التصميم</span><small>PARAMETRIC FURNITURE</small></div>
-        <div className="furniture-type-picker"><button className={spec.kind === "table" ? "active" : ""} onClick={() => { setSpec(defaultTable); setMessage(""); }}><Table2 size={17}/> طاولة</button><button className={spec.kind === "chair" ? "active" : ""} onClick={() => { setSpec(defaultChair); setMessage(""); }}><Sofa size={17}/> كرسي</button></div>
+        <div className="furniture-type-picker"><button className={spec.kind === "table" ? "active" : ""} onClick={() => { setSpec(defaultTable); setMessage(""); }}><Table2 size={17}/> طاولة</button><button className={spec.kind === "chair" ? "active" : ""} onClick={() => { setSpec(defaultChair); setMessage(""); }}><Sofa size={17}/> كرسي</button><button className={spec.kind === "bed" ? "active" : ""} onClick={() => { setSpec(defaultBed); setMessage(""); }}>سرير</button><button className={spec.kind === "shelf" ? "active" : ""} onClick={() => { setSpec(defaultShelf); setMessage(""); }}>رفوف</button></div>
         <h3>الأبعاد والمقاسات <small>MM</small></h3>
         {fields.map(field => <label className="furniture-field" key={field.key}><span>{field.label}</span><div><input type="number" min={field.min} max={field.max} step="1" value={field.value} onChange={event => changeField(field.key, Number(event.target.value))}/><small>{field.unit}</small></div></label>)}
         <label className="furniture-field"><span>الخامة</span><select value={spec.finish} onChange={event => setSpec(current => ({...current,finish:event.target.value as FurnitureProductSpec["finish"]}))}><option value="oak">بلوط طبيعي</option><option value="walnut">جوز داكن</option><option value="black">أسود مطفي</option></select></label>
@@ -358,7 +358,7 @@ export default function FurnitureEditorPage() {
         <div className="furniture-note">النموذج وقائمة القص تقدير هندسي أولي. لا تتضمن هذه النسخة تحليل الأحمال أو اعتماد الوصلات أو مسارات CNC.</div>
       </aside>
       <section className="furniture-workspace">
-        <div className="furniture-toolbar"><div><button className={mode === "3d" ? "active" : ""} onClick={() => setMode("3d")}>منظور 3D</button><button className={mode === "2d" ? "active" : ""} onClick={() => setMode("2d")}>مخطط 2D</button></div><span>{spec.kind === "table" ? "TABLE DESIGN" : "CHAIR DESIGN"} · MILLIMETERS</span></div>
+        <div className="furniture-toolbar"><div><button className={mode === "3d" ? "active" : ""} onClick={() => setMode("3d")}>منظور 3D</button><button className={mode === "2d" ? "active" : ""} onClick={() => setMode("2d")}>مخطط 2D</button></div><span>{spec.kind.toUpperCase() + " DESIGN"} · MILLIMETERS</span></div>
         <div className="furniture-preview"><ProductPreview spec={spec} mode={mode}/></div>
         <div className="furniture-summary"><div><small>العرض</small><b>{spec.widthMm} mm</b></div><div><small>العمق</small><b>{spec.depthMm} mm</b></div><div><small>الارتفاع</small><b>{spec.heightMm} mm</b></div><div><small>عدد القطع</small><b>{cutList?.parts.reduce((sum,part)=>sum+part.quantity,0) ?? 0}</b></div></div>
         <section className="furniture-cutlist"><div><h2>قائمة القطع والتصنيع</h2><small>مقاسات القطع المحسوبة من النموذج الحالي</small></div>{cutList ? <><div className="furniture-cutlist-table"><div className="furniture-cutlist-row header"><span>القطعة</span><span>العدد</span><span>الطول × العرض × السماكة (mm)</span></div>{cutList.parts.map((part,index)=><div className="furniture-cutlist-row" key={part.part+index}><span>{part.part}</span><span>{part.quantity}</span><span>{part.lengthMm} × {part.widthMm} × {part.thicknessMm}</span></div>)}</div><ul>{cutList.warnings.map(warning=><li key={warning}>{warning}</li>)}</ul></> : <p>أصلح القياسات لعرض قائمة القطع.</p>}</section>
