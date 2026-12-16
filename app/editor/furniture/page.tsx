@@ -385,7 +385,7 @@ export default function FurnitureEditorPage() {
   function exportCsv() {
     if (!cutList) return;
     const rows = [["Part","Quantity","Length (mm)","Width (mm)","Thickness (mm)","Material"], ...cutList.parts.map(part => [part.part,String(part.quantity),String(part.lengthMm),String(part.widthMm),String(part.thicknessMm),part.material])];
-    const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(",")).join("\\r\\n");
+    const csv = "\uFEFF" + rows.map(row => row.map(cell => '"' + cell.replaceAll('"','""') + '"').join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = spec.kind + "-cut-list.csv"; anchor.click(); URL.revokeObjectURL(url);
   }
