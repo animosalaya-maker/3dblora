@@ -174,3 +174,17 @@ These are requirements, not claims that implementation has begun:
 - Latest implementation head at this note: `4ba76c471c961899b7cf0b2b88f3d09089592461`. CI run #955 for this exact head is queued; earlier runs are on earlier commits and do not validate this head. Recheck the latest-head run before treating any test as passed.
 - Remaining section 10 work: furniture families beyond the current table/chair/cabinet models; configurable joinery, hardware and assembly constraints; reliable stock nesting that models material grain, saw kerf and workshop restrictions; more detailed cost/BOM handling; and manufacturing acceptance tests against real shop constraints. The current PDF/DXF outputs are preliminary concept/cut-list drawings, not certified manufacturing instructions or CNC toolpaths.
 - No database migration, protected assistant/engineering workspace changes, Coolify configuration change, production deployment, merge or main-branch update.
+
+
+### 2026-12-16 — Section 10 furniture continuation (ChatGPT)
+- Branch: `furniture/phase-10`, based on `main` commit `e0a22bf3eb578bec5ba37252ed2c6e1c60e6b057`.
+- PR: #100 — https://github.com/animosalaya-maker/3dblora/pull/100 (open draft; not merged).
+- Latest commit at this handoff: `8a27a40ba0440a1845775223eb89b3fe1509c7c6`.
+- Scope remains only master-spec §10 furniture/design and cabinet-editor integration. No protected assistant or engineering-workspace files changed; no migration, secret, deployment or production configuration changes.
+- Existing PR implementation includes cabinet validation, concealed hinges, user-priced cabinet costing, table/chair/bed/shelf configurable furniture models, 2D/3D previews, dimension-driven preliminary cut lists/cost estimates, and CSV/PDF/DXF concept exports. Furniture model data is preserved alongside cabinet data.
+- Fixed the furniture-product DXF line-ending defect: output now uses actual CRLF separators rather than literal backslash sequences. Added DXF export tests for bed and shelf alongside existing table/chair tests.
+- CI run #977 for commit `8a27a40ba0440a1845775223eb89b3fe1509c7c6` was started. The previous run #976 showed ESLint and TypeScript passing, but the unit-test suite failed on the table DXF line-ending assertion; production image build and initial smoke checks passed while Playwright was still running. Run #977 must finish before claiming validation.
+- Tests locally: not run in this GitHub-only execution environment. CI is the verification path; report its exact final outcomes.
+- Known engineering limits: cut lists/costs remain preliminary; no verified joinery/connector library, structural/load/deflection/tipping validation, grain-aware stock nesting, saw-kerf optimization, CNC toolpaths or certified manufacturing drawings. User-entered rates are estimates, not supplier quotes. Playwright coverage exists for cabinet validation/costing and table/chair furniture flow; extend/confirm bed/shelf browser coverage before calling the whole section complete.
+- Merge/deploy: not merged and not deployed. Owner approval is still required for both.
+- Next step: wait for run #977, fix any remaining failures on this branch, rerun CI on the resulting HEAD, then update this handoff and PR description with exact test outcomes. Keep PR draft until owner review.
