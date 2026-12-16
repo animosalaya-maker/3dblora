@@ -62,7 +62,7 @@ INSERT INTO "library_sources" ("code","name","url","source_type") VALUES
 ('INFINEON','Infineon — كتالوج MOSFET','https://www.infineon.com/','manufacturer-datasheet');
 INSERT INTO "library_licenses" ("code","name","terms_url") VALUES
 ('reference-only','بيانات مرجعية فقط؛ لا يتضمن هذا السجل ترخيص إعادة توزيع نموذج CAD','https://www.iso.org/copyright.html'),
-('manufacturer-terms','تخضع بيانات/رسومات الشركة لشروط الشركة؛ راجع المصدر قبل إعادة الاستخدام','https://www.blum.com/');
+('manufacturer-terms','تخضع بيانات/رسومات الشركة لشروط الشركة؛ راجع المصدر قبل إعادة الاستخدام',NULL);
 INSERT INTO "library_accuracies" ("code","label","note") VALUES
 ('standard-reference','أبعاد اسمية مرجعية من مواصفة منشورة','لا تمثل شهادة مطابقة أو ضمان سماحات تصنيع. راجع النص الكامل للمواصفة وإصدارها.'),
 ('catalog-reference','بيانات فهرس الشركة أو المورد','قيمة فهرسية/اسمية؛ تحقق من رقم الصنف والإصدار قبل التصنيع.'),
