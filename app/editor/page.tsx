@@ -811,7 +811,8 @@ export default function EditorPage() {
     }
   }
   const errors = useMemo(() => validateCabinet(spec), [spec]);
-  const materials = useMemo(() => buildCabinetMaterialsList(spec), [spec]);
+  // Never let a malformed/legacy model crash the entire editor while validation is visible.
+  const materials = useMemo(() => errors.length ? [] : buildCabinetMaterialsList(spec), [spec, errors]);
   const update = (key: keyof CabinetSpec, value: number | string) => commitSpec({ ...spec, [key]: value });
   const reset = () => setResetConfirmOpen(true);
   const confirmReset = () => { commitSpec(defaultCabinet); setResetConfirmOpen(false); };
