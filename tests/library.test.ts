@@ -40,7 +40,7 @@ test("only authenticated users can read and only admins can manage library recor
 test("known ring dimensions map to custom Studio part in millimetres",()=>{
  assert.deepEqual(libraryItemToStudioPart(washer),{
   code:"ISO7089-M6",name:"وردة مسطحة M6",quantity:1,shape:"ring",
-  dimensions:{width:12,height:1.6,depth:6.4},
+  dimensions:{width:12,height:1.6,depth:6.4}, material:"فولاذ",
   specification:"مرجع المقاس: ISO 7089 · المادة المرجعية: فولاذ · المصدر: ISO · تحقق من المصدر"
  });
 });

@@ -14,7 +14,7 @@ export type LibraryItem = {
 export type LibraryFilters = { q?: string; specialty?: string; type?: string; material?: string; standard?: string; source?: string; size?: number };
 export type StudioPart = {
   code: string; name: string; quantity: number; shape: "box" | "cylinder" | "ring";
-  dimensions: { width: number; height: number; depth: number }; specification: string;
+  dimensions: { width: number; height: number; depth: number }; material?: string; specification: string;
 };
 export function matchesLibraryFilters(item: LibraryItem, filters: LibraryFilters): boolean {
   const q = filters.q?.trim().toLocaleLowerCase();
@@ -61,5 +61,5 @@ export function libraryItemToStudioPart(item: LibraryItem): StudioPart | null {
     item.source?.name ? `المصدر: ${item.source.name}` : null,
     item.accuracy?.note ?? null
   ].filter(Boolean).join(" · ");
-  return { code: item.code, name: item.name, quantity: 1, shape, dimensions, specification: specification.slice(0, 300) };
+  return { code: item.code, name: item.name, quantity: 1, shape, dimensions, ...(item.material?.name ? { material: item.material.name } : {}), specification: specification.slice(0, 300) };
 }
