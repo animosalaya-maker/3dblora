@@ -55,3 +55,20 @@ test("assistant layer change reporting respects existing project layers", () => 
   );
   assert.deepEqual(effective, [{ type: "add_layer", name: "Notes" }]);
 });
+
+test("assistant transforms only the exact Draft shape and preserves its identity and layer", () => {
+  const source = { shapes: [{ id: 8, type: "rect" as const, points: [{ x: 0, y: 0 }, { x: 100, y: 50 }], layer: "Panels" }], layers: ["0", "Panels"] };
+  const result = applyAssistantCadDrawingCommands(source, [{ type: "transform_shape", id: 8, scale: { x: 2 }, translate: { x: 10, y: 0 } }]);
+  assert.deepEqual(result.shapes[0].points, [{ x: 10, y: 0 }, { x: 110, y: 50 }]);
+  assert.equal(result.shapes[0].id, 8);
+  assert.equal(result.shapes[0].layer, "Panels");
+  assert.deepEqual(source.shapes[0].points, [{ x: 0, y: 0 }, { x: 100, y: 50 }]);
+});
+
+test("assistant rejects unknown Draft shape IDs, out-of-range transforms and scene edits", () => {
+  const source = { shapes: [{ id: 8, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 100, y: 0 }], layer: "0" }], layers: ["0"] };
+  assert.throws(() => applyAssistantCadDrawingCommands(source, [{ type: "transform_shape", id: 99, translate: { x: 1, y: 0 } }]));
+  assert.throws(() => applyAssistantCadDrawingCommands(source, [{ type: "transform_shape", id: 8, translate: { x: 10000, y: 0 } }]));
+  assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "transform_shape", id: 8, translate: { x: 1, y: 0 }, scene: "main" }).success, false);
+  assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "transform_scene", id: 8, camera: "front" }).success, false);
+});

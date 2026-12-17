@@ -14,6 +14,16 @@ const addShapeSchema = z.object({
 
 export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
   addShapeSchema,
+  z.object({
+    type: z.literal("transform_shape"),
+    id: z.number().int().safe().nonnegative(),
+    translate: pointSchema.optional(),
+    scale: z.object({
+      x: z.number().finite().min(0.01).max(100).optional(),
+      y: z.number().finite().min(0.01).max(100).optional()
+    }).strict().refine(value => Object.keys(value).length > 0).optional(),
+    rotate: z.number().finite().min(-360).max(360).optional()
+  }).strict().refine(value => Boolean(value.translate || value.scale || value.rotate !== undefined)),
   z.object({ type: z.literal("remove_shape"), id: z.number().int().safe().nonnegative() }).strict(),
   z.object({ type: z.literal("add_layer"), name: z.string().trim().min(1).max(255).refine(value => !/[\\u0000-\\u001f\\u007f]/.test(value)) }).strict()
 ]).superRefine((command, ctx) => {
@@ -83,6 +93,27 @@ export function applyAssistantCadDrawingCommands(
       const index = shapes.findIndex(shape => shape.id === command.id);
       if (index < 0) throw new Error("CAD shape not found.");
       shapes.splice(index, 1);
+      continue;
+    }
+    if (command.type === "transform_shape") {
+      const shape = shapes.find(item => item.id === command.id);
+      if (!shape) throw new Error("CAD shape not found.");
+      const center = shape.points.reduce((sum, point) => ({ x: sum.x + point.x / shape.points.length, y: sum.y + point.y / shape.points.length }), { x: 0, y: 0 });
+      const sx = command.scale?.x ?? 1, sy = command.scale?.y ?? 1;
+      const radians = (command.rotate ?? 0) * Math.PI / 180;
+      const cos = Math.cos(radians), sin = Math.sin(radians);
+      shape.points = shape.points.map(point => {
+        const x = (point.x - center.x) * sx;
+        const y = (point.y - center.y) * sy;
+        const next = {
+          x: center.x + x * cos - y * sin + (command.translate?.x ?? 0),
+          y: center.y + x * sin + y * cos + (command.translate?.y ?? 0)
+        };
+        if (!Number.isFinite(next.x) || !Number.isFinite(next.y) || Math.abs(next.x) > 10000 || Math.abs(next.y) > 10000) {
+          throw new Error("Transformed CAD geometry is outside allowed coordinates.");
+        }
+        return { x: Number(next.x.toFixed(3)), y: Number(next.y.toFixed(3)) };
+      });
       continue;
     }
     if (shapes.length >= 5000) throw new Error("Maximum CAD shape count reached.");
