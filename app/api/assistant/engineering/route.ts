@@ -1,30 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan } from "@/lib/project-access";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
-import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema } from "@/lib/assistant-engineering-commands";
+import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema, type ResolvedEngineeringPartCommand } from "@/lib/assistant-engineering-commands";
+import { libraryItemToStudioPart } from "@/lib/library-to-part";
+import type { LibraryItem } from "@/lib/library";
 import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, getEffectiveAssistantCadDrawingCommands, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 
 export const runtime = "nodejs";
-const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
-const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
 const noStore = { "Cache-Control": "no-store" };
-
-function geminiModel() {
-  const configured = (process.env.GEMINI_MODEL || "").trim();
-  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
-}
 
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown()),
-  language: z.enum(assistantLanguages).optional()
+  language: z.enum(assistantLanguages).optional(),
+  projectId: z.string().uuid().optional()
 }).strict();
 
 const outputSchema = z.object({
@@ -57,23 +57,55 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = inputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً هندسياً صالحاً." }, { status: 400 });
+    if (parsed.data.projectId) {
+      const role = await getProjectAccess(user.id, parsed.data.projectId);
+      if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+      if (!projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك للقراءة فقط؛ لا يمكنك طلب تعديل عبر المساعد." }, { status: 403 });
+    }
+
     const current = engineeringProjectModelSchema.safeParse(parsed.data.model);
     if (!current.success) return NextResponse.json({ error: "نموذج المشروع الهندسي غير صالح أو لا يطابق نوع المنتج." }, { status: 422 });
 
+    const libraryTerms = parsed.data.message.toLocaleLowerCase().match(/[\p{L}\p{N}-]{2,}/gu)?.slice(0, 6) ?? [];
+    const libraryInclude = {
+      specialty: true, type: true, material: true, standard: true, source: true,
+      license: true, accuracy: true, unit: true,
+      measurements: { orderBy: { sortOrder: "asc" as const }, include: { unit: true } }
+    };
+    const libraryItems = libraryTerms.length ? await db.libraryItem.findMany({
+      where: {
+        active: true,
+        OR: libraryTerms.flatMap(term => [
+          { name: { contains: term, mode: "insensitive" as const } },
+          { code: { contains: term, mode: "insensitive" as const } },
+          { description: { contains: term, mode: "insensitive" as const } }
+        ])
+      },
+      orderBy: { name: "asc" },
+      take: 12,
+      include: libraryInclude
+    }) : [];
+    const libraryCandidates = libraryItems.map(item => ({
+      itemId: item.id, code: item.code, name: item.name, description: item.description,
+      studioShape: item.studioShape, material: item.material?.name ?? null,
+      standard: item.standard?.code ?? null, license: item.license.name,
+      measurements: item.measurements.map(measurement => ({ name: measurement.name, value: Number(measurement.value), unit: measurement.unit.symbol }))
+    }));
     const prompt = [
       "You are BLORA CAD's engineering design assistant for multiple product disciplines.",
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
+      "Library candidates available for exact insertion (itemId must be copied exactly): " + JSON.stringify(libraryCandidates),
       "Return JSON only: return a reply and changes with optional dimensions, parameters, parts, and drawing arrays. Drawing operations are add_shape with a supported shape and points, remove_shape with an exact id, or add_layer with a name.",
       "You may update requested numeric dimensions and category parameters, add or remove custom components, and create or edit the 2D CAD drawing only when explicitly requested. Do not change category, units, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
-      "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000. Preserve all existing geometry unless the user explicitly asks to remove a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
+      "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes; transform_shape requires an exact existing shape id and supports only translate (mm), scale (positive x/y factors), or rotate (degrees). When the user refers to a first/second shape, select it by its order in current_model.cadDrawing.shapes and use its exact id. Never edit the scene, camera, references, external objects, project metadata, or unsupported shape properties. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000 after every transform. Preserve all existing geometry unless the user explicitly asks to change a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
       "Only use parameter names that belong to the current category. electronics: boardThickness, pcbLayers, connectorCount. wheelchair: wheelDiameter, seatWidth, casterDiameter. mechanical: shaftDiameter, flangeDiameter, boltHoleCount. hydraulic-seat: platformTravel, hydraulicStroke, loadCapacity. bicycle: wheelDiameter, wheelbase, frameTube. scooter: wheelDiameter, wheelbase, motorPower. cup: cupVolume, wallThickness. bus-model: passengerCapacity, doorCount, seatCount, windowCount. caravan: sleepingCapacity, doorCount, windowCount, axleCount, bedCount, solarPanelCount, waterTankCapacity. electric-heater: heaterPower, heaterLevels. microwave: microwavePower, microwaveCapacity, turntableDiameter. custom-product has no predefined parameters.",
       "Do not invent engineering safety, load ratings, electrical compliance, material strength, manufacturing tolerances, or hidden mechanisms. If a request is conceptual or outside supported numeric fields, explain what is needed and return empty changes.",
-      "For adding/removing components, return a parts command array. Use a remove command only with an exact code present in current_model.customParts. For a ring, depth is the inner diameter and must be smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
+      "For custom parts, return a parts command array using add, add_library, remove, or update. add_library requires itemId copied exactly from the provided library_candidates list and an integer quantity from 1 to 10000. Never invent a library item ID; if no candidate fits, ask the user to select an item from the library and return no command. The server resolves library items through libraryItemToStudioPart and rejects unsupported or ambiguous geometries. If the user says first/second/last part, identify that exact item by its order in current_model.customParts and use its existing code. Update requires an exact code from current_model.customParts and may include only explicitly requested fields: dimensions (width/height/depth in mm), position (x/y/z in mm), rotation (x/y/z in degrees), color (#RRGGBB), material (plain material name), or specification. A part update must change at least one supported field. Never invent a part code. Never edit scene, camera, lights, references, external objects, layers, or project metadata. For a ring, depth is the inner diameter and must remain smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
     ].join("\n");
 
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent", {
+    const response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -108,7 +140,33 @@ export async function POST(request: NextRequest) {
     let customParts: typeof current.data.customParts;
     let cadDrawing: typeof current.data.cadDrawing;
     try {
-      customParts = applyEngineeringPartCommands(current.data.customParts, partCommands);
+      const resolvedPartCommands: ResolvedEngineeringPartCommand[] = [];
+      for (const command of partCommands) {
+        if (command.type !== "add_library") {
+          resolvedPartCommands.push(command);
+          continue;
+        }
+        const item = libraryItems.find(candidate => candidate.id === command.itemId);
+        if (!item) throw new Error("Requested library item is not in the approved candidate list.");
+        const libraryPart = libraryItemToStudioPart({
+          id: item.id, code: item.code, name: item.name, description: item.description, studioShape: item.studioShape,
+          specialty: { code: item.specialty.code, name: item.specialty.name },
+          type: { code: item.type.code, name: item.type.name },
+          material: item.material ? { code: item.material.code, name: item.material.name } : null,
+          standard: item.standard ? { code: item.standard.code, title: item.standard.title } : null,
+          source: { code: item.source.code, name: item.source.name, url: item.source.url },
+          license: { code: item.license.code, name: item.license.name, termsUrl: item.license.termsUrl },
+          accuracy: { code: item.accuracy.code, label: item.accuracy.label, note: item.accuracy.note },
+          unit: { code: item.unit.code, symbol: item.unit.symbol, label: item.unit.label },
+          measurements: item.measurements.map(measurement => ({ name: measurement.name, value: Number(measurement.value), unit: { symbol: measurement.unit.symbol } }))
+        } satisfies LibraryItem);
+        if (!libraryPart) throw new Error("Requested library item has no supported millimeter geometry.");
+        resolvedPartCommands.push({
+          type: "add", name: libraryPart.name, quantity: command.quantity,
+          shape: libraryPart.shape, dimensions: libraryPart.dimensions, material: libraryPart.material, specification: libraryPart.specification
+        });
+      }
+      customParts = applyEngineeringPartCommands(current.data.customParts, resolvedPartCommands);
       cadDrawing = applyAssistantCadDrawingCommands(current.data.cadDrawing, drawingCommands);
     } catch {
       return NextResponse.json({ reply: "لم أطبق التعديلات لأن أحد أوامر المكوّنات أو الرسم غير صالح أو يشير إلى عنصر غير موجود.", changes: [], applied: false }, { headers: noStore });
@@ -153,22 +211,34 @@ export async function POST(request: NextRequest) {
       } else if (command.type === "remove_shape") {
         const label = locale === "ar" ? "حذف عنصر رسم" : locale === "tr" ? "Çizim öğesi silindi" : "Removed drawing shape";
         changes.push(label + ": #" + command.id);
+      } else if (command.type === "transform_shape") {
+        const label = locale === "ar" ? "تعديل عنصر رسم" : locale === "tr" ? "Çizim öğesi düzenlendi" : "Transformed drawing shape";
+        changes.push(label + ": #" + command.id);
       } else {
         const label = locale === "ar" ? "إضافة طبقة" : locale === "tr" ? "Katman eklendi" : "Added layer";
         changes.push(label + ": " + command.name);
       }
     }
     for (const command of partCommands) {
-      if (command.type === "add") {
+      if (command.type === "add_library") {
+        const item = libraryItems.find(candidate => candidate.id === command.itemId);
+        const label = locale === "ar" ? "إضافة من المكتبة" : locale === "tr" ? "Kütüphaneden eklendi" : "Added from library";
+        changes.push(label + ": " + (item?.name ?? command.itemId) + " × " + command.quantity);
+      } else if (command.type === "add") {
         const label = locale === "ar" ? "إضافة مكوّن" : locale === "tr" ? "Bileşen eklendi" : "Added component";
-        changes.push(label + ": " + command.name + " × " + command.quantity);
+        changes.push(label + ": " + command.name + " × " + command.quantity + (command.material ? " · " + command.material : ""));
+      } else if (command.type === "update") {
+        const part = current.data.customParts.find(item => item.code === command.code);
+        const label = locale === "ar" ? "تعديل مكوّن" : locale === "tr" ? "Bileşen güncellendi" : "Updated component";
+        const fields = [command.dimensions && "الأبعاد", command.position && "الموقع", command.rotation && "الدوران", command.color && "اللون", command.material !== undefined && "المادة", command.specification !== undefined && "المواصفات"].filter(Boolean);
+        changes.push(label + ": " + (part?.name ?? command.code) + " · " + fields.join("، "));
       } else {
         const removed = current.data.customParts.find(part => part.code === command.code);
         const label = locale === "ar" ? "حذف مكوّن" : locale === "tr" ? "Bileşen silindi" : "Removed component";
         changes.push(label + ": " + (removed?.name ?? command.code));
       }
     }
-    return NextResponse.json({ reply: result.data.reply, model: updated.data, changes, applied: changes.length > 0 }, { headers: noStore });
+    return NextResponse.json({ reply: result.data.reply, model: updated.data, commands: [result.data.changes], changes, applied: changes.length > 0 }, { headers: noStore });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");

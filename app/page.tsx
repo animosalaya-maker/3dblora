@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
-  Globe2, LayoutDashboard, Plus, Search, Sparkles,
+  Globe2, LayoutDashboard, Plus, Search,
   WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
 
 type Project = {
@@ -208,7 +209,7 @@ export default function Home() {
             {!loading && filtered.length === 0 && <div className="empty-state">لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.</div>}
           </section>
 
-          <section className="assistant-banner" id="assistant"><div className="assistant-symbol"><Sparkles size={24}/></div><div><span className="eyebrow">BLORA CAD AI</span><h2>خلّي مساعد التصميم يبدأ معك</h2><p>مساعد التصميم الذكي سيتم ربطه بمحرك النمذجة في المرحلة القادمة.</p></div><button onClick={() => setShowNew(true)}>ابدأ التصميم <WandSparkles size={17}/></button></section>
+          <section id="assistant" className="dashboard-assistant"><AssistantConversationPanel title="مساعد التصميم الذكي"/></section>
           <footer>© 2026 BLORA CAD <span>صُمّم للدقة والإبداع</span></footer>
         </div>
       </section>

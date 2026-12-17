@@ -233,3 +233,40 @@ These are requirements, not claims that implementation has begun:
 - حدود التنفيذ: توزيع الألواح خوارزمية تقديرية وليس مخطط CNC أو اعتماد تصنيع. النسبة تقديرية وتعتمد مساحة الألواح المستخدمة؛ راجع الحواف واتجاه العروق وسماحات الورشة فعلياً.
 - الحماية: لم تُعدّل `app/engineering/workspace/*` أو `lib/assistant-*` أو `app/api/assistant/*` أو `app/components/*` أو `app/library/*` أو `lib/library*`. لا دمج، ولا نشر، ولا تغيير إعدادات الإنتاج.
 - الخطوة التالية: التحقق من CI على رأس PR #104، مراجعة diff وأي ملاحظات، ثم انتظار قرار المالك قبل الدمج أو النشر.
+
+
+### 2026-12-17 — Task 6 (assistant) implementation in progress
+- Agent/tool: ChatGPT GitHub integration.
+- Branch: `task-6/assistant`, based on `main` commit `842e61bc5ec8edb16286a19bd7104c84d12078b6`.
+- PR: #105 — https://github.com/animosalaya-maker/3dblora/pull/105 (draft; not merged).
+- Current head at this note: `d3c277a21c242ef1fab945b809abed6b2fe1f10d`.
+- Implemented so far:
+  - Added a Gemini provider boundary in `lib/assistant-provider.ts`; engineering, cabinet-command and image-analysis endpoints use it. Gemini remains the only enabled provider and `GEMINI_MODEL` remains the model setting.
+  - Added additive Prisma migration `202612170002_assistant` for account-private and per-user project-private conversations, message history, and assistant command audit records. Added server-side conversation ownership and project membership checks, with no shared cache headers on private conversation responses.
+  - Added conversation, message and command-record API routes. Image messages are signature-checked and limited to 5 MB; image bytes are sent for the current request and are not stored in the message table.
+  - Added a reusable private conversation panel to the dashboard, cabinet editor, furniture editor and engineering workspace.
+  - Added preview/apply/cancel flow for cabinet and engineering assistant proposals. Project-scoped assistant command endpoints now check server-side project edit permissions; read-only project members cannot submit command requests.
+  - Extended engineering Studio part commands to update only explicitly requested dimensions, position, rotation, colour or specification for an exact existing part code. Unknown part codes and scene/camera/reference edits are rejected by strict schemas; ring dimensions are revalidated.
+  - Added unit tests for provider transport validation, conversation scope validation, partial Studio part updates and rejected scene/invalid commands.
+- CI: GitHub Actions runs were observed for head `d3c277a...`: run #1046 (push) and run #1047 (pull_request). At the time of this note both were still running; inspect their final jobs before reporting test success.
+- Not yet complete:
+  - Draft assistant editing is still limited to existing drawing add/remove/layer operations; richer shape transforms/edits remain.
+  - The requested full Playwright acceptance flow (mock Gemini, preview, apply, save, reload) has not yet been added.
+  - Assistant-specific undo integration and end-to-end command-history verification remain.
+  - Need final schema/client/build checks and security review of all editor entry points.
+- Merge/deploy: not merged; no production deployment.
+- Next step: wait for CI results, fix any reported failures, then add the missing acceptance tests and remaining Draft/undo work.
+- Owner approvals still required: merge and any production deployment.
+
+
+### 2026-12-17 — Task 6 follow-up progress
+- Current branch head: `2cd8a16e6ccb05768c52299e84a67727e102f7a5`; PR #105 remains draft and is not merged.
+- Additional implementation:
+  - Draft assistant commands now include bounded `transform_shape` operations (translation, scale and rotation around the shape centre) using exact existing shape IDs; out-of-range geometry and scene/camera operations are rejected.
+  - Added library-backed component insertion using `lib/library-to-part.ts`. The server supplies a bounded set of active library candidates to Gemini, requires an exact candidate item ID, converts only supported explicit-mm geometry, and rejects unsupported/ambiguous library items.
+  - Added optional `GEMINI_MODEL_FAST` and `GEMINI_MODEL_COMPLEX` environment settings. Simple conversation replies use the fast model; CAD commands and image analysis use the complex model. Both fall back to the existing `GEMINI_MODEL`; Gemini remains the only provider.
+  - Added an engineering assistant undo action for the last applied assistant proposal.
+  - Added Playwright coverage for the first-part width-600 flow: mocked assistant response, preview, apply, audit record, save, reload, and a mocked rejected scene-edit request.
+- CI evidence: validation job on commit `554f7a5dfcb82e11e7d9c3c41d6cd414cbd365e0` completed successfully: ESLint, TypeScript and all 375 unit tests passed (375/375). This run predates the later library-insertion and task-model commits, so it does not validate the current head.
+- Current-head CI: push and pull_request runs were queued for `2cd8a16e6ccb05768c52299e84a67727e102f7a5`; final results still need inspection. Production image smoke and the new Playwright acceptance test have not yet been confirmed successful.
+- Remaining: verify current-head lint/typecheck/unit tests/build and browser smoke; inspect/fix any failures; review private conversation isolation and audit transitions; complete final end-to-end verification. No merge or deployment.

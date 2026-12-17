@@ -38,3 +38,11 @@ test("normalization keeps invalid ring inner diameter below its outer diameter",
   assert.equal(part.dimensions.width, 40);
   assert.equal(part.dimensions.depth, 24);
 });
+
+test("normalization preserves a validated material label on a custom part", () => {
+  const [part] = normalizeEngineeringCustomParts([{
+    code: "MAT-01", name: "Steel panel", quantity: 1, shape: "box",
+    dimensions: { width: 100, height: 18, depth: 50 }, material: "Stainless steel"
+  }]);
+  assert.equal(part.material, "Stainless steel");
+});

@@ -40,6 +40,9 @@ model User {
   projectVersions ProjectVersion[]
   projectMessages ProjectMessage[]
   projectPresence ProjectPresence[]
+  assistantConversations AssistantConversation[] @relation("AssistantConversationOwner")
+  assistantMessages AssistantMessage[] @relation("AssistantMessageAuthor")
+  assistantCommandLogs AssistantCommandLog[] @relation("AssistantCommandRequester")
 
   @@index([createdAt])
   @@map("users")
@@ -77,6 +80,8 @@ model Project {
   invitations ProjectInvitation[]
   messages    ProjectMessage[]
   presence    ProjectPresence[]
+  assistantConversations AssistantConversation[]
+  assistantCommandLogs AssistantCommandLog[]
 
   @@index([ownerId, updatedAt(sort: Desc)])
   @@index([status, updatedAt(sort: Desc)])
@@ -328,4 +333,83 @@ model LibraryMeasurement {
   @@index([itemId, sortOrder])
   @@index([name, value])
   @@map("library_measurements")
+}
+
+ 
+enum AssistantConversationScope {
+  ACCOUNT
+  PROJECT_PRIVATE
+}
+
+enum AssistantMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum AssistantCommandStatus {
+  PROPOSED
+  APPLIED
+  REJECTED
+  CANCELLED
+}
+
+/// Private assistant thread owned by one account; project threads are private per user.
+model AssistantConversation {
+  id          String                     @id @default(uuid()) @db.Uuid
+  ownerId     String                     @map("owner_id") @db.Uuid
+  projectId   String?                    @map("project_id") @db.Uuid
+  scope       AssistantConversationScope
+  title       String                     @default("محادثة جديدة") @db.VarChar(120)
+  createdAt   DateTime                   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  owner       User                       @relation("AssistantConversationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  project     Project?                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  messages    AssistantMessage[]
+  commandLogs AssistantCommandLog[]
+
+  @@index([ownerId, scope, updatedAt(sort: Desc)])
+  @@index([projectId, ownerId, updatedAt(sort: Desc)])
+  @@map("assistant_conversations")
+}
+
+/// Persisted conversation turns; authorId is null only for assistant/system turns.
+model AssistantMessage {
+  id             String                 @id @default(uuid()) @db.Uuid
+  conversationId String                 @map("conversation_id") @db.Uuid
+  authorId       String?                @map("author_id") @db.Uuid
+  role           AssistantMessageRole
+  body           String                 @db.VarChar(8000)
+  metadata       Json                   @default("{}")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  conversation   AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author         User?                  @relation("AssistantMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  commandLogs    AssistantCommandLog[]
+
+  @@index([conversationId, createdAt])
+  @@index([authorId, createdAt(sort: Desc)])
+  @@map("assistant_messages")
+}
+
+/// Auditable record for every assistant-proposed or engine-processed command batch.
+model AssistantCommandLog {
+  id             String                 @id @default(uuid()) @db.Uuid
+  conversationId String                 @map("conversation_id") @db.Uuid
+  requesterId    String                 @map("requester_id") @db.Uuid
+  projectId      String?                @map("project_id") @db.Uuid
+  messageId      String?                @map("message_id") @db.Uuid
+  requestText    String                 @map("request_text") @db.VarChar(2000)
+  commands       Json
+  result         Json?
+  status         AssistantCommandStatus @default(PROPOSED)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  conversation   AssistantConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  requester      User                   @relation("AssistantCommandRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  project        Project?               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  message        AssistantMessage?      @relation(fields: [messageId], references: [id], onDelete: SetNull)
+
+  @@index([requesterId, createdAt(sort: Desc)])
+  @@index([projectId, createdAt(sort: Desc)])
+  @@index([conversationId, createdAt])
+  @@map("assistant_command_logs")
 }

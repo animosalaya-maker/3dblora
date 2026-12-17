@@ -1,30 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan } from "@/lib/project-access";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 
 export const runtime = "nodejs";
 
 const GEMINI_TIMEOUT_MS = assistantRequestTimeoutMs;
-const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
-// Only plain model ids are accepted from the environment so the value cannot alter the request path.
-const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
-
-function geminiModel() {
-  const configured = (process.env.GEMINI_MODEL || "").trim();
-  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
-}
-
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown()),
-  language: z.enum(assistantLanguages).optional()
+  language: z.enum(assistantLanguages).optional(),
+  projectId: z.string().uuid().optional()
 }).strict();
 
 // The model may return a list of commands (preferred) or the older single `command` field.
@@ -53,9 +48,14 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = inputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً صالحاً." }, { status: 400 });
+    if (parsed.data.projectId) {
+      const role = await getProjectAccess(user.id, parsed.data.projectId);
+      if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+      if (!projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك للقراءة فقط؛ لا يمكنك طلب تعديل عبر المساعد." }, { status: 403 });
+    }
+
 
     let response: Response;
-    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent";
     const geminiRequest: RequestInit = {
         method: "POST",
         headers: {
@@ -82,11 +82,11 @@ export async function POST(request: NextRequest) {
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
     };
     try {
-      response = await fetch(geminiUrl, geminiRequest);
+      response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, geminiRequest);
       // Gemini occasionally returns 503 during a brief capacity spike; retry once before reporting it as busy.
       if (response.status === 503) {
         await new Promise((resolve) => setTimeout(resolve, 900));
-        response = await fetch(geminiUrl, geminiRequest);
+        response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, geminiRequest);
       }
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");

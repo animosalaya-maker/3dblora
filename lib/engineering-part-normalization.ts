@@ -42,6 +42,7 @@ export function normalizeEngineeringCustomParts(value: unknown): EngineeringProj
       const rotation = rawRotation ? { x: angle(rawRotation.x), y: angle(rawRotation.y), z: angle(rawRotation.z) } : undefined;
       const hasRotation = rotation !== undefined && (rotation.x !== 0 || rotation.y !== 0 || rotation.z !== 0);
       const color = typeof item.color === "string" && /^#[0-9a-fA-F]{6}$/.test(item.color) ? item.color.toLowerCase() : undefined;
+      const material = typeof item.material === "string" && item.material.trim() ? item.material.trim().slice(0, 80) : undefined;
 
       return {
         code: typeof item.code === "string" && /^[A-Z0-9_-]{2,24}$/.test(item.code)
@@ -56,6 +57,7 @@ export function normalizeEngineeringCustomParts(value: unknown): EngineeringProj
         ...(position ? { position } : {}),
         ...(hasRotation ? { rotation } : {}),
         ...(color ? { color } : {}),
+        ...(material ? { material } : {}),
         specification: typeof item.specification === "string" ? item.specification.slice(0, 300) : ""
       };
     });
