@@ -28,6 +28,8 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
+      setConversationId(null);
+      setMessages([]);
       setLoading(true);
       setError("");
       try {
