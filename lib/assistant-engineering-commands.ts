@@ -13,6 +13,7 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
     }).strict(),
     specification: z.string().trim().max(300).optional()
   }).strict(),
+  z.object({ type: z.literal("add_library"), itemId: z.string().uuid(), quantity: z.number().int().min(1).max(10000) }).strict(),
   z.object({
     type: z.literal("update"),
     code: z.string().regex(/^[A-Z0-9_-]{2,24}$/),
@@ -38,6 +39,7 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
 ]);
 
 export type EngineeringPartCommand = z.infer<typeof engineeringPartCommandSchema>;
+export type ResolvedEngineeringPartCommand = Exclude<EngineeringPartCommand, { type: "add_library" }>;
 export type EngineeringCustomPart = {
   code: string;
   name: string;
@@ -51,7 +53,7 @@ export type EngineeringCustomPart = {
 };
 
 /** Apply a bounded sequence of custom-part operations without mutating the input. */
-export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], commands: EngineeringPartCommand[]): EngineeringCustomPart[] {
+export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], commands: ResolvedEngineeringPartCommand[]): EngineeringCustomPart[] {
   if (commands.length > 6) throw new Error("Too many custom-part operations.");
   const parts: EngineeringCustomPart[] = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined, rotation: part.rotation ? { ...part.rotation } : undefined }));
   for (const command of commands) {

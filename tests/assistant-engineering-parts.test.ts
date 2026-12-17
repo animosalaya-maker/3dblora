@@ -88,3 +88,10 @@ test("assistant preserves ring geometry constraints when updating dimensions", (
   const ring: EngineeringCustomPart = { ...basePart, shape: "ring", dimensions: { width: 100, height: 20, depth: 50 } };
   assert.throws(() => applyEngineeringPartCommands([ring], [{ type: "update", code: "USER-001", dimensions: { depth: 100 } }]));
 });
+
+test("assistant accepts only exact library item IDs and bounded quantities", () => {
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add_library", itemId: "00000000-0000-4000-8000-000000000001", quantity: 2 }).success, true);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add_library", itemId: "not-an-id", quantity: 2 }).success, false);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add_library", itemId: "00000000-0000-4000-8000-000000000001", quantity: 0 }).success, false);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "add_library", itemId: "00000000-0000-4000-8000-000000000001", quantity: 2, code: "INVENTED" }).success, false);
+});
