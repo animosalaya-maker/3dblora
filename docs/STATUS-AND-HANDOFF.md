@@ -270,3 +270,13 @@ These are requirements, not claims that implementation has begun:
 - CI evidence: validation job on commit `554f7a5dfcb82e11e7d9c3c41d6cd414cbd365e0` completed successfully: ESLint, TypeScript and all 375 unit tests passed (375/375). This run predates the later library-insertion and task-model commits, so it does not validate the current head.
 - Current-head CI: push and pull_request runs were queued for `2cd8a16e6ccb05768c52299e84a67727e102f7a5`; final results still need inspection. Production image smoke and the new Playwright acceptance test have not yet been confirmed successful.
 - Remaining: verify current-head lint/typecheck/unit tests/build and browser smoke; inspect/fix any failures; review private conversation isolation and audit transitions; complete final end-to-end verification. No merge or deployment.
+
+### 2026-12-17 — Claude: assistant hand-over, library in Studio, calculations, files, merge
+- #105 Task 6 (assistant) taken over from ChatGPT on the same branch: fixed the ambiguous Playwright assertion, added viewer-isolation checks; merged with all CI green.
+- #106 Studio «من المكتبة»: search and insert sourced library parts (unique LIB-### codes; items without exact mm geometry cannot be inserted).
+- #107 Per-discipline concept calculations with formulas and ok/warning/error status (§11). No strength/safety/compliance claims.
+- #108 Assistant reads PDF attachments (signature-checked, 5 MB) and DXF summaries parsed in the browser (§7).
+- #109 Concurrent editing: three-way merge of local edits with the latest saved version; idle editors follow new versions live (§8).
+- Security sweep: every mutating API route checks origin and authentication; every project route checks ownership/membership; no secrets in the repository.
+- Production: still `856d2bf`. Everything above is merged into `main` and NOT deployed; deployment needs the owner's explicit approval.
+- Not done: WebSocket push (polling every 10 s), voice conversations beyond browser speech input, MFA/subscriptions (future per spec §14).
