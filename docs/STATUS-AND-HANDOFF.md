@@ -280,3 +280,11 @@ These are requirements, not claims that implementation has begun:
 - Security sweep: every mutating API route checks origin and authentication; every project route checks ownership/membership; no secrets in the repository.
 - Production: still `856d2bf`. Everything above is merged into `main` and NOT deployed; deployment needs the owner's explicit approval.
 - Not done: WebSocket push (polling every 10 s), voice conversations beyond browser speech input, MFA/subscriptions (future per spec §14).
+
+### 2026-12-17 (مساءً) — أدوات الشريط الكاملة، الصوت، الرسائل الخاصة والمنشن
+- #113: كل أدوات شريط Draft من التصميم المعتمد تعمل فعلاً (قطع ناقص، نقطة، تهشير، تمديد، تحجيم، صفّ، شطف، تدوير زوايا، تفجير، بُعد زاوي، قطر، سهم توضيحي، جدول، قياس مسافة/مساحة/زاوية/حجم، بحث الأوامر، حفظ/طباعة سريع، تبديل Draft/Studio). `lib/cad-drawing-tools.ts` + اختبارات وحدات + `e2e/draft-tools.spec.ts`.
+- #114: صوت المساعد (القسم 7): إدخال بالميكروفون عبر Web Speech API، قراءة الردود بصوت مع إيقاف مؤقت/استئناف/إيقاف. لا يُرسل صوت للخادم ولا مزوّد جديد. `lib/assistant-voice.ts`.
+- #115: محادثة المشروع (القسم 8.3): رسائل خاصة بين الأعضاء ومنشن @ مع اقتراحات وفلاتر وشارة «لك». Migration إضافية `202612170003_project_message_private` (recipient_id, mention_ids). الرسائل الخاصة مفلترة في الخادم (messages, sync, resolve, delete).
+- CI: كل الاختبارات ناجحة (395 وحدة، 21 Playwright).
+- النشر: لم يُنشر شيء؛ الإنتاج ما زال على `856d2bf` بانتظار موافقة المالك.
+- المتبقي: دفع فوري WebSocket بدل الاستطلاع كل 10 ثوانٍ، محادثة صوتية مستمرة، MFA والاشتراكات (ميزات مستقبلية بقرار المالك).
