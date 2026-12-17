@@ -7,3 +7,5 @@
 @keyframes assistant-mic-pulse{50%{box-shadow:0 0 0 4px rgba(232,115,95,.25)}}
 .assistant-chat-read{border:0;background:none;color:#a9b4b8;cursor:pointer;margin-inline-start:6px;vertical-align:middle;padding:0}
 .assistant-chat-read:hover{color:#d7b56d}
+.assistant-chat-voice .assistant-chat-converse{border-color:#3e6b4a;color:#bfe6c6}
+.assistant-chat-voice .assistant-chat-converse.active{background:#5c1f17;border-color:#e8735f;color:#fff}

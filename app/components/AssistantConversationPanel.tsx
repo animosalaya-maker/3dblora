@@ -2,7 +2,7 @@
 import { summarizeDxfForAssistant } from "@/lib/assistant-files";
 
 import { useEffect, useRef, useState } from "react";
-import { LoaderCircle, MessageCircle, Mic, MicOff, Paperclip, Send, Square, Volume2, VolumeX } from "lucide-react";
+import { AudioLines, LoaderCircle, MessageCircle, Mic, MicOff, PhoneOff, Paperclip, Send, Square, Volume2, VolumeX } from "lucide-react";
 import { speechLang, speakableText } from "@/lib/assistant-voice";
 import "./assistant-chat.css";
 
@@ -38,10 +38,27 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
     const w = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
     setVoiceSupported({ input: !!(w.SpeechRecognition || w.webkitSpeechRecognition), output: "speechSynthesis" in window });
     try { setSpeakReplies(localStorage.getItem("blora-speak-replies") === "1"); } catch { /* storage unavailable */ }
-    return () => { recognitionRef.current?.abort(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
+    return () => { conversingRef.current = false; recognitionRef.current?.abort(); if ("speechSynthesis" in window) window.speechSynthesis.cancel(); };
   }, []);
-  function toggleListening() {
-    if (listening) { recognitionRef.current?.stop(); return; }
+  // Voice conversation: listen → send automatically → speak the reply → listen again, until stopped.
+  const [conversing, setConversing] = useState(false);
+  const conversingRef = useRef(false);
+  const heardRef = useRef("");
+  const sendTextRef = useRef<(text: string) => Promise<string | null>>(async () => null);
+  function startConversation() {
+    if (!voiceSupported.input || !voiceSupported.output) { setError("المحادثة الصوتية تحتاج متصفحاً يدعم الميكروفون والصوت معاً، مثل Chrome أو Edge."); return; }
+    conversingRef.current = true;
+    setConversing(true);
+    toggleListening(true);
+  }
+  function stopConversation() {
+    conversingRef.current = false;
+    setConversing(false);
+    recognitionRef.current?.abort();
+    stopSpeaking();
+  }
+  function toggleListening(fromConversation = false) {
+    if (listening && !fromConversation) { recognitionRef.current?.stop(); return; }
     const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
     const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
     if (!Ctor) { setError("متصفحك لا يدعم الإدخال الصوتي. جرّب Chrome أو Edge."); return; }
@@ -49,27 +66,42 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
     recognition.lang = speechLang(language);
     recognition.interimResults = true;
     recognition.continuous = false;
-    const base = input.trim();
+    const base = fromConversation ? "" : input.trim();
+    heardRef.current = "";
     recognition.onresult = (event) => {
       let text = "";
       for (let i = 0; i < event.results.length; i += 1) text += event.results[i][0].transcript;
-      setInput(((base ? base + " " : "") + text).slice(0, 2000));
+      const value = ((base ? base + " " : "") + text).slice(0, 2000);
+      heardRef.current = value;
+      setInput(value);
     };
     recognition.onerror = (event) => { if (event.error !== "aborted" && event.error !== "no-speech") setError(event.error === "not-allowed" ? "اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح." : "تعذر التعرف على الصوت."); };
-    recognition.onend = () => { setListening(false); recognitionRef.current = null; };
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+      if (!conversingRef.current) return;
+      const heard = heardRef.current.trim();
+      // Silence: keep listening. Otherwise send what was said and answer by voice.
+      if (!heard) { window.setTimeout(() => { if (conversingRef.current) toggleListening(true); }, 300); return; }
+      void sendTextRef.current(heard).then(reply => {
+        if (!conversingRef.current) return;
+        if (reply) speak(reply, () => { if (conversingRef.current) toggleListening(true); });
+        else toggleListening(true);
+      });
+    };
     recognitionRef.current = recognition;
     setError("");
     setListening(true);
     recognition.start();
   }
-  function speak(text: string) {
+  function speak(text: string, after?: () => void) {
     if (!("speechSynthesis" in window)) return;
     const clean = speakableText(text);
     if (!clean) return;
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(clean);
     utterance.lang = speechLang(language, clean);
-    utterance.onend = () => { setSpeaking(false); setPaused(false); };
+    utterance.onend = () => { setSpeaking(false); setPaused(false); after?.(); };
     utterance.onerror = () => { setSpeaking(false); setPaused(false); };
     setSpeaking(true); setPaused(false);
     window.speechSynthesis.speak(utterance);
@@ -134,9 +166,14 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const clean = input.trim();
-    if ((!clean && !image) || !conversationId || busy) return;
     if (listening) recognitionRef.current?.stop();
+    await sendText(input);
+  }
+  sendTextRef.current = sendText;
+  /** Sends a message (and any attached file); returns the assistant's reply text, or null on failure. */
+  async function sendText(text: string): Promise<string | null> {
+    const clean = text.trim();
+    if ((!clean && !image) || !conversationId || busy) return null;
     setBusy(true);
     setError("");
     try {
@@ -169,12 +206,14 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
       setMessages((current) => [...current, data.userMessage, data.assistantMessage].filter(Boolean));
-      if (speakReplies && data.assistantMessage?.body) speak(String(data.assistantMessage.body));
+      if (speakReplies && !conversingRef.current && data.assistantMessage?.body) speak(String(data.assistantMessage.body));
       setInput("");
       setImage(null);
       if (inputRef.current) inputRef.current.value = "";
+      return data.assistantMessage?.body ? String(data.assistantMessage.body) : null;
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "حدث خطأ أثناء إرسال الرسالة.");
+      return null;
     } finally {
       setBusy(false);
     }
@@ -197,14 +236,18 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
       {voiceSupported.output && <button type="button" onClick={toggleSpeakReplies} aria-pressed={speakReplies} title="قراءة ردود المساعد بصوت تلقائياً">{speakReplies ? <Volume2 size={15}/> : <VolumeX size={15}/>} {speakReplies ? "الردود بصوت" : "الردود بدون صوت"}</button>}
       {speaking && <button type="button" onClick={pauseOrResume}>{paused ? "استئناف" : "إيقاف مؤقت"}</button>}
       {speaking && <button type="button" onClick={stopSpeaking} aria-label="إيقاف القراءة"><Square size={13}/> إيقاف</button>}
+      {voiceSupported.input && voiceSupported.output && (conversing
+        ? <button type="button" className="assistant-chat-converse active" onClick={stopConversation}><PhoneOff size={15}/> إنهاء المحادثة الصوتية</button>
+        : <button type="button" className="assistant-chat-converse" onClick={startConversation} disabled={busy || loading}><AudioLines size={15}/> محادثة صوتية</button>)}
       {listening && <span className="assistant-chat-listening" role="status">جارٍ الاستماع… تكلّم الآن</span>}
+      {conversing && busy && <span className="assistant-chat-listening" role="status">المساعد يفكّر…</span>}
     </div>}
     {error && <p className="assistant-chat-error" role="alert">{error}</p>}
     {image && <div className="assistant-chat-file">{image.name} <button type="button" onClick={() => { setImage(null); if (inputRef.current) inputRef.current.value = ""; }}>إزالة</button></div>}
     <form className="assistant-chat-compose" onSubmit={send}>
       <label className="assistant-chat-attach" title="إرفاق صورة أو PDF أو DXF"><Paperclip size={17}/><input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.dxf" onChange={(event) => setImage(event.target.files?.[0] ?? null)} disabled={busy}/></label>
       <input value={input} onChange={(event) => setInput(event.target.value)} maxLength={2000} placeholder={listening ? "جارٍ الاستماع..." : "اكتب رسالتك أو اضغط الميكروفون..."} disabled={busy || loading} aria-label="رسالة إلى المساعد"/>
-      {voiceSupported.input && <button type="button" className={"assistant-chat-mic" + (listening ? " active" : "")} onClick={toggleListening} disabled={busy || loading} aria-pressed={listening} aria-label={listening ? "إيقاف الإدخال الصوتي" : "إدخال صوتي"} title={listening ? "إيقاف الاستماع" : "تكلّم بدل الكتابة"}>{listening ? <MicOff size={17}/> : <Mic size={17}/>}</button>}
+      {voiceSupported.input && <button type="button" className={"assistant-chat-mic" + (listening ? " active" : "")} onClick={() => toggleListening()} disabled={busy || loading || conversing} aria-pressed={listening} aria-label={listening ? "إيقاف الإدخال الصوتي" : "إدخال صوتي"} title={listening ? "إيقاف الاستماع" : "تكلّم بدل الكتابة"}>{listening ? <MicOff size={17}/> : <Mic size={17}/>}</button>}
       <button type="submit" disabled={busy || loading || (!input.trim() && !image)} aria-label="إرسال">{busy ? <LoaderCircle size={17} className="assistant-chat-spin"/> : <Send size={17}/>}</button>
     </form>
     <small className="assistant-chat-note">الصور حتى 5 MB. التحليل استشاري؛ لا تُعتمد القياسات قبل التحقق منها.</small>
