@@ -62,13 +62,15 @@ test("assistant previews a first-part width change before apply, saves it, and r
 
   const input = page.locator(".engineering-assistant form input");
   await input.fill("كبّر القطعة الأولى لعرض 600");
+  const recordResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "POST");
   await page.locator(".engineering-assistant form button[type=submit]").click();
   await expect(page.getByText("معاينة التعديلات قبل التطبيق")).toBeVisible();
   await expect(page.getByText(/First panel/)).toBeVisible();
-
-  const recordResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "POST");
-  await page.getByRole("button", { name: "تطبيق التعديلات" }).click();
   expect((await recordResponse).status()).toBe(201);
+
+  const statusResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "PATCH");
+  await page.getByRole("button", { name: "تطبيق التعديلات" }).click();
+  expect((await statusResponse).status()).toBe(200);
   await expect(page.getByText(/تم تطبيق المعاينة على مساحة العمل/)).toBeVisible();
 
   await page.getByRole("button", { name: /حفظ المشروع/ }).click();
