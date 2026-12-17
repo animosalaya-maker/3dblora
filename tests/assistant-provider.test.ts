@@ -28,8 +28,8 @@ test("Gemini provider rejects model path injection and missing credentials befor
     calls += 1;
     return new Response("{}", { status: 200 });
   });
-  await assert.rejects(() => provider.generateContent("../other", "key", {}), /INVALID_ASSISTANT_MODEL/);
-  await assert.rejects(() => provider.generateContent("gemini-3.7-flash", " ", {}), /ASSISTANT_API_KEY_MISSING/);
+  assert.throws(() => provider.generateContent("../other", "key", {}), /INVALID_ASSISTANT_MODEL/);
+  assert.throws(() => provider.generateContent("gemini-3.7-flash", " ", {}), /ASSISTANT_API_KEY_MISSING/);
   assert.equal(calls, 0);
 });
 
