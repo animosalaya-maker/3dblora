@@ -12,7 +12,7 @@ type Message = {
   metadata?: Record<string, unknown>;
 };
 
-type Props = { projectId?: string; title?: string; compact?: boolean; onConversationReady?: (id: string) => void };
+type Props = { projectId?: string; title?: string; compact?: boolean; onConversationReady?: (id: string | null) => void };
 
 export default function AssistantConversationPanel({ projectId, title = "محادثة مساعد BLORA CAD", compact = false, onConversationReady }: Props) {
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -29,6 +29,7 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
     const controller = new AbortController();
     async function load() {
       setConversationId(null);
+      onConversationReady?.(null);
       setMessages([]);
       setLoading(true);
       setError("");
