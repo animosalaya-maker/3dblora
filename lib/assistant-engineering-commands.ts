@@ -13,6 +13,27 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
     }).strict(),
     specification: z.string().trim().max(300).optional()
   }).strict(),
+  z.object({
+    type: z.literal("update"),
+    code: z.string().regex(/^[A-Z0-9_-]{2,24}$/),
+    dimensions: z.object({
+      width: z.number().finite().min(1).max(10000).optional(),
+      height: z.number().finite().min(1).max(10000).optional(),
+      depth: z.number().finite().min(1).max(10000).optional()
+    }).strict().refine(value => Object.keys(value).length > 0).optional(),
+    position: z.object({
+      x: z.number().finite().min(-10000).max(10000).optional(),
+      y: z.number().finite().min(-10000).max(10000).optional(),
+      z: z.number().finite().min(-10000).max(10000).optional()
+    }).strict().refine(value => Object.keys(value).length > 0).optional(),
+    rotation: z.object({
+      x: z.number().finite().min(-360).max(360).optional(),
+      y: z.number().finite().min(-360).max(360).optional(),
+      z: z.number().finite().min(-360).max(360).optional()
+    }).strict().refine(value => Object.keys(value).length > 0).optional(),
+    color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    specification: z.string().max(300).optional()
+  }).strict().refine(value => Boolean(value.dimensions || value.position || value.rotation || value.color !== undefined || value.specification !== undefined)),
   z.object({ type: z.literal("remove"), code: z.string().regex(/^[A-Z0-9_-]{2,24}$/) }).strict()
 ]);
 
@@ -47,6 +68,22 @@ export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], 
         position: { x: 0, y: command.dimensions.height / 2, z: 0 },
         specification: command.specification ?? ""
       });
+    } else if (command.type === "update") {
+      const index = parts.findIndex(part => part.code === command.code);
+      if (index < 0) throw new Error("Requested custom component was not found.");
+      const current = parts[index];
+      const next: EngineeringCustomPart = {
+        ...current,
+        ...(command.dimensions ? { dimensions: { ...current.dimensions, ...command.dimensions } } : {}),
+        ...(command.position ? { position: { x: current.position?.x ?? 0, y: current.position?.y ?? current.dimensions.height / 2, z: current.position?.z ?? 0, ...command.position } } : {}),
+        ...(command.specification !== undefined ? { specification: command.specification } : {})
+      };
+      if (command.rotation) (next as EngineeringCustomPart & { rotation?: { x: number; y: number; z: number } }).rotation = {
+        x: command.rotation.x ?? 0, y: command.rotation.y ?? 0, z: command.rotation.z ?? 0
+      };
+      if (command.color !== undefined) (next as EngineeringCustomPart & { color?: string }).color = command.color.toLowerCase();
+      if (next.shape === "ring" && next.dimensions.depth >= next.dimensions.width) throw new Error("Ring inner diameter must be smaller than outer diameter.");
+      parts[index] = next;
     } else {
       const index = parts.findIndex(part => part.code === command.code);
       if (index < 0) throw new Error("Requested custom component was not found.");

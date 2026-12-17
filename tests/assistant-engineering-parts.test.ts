@@ -62,3 +62,27 @@ test("assistant accepts custom component dimensions above 2000 mm within the pro
   assert.equal(engineeringPartCommandSchema.safeParse({ type: "add", name: "Long panel", quantity: 2, shape: "box", dimensions: { width: 2400, height: 18, depth: 600 } }).success, true);
   assert.equal(engineeringPartCommandSchema.safeParse({ type: "add", name: "Oversized panel", quantity: 1, shape: "box", dimensions: { width: 10001, height: 18, depth: 600 } }).success, false);
 });
+
+test("assistant updates only explicitly requested Studio part fields", () => {
+  const result = applyEngineeringPartCommands([basePart], [{
+    type: "update", code: "USER-001", dimensions: { width: 600 }, color: "#AABBCC"
+  }]);
+  assert.deepEqual(result[0].dimensions, { width: 600, height: 80, depth: 30 });
+  assert.deepEqual(result[0].position, basePart.position);
+  assert.equal(result[0].name, basePart.name);
+  assert.equal((result[0] as EngineeringCustomPart & { color?: string }).color, "#aabbcc");
+  assert.deepEqual(basePart.dimensions, { width: 40, height: 80, depth: 30 });
+});
+
+test("assistant refuses unknown Studio parts, invalid transforms, and scene/reference edits", () => {
+  assert.throws(() => applyEngineeringPartCommands([basePart], [{ type: "update", code: "USER-999", dimensions: { width: 600 } }]));
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "update", code: "USER-001", dimensions: { width: 600 }, scene: "main" }).success, false);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "update_scene", target: "camera", position: { x: 0, y: 0, z: 0 } }).success, false);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "update", code: "USER-001", position: { x: 10001 } }).success, false);
+  assert.equal(engineeringPartCommandSchema.safeParse({ type: "update", code: "USER-001" }).success, false);
+});
+
+test("assistant preserves ring geometry constraints when updating dimensions", () => {
+  const ring: EngineeringCustomPart = { ...basePart, shape: "ring", dimensions: { width: 100, height: 20, depth: 50 } };
+  assert.throws(() => applyEngineeringPartCommands([ring], [{ type: "update", code: "USER-001", dimensions: { depth: 100 } }]));
+});
