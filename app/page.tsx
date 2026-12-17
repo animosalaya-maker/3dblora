@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
 import {
   Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
-  Globe2, LayoutDashboard, Plus, Search, Sparkles,
+  Globe2, LayoutDashboard, Plus, Search,
   WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
 
 type Project = {

@@ -162,7 +162,7 @@ export async function POST(request: NextRequest) {
         changes.push(label + ": " + (removed?.name ?? command.code));
       }
     }
-    return NextResponse.json({ reply: result.data.reply, model: updated.data, commands: result.data.changes, changes, applied: changes.length > 0 }, { headers: noStore });
+    return NextResponse.json({ reply: result.data.reply, model: updated.data, commands: [result.data.changes], changes, applied: changes.length > 0 }, { headers: noStore });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");

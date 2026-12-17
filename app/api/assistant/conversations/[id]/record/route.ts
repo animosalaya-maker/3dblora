@@ -9,7 +9,6 @@ import { readRequestTextLimited } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 const noStore = { "Cache-Control": "no-store" };
-const contextSchema = z.object({ params: z.promise(z.object({ id: z.string().uuid() })) });
 const createSchema = z.object({
   requestText: z.string().trim().min(2).max(2000),
   reply: z.string().trim().min(1).max(2000),
