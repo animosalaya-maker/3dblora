@@ -341,6 +341,7 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
             }), { min: -360, max: 360, step: 5, aria: "دوران " + axis.toUpperCase() }))}
           </fieldset>
           <label>اللون<input aria-label="لون المكوّن" type="color" value={part.color ?? "#c8a45d"} onChange={event => updatePart(part.code, item => ({ ...item, color: event.target.value.toLowerCase() }))}/></label>
+          <label>المادة<input aria-label="مادة المكوّن" value={part.material ?? ""} maxLength={80} onChange={event => updatePart(part.code, item => ({ ...item, material: event.target.value }))}/></label>
           {numberField("الكمية", part.quantity, value => updatePart(part.code, item => ({ ...item, quantity: clamp(Math.round(value), 0, 100000) })), { min: 0, max: 100000, aria: "كمية المكوّن" })}
           <small>W تحريك · E تدوير · R تحجيم · F ملاءمة · Delete حذف · Esc إلغاء التحديد</small>
         </> : <p>انقر على مكوّن في المشهد أو في شجرة العناصر لعرض خصائصه وتحريكه.</p>}

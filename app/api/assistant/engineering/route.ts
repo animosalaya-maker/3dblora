@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
       "Only use parameter names that belong to the current category. electronics: boardThickness, pcbLayers, connectorCount. wheelchair: wheelDiameter, seatWidth, casterDiameter. mechanical: shaftDiameter, flangeDiameter, boltHoleCount. hydraulic-seat: platformTravel, hydraulicStroke, loadCapacity. bicycle: wheelDiameter, wheelbase, frameTube. scooter: wheelDiameter, wheelbase, motorPower. cup: cupVolume, wallThickness. bus-model: passengerCapacity, doorCount, seatCount, windowCount. caravan: sleepingCapacity, doorCount, windowCount, axleCount, bedCount, solarPanelCount, waterTankCapacity. electric-heater: heaterPower, heaterLevels. microwave: microwavePower, microwaveCapacity, turntableDiameter. custom-product has no predefined parameters.",
       "Do not invent engineering safety, load ratings, electrical compliance, material strength, manufacturing tolerances, or hidden mechanisms. If a request is conceptual or outside supported numeric fields, explain what is needed and return empty changes.",
-      "For custom parts, return a parts command array using add, add_library, remove, or update. add_library requires itemId copied exactly from the provided library_candidates list and an integer quantity from 1 to 10000. Never invent a library item ID; if no candidate fits, ask the user to select an item from the library and return no command. The server resolves library items through libraryItemToStudioPart and rejects unsupported or ambiguous geometries. If the user says first/second/last part, identify that exact item by its order in current_model.customParts and use its existing code. Update requires an exact code from current_model.customParts and may include only explicitly requested fields: dimensions (width/height/depth in mm), position (x/y/z in mm), rotation (x/y/z in degrees), color (#RRGGBB), or specification. A part update must change at least one supported field. Never invent a part code. Never edit scene, camera, lights, references, external objects, layers, or project metadata. For a ring, depth is the inner diameter and must remain smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
+      "For custom parts, return a parts command array using add, add_library, remove, or update. add_library requires itemId copied exactly from the provided library_candidates list and an integer quantity from 1 to 10000. Never invent a library item ID; if no candidate fits, ask the user to select an item from the library and return no command. The server resolves library items through libraryItemToStudioPart and rejects unsupported or ambiguous geometries. If the user says first/second/last part, identify that exact item by its order in current_model.customParts and use its existing code. Update requires an exact code from current_model.customParts and may include only explicitly requested fields: dimensions (width/height/depth in mm), position (x/y/z in mm), rotation (x/y/z in degrees), color (#RRGGBB), material (plain material name), or specification. A part update must change at least one supported field. Never invent a part code. Never edit scene, camera, lights, references, external objects, layers, or project metadata. For a ring, depth is the inner diameter and must remain smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
     ].join("\n");
 
     const response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, {
@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
         if (!libraryPart) throw new Error("Requested library item has no supported millimeter geometry.");
         resolvedPartCommands.push({
           type: "add", name: libraryPart.name, quantity: command.quantity,
-          shape: libraryPart.shape, dimensions: libraryPart.dimensions, specification: libraryPart.specification
+          shape: libraryPart.shape, dimensions: libraryPart.dimensions, material: libraryPart.material, specification: libraryPart.specification
         });
       }
       customParts = applyEngineeringPartCommands(current.data.customParts, resolvedPartCommands);
@@ -226,11 +226,11 @@ export async function POST(request: NextRequest) {
         changes.push(label + ": " + (item?.name ?? command.itemId) + " × " + command.quantity);
       } else if (command.type === "add") {
         const label = locale === "ar" ? "إضافة مكوّن" : locale === "tr" ? "Bileşen eklendi" : "Added component";
-        changes.push(label + ": " + command.name + " × " + command.quantity);
+        changes.push(label + ": " + command.name + " × " + command.quantity + (command.material ? " · " + command.material : ""));
       } else if (command.type === "update") {
         const part = current.data.customParts.find(item => item.code === command.code);
         const label = locale === "ar" ? "تعديل مكوّن" : locale === "tr" ? "Bileşen güncellendi" : "Updated component";
-        const fields = [command.dimensions && "الأبعاد", command.position && "الموقع", command.rotation && "الدوران", command.color && "اللون", command.specification !== undefined && "المواصفات"].filter(Boolean);
+        const fields = [command.dimensions && "الأبعاد", command.position && "الموقع", command.rotation && "الدوران", command.color && "اللون", command.material !== undefined && "المادة", command.specification !== undefined && "المواصفات"].filter(Boolean);
         changes.push(label + ": " + (part?.name ?? command.code) + " · " + fields.join("، "));
       } else {
         const removed = current.data.customParts.find(part => part.code === command.code);
