@@ -12,9 +12,9 @@ type Message = {
   metadata?: Record<string, unknown>;
 };
 
-type Props = { projectId?: string; title?: string; compact?: boolean };
+type Props = { projectId?: string; title?: string; compact?: boolean; onConversationReady?: (id: string) => void };
 
-export default function AssistantConversationPanel({ projectId, title = "محادثة مساعد BLORA CAD", compact = false }: Props) {
+export default function AssistantConversationPanel({ projectId, title = "محادثة مساعد BLORA CAD", compact = false, onConversationReady }: Props) {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -51,6 +51,7 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
         }
         if (!id) throw new Error("لم يتم إنشاء معرّف للمحادثة.");
         setConversationId(id);
+        onConversationReady?.(id);
         const historyResponse = await fetch("/api/assistant/conversations/" + encodeURIComponent(id) + "/messages", {
           credentials: "same-origin", cache: "no-store", signal: controller.signal
         });
@@ -65,7 +66,7 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
     }
     void load();
     return () => controller.abort();
-  }, [projectId, title]);
+  }, [projectId, title, onConversationReady]);
 
   async function send(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
