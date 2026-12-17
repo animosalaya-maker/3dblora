@@ -19,6 +19,7 @@ import { buildEngineeringAssemblyGroups, buildEngineeringAssemblyTree, validateE
 import { findPotentialPartIntersections } from "../../../lib/engineering-geometry";
 import { normalizeEngineeringCustomParts } from "../../../lib/engineering-part-normalization";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
+import { diffVersions, type DiffModel } from "@/lib/version-diff";
 import {
   buildManufacturingCutList,
   buildManufacturingSummary,
@@ -112,6 +113,8 @@ export default function EngineeringWorkspace() {
   const [deleteConfirmText,setDeleteConfirmText]=useState("");
   const [deleting,setDeleting]=useState(false);
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
+  const [compareFrom,setCompareFrom]=useState("");
+  const [compareTo,setCompareTo]=useState("current");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const [assistantInput,setAssistantInput]=useState("");
@@ -127,6 +130,12 @@ export default function EngineeringWorkspace() {
   const [assistantUndoModel,setAssistantUndoModel]=useState<Model|null>(null);
   const [assistantConversationId,setAssistantConversationId]=useState<string|null>(null);
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,...(kind==="electronics"?{electronicsDesign}:{}),cadDrawing:{shapes:cadShapes,layers:cadLayers,...(Object.keys(cadLayerStyles).length?{layerStyles:cadLayerStyles}:{})},notes}),[kind,dimensions,parameters,customParts,electronicsDesign,cadShapes,cadLayers,cadLayerStyles,notes]);
+  const effectiveCompareFrom=compareFrom||(versions[1]?String(versions[1].version):versions[0]?String(versions[0].version):"");
+  const versionDiff=useMemo(()=>{
+    const from=versions.find(v=>String(v.version)===effectiveCompareFrom)?.model;
+    const to=compareTo==="current"?model:versions.find(v=>String(v.version)===compareTo)?.model;
+    return from&&to?diffVersions(from as unknown as DiffModel,to as unknown as DiffModel):null;
+  },[versions,effectiveCompareFrom,compareTo,model]);
   const applyEngineeringModel=(next:Model)=>{setKind(next.kind);setDimensions(next.dimensions);setNotes(next.notes||"");setParameters(parametersForKind(next.kind,next.parameters));setCustomParts(normalizeEngineeringCustomParts(next.customParts));setElectronicsDesign(next.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(next.cadDrawing?.shapes)?next.cadDrawing.shapes:[]);setCadLayers(Array.isArray(next.cadDrawing?.layers)&&next.cadDrawing.layers.length?next.cadDrawing.layers:["0","Construction","Dimensions"]);setCadLayerStyles(next.cadDrawing?.layerStyles??{});setCadBoardRevision(value=>value+1);};
   useEffect(()=>{if(captureBase){setBaseModel(model);setCaptureBase(false);}},[captureBase,model]);
   const hasLocalChanges=!!baseModel&&JSON.stringify(baseModel)!==JSON.stringify(model);
@@ -493,7 +502,16 @@ export default function EngineeringWorkspace() {
           </div>)}
           <p className="engineering-hint">هذه الحسابات تقديرية لقطعة خام واحدة من المادة المختارة وتطبق عليها سماحية الهدر والـ Kerf. لا يوجد حالياً تعشيق أوتوماتيكي للألواح، ولا تعويض مسار أداة CNC، ولا تسلسل تجميع معتمد. راجع نوع المادة واتجاه الألياف والتفاوتات والتثبيتات مع مختص قبل التصنيع.</p>
         </section>
-        <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("en-US")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
+        <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("en-US")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}
+          {versions.length>0&&<div className="version-compare">
+            <b>مقارنة نسختين</b>
+            <div className="version-compare-pick">
+              <label>من<select aria-label="النسخة الأقدم للمقارنة" value={effectiveCompareFrom} onChange={e=>setCompareFrom(e.target.value)}>{versions.map(v=><option key={v.id} value={String(v.version)}>نسخة {v.version}</option>)}</select></label>
+              <label>إلى<select aria-label="النسخة الأحدث للمقارنة" value={compareTo} onChange={e=>setCompareTo(e.target.value)}><option value="current">التصميم الحالي (غير محفوظ)</option>{versions.map(v=><option key={v.id} value={String(v.version)}>نسخة {v.version}</option>)}</select></label>
+            </div>
+            {versionDiff&&(versionDiff.length===0?<p>لا فرق بين النسختين.</p>:<ul className="version-diff" aria-label="الفروق بين النسختين">{versionDiff.map((line,index)=><li key={index} className={"diff-"+line.kind}><i>{line.kind==="added"?"+":line.kind==="removed"?"−":"~"}</i>{line.text}</li>)}</ul>)}
+          </div>}
+        </div>
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن أبعاد المكوّنات الأساسية والمخصصة بين 1 و10000 مم، مع الالتزام بحدود كل نوع من المنتجات.</p>}{placementIntersections.length>0&&<div className="engineering-error" role="status"><strong>تنبيه تداخل هندسي تقريبي:</strong> {placementIntersections.map(item=>item.firstCode+" #"+item.firstInstance+" ↔ "+item.secondCode+" #"+item.secondInstance+" ("+item.overlapMm.x.toFixed(1)+" × "+item.overlapMm.y.toFixed(1)+" × "+item.overlapMm.z.toFixed(1)+" mm)").join(" · ")}. يشمل الفحص حتى 8 نسخ ظاهرة لكل مكوّن في المعاينة؛ وهو فحص صناديق إحاطة محافظ وليس تحليلاً دقيقاً للأجسام أو اعتماداً للتصنيع.</div>}<p className="engineering-hint">تتضمن مساحة العمل رسماً ثنائي الأبعاد CAD ومكتبة مكونات أولية وتجميعات مترابطة حسب التخصص وفحوصاً هندسية تقريبية. النتائج تصورية وليست بديلاً عن CAD ثلاثي الأبعاد احترافي أو تحليل عناصر محددة أو اعتماد تصنيع. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>

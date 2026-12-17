@@ -359,3 +359,12 @@
 .project-collab-live::before{content:"";width:7px;height:7px;border-radius:99px;background:#6b6a63}
 .project-collab-live.on{color:#9fd49a}
 .project-collab-live.on::before{background:#5fcf6a;box-shadow:0 0 0 3px rgba(95,207,106,.2)}
+/* Version comparison */
+.version-compare{margin-top:10px;padding-top:10px;border-top:1px solid #2b373b;display:grid;gap:8px}
+.version-compare-pick{display:flex;gap:8px;flex-wrap:wrap}
+.version-compare-pick label{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.version-compare-pick select{background:#11181a;border:1px solid #2b373b;color:#e7ecee;border-radius:6px;padding:3px 6px;font:inherit}
+.version-diff{list-style:none;margin:0;padding:0;display:grid;gap:3px;max-height:260px;overflow:auto;font-size:12.5px}
+.version-diff li{display:flex;gap:6px;padding:3px 6px;border-radius:5px;background:#11181a}
+.version-diff i{font-style:normal;font-weight:700;width:12px;text-align:center}
+.version-diff .diff-added i{color:#5fcf6a}.version-diff .diff-removed i{color:#e8735f}.version-diff .diff-changed i{color:#d7b56d}
