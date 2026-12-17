@@ -65,3 +65,34 @@ test("studio mode edits the same project as draft and saves", async ({ page }) =
   await expect(page.locator(".belora-cad-status")).toContainText("1 عنصر");
   expect(pageErrors).toEqual([]);
 });
+
+test("studio inserts a sourced library washer with its real dimensions", async ({ page }) => {
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.1.9" },
+    data: { email: "studio-library@example.com", password: "Walnut-Ember-Signal-27", displayName: "Studio Library" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.1.10" },
+    data: { name: "Library insert", category: "custom-product", model: {
+      schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: "Library insert",
+      dimensions: { width: 800, height: 600, depth: 500 }, customParts: [], notes: ""
+    } }
+  });
+  const projectId = (await created.json()).project.id as string;
+  await page.goto("/engineering/workspace?project=" + projectId + "&mode=studio");
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const studio = page.locator(".blora-studio");
+  await studio.getByRole("button", { name: /من المكتبة/ }).click();
+  await studio.getByLabel("بحث في المكتبة").fill("ISO7089-M8");
+  await studio.getByRole("button", { name: /بحث/ }).click();
+  const row = studio.locator(".blora-studio-library li").filter({ hasText: "ISO7089-M8" });
+  await row.getByRole("button", { name: "إدراج" }).click();
+  await expect(studio.locator(".blora-studio-tree li")).toHaveCount(1);
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  const part = (await (await page.request.get("/api/projects/" + projectId)).json()).project.model.customParts[0];
+  expect(part.code).toBe("LIB-001");
+  expect(part.shape).toBe("ring");
+  expect(part.dimensions).toEqual({ width: 16, height: 1.6, depth: 8.4 });
+});

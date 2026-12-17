@@ -3,9 +3,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import { Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Trash2, Undo2, Disc, Focus, Layers3, Shapes } from "lucide-react";
+import { Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Trash2, Undo2, Disc, Focus, Layers3, Shapes, BookOpen, Search } from "lucide-react";
 import { build, buildCadOverlay } from "./EngineeringViewport";
 import { nextStudioPartCode, partsFromDraftShapes } from "@/lib/studio-parts";
+import { libraryItemToStudioPart, type LibraryItem } from "@/lib/library";
 
 type Kind = Parameters<typeof build>[0];
 type Dimensions = Parameters<typeof build>[1];
@@ -229,6 +230,32 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
     setSelected(code);
   };
   const remove = () => { if (!selected) return; apply(customParts.filter(part => part.code !== selected)); setSelected(null); };
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [libraryItems, setLibraryItems] = useState<LibraryItem[]>([]);
+  const [libraryBusy, setLibraryBusy] = useState(false);
+  const searchLibrary = async (event?: React.FormEvent) => {
+    event?.preventDefault();
+    setLibraryBusy(true);
+    try {
+      const response = await fetch("/api/library?q=" + encodeURIComponent(libraryQuery.trim().slice(0, 120)), { credentials: "same-origin" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر البحث في المكتبة.");
+      setLibraryItems((data.items ?? []) as LibraryItem[]);
+    } catch (error) { setNotice(error instanceof Error ? error.message : "تعذر البحث في المكتبة."); }
+    finally { setLibraryBusy(false); }
+  };
+  const insertLibraryItem = (item: LibraryItem) => {
+    const converted = libraryItemToStudioPart(item);
+    if (!converted) { setNotice("هذا العنصر لا يملك شكلاً ثلاثي الأبعاد محدداً بدقة، لذلك لا يُدرج تلقائياً."); return; }
+    if (customParts.length >= 100) { setNotice("الحد الأقصى 100 مكوّن في المشروع."); return; }
+    // Library codes can be longer than part codes allow; every insertion gets its own project code.
+    const code = nextStudioPartCode(customParts, "LIB");
+    const offset = (customParts.length % 5) * 60;
+    apply([...customParts, { ...converted, code, name: converted.name.slice(0, 100), position: { x: offset, y: converted.dimensions.height / 2, z: offset } }]);
+    setSelected(code);
+    setNotice("تم إدراج «" + converted.name + "» من المكتبة.");
+  };
   const importDraft = () => {
     const created = partsFromDraftShapes(cadShapes, cadThickness, customParts);
     if (!created.length) { setNotice("لا توجد مستطيلات أو دوائر مغلقة في Draft لتحويلها، أو تم بلوغ الحد الأقصى للمكوّنات."); return; }
@@ -274,6 +301,7 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
         <button type="button" onClick={() => addPart("cylinder")}><Circle size={15}/> أسطوانة</button>
         <button type="button" onClick={() => addPart("ring")}><Disc size={15}/> حلقة</button>
         <button type="button" onClick={importDraft} title="تحويل المستطيلات والدوائر المرسومة في Draft إلى قطع"><Shapes size={15}/> من Draft</button>
+        <button type="button" aria-expanded={libraryOpen} onClick={() => { setLibraryOpen(value => !value); if (!libraryItems.length) void searchLibrary(); }}><BookOpen size={15}/> من المكتبة</button>
         <span className="cad-separator"/>
         <button type="button" disabled={!part} onClick={duplicate} title="Ctrl+D"><Copy size={15}/> نسخ</button>
         <button type="button" disabled={!part} onClick={remove} title="Delete"><Trash2 size={15}/> حذف</button>
@@ -281,6 +309,14 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
         <button type="button" disabled={!future.length} onClick={redo} title="Ctrl+Y"><Redo2 size={15}/> إعادة</button>
       </div>
     </header>
+    {libraryOpen && <div className="blora-studio-library" aria-label="إدراج من المكتبة الهندسية">
+      <form onSubmit={searchLibrary}><input aria-label="بحث في المكتبة" value={libraryQuery} maxLength={120} placeholder="مثلاً: وردة M8، ISO 7089، 2020" onChange={event => setLibraryQuery(event.target.value)}/><button type="submit" disabled={libraryBusy}><Search size={14}/> بحث</button></form>
+      <ul>{libraryItems.map(item => {
+        const usable = libraryItemToStudioPart(item) !== null;
+        return <li key={item.id}><span><b>{item.name}</b><small>{item.code}{item.source ? " · " + item.source.name : ""}</small></span>
+          <button type="button" disabled={!usable} title={usable ? "إدراج في Studio" : "لا يوجد شكل ثلاثي الأبعاد محدد بدقة لهذا العنصر"} onClick={() => insertLibraryItem(item)}>{usable ? "إدراج" : "غير قابل للإدراج"}</button></li>;
+      })}{!libraryItems.length && !libraryBusy && <li className="blora-studio-empty">لا توجد نتائج.</li>}</ul>
+    </div>}
     <div className="blora-studio-views" role="toolbar" aria-label="العرض والكاميرا">
       <button type="button" onClick={() => fit("iso")} title="F"><Focus size={14}/> منظور</button>
       <button type="button" onClick={() => fit("front")}>أمامي</button>

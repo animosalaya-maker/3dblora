@@ -259,3 +259,8 @@
 .project-collab-empty{color:#9c978b;font-size:12px;padding:10px;margin:0}
 .project-collab-activity{list-style:none;margin:0;padding:12px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;font-size:13px}
 .project-collab-activity li{border-bottom:1px solid #2a2e27;padding-bottom:6px;display:flex;flex-wrap:wrap;gap:4px}.project-collab-activity small{width:100%;color:#9c978b;font-size:11px}
+.blora-studio-library{padding:10px 14px;border-bottom:1px solid #29343a;background:#0f161a;display:flex;flex-direction:column;gap:8px}
+.blora-studio-library form{display:flex;gap:6px}.blora-studio-library input{flex:1;min-width:0;background:#0c1215;border:1px solid #2c3a41;color:#e7ecee;border-radius:7px;padding:7px 9px;font:inherit;font-size:12px}
+.blora-studio-library ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:220px;overflow-y:auto}
+.blora-studio-library li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #29343a;border-radius:8px;padding:6px 8px;font-size:12px}
+.blora-studio-library li>span{display:flex;flex-direction:column;min-width:0}.blora-studio-library small{color:#8e9a9f;font-size:10px;overflow-wrap:anywhere}
