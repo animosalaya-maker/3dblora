@@ -64,6 +64,14 @@ test("assistant previews a first-part width change before apply, saves it, and r
   expect(conversationResponse.status()).toBe(201);
   const conversationId = (await conversationResponse.json()).conversation.id as string;
   await expect(page.locator(".assistant-chat-empty")).toContainText("اكتب سؤالك");
+  // Voice controls: the reply-speech toggle is remembered per browser (Chromium has speechSynthesis).
+  const speechToggle = page.locator(".assistant-chat-voice").getByRole("button", { name: /الردود/ });
+  await expect(speechToggle).toHaveAttribute("aria-pressed", "false");
+  await speechToggle.click();
+  await expect(speechToggle).toHaveAttribute("aria-pressed", "true");
+  expect(await page.evaluate(() => localStorage.getItem("blora-speak-replies"))).toBe("1");
+  await speechToggle.click();
+  await expect(speechToggle).toHaveAttribute("aria-pressed", "false");
 
   const secondPage = await browser.newPage();
   const secondRegister = await secondPage.request.post("/api/auth/register", {
