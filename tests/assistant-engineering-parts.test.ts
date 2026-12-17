@@ -66,12 +66,13 @@ test("assistant accepts custom component dimensions above 2000 mm within the pro
 test("assistant updates only explicitly requested Studio part fields", () => {
   const existing = { ...basePart, rotation: { x: 10, y: 20, z: 30 }, color: "#123456" };
   const result = applyEngineeringPartCommands([existing], [{
-    type: "update", code: "USER-001", dimensions: { width: 600 }, color: "#AABBCC"
+    type: "update", code: "USER-001", dimensions: { width: 600 }, color: "#AABBCC", material: "Stainless steel"
   }]);
   assert.deepEqual(result[0].dimensions, { width: 600, height: 80, depth: 30 });
   assert.deepEqual(result[0].position, basePart.position);
   assert.equal(result[0].name, basePart.name);
   assert.equal(result[0].color, "#aabbcc");
+  assert.equal(result[0].material, "Stainless steel");
   assert.deepEqual(result[0].rotation, existing.rotation);
   assert.deepEqual(basePart.dimensions, { width: 40, height: 80, depth: 30 });
 });
