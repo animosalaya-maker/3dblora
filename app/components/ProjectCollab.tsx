@@ -19,11 +19,15 @@ const time = (value: string) => new Date(value).toLocaleString("en-GB", { hour: 
  * Presence avatars, "someone saved a newer version" notice and the project chat / activity panel.
  * Polls the server every 10 s while the tab is visible; all permissions are enforced by the APIs.
  */
-export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLatest }: {
+export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLatest, onMergeLatest, autoSync = false }: {
   projectId: string;
   mode: EditorMode;
   baseVersion: number | undefined;
   onLoadLatest: () => void;
+  /** Merges the latest saved version into the open editor without losing other local edits. */
+  onMergeLatest?: () => Promise<void>;
+  /** When nothing is edited locally, newer versions are pulled in automatically (live view). */
+  autoSync?: boolean;
 }) {
   const [sync, setSync] = useState<Sync | null>(null);
   const [open, setOpen] = useState(false);
@@ -101,6 +105,14 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
 
   const others = (sync?.present ?? []).filter(person => !person.you);
   const newer = sync?.latestVersion && baseVersion !== undefined && sync.latestVersion.version > baseVersion && !sync.latestVersion.byYou ? sync.latestVersion : null;
+  const [merging, setMerging] = useState(false);
+  const autoSynced = useRef<number | null>(null);
+  useEffect(() => {
+    if (!newer || !autoSync || !onMergeLatest || merging || autoSynced.current === newer.version) return;
+    autoSynced.current = newer.version;
+    setMerging(true);
+    void onMergeLatest().finally(() => setMerging(false));
+  }, [newer, autoSync, onMergeLatest, merging]);
   const unread = !!sync?.lastMessage && !sync.lastMessage.byYou && (!seenMessageAt || new Date(sync.lastMessage.at) > new Date(seenMessageAt)) && !open;
 
   return <>
@@ -114,8 +126,10 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
       </button>
     </div>
     {newer && <div className="project-collab-newer" role="status">
-      <span>حفظ {newer.by ?? "عضو آخر"} نسخة أحدث ({newer.version}) من هذا المشروع. أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.</span>
-      <button type="button" onClick={() => { if (window.confirm("تحميل أحدث نسخة؟ ستفقد التعديلات غير المحفوظة في هذه الصفحة.")) onLoadLatest(); }}><RefreshCw size={14}/> تحميل أحدث نسخة</button>
+      <span>حفظ {newer.by ?? "عضو آخر"} نسخة أحدث ({newer.version}) من هذا المشروع.{onMergeLatest ? " ادمجها مع تعديلاتك قبل الحفظ؛ العناصر التي لم تعدّلها أنت تُحدَّث وتبقى تعديلاتك." : " أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة."}</span>
+      {onMergeLatest
+        ? <button type="button" disabled={merging} onClick={() => { setMerging(true); void onMergeLatest().finally(() => setMerging(false)); }}><RefreshCw size={14}/> {merging ? "جارٍ الدمج..." : "دمج تعديلاتي مع أحدث نسخة"}</button>
+        : <button type="button" onClick={() => { if (window.confirm("تحميل أحدث نسخة؟ ستفقد التعديلات غير المحفوظة في هذه الصفحة.")) onLoadLatest(); }}><RefreshCw size={14}/> تحميل أحدث نسخة</button>}
     </div>}
     {open && <aside className="project-collab-panel" aria-label="محادثة المشروع">
       <header>
