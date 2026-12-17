@@ -6,19 +6,11 @@ import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { assistantImageMimeTypes, MAX_ASSISTANT_IMAGE_BYTES, hasMatchingImageSignature } from "@/lib/assistant-image";
 
 export const runtime = "nodejs";
-
-const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
-const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
-
-
-function geminiModel() {
-  const configured = (process.env.GEMINI_MODEL || "").trim();
-  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
-}
 
 const inputSchema = z.object({
   imageData: z.string().min(16).max(7_000_000),
@@ -73,9 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "نوع الصورة لا يطابق محتوى الملف. أعد اختيار صورة JPG أو PNG أو WebP صحيحة." }, { status: 415 });
     }
 
-    const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent",
-      {
+    const response = await assistantProvider.generateContent(getGeminiModel(), apiKey, {
         method: "POST",
         headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({

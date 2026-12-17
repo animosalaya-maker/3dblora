@@ -7,20 +7,12 @@ import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 
 export const runtime = "nodejs";
 
 const GEMINI_TIMEOUT_MS = assistantRequestTimeoutMs;
-const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
-// Only plain model ids are accepted from the environment so the value cannot alter the request path.
-const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
-
-function geminiModel() {
-  const configured = (process.env.GEMINI_MODEL || "").trim();
-  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
-}
-
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown()),
@@ -55,7 +47,6 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً صالحاً." }, { status: 400 });
 
     let response: Response;
-    const geminiUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + geminiModel() + ":generateContent";
     const geminiRequest: RequestInit = {
         method: "POST",
         headers: {
@@ -82,7 +73,7 @@ export async function POST(request: NextRequest) {
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
     };
     try {
-      response = await fetch(geminiUrl, geminiRequest);
+      response = await assistantProvider.generateContent(getGeminiModel(), apiKey, geminiRequest);
       // Gemini occasionally returns 503 during a brief capacity spike; retry once before reporting it as busy.
       if (response.status === 503) {
         await new Promise((resolve) => setTimeout(resolve, 900));
