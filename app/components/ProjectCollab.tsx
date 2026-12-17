@@ -1,15 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CheckCheck, History, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
+import { AtSign, CheckCheck, History, Lock, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
 import { EDITOR_MODE_LABELS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
 
 type Presence = { userId: string; name: string; mode: string; you: boolean };
 type Sync = {
   present: Presence[];
   latestVersion: { version: number; at: string; byYou: boolean; by: string | null } | null;
-  lastMessage: { id: string; at: string; byYou: boolean } | null;
+  lastMessage: { id: string; at: string; byYou: boolean; forYou?: boolean } | null;
 };
-type Message = { id: string; body: string; elementRef: string | null; resolvedAt: string | null; createdAt: string; mine: boolean; author: string };
+type Message = { id: string; body: string; elementRef: string | null; resolvedAt: string | null; createdAt: string; mine: boolean; author: string; private?: boolean; to?: string | null; mentionsYou?: boolean };
+type Member = { id: string; name: string };
 type Activity = { kind: "version" | "team"; at: string; who: string; text: string };
 
 const initials = (name: string) => name.trim().split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase() || "؟";
@@ -37,6 +38,9 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
   const [canModerate, setCanModerate] = useState(false);
   const [activity, setActivity] = useState<Activity[]>([]);
   const [draft, setDraft] = useState("");
+  const [team, setTeam] = useState<Member[]>([]);
+  const [recipientId, setRecipientId] = useState("");
+  const [chatFilter, setChatFilter] = useState<"all" | "private" | "mentions">("all");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
   const [seenMessageAt, setSeenMessageAt] = useState<string | null>(null);
@@ -66,6 +70,7 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
     const data = await response.json().catch(() => ({}));
     if (!response.ok) { setError(data.error || "تعذر تحميل المحادثة."); return; }
     setMessages(data.messages ?? []);
+    setTeam(Array.isArray(data.team) ? data.team : []);
     setCanPost(!!data.canPost);
     setCanModerate(!!data.canModerate);
     const last = (data.messages as Message[] | undefined)?.at(-1);
@@ -88,7 +93,7 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
     if (!draft.trim() || sending) return;
     setSending(true); setError("");
     try {
-      const response = await fetch(base + "/messages", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: draft }) });
+      const response = await fetch(base + "/messages", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ body: draft, ...(recipientId ? { recipientId } : {}) }) });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
       setDraft("");
@@ -113,6 +118,11 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
     setMerging(true);
     void onMergeLatest().finally(() => setMerging(false));
   }, [newer, autoSync, onMergeLatest, merging]);
+  const mentionQuery = /(?:^|\s)@([^\s@]{0,30})$/.exec(draft)?.[1];
+  const mentionOptions = mentionQuery === undefined ? [] : team.filter(member => member.name.toLocaleLowerCase().startsWith(mentionQuery.toLocaleLowerCase()) && (!recipientId || member.id === recipientId)).slice(0, 6);
+  const insertMention = (name: string) => setDraft(value => value.replace(/@([^\s@]{0,30})$/, "@" + name + " "));
+  const shown = messages.filter(message => chatFilter === "all" || (chatFilter === "private" ? message.private : message.mentionsYou));
+  const forYou = !!sync?.lastMessage?.forYou;
   const unread = !!sync?.lastMessage && !sync.lastMessage.byYou && (!seenMessageAt || new Date(sync.lastMessage.at) > new Date(seenMessageAt)) && !open;
 
   return <>
@@ -122,7 +132,7 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
       </span>)}
       {others.length > 0 && <span className="project-collab-count">{others.length === 1 ? "عضو آخر متصل" : others.length + " أعضاء متصلون"}</span>}
       <button type="button" className="project-collab-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
-        <MessageSquare size={16}/>المحادثة{unread && <i className="project-collab-dot" aria-label="رسائل جديدة"/>}
+        <MessageSquare size={16}/>المحادثة{unread && (forYou ? <i className="project-collab-dot for-you" aria-label="رسالة لك"><AtSign size={10}/></i> : <i className="project-collab-dot" aria-label="رسائل جديدة"/>)}
       </button>
     </div>
     {newer && <div className="project-collab-newer" role="status">
@@ -140,10 +150,13 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
         <button type="button" onClick={() => setOpen(false)} aria-label="إغلاق المحادثة"><X size={15}/></button>
       </header>
       {tab === "chat" ? <>
+        <div className="project-collab-filter" role="group" aria-label="تصفية الرسائل">
+          {([["all", "الكل"], ["private", "الخاصة"], ["mentions", "منشن لي"]] as const).map(([value, label]) => <button key={value} type="button" aria-pressed={chatFilter === value} onClick={() => setChatFilter(value)}>{label}</button>)}
+        </div>
         <div className="project-collab-messages" ref={listRef}>
-          {messages.length === 0 && <p className="project-collab-empty">لا توجد رسائل بعد. اكتب ملاحظة لفريق المشروع.</p>}
-          {messages.map(message => <article key={message.id} className={"project-collab-message" + (message.mine ? " mine" : "") + (message.resolvedAt ? " resolved" : "")}>
-            <header><b>{message.author}</b><small>{time(message.createdAt)}</small></header>
+          {shown.length === 0 && <p className="project-collab-empty">{chatFilter === "all" ? "لا توجد رسائل بعد. اكتب ملاحظة لفريق المشروع." : "لا توجد رسائل هنا."}</p>}
+          {shown.map(message => <article key={message.id} className={"project-collab-message" + (message.mine ? " mine" : "") + (message.resolvedAt ? " resolved" : "") + (message.private ? " private" : "") + (message.mentionsYou ? " mention" : "")}>
+            <header><b>{message.author}</b>{message.private && <span className="project-collab-private"><Lock size={11}/> خاصة {message.mine ? "إلى " + message.to : "لك"}</span>}<small>{time(message.createdAt)}</small></header>
             {message.elementRef && <span className="project-collab-ref">{message.elementRef}</span>}
             <p>{message.body}</p>
             {(canPost || message.mine || canModerate) && <footer>
@@ -154,7 +167,14 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
         </div>
         {canPost
           ? <form className="project-collab-form" onSubmit={send}>
-              <textarea aria-label="رسالة إلى فريق المشروع" value={draft} maxLength={2000} rows={2} placeholder="اكتب رسالة للفريق…" onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(event); } }}/>
+              <select aria-label="إرسال إلى" value={recipientId} onChange={event => setRecipientId(event.target.value)}>
+                <option value="">كل الفريق</option>
+                {team.map(member => <option key={member.id} value={member.id}>رسالة خاصة: {member.name}</option>)}
+              </select>
+              {mentionOptions.length > 0 && <ul className="project-collab-mentions" role="listbox" aria-label="اقتراحات المنشن">
+                {mentionOptions.map(member => <li key={member.id}><button type="button" onClick={() => insertMention(member.name)}>@{member.name}</button></li>)}
+              </ul>}
+              <textarea aria-label="رسالة إلى فريق المشروع" value={draft} maxLength={2000} rows={2} placeholder={recipientId ? "رسالة خاصة… لا يراها غيركما" : "اكتب رسالة للفريق… استخدم @ للمنشن"} onChange={event => setDraft(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(event); } }}/>
               <button type="submit" disabled={sending || !draft.trim()} aria-label="إرسال"><Send size={15}/></button>
             </form>
           : <p className="project-collab-empty">صلاحية المشاهدة تسمح بقراءة المحادثة فقط.</p>}

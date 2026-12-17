@@ -156,8 +156,11 @@ test("members see each other, get notified of newer versions and chat", async ({
   const panel = ownerPage.getByRole("complementary", { name: "محادثة المشروع" });
   await expect(panel).toContainText("غيّرت عرض اللوح إلى 600");
   await panel.getByLabel("رسالة إلى فريق المشروع").fill("تمام، شكراً");
-  await panel.getByRole("button", { name: "إرسال" }).click();
-  await expect(panel).toContainText("تمام، شكراً");
+  const ownerPosted = ownerPage.waitForResponse(response => response.url().endsWith("/messages") && response.request().method() === "POST");
+  await panel.getByRole("button", { name: "إرسال", exact: true }).click();
+  const ownerPost = await ownerPosted;
+  expect(ownerPost.status(), (await ownerPost.text()) + " · sent " + ownerPost.request().postData()).toBe(201);
+  await expect(panel.locator(".project-collab-message", { hasText: "تمام، شكراً" })).toBeVisible();
   const viewerRead = await (await viewer.request.get("/api/projects/" + projectId + "/messages")).json();
   expect(viewerRead.messages.map((item: { body: string }) => item.body)).toEqual(["غيّرت عرض اللوح إلى 600", "تمام، شكراً"]);
   expect(viewerRead.canPost).toBe(false);
@@ -166,6 +169,26 @@ test("members see each other, get notified of newer versions and chat", async ({
   // Only the author or the owner can delete; the activity log names who saved.
   const ownerMessageId = viewerRead.messages[1].id ?? (await (await owner.request.get("/api/projects/" + projectId + "/messages")).json()).messages[1].id;
   expect((await editor.request.delete("/api/projects/" + projectId + "/messages/" + ownerMessageId, { headers: json })).status()).toBe(403);
+  // Private message with a mention: only the author and the recipient can read it; the owner cannot moderate it away.
+  const editorView = await (await editor.request.get("/api/projects/" + projectId + "/messages")).json();
+  const ownerId = editorView.team.find((item: { name: string }) => item.name === "sync-owner").id as string;
+  const privatePost = await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "@sync-owner راجع القياس @sync-viewer", recipientId: ownerId } });
+  expect(privatePost.status(), await privatePost.text()).toBe(201);
+  const privateId = (await privatePost.json()).message.id as string;
+  const viewerAfter = await (await viewer.request.get("/api/projects/" + projectId + "/messages")).json();
+  expect(viewerAfter.messages.some((item: { id: string }) => item.id === privateId)).toBe(false);
+  const viewerSync = await (await viewer.request.post("/api/projects/" + projectId + "/sync", { headers: json, data: { mode: "viewer" } })).json();
+  expect(viewerSync.lastMessage?.id).not.toBe(privateId);
+  const ownerAfter = await (await owner.request.get("/api/projects/" + projectId + "/messages")).json();
+  const received = ownerAfter.messages.find((item: { id: string }) => item.id === privateId);
+  expect(received).toMatchObject({ private: true, to: "أنت", mentionsYou: true });
+  const ownerSync = await (await owner.request.post("/api/projects/" + projectId + "/sync", { headers: json, data: { mode: "draft" } })).json();
+  expect(ownerSync.lastMessage).toMatchObject({ id: privateId, forYou: true });
+  expect((await owner.request.delete("/api/projects/" + projectId + "/messages/" + privateId, { headers: json })).status()).toBe(403);
+  expect((await viewer.request.patch("/api/projects/" + projectId + "/messages/" + privateId, { headers: json, data: { resolved: true } })).status()).toBe(403);
+  expect((await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "x", recipientId: "00000000-0000-4000-8000-000000000000" } })).status()).toBe(400);
+  await panel.getByRole("button", { name: "الخاصة" }).click();
+  await expect(panel.locator(".project-collab-message.private")).toContainText("راجع القياس", { timeout: 15_000 });
   const activity = await (await viewer.request.get("/api/projects/" + projectId + "/activity")).json();
   expect(activity.activity.some((item: { who: string; text: string }) => item.who === "sync-editor" && item.text.includes("حفظ النسخة 1"))).toBe(true);
 

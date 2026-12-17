@@ -4,7 +4,7 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getProjectAccess } from "@/lib/project-access-server";
-import { EDITOR_MODES, PRESENCE_TTL_MS } from "@/lib/project-collab";
+import { EDITOR_MODES, PRESENCE_TTL_MS, visibleMessagesWhere } from "@/lib/project-collab";
 import { jsonError, NO_STORE, readJson, serviceError, untrustedOrigin } from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
@@ -44,7 +44,7 @@ export async function POST(request: NextRequest, context: Context) {
         orderBy: { version: "desc" },
         select: { version: true, createdAt: true, authorId: true, author: { select: { displayName: true } } }
       }),
-      db.projectMessage.findFirst({ where: { projectId: id, deletedAt: null }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, authorId: true } })
+      db.projectMessage.findFirst({ where: visibleMessagesWhere(id, user.id), orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, authorId: true, recipientId: true, mentionIds: true } })
     ]);
     return NextResponse.json({
       role,
@@ -61,7 +61,7 @@ export async function POST(request: NextRequest, context: Context) {
         byYou: latest.authorId === user.id,
         by: latest.author?.displayName ?? null
       } : null,
-      lastMessage: lastMessage ? { id: lastMessage.id, at: lastMessage.createdAt, byYou: lastMessage.authorId === user.id } : null
+      lastMessage: lastMessage ? { id: lastMessage.id, at: lastMessage.createdAt, byYou: lastMessage.authorId === user.id, forYou: lastMessage.recipientId === user.id || lastMessage.mentionIds.includes(user.id) } : null
     }, { headers: NO_STORE });
   } catch (error) {
     return serviceError(error, "تعذرت مزامنة المشروع.");
