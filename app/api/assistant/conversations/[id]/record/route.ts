@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getProjectAccess } from "@/lib/project-access-server";
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest, context: Context) {
           projectId: conversation.projectId,
           messageId: assistantMessage.id,
           requestText: parsed.data.requestText,
-          commands: parsed.data.commands,
+          commands: parsed.data.commands as Prisma.InputJsonValue,
           result: { changes: parsed.data.changes },
           status: "PROPOSED"
         },

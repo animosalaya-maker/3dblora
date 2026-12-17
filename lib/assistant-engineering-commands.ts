@@ -53,7 +53,7 @@ export type EngineeringCustomPart = {
 /** Apply a bounded sequence of custom-part operations without mutating the input. */
 export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], commands: EngineeringPartCommand[]): EngineeringCustomPart[] {
   if (commands.length > 6) throw new Error("Too many custom-part operations.");
-  const parts = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined, rotation: part.rotation ? { ...part.rotation } : undefined }));
+  const parts: EngineeringCustomPart[] = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined, rotation: part.rotation ? { ...part.rotation } : undefined }));
   for (const command of commands) {
     if (command.type === "add") {
       if (parts.length >= 100) throw new Error("Maximum custom component count reached.");

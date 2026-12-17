@@ -610,7 +610,7 @@ export default function EditorPage() {
         credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec, language: assistantLanguage, projectId: projectId ?? undefined }),
         signal: controller.signal
       });
-      let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
+      let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; commands?: unknown[]; applied?: boolean } = {};
       try { data = await response.json(); } catch { /* non-JSON error page */ }
       if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
       const changes = Array.isArray(data.changes) ? data.changes : [];
