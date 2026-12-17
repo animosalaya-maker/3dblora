@@ -1,3 +1,4 @@
+import { visibleMessagesWhere } from "@/lib/project-collab";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -26,7 +27,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     if (!UUID.test(messageId)) return jsonError("الرسالة غير موجودة.", 404);
     const parsed = await readJson(request, patchSchema, 200);
     if (!parsed.ok) return parsed.response;
-    const result = await db.projectMessage.updateMany({ where: { id: messageId, projectId: id, deletedAt: null }, data: { resolvedAt: parsed.data.resolved ? new Date() : null } });
+    const result = await db.projectMessage.updateMany({ where: { ...visibleMessagesWhere(id, user.id), id: messageId }, data: { resolvedAt: parsed.data.resolved ? new Date() : null } });
     if (result.count !== 1) return jsonError("الرسالة غير موجودة.", 404);
     return NextResponse.json({ success: true }, { headers: NO_STORE });
   } catch (error) {
@@ -45,8 +46,9 @@ export async function DELETE(request: NextRequest, context: Context) {
     const role = await getProjectAccess(user.id, id);
     if (!role) return jsonError("المشروع غير موجود.", 404);
     if (!UUID.test(messageId)) return jsonError("الرسالة غير موجودة.", 404);
+    // The owner moderates team messages; private messages can only be deleted by their author.
     const where = projectCan(role, "manage")
-      ? { id: messageId, projectId: id, deletedAt: null }
+      ? { id: messageId, projectId: id, deletedAt: null, OR: [{ recipientId: null }, { authorId: user.id }] }
       : { id: messageId, projectId: id, deletedAt: null, authorId: user.id };
     const result = await db.projectMessage.updateMany({ where, data: { deletedAt: new Date() } });
     if (result.count !== 1) return jsonError("لا يمكنك حذف هذه الرسالة.", 403);

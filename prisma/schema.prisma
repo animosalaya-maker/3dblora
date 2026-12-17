@@ -38,7 +38,8 @@ model User {
   invitedMembers ProjectMember[] @relation("ProjectMemberInviter")
   projectInvitations ProjectInvitation[]
   projectVersions ProjectVersion[]
-  projectMessages ProjectMessage[]
+  projectMessages ProjectMessage[] @relation("ProjectMessageAuthor")
+  privateProjectMessages ProjectMessage[] @relation("ProjectMessageRecipient")
   projectPresence ProjectPresence[]
   assistantConversations AssistantConversation[] @relation("AssistantConversationOwner")
   assistantMessages AssistantMessage[] @relation("AssistantMessageAuthor")
@@ -192,13 +193,19 @@ model ProjectMessage {
   authorId   String?   @map("author_id") @db.Uuid
   body       String    @db.VarChar(2000)
   elementRef String?   @map("element_ref") @db.VarChar(80)
+  /// Private message: only the author and this member can read it. Null = whole team.
+  recipientId String?  @map("recipient_id") @db.Uuid
+  /// Members mentioned with @name in the body (resolved when the message is posted).
+  mentionIds String[]  @default([]) @map("mention_ids") @db.Uuid
   resolvedAt DateTime? @map("resolved_at") @db.Timestamptz(3)
   deletedAt  DateTime? @map("deleted_at") @db.Timestamptz(3)
   createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   project    Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  author     User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  author     User?     @relation("ProjectMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  recipient  User?     @relation("ProjectMessageRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
 
   @@index([projectId, createdAt(sort: Desc)])
+  @@index([projectId, recipientId])
   @@map("project_messages")
 }
 

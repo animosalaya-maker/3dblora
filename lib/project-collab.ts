@@ -27,3 +27,31 @@ export function isPresenceActive(lastSeenAt: Date, now: Date = new Date()): bool
 }
 
 export const EDITOR_MODE_LABELS: Record<EditorMode, string> = { draft: "Draft", studio: "Studio", cabinet: "محرر الخزائن", viewer: "عرض" };
+
+export type TeamMember = { id: string; name: string };
+
+/**
+ * Members mentioned as "@name" in a message. Longer names win so "@Sara Ali" is not read as "@Sara".
+ * Matching is case-insensitive and the name must end at a space, punctuation or the end of the text.
+ */
+export function findMentions(body: string, team: TeamMember[]): string[] {
+  const found = new Set<string>();
+  const lower = body.toLocaleLowerCase();
+  const sorted = [...team].filter(member => member.name.trim()).sort((a, b) => b.name.length - a.name.length);
+  for (let at = lower.indexOf("@"); at >= 0; at = lower.indexOf("@", at + 1)) {
+    const rest = lower.slice(at + 1);
+    const match = sorted.find(member => {
+      const name = member.name.trim().toLocaleLowerCase();
+      if (!rest.startsWith(name)) return false;
+      const next = rest.charAt(name.length);
+      return next === "" || /[\s.,!?؟،:;)\]]/.test(next);
+    });
+    if (match) found.add(match.id);
+  }
+  return [...found];
+}
+
+/** Prisma filter: team messages plus private messages the user wrote or received. */
+export function visibleMessagesWhere(projectId: string, userId: string) {
+  return { projectId, deletedAt: null, OR: [{ recipientId: null }, { recipientId: userId }, { authorId: userId }] };
+}
