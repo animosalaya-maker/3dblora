@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AtSign, CheckCheck, History, Lock, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
-import { EDITOR_MODE_LABELS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
+import { EDITOR_MODE_LABELS, LIVE_HEARTBEAT_MS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
 
 type Presence = { userId: string; name: string; mode: string; you: boolean };
 type Sync = {
@@ -56,13 +56,25 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
       if (response.ok) setSync(await response.json());
     } catch { /* offline: try again on the next tick */ }
   }, [base]);
+  // Live feed: the server pushes changes within ~2 s. The POST heartbeat keeps presence fresh and is the
+  // fallback when the stream is unavailable (proxy, offline); EventSource reconnects on its own.
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    if (typeof EventSource === "undefined") return;
+    const source = new EventSource(base + "/events");
+    source.addEventListener("open", () => setLive(true));
+    source.addEventListener("sync", event => { try { setSync(JSON.parse((event as MessageEvent).data)); setLive(true); } catch { /* ignore malformed event */ } });
+    source.addEventListener("revoked", () => { source.close(); setLive(false); });
+    source.onerror = () => setLive(false);
+    return () => source.close();
+  }, [base]);
   useEffect(() => {
     void poll();
-    const timer = window.setInterval(() => void poll(), SYNC_INTERVAL_MS);
+    const timer = window.setInterval(() => void poll(), live ? LIVE_HEARTBEAT_MS : SYNC_INTERVAL_MS);
     const onVisible = () => { if (document.visibilityState === "visible") void poll(); };
     document.addEventListener("visibilitychange", onVisible);
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
-  }, [poll]);
+  }, [poll, live]);
   useEffect(() => { void poll(); }, [mode, poll]);
 
   const loadMessages = useCallback(async () => {
@@ -130,6 +142,7 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
       {others.map(person => <span key={person.userId} className="project-collab-avatar" title={person.name + " · " + (EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode)}>
         {initials(person.name)}<small>{EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode}</small>
       </span>)}
+      <span className={"project-collab-live" + (live ? " on" : "")} title={live ? "التحديثات تصل مباشرة" : "التحديث كل 10 ثوانٍ"}>{live ? "مباشر" : "كل 10 ث"}</span>
       {others.length > 0 && <span className="project-collab-count">{others.length === 1 ? "عضو آخر متصل" : others.length + " أعضاء متصلون"}</span>}
       <button type="button" className="project-collab-toggle" onClick={() => setOpen(value => !value)} aria-expanded={open}>
         <MessageSquare size={16}/>المحادثة{unread && (forYou ? <i className="project-collab-dot for-you" aria-label="رسالة لك"><AtSign size={10}/></i> : <i className="project-collab-dot" aria-label="رسائل جديدة"/>)}

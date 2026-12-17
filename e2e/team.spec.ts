@@ -144,6 +144,8 @@ test("members see each other, get notified of newer versions and chat", async ({
   await editorPage.goto("/engineering/workspace?project=" + projectId + "&mode=studio");
   await expect(editorPage.locator(".blora-studio")).toBeVisible();
   await expect(ownerPage.locator(".project-collab-avatar")).toContainText("Studio", { timeout: 15_000 });
+  // Live feed (Server-Sent Events) is connected, so a new chat message shows up in seconds, not on the 10 s poll.
+  await expect(ownerPage.locator(".project-collab-live.on")).toBeVisible({ timeout: 10_000 });
 
   // The editor saves; the owner's idle workspace follows the newer version automatically.
   expect((await saveVersion(editor.request, projectId, "editor change")).status()).toBe(201);
@@ -152,6 +154,7 @@ test("members see each other, get notified of newer versions and chat", async ({
   // Chat: editor writes, owner reads, viewer can read but not write.
   const post = await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "غيّرت عرض اللوح إلى 600", elementRef: "part:PART-001" } });
   expect(post.status(), await post.text()).toBe(201);
+  await expect(ownerPage.locator(".project-collab-dot")).toBeVisible({ timeout: 6_000 });
   await ownerPage.getByRole("button", { name: /المحادثة/ }).first().click();
   const panel = ownerPage.getByRole("complementary", { name: "محادثة المشروع" });
   await expect(panel).toContainText("غيّرت عرض اللوح إلى 600");

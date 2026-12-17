@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getProjectAccess } from "@/lib/project-access-server";
-import { EDITOR_MODES, PRESENCE_TTL_MS, visibleMessagesWhere } from "@/lib/project-collab";
+import { EDITOR_MODES } from "@/lib/project-collab";
+import { projectSyncState } from "@/lib/project-sync-state";
 import { jsonError, NO_STORE, readJson, serviceError, untrustedOrigin } from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
@@ -32,37 +33,7 @@ export async function POST(request: NextRequest, context: Context) {
       create: { projectId: id, userId: user.id, mode: body.data.mode, lastSeenAt: now },
       update: { mode: body.data.mode, lastSeenAt: now }
     });
-    const [present, latest, lastMessage] = await Promise.all([
-      db.projectPresence.findMany({
-        where: { projectId: id, lastSeenAt: { gt: new Date(now.getTime() - PRESENCE_TTL_MS) } },
-        orderBy: { lastSeenAt: "desc" },
-        take: 50,
-        select: { userId: true, mode: true, lastSeenAt: true, user: { select: { displayName: true, email: true } } }
-      }),
-      db.projectVersion.findFirst({
-        where: { projectId: id },
-        orderBy: { version: "desc" },
-        select: { version: true, createdAt: true, authorId: true, author: { select: { displayName: true } } }
-      }),
-      db.projectMessage.findFirst({ where: visibleMessagesWhere(id, user.id), orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true, authorId: true, recipientId: true, mentionIds: true } })
-    ]);
-    return NextResponse.json({
-      role,
-      userId: user.id,
-      present: present.map(item => ({
-        userId: item.userId,
-        name: item.user.displayName ?? item.user.email.split("@")[0],
-        mode: item.mode,
-        you: item.userId === user.id
-      })),
-      latestVersion: latest ? {
-        version: latest.version,
-        at: latest.createdAt,
-        byYou: latest.authorId === user.id,
-        by: latest.author?.displayName ?? null
-      } : null,
-      lastMessage: lastMessage ? { id: lastMessage.id, at: lastMessage.createdAt, byYou: lastMessage.authorId === user.id, forYou: lastMessage.recipientId === user.id || lastMessage.mentionIds.includes(user.id) } : null
-    }, { headers: NO_STORE });
+    return NextResponse.json(await projectSyncState(id, user.id, role, now), { headers: NO_STORE });
   } catch (error) {
     return serviceError(error, "تعذرت مزامنة المشروع.");
   }
