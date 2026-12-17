@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download, Sparkles, X } from "lucide-react";
 import ElectronicsWorkbench from "./ElectronicsWorkbench";
@@ -19,6 +19,8 @@ import { buildEngineeringAssemblyGroups, buildEngineeringAssemblyTree, validateE
 import { findPotentialPartIntersections } from "../../../lib/engineering-geometry";
 import { normalizeEngineeringCustomParts } from "../../../lib/engineering-part-normalization";
 import { assistantSpeechLocale, assistantUiText } from "@/lib/assistant-language";
+import { diffVersions, type DiffModel } from "@/lib/version-diff";
+import { clearOfflineDraft, isNetworkFailure, loadOfflineDraft, saveOfflineDraft, type OfflineDraft } from "@/lib/offline-drafts";
 import {
   buildManufacturingCutList,
   buildManufacturingSummary,
@@ -112,6 +114,11 @@ export default function EngineeringWorkspace() {
   const [deleteConfirmText,setDeleteConfirmText]=useState("");
   const [deleting,setDeleting]=useState(false);
   const [versions,setVersions]=useState<Array<{id:string;version:number;note:string|null;createdAt:string;model:Model}>>([]);
+  const [compareFrom,setCompareFrom]=useState("");
+  const [online,setOnline]=useState(true);
+  const [pendingOffline,setPendingOffline]=useState(false);
+  const [storedDraft,setStoredDraft]=useState<OfflineDraft<Model>|null>(null);
+  const [compareTo,setCompareTo]=useState("current");
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
   const [assistantInput,setAssistantInput]=useState("");
@@ -127,9 +134,43 @@ export default function EngineeringWorkspace() {
   const [assistantUndoModel,setAssistantUndoModel]=useState<Model|null>(null);
   const [assistantConversationId,setAssistantConversationId]=useState<string|null>(null);
   const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,...(kind==="electronics"?{electronicsDesign}:{}),cadDrawing:{shapes:cadShapes,layers:cadLayers,...(Object.keys(cadLayerStyles).length?{layerStyles:cadLayerStyles}:{})},notes}),[kind,dimensions,parameters,customParts,electronicsDesign,cadShapes,cadLayers,cadLayerStyles,notes]);
+  const effectiveCompareFrom=compareFrom||(versions[1]?String(versions[1].version):versions[0]?String(versions[0].version):"");
+  const versionDiff=useMemo(()=>{
+    const from=versions.find(v=>String(v.version)===effectiveCompareFrom)?.model;
+    const to=compareTo==="current"?model:versions.find(v=>String(v.version)===compareTo)?.model;
+    return from&&to?diffVersions(from as unknown as DiffModel,to as unknown as DiffModel):null;
+  },[versions,effectiveCompareFrom,compareTo,model]);
   const applyEngineeringModel=(next:Model)=>{setKind(next.kind);setDimensions(next.dimensions);setNotes(next.notes||"");setParameters(parametersForKind(next.kind,next.parameters));setCustomParts(normalizeEngineeringCustomParts(next.customParts));setElectronicsDesign(next.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(next.cadDrawing?.shapes)?next.cadDrawing.shapes:[]);setCadLayers(Array.isArray(next.cadDrawing?.layers)&&next.cadDrawing.layers.length?next.cadDrawing.layers:["0","Construction","Dimensions"]);setCadLayerStyles(next.cadDrawing?.layerStyles??{});setCadBoardRevision(value=>value+1);};
   useEffect(()=>{if(captureBase){setBaseModel(model);setCaptureBase(false);}},[captureBase,model]);
   const hasLocalChanges=!!baseModel&&JSON.stringify(baseModel)!==JSON.stringify(model);
+  // Offline: keep unsaved work on this device and upload it when the connection returns.
+  const saveRef=useRef<()=>Promise<boolean>>(async()=>false);
+  const checkedStoredDraft=useRef(false);
+  useEffect(()=>{
+    const update=()=>setOnline(navigator.onLine);
+    update();
+    window.addEventListener("online",update);window.addEventListener("offline",update);
+    return()=>{window.removeEventListener("online",update);window.removeEventListener("offline",update);};
+  },[]);
+  useEffect(()=>{
+    if(online||!projectId||!hasLocalChanges||!canEdit)return;
+    const timer=window.setTimeout(()=>{if(saveOfflineDraft(projectId,model,baseVersion))setPendingOffline(true);},800);
+    return()=>window.clearTimeout(timer);
+  },[online,projectId,hasLocalChanges,canEdit,model,baseVersion]);
+  useEffect(()=>{
+    if(online&&pendingOffline&&!saving)void saveRef.current();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[online,pendingOffline]);
+  useEffect(()=>{
+    if(loading||!projectId||!baseModel||checkedStoredDraft.current)return;
+    checkedStoredDraft.current=true;
+    const draft=loadOfflineDraft<Model>(projectId);
+    if(!draft)return;
+    if(JSON.stringify(draft.model)===JSON.stringify(baseModel)){clearOfflineDraft(projectId);return;}
+    setStoredDraft(draft);
+  },[loading,projectId,baseModel]);
+  const restoreStoredDraft=()=>{if(!storedDraft)return;applyEngineeringModel(storedDraft.model);setStoredDraft(null);setPendingOffline(true);setMessage("تم استرجاع التعديلات المحفوظة على هذا الجهاز.");};
+  const discardStoredDraft=()=>{if(projectId)clearOfflineDraft(projectId);setStoredDraft(null);setPendingOffline(false);};
   /** Brings in the latest saved version; local unsaved edits to other elements are kept (three-way merge). */
   const mergeLatest=async()=>{
     if(!projectId)return;
@@ -176,6 +217,7 @@ export default function EngineeringWorkspace() {
       .finally(()=>setLoading(false));
   },[]);
 
+  saveRef.current=save;
   async function save():Promise<boolean>{
     if(!projectId)return false;
     if(!modelValidation.success){setError("راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.");return false;}
@@ -191,9 +233,17 @@ export default function EngineeringWorkspace() {
       setBaseModel(model);
       const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{credentials:"same-origin",cache:"no-store"});
       if(list.ok){const history=await list.json();setVersions(history.versions||[]);}
+      clearOfflineDraft(projectId);setPendingOffline(false);setStoredDraft(null);
       setMessage("تم حفظ التصميم ونسخة من سجل التعديلات.");
       return true;
-    }catch(e){setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");return false;}
+    }catch(e){
+      if(isNetworkFailure(e)&&saveOfflineDraft(projectId,model,baseVersion)){
+        setPendingOffline(true);
+        setMessage("لا يوجد اتصال بالإنترنت. حُفظ التصميم على هذا الجهاز وسيُرفع تلقائياً عند عودة الاتصال.");
+        return false;
+      }
+      setError(e instanceof Error?e.message:"حدث خطأ أثناء الحفظ.");return false;
+    }
     finally{setSaving(false);}
   }
 
@@ -404,6 +454,8 @@ export default function EngineeringWorkspace() {
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
     <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button type="button" className={"blora-assistant-toggle"+(assistantOpen?" active":"")} aria-pressed={assistantOpen} onClick={()=>setAssistantOpen(value=>!value)} title="افتح مساعد الذكاء: اطلب تعديلات بالكلام وراجعها قبل التطبيق"><Sparkles size={16}/>المساعد</button>{projectId&&!loading&&!error&&<ProjectMembers projectId={projectId} role={projectRole} onLeft={()=>{window.location.href="/";}}/>}<button onClick={save} disabled={loading||saving||!!error||!modelValidation.success||!canEdit} title={canEdit?undefined:"صلاحيتك للقراءة فقط"}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button>{projectRole==="OWNER"&&<button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button>}</div></section>
+    {!online&&<p className="engineering-offline" role="status">أنت غير متصل بالإنترنت. استمر بالعمل؛ تعديلاتك تُحفظ على هذا الجهاز وتُرفع تلقائياً عند عودة الاتصال.</p>}
+    {storedDraft&&<div className="engineering-offline" role="alert"><span>يوجد تعديل غير مرفوع محفوظ على هذا الجهاز ({new Date(storedDraft.savedAt).toLocaleString("en-GB")}).</span><button type="button" onClick={restoreStoredDraft}>استرجاع ورفع</button><button type="button" onClick={discardStoredDraft}>تجاهل</button></div>}
     {projectId&&!loading&&!error&&<ProjectCollab projectId={projectId} mode={editorMode} baseVersion={baseVersion} onLoadLatest={()=>window.location.reload()} onMergeLatest={mergeLatest} autoSync={!hasLocalChanges}/>}{!loading&&!canEdit&&<p className="engineering-readonly" role="status">صلاحيتك في هذا المشروع: {projectRole==="REVIEWER"?"مراجع":"مشاهد"}. يمكنك الاطلاع والتصدير، ولا يمكن حفظ التعديلات.</p>}{loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<><div className="engineering-work-grid">
       <section className="engineering-settings">
         <label>اسم المشروع<input value={name} maxLength={120} onChange={e=>setName(e.target.value)}/></label>
@@ -493,7 +545,16 @@ export default function EngineeringWorkspace() {
           </div>)}
           <p className="engineering-hint">هذه الحسابات تقديرية لقطعة خام واحدة من المادة المختارة وتطبق عليها سماحية الهدر والـ Kerf. لا يوجد حالياً تعشيق أوتوماتيكي للألواح، ولا تعويض مسار أداة CNC، ولا تسلسل تجميع معتمد. راجع نوع المادة واتجاه الألياف والتفاوتات والتثبيتات مع مختص قبل التصنيع.</p>
         </section>
-        <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("en-US")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}</div>
+        <div className="engineering-history"><b>سجل نسخ التصميم</b>{versions.length===0?<p>لا توجد نسخ محفوظة بعد.</p>:versions.slice(0,10).map(v=><div key={v.id}><span>نسخة {v.version} · {new Date(v.createdAt).toLocaleDateString("en-US")}</span><button type="button" onClick={()=>restoreVersion(v.model)}>استرجاع</button></div>)}
+          {versions.length>0&&<div className="version-compare">
+            <b>مقارنة نسختين</b>
+            <div className="version-compare-pick">
+              <label>من<select aria-label="النسخة الأقدم للمقارنة" value={effectiveCompareFrom} onChange={e=>setCompareFrom(e.target.value)}>{versions.map(v=><option key={v.id} value={String(v.version)}>نسخة {v.version}</option>)}</select></label>
+              <label>إلى<select aria-label="النسخة الأحدث للمقارنة" value={compareTo} onChange={e=>setCompareTo(e.target.value)}><option value="current">التصميم الحالي (غير محفوظ)</option>{versions.map(v=><option key={v.id} value={String(v.version)}>نسخة {v.version}</option>)}</select></label>
+            </div>
+            {versionDiff&&(versionDiff.length===0?<p>لا فرق بين النسختين.</p>:<ul className="version-diff" aria-label="الفروق بين النسختين">{versionDiff.map((line,index)=><li key={index} className={"diff-"+line.kind}><i>{line.kind==="added"?"+":line.kind==="removed"?"−":"~"}</i>{line.text}</li>)}</ul>)}
+          </div>}
+        </div>
         {!modelValidation.success&&<p className="engineering-error">بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن أبعاد المكوّنات الأساسية والمخصصة بين 1 و10000 مم، مع الالتزام بحدود كل نوع من المنتجات.</p>}{placementIntersections.length>0&&<div className="engineering-error" role="status"><strong>تنبيه تداخل هندسي تقريبي:</strong> {placementIntersections.map(item=>item.firstCode+" #"+item.firstInstance+" ↔ "+item.secondCode+" #"+item.secondInstance+" ("+item.overlapMm.x.toFixed(1)+" × "+item.overlapMm.y.toFixed(1)+" × "+item.overlapMm.z.toFixed(1)+" mm)").join(" · ")}. يشمل الفحص حتى 8 نسخ ظاهرة لكل مكوّن في المعاينة؛ وهو فحص صناديق إحاطة محافظ وليس تحليلاً دقيقاً للأجسام أو اعتماداً للتصنيع.</div>}<p className="engineering-hint">تتضمن مساحة العمل رسماً ثنائي الأبعاد CAD ومكتبة مكونات أولية وتجميعات مترابطة حسب التخصص وفحوصاً هندسية تقريبية. النتائج تصورية وليست بديلاً عن CAD ثلاثي الأبعاد احترافي أو تحليل عناصر محددة أو اعتماد تصنيع. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.</p>
         {message&&<p className="engineering-success">{message}</p>}{error&&<p className="engineering-error">{error}</p>}
       </section>

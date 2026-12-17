@@ -22,6 +22,20 @@ test("regular user searches, filters and opens a sourced library item",async({pa
  await expect(page).toHaveURL(/\/library\/[0-9a-f-]+$/);
  await expect(page.locator(".library-detail")).toContainText("المصدر والترخيص");
  await expect(page.locator(".library-detail")).toContainText("ISO");
+ // The ISO 7089 M8 washer has full published dimensions, so it gets a generated CAD drawing.
+ const washers=await (await page.request.get("/api/library?q=ISO7089-M8")).json();
+ const washer=washers.items.find((item:{code:string})=>item.code==="ISO7089-M8");
+ expect(washer).toBeTruthy();
+ await page.goto("/library/"+washer.id);
+ const cad=page.locator(".library-cad-panel");
+ await expect(cad.locator(".library-cad-preview svg")).toBeVisible();
+ const [download]=await Promise.all([page.waitForEvent("download"),cad.getByRole("button",{name:/تنزيل DXF/}).click()]);
+ expect(download.suggestedFilename()).toBe("ISO7089-M8.dxf");
+ const path=await download.path();
+ const {readFileSync}=await import("node:fs");
+ const dxf=readFileSync(path!,"utf8");
+ expect(dxf).toContain("ENTITIES");
+ expect(dxf).toContain("CIRCLE");
 });
 test("regular user is denied when attempting to add a library item",async({page})=>{
  await register(page,"library-no-write@example.com");
