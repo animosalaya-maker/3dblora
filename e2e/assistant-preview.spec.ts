@@ -77,7 +77,7 @@ test("assistant previews a first-part width change before apply, saves it, and r
   const recordResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "POST");
   await page.locator(".engineering-assistant form button[type=submit]").click();
   await expect(page.getByText("معاينة التعديلات قبل التطبيق")).toBeVisible();
-  await expect(page.getByText(/First panel/)).toBeVisible();
+  await expect(page.locator(".engineering-assistant-preview")).toContainText("First panel");
   expect((await recordResponse).status()).toBe(201);
 
   const statusResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "PATCH");
@@ -100,5 +100,31 @@ test("assistant previews a first-part width change before apply, saves it, and r
   await expect(page.getByText("تعديل المشهد أو الكاميرا غير مدعوم.")).toBeVisible();
   const unchanged = await page.request.get("/api/projects/" + projectId);
   expect((await unchanged.json()).project.model.customParts[0].dimensions.width).toBe(600);
+
+  // A viewer of the same project cannot ask the assistant to edit it.
+  const invite = await page.request.post("/api/projects/" + projectId + "/invitations", {
+    headers: { Origin: ORIGIN }, data: { email: "assistant-viewer@example.com", role: "VIEWER" }
+  });
+  expect(invite.status(), await invite.text()).toBe(201);
+  const token = new URL((await invite.json()).link).searchParams.get("token");
+  const viewerContext = await browser.newContext();
+  const viewerRegister = await viewerContext.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.91.0.4" },
+    data: { email: "assistant-viewer@example.com", password: "Cedar-Quartz-Harbor-86", displayName: "Assistant Viewer" }
+  });
+  expect(viewerRegister.status(), await viewerRegister.text()).toBe(201);
+  expect((await viewerContext.request.post("/api/invitations/accept", { headers: { Origin: ORIGIN }, data: { token } })).status()).toBe(200);
+  const viewerRecord = await viewerContext.request.post("/api/assistant/conversations", {
+    headers: { Origin: ORIGIN }, data: { scope: "PROJECT_PRIVATE", projectId }
+  });
+  expect(viewerRecord.status()).toBe(201);
+  const viewerConversation = (await viewerRecord.json()).conversation.id as string;
+  expect(viewerConversation).not.toBe(conversationId);
+  const viewerPage = await viewerContext.newPage();
+  await viewerPage.goto("/engineering/workspace?project=" + projectId);
+  await expect(viewerPage.getByText(/لا يمكن حفظ التعديلات/)).toBeVisible();
+  await expect(viewerPage.locator(".engineering-assistant form input")).toBeDisabled();
+  await viewerContext.close();
+
   expect(pageErrors).toEqual([]);
 });
