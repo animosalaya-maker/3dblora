@@ -233,3 +233,27 @@ These are requirements, not claims that implementation has begun:
 - حدود التنفيذ: توزيع الألواح خوارزمية تقديرية وليس مخطط CNC أو اعتماد تصنيع. النسبة تقديرية وتعتمد مساحة الألواح المستخدمة؛ راجع الحواف واتجاه العروق وسماحات الورشة فعلياً.
 - الحماية: لم تُعدّل `app/engineering/workspace/*` أو `lib/assistant-*` أو `app/api/assistant/*` أو `app/components/*` أو `app/library/*` أو `lib/library*`. لا دمج، ولا نشر، ولا تغيير إعدادات الإنتاج.
 - الخطوة التالية: التحقق من CI على رأس PR #104، مراجعة diff وأي ملاحظات، ثم انتظار قرار المالك قبل الدمج أو النشر.
+
+
+### 2026-12-17 — Task 6 (assistant) implementation in progress
+- Agent/tool: ChatGPT GitHub integration.
+- Branch: `task-6/assistant`, based on `main` commit `842e61bc5ec8edb16286a19bd7104c84d12078b6`.
+- PR: #105 — https://github.com/animosalaya-maker/3dblora/pull/105 (draft; not merged).
+- Current head at this note: `d3c277a21c242ef1fab945b809abed6b2fe1f10d`.
+- Implemented so far:
+  - Added a Gemini provider boundary in `lib/assistant-provider.ts`; engineering, cabinet-command and image-analysis endpoints use it. Gemini remains the only enabled provider and `GEMINI_MODEL` remains the model setting.
+  - Added additive Prisma migration `202612170002_assistant` for account-private and per-user project-private conversations, message history, and assistant command audit records. Added server-side conversation ownership and project membership checks, with no shared cache headers on private conversation responses.
+  - Added conversation, message and command-record API routes. Image messages are signature-checked and limited to 5 MB; image bytes are sent for the current request and are not stored in the message table.
+  - Added a reusable private conversation panel to the dashboard, cabinet editor, furniture editor and engineering workspace.
+  - Added preview/apply/cancel flow for cabinet and engineering assistant proposals. Project-scoped assistant command endpoints now check server-side project edit permissions; read-only project members cannot submit command requests.
+  - Extended engineering Studio part commands to update only explicitly requested dimensions, position, rotation, colour or specification for an exact existing part code. Unknown part codes and scene/camera/reference edits are rejected by strict schemas; ring dimensions are revalidated.
+  - Added unit tests for provider transport validation, conversation scope validation, partial Studio part updates and rejected scene/invalid commands.
+- CI: GitHub Actions runs were observed for head `d3c277a...`: run #1046 (push) and run #1047 (pull_request). At the time of this note both were still running; inspect their final jobs before reporting test success.
+- Not yet complete:
+  - Draft assistant editing is still limited to existing drawing add/remove/layer operations; richer shape transforms/edits remain.
+  - The requested full Playwright acceptance flow (mock Gemini, preview, apply, save, reload) has not yet been added.
+  - Assistant-specific undo integration and end-to-end command-history verification remain.
+  - Need final schema/client/build checks and security review of all editor entry points.
+- Merge/deploy: not merged; no production deployment.
+- Next step: wait for CI results, fix any reported failures, then add the missing acceptance tests and remaining Draft/undo work.
+- Owner approvals still required: merge and any production deployment.
