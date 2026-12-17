@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
     const current = engineeringProjectModelSchema.safeParse(parsed.data.model);
     if (!current.success) return NextResponse.json({ error: "نموذج المشروع الهندسي غير صالح أو لا يطابق نوع المنتج." }, { status: 422 });
 
-    const libraryTerms = parsed.data.message.toLocaleLowerCase().match(/[\\p{L}\\p{N}-]{2,}/gu)?.slice(0, 6) ?? [];
+    const libraryTerms = parsed.data.message.toLocaleLowerCase().match(/[\p{L}\p{N}-]{2,}/gu)?.slice(0, 6) ?? [];
     const libraryInclude = {
       specialty: true, type: true, material: true, standard: true, source: true,
       license: true, accuracy: true, unit: true,
