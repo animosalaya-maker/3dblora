@@ -596,7 +596,7 @@ export default function EditorPage() {
 
   async function sendAssistantText(message: string) {
     const cleanMessage = message.trim();
-    if (!cleanMessage || assistantBusy) return;
+    if (!cleanMessage || assistantBusy || !canEdit) return;
     setAssistantMessages((items) => [...items, { role: "user", text: cleanMessage }]);
     setAssistantInput("");
     setAssistantPausedPrompt(null);
@@ -607,7 +607,7 @@ export default function EditorPage() {
     try {
       const response = await fetch("/api/assistant/translate", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec, language: assistantLanguage }),
+        credentials: "same-origin", body: JSON.stringify({ message: cleanMessage, model: spec, language: assistantLanguage, projectId: projectId ?? undefined }),
         signal: controller.signal
       });
       let data: { error?: string; reply?: string; model?: CabinetSpec; changes?: string[]; applied?: boolean } = {};
@@ -867,7 +867,7 @@ export default function EditorPage() {
       {assistantPreview && <div className="assistant-preview" role="status"><b>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change => <li key={change}>{change}</li>)}</ul><div><button type="button" onClick={applyAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={cancelAssistantPreview}>إلغاء</button></div></div>}
        <div className="assistant-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={event => setReferenceDimensionAxis(event.target.value as "width" | "height" | "depth" | "diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>القياس الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={event => setReferenceDimensionMm(event.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تقريبية وتتأثر بالمنظور.</small></div>
       <div className="assistant-compose-tools"><label className="assistant-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeAssistantImage} disabled={assistantBusy || assistantImageBusy}/><span>{assistantImageBusy ? assistantUiText(assistantLanguage,"analyzingImage") : assistantUiText(assistantLanguage,"analyzeImage")}</span></label><label className="assistant-language-picker">{assistantUiText(assistantLanguage,"language")}<select value={assistantLanguage} onChange={event=>setAssistantLanguage(event.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">{assistantUiText(assistantLanguage,"automatic")}</option><option value="ar">{assistantUiText(assistantLanguage,"arabic")}</option><option value="en">{assistantUiText(assistantLanguage,"english")}</option><option value="tr">{assistantUiText(assistantLanguage,"turkish")}</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? assistantUiText(assistantLanguage,"listening") : assistantUiText(assistantLanguage,"speak")}</button><button type="button" onClick={() => setAssistantVoice(value => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? assistantUiText(assistantLanguage,"voiceOn") : assistantUiText(assistantLanguage,"voiceOff")}</button></div>
-      <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder={assistantUiText(assistantLanguage,"messagePlaceholder")} maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
+      <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder={assistantUiText(assistantLanguage,"messagePlaceholder")} maxLength={2000} disabled={assistantBusy || !canEdit}/><button type="submit" disabled={assistantBusy || !canEdit || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
       {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
       {!assistantBusy && assistantPausedPrompt && <div className="assistant-run-controls"><small>توقف الطلب قبل اكتماله.</small><button type="button" onClick={() => void sendAssistantText(assistantPausedPrompt)}><Play size={13}/> متابعة</button><button type="button" onClick={() => setAssistantPausedPrompt(null)}><Square size={12}/> إلغاء</button></div>}
       <AssistantConversationPanel projectId={projectId ?? undefined} title="محادثة المساعد المحفوظة" compact onConversationReady={setAssistantConversationId}/>
