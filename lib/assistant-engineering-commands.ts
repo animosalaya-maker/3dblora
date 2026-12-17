@@ -45,13 +45,15 @@ export type EngineeringCustomPart = {
   shape: "box" | "cylinder" | "ring";
   dimensions: { width: number; height: number; depth: number };
   position?: { x: number; y: number; z: number };
+  rotation?: { x: number; y: number; z: number };
+  color?: string;
   specification: string;
 };
 
 /** Apply a bounded sequence of custom-part operations without mutating the input. */
 export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], commands: EngineeringPartCommand[]): EngineeringCustomPart[] {
   if (commands.length > 6) throw new Error("Too many custom-part operations.");
-  const parts = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined }));
+  const parts = existing.map(part => ({ ...part, dimensions: { ...part.dimensions }, position: part.position ? { ...part.position } : undefined, rotation: part.rotation ? { ...part.rotation } : undefined }));
   for (const command of commands) {
     if (command.type === "add") {
       if (parts.length >= 100) throw new Error("Maximum custom component count reached.");
@@ -78,10 +80,11 @@ export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], 
         ...(command.position ? { position: { x: current.position?.x ?? 0, y: current.position?.y ?? current.dimensions.height / 2, z: current.position?.z ?? 0, ...command.position } } : {}),
         ...(command.specification !== undefined ? { specification: command.specification } : {})
       };
-      if (command.rotation) (next as EngineeringCustomPart & { rotation?: { x: number; y: number; z: number } }).rotation = {
-        x: command.rotation.x ?? 0, y: command.rotation.y ?? 0, z: command.rotation.z ?? 0
-      };
-      if (command.color !== undefined) (next as EngineeringCustomPart & { color?: string }).color = command.color.toLowerCase();
+      if (command.rotation) {
+        const rotation = { x: current.rotation?.x ?? 0, y: current.rotation?.y ?? 0, z: current.rotation?.z ?? 0, ...command.rotation };
+        if (rotation.x || rotation.y || rotation.z) next.rotation = rotation; else delete next.rotation;
+      }
+      if (command.color !== undefined) next.color = command.color.toLowerCase();
       if (next.shape === "ring" && next.dimensions.depth >= next.dimensions.width) throw new Error("Ring inner diameter must be smaller than outer diameter.");
       parts[index] = next;
     } else {
