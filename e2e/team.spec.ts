@@ -156,8 +156,11 @@ test("members see each other, get notified of newer versions and chat", async ({
   const panel = ownerPage.getByRole("complementary", { name: "محادثة المشروع" });
   await expect(panel).toContainText("غيّرت عرض اللوح إلى 600");
   await panel.getByLabel("رسالة إلى فريق المشروع").fill("تمام، شكراً");
-  await panel.getByRole("button", { name: "إرسال" }).click();
-  await expect(panel).toContainText("تمام، شكراً");
+  const ownerPosted = ownerPage.waitForResponse(response => response.url().endsWith("/messages") && response.request().method() === "POST");
+  await panel.getByRole("button", { name: "إرسال", exact: true }).click();
+  const ownerPost = await ownerPosted;
+  expect(ownerPost.status(), (await ownerPost.text()) + " · sent " + ownerPost.request().postData()).toBe(201);
+  await expect(panel.locator(".project-collab-message", { hasText: "تمام، شكراً" })).toBeVisible();
   const viewerRead = await (await viewer.request.get("/api/projects/" + projectId + "/messages")).json();
   expect(viewerRead.messages.map((item: { body: string }) => item.body)).toEqual(["غيّرت عرض اللوح إلى 600", "تمام، شكراً"]);
   expect(viewerRead.canPost).toBe(false);
