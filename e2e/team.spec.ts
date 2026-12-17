@@ -145,9 +145,9 @@ test("members see each other, get notified of newer versions and chat", async ({
   await expect(editorPage.locator(".blora-studio")).toBeVisible();
   await expect(ownerPage.locator(".project-collab-avatar")).toContainText("Studio", { timeout: 15_000 });
 
-  // The editor saves; the owner is told a newer version exists.
+  // The editor saves; the owner's idle workspace follows the newer version automatically.
   expect((await saveVersion(editor.request, projectId, "editor change")).status()).toBe(201);
-  await expect(ownerPage.locator(".project-collab-newer")).toContainText("sync-editor", { timeout: 15_000 });
+  await expect(ownerPage.getByText(/تم تحديث مساحة العمل إلى أحدث نسخة \(1\)/)).toBeVisible({ timeout: 15_000 });
 
   // Chat: editor writes, owner reads, viewer can read but not write.
   const post = await editor.request.post("/api/projects/" + projectId + "/messages", { headers: json, data: { body: "غيّرت عرض اللوح إلى 600", elementRef: "part:PART-001" } });
