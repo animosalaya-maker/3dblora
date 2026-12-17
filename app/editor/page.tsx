@@ -549,6 +549,7 @@ export default function EditorPage() {
     return () => window.clearInterval(timer);
   }, [assistantBusy]);
   const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string; status?: "applied" | "info" | "error"; changes?: string[] }[]>([]);
+  const [assistantPreview, setAssistantPreview] = useState<{ model: CabinetSpec; changes: string[] } | null>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dimensionDraft, setDimensionDraft] = useState({ width: String(defaultCabinet.width / 10), height: String(defaultCabinet.height / 10), depth: String(defaultCabinet.depth / 10) });
 
@@ -612,7 +613,7 @@ export default function EditorPage() {
       try { data = await response.json(); } catch { /* non-JSON error page */ }
       if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
       const changes = Array.isArray(data.changes) ? data.changes : [];
-      if (data.model && changes.length > 0) commitSpec(data.model);
+      if (data.model && changes.length > 0) setAssistantPreview({ model: data.model, changes });
       const applied = Boolean(data.applied && changes.length > 0);
       const reply = (data.reply || "") + (applied ? " · احفظ المشروع لتثبيت التغيير." : "");
       setAssistantMessages((items) => [...items, { role: "assistant", text: reply, status: applied ? "applied" : "info", changes: applied ? changes : undefined }]);
@@ -634,6 +635,13 @@ export default function EditorPage() {
       if (assistantAbortRef.current === controller) assistantAbortRef.current = null;
       setAssistantBusy(false);
     }
+  }
+
+  function applyAssistantPreview() {
+    if (!assistantPreview) return;
+    commitSpec(assistantPreview.model);
+    setAssistantPreview(null);
+    setAssistantMessages((items) => [...items, { role: "assistant", text: "تم تطبيق التعديلات على مساحة العمل. يمكنك التراجع عنها باستخدام زر التراجع.", status: "applied" }]);
   }
 
   async function sendAssistantMessage(event: React.FormEvent<HTMLFormElement>) {
@@ -841,7 +849,8 @@ export default function EditorPage() {
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BLORA CAD">
       <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BLORA CAD الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
       <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BLORA CAD"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
-      <div className="assistant-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={event => setReferenceDimensionAxis(event.target.value as "width" | "height" | "depth" | "diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>القياس الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={event => setReferenceDimensionMm(event.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تقريبية وتتأثر بالمنظور.</small></div>
+      {assistantPreview && <div className="assistant-preview" role="status"><b>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change => <li key={change}>{change}</li>)}</ul><div><button type="button" onClick={applyAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={() => setAssistantPreview(null)}>إلغاء</button></div></div>}
+       <div className="assistant-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={event => setReferenceDimensionAxis(event.target.value as "width" | "height" | "depth" | "diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>القياس الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={event => setReferenceDimensionMm(event.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تقريبية وتتأثر بالمنظور.</small></div>
       <div className="assistant-compose-tools"><label className="assistant-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeAssistantImage} disabled={assistantBusy || assistantImageBusy}/><span>{assistantImageBusy ? assistantUiText(assistantLanguage,"analyzingImage") : assistantUiText(assistantLanguage,"analyzeImage")}</span></label><label className="assistant-language-picker">{assistantUiText(assistantLanguage,"language")}<select value={assistantLanguage} onChange={event=>setAssistantLanguage(event.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">{assistantUiText(assistantLanguage,"automatic")}</option><option value="ar">{assistantUiText(assistantLanguage,"arabic")}</option><option value="en">{assistantUiText(assistantLanguage,"english")}</option><option value="tr">{assistantUiText(assistantLanguage,"turkish")}</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? assistantUiText(assistantLanguage,"listening") : assistantUiText(assistantLanguage,"speak")}</button><button type="button" onClick={() => setAssistantVoice(value => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? assistantUiText(assistantLanguage,"voiceOn") : assistantUiText(assistantLanguage,"voiceOff")}</button></div>
       <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder={assistantUiText(assistantLanguage,"messagePlaceholder")} maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
       {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
