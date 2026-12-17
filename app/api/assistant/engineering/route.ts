@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan } from "@/lib/project-access";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
@@ -18,7 +20,8 @@ const noStore = { "Cache-Control": "no-store" };
 const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown()),
-  language: z.enum(assistantLanguages).optional()
+  language: z.enum(assistantLanguages).optional(),
+  projectId: z.string().uuid().optional()
 }).strict();
 
 const outputSchema = z.object({
@@ -51,6 +54,12 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = inputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً هندسياً صالحاً." }, { status: 400 });
+    if (parsed.data.projectId) {
+      const role = await getProjectAccess(user.id, parsed.data.projectId);
+      if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+      if (!projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك للقراءة فقط؛ لا يمكنك طلب تعديل عبر المساعد." }, { status: 403 });
+    }
+
     const current = engineeringProjectModelSchema.safeParse(parsed.data.model);
     if (!current.success) return NextResponse.json({ error: "نموذج المشروع الهندسي غير صالح أو لا يطابق نوع المنتج." }, { status: 422 });
 
