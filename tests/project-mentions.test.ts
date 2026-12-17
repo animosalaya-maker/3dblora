@@ -21,7 +21,7 @@ test("syncFingerprint ignores presence order and changes on new version or messa
   const base = { present: [{ userId: "a", name: "A", mode: "draft", you: true }, { userId: "b", name: "B", mode: "studio", you: false }], latestVersion: null, lastMessage: null };
   const swapped = { ...base, present: [...base.present].reverse() };
   assert.equal(syncFingerprint(base), syncFingerprint(swapped));
-  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, latestVersion: { version: 2, at: new Date(), byYou: false, by: null } }));
-  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, lastMessage: { id: "m", at: new Date(), byYou: false, forYou: false } }));
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, latestVersion: { version: 2 } }));
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, lastMessage: { id: "m" } }));
   assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, present: [{ ...base.present[0], mode: "studio" }, base.present[1]] }));
 });
