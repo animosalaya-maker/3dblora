@@ -549,7 +549,8 @@ export default function EditorPage() {
     return () => window.clearInterval(timer);
   }, [assistantBusy]);
   const [assistantMessages, setAssistantMessages] = useState<{ role: "user" | "assistant"; text: string; status?: "applied" | "info" | "error"; changes?: string[] }[]>([]);
-  const [assistantPreview, setAssistantPreview] = useState<{ model: CabinetSpec; changes: string[] } | null>(null);
+  const [assistantPreview, setAssistantPreview] = useState<{ model: CabinetSpec; changes: string[]; logId?: string } | null>(null);
+  const [assistantConversationId, setAssistantConversationId] = useState<string | null>(null);
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [dimensionDraft, setDimensionDraft] = useState({ width: String(defaultCabinet.width / 10), height: String(defaultCabinet.height / 10), depth: String(defaultCabinet.depth / 10) });
 
@@ -613,7 +614,15 @@ export default function EditorPage() {
       try { data = await response.json(); } catch { /* non-JSON error page */ }
       if (!response.ok) throw new Error(data.error || "تعذر الاتصال بمساعد التصميم.");
       const changes = Array.isArray(data.changes) ? data.changes : [];
-      if (data.model && changes.length > 0) setAssistantPreview({ model: data.model, changes });
+      let logId: string | undefined;
+      if (assistantConversationId) {
+        try {
+          const logged = await fetch("/api/assistant/conversations/" + encodeURIComponent(assistantConversationId) + "/record", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ requestText: cleanMessage, reply: data.reply || "تم تحليل الطلب.", commands: Array.isArray(data.commands) ? data.commands : [], changes }) });
+          const loggedData = await logged.json();
+          if (logged.ok) logId = loggedData.commandLog?.id;
+        } catch { /* command execution remains available if audit storage is temporarily unavailable */ }
+      }
+      if (data.model && changes.length > 0) setAssistantPreview({ model: data.model, changes, logId });
       const applied = Boolean(data.applied && changes.length > 0);
       const reply = (data.reply || "") + (applied ? " · احفظ المشروع لتثبيت التغيير." : "");
       setAssistantMessages((items) => [...items, { role: "assistant", text: reply, status: applied ? "applied" : "info", changes: applied ? changes : undefined }]);
@@ -640,8 +649,14 @@ export default function EditorPage() {
   function applyAssistantPreview() {
     if (!assistantPreview) return;
     commitSpec(assistantPreview.model);
+    if (assistantPreview.logId && assistantConversationId) void fetch("/api/assistant/conversations/" + encodeURIComponent(assistantConversationId) + "/record", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ logId: assistantPreview.logId, status: "APPLIED" }) });
     setAssistantPreview(null);
     setAssistantMessages((items) => [...items, { role: "assistant", text: "تم تطبيق التعديلات على مساحة العمل. يمكنك التراجع عنها باستخدام زر التراجع.", status: "applied" }]);
+  }
+
+  function cancelAssistantPreview() {
+    if (assistantPreview?.logId && assistantConversationId) void fetch("/api/assistant/conversations/" + encodeURIComponent(assistantConversationId) + "/record", { method: "PATCH", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ logId: assistantPreview.logId, status: "CANCELLED" }) });
+    setAssistantPreview(null);
   }
 
   async function sendAssistantMessage(event: React.FormEvent<HTMLFormElement>) {
@@ -849,13 +864,13 @@ export default function EditorPage() {
     {assistantOpen && <section className="assistant-drawer" aria-label="محادثة مساعد BLORA CAD">
       <div className="assistant-drawer-head"><div><b><Sparkles size={16}/> مساعد BLORA CAD الذكي</b><small>محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل</small></div><button type="button" onClick={() => setAssistantOpen(false)} aria-label="إغلاق"><X size={18}/></button></div>
       <div className="assistant-mini-log" aria-live="polite">{assistantMessages.length === 0 ? <p>ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.</p> : assistantMessages.map((item,index)=><div className={"assistant-bubble " + item.role + (item.status ? " " + item.status : "")} key={index}><b className="assistant-speaker">{item.role === "user" ? "أنت · طلبك" : "مساعد BLORA CAD"}</b>{item.status === "applied" && <b className="assistant-status">✓ تم تطبيق التعديل</b>}{item.status === "error" && <b className="assistant-status">تعذر تنفيذ الطلب</b>}<span>{item.text}</span>{item.changes && item.changes.length > 0 && <ul className="assistant-changes">{item.changes.map((change)=><li key={change}>{change}</li>)}</ul>}</div>)}</div>
-      {assistantPreview && <div className="assistant-preview" role="status"><b>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change => <li key={change}>{change}</li>)}</ul><div><button type="button" onClick={applyAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={() => setAssistantPreview(null)}>إلغاء</button></div></div>}
+      {assistantPreview && <div className="assistant-preview" role="status"><b>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change => <li key={change}>{change}</li>)}</ul><div><button type="button" onClick={applyAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={cancelAssistantPreview}>إلغاء</button></div></div>}
        <div className="assistant-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={event => setReferenceDimensionAxis(event.target.value as "width" | "height" | "depth" | "diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>القياس الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={event => setReferenceDimensionMm(event.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تقريبية وتتأثر بالمنظور.</small></div>
       <div className="assistant-compose-tools"><label className="assistant-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeAssistantImage} disabled={assistantBusy || assistantImageBusy}/><span>{assistantImageBusy ? assistantUiText(assistantLanguage,"analyzingImage") : assistantUiText(assistantLanguage,"analyzeImage")}</span></label><label className="assistant-language-picker">{assistantUiText(assistantLanguage,"language")}<select value={assistantLanguage} onChange={event=>setAssistantLanguage(event.target.value as "auto"|"ar"|"en"|"tr")} aria-label="لغة المساعد"><option value="auto">{assistantUiText(assistantLanguage,"automatic")}</option><option value="ar">{assistantUiText(assistantLanguage,"arabic")}</option><option value="en">{assistantUiText(assistantLanguage,"english")}</option><option value="tr">{assistantUiText(assistantLanguage,"turkish")}</option></select></label><button type="button" onClick={toggleAssistantListening} disabled={assistantBusy || assistantListening}><Mic size={14}/>{assistantListening ? assistantUiText(assistantLanguage,"listening") : assistantUiText(assistantLanguage,"speak")}</button><button type="button" onClick={() => setAssistantVoice(value => !value)} aria-pressed={assistantVoice}><Volume2 size={14}/>{assistantVoice ? assistantUiText(assistantLanguage,"voiceOn") : assistantUiText(assistantLanguage,"voiceOff")}</button></div>
       <form onSubmit={sendAssistantMessage}><input value={assistantInput} onChange={(e)=>setAssistantInput(e.target.value)} placeholder={assistantUiText(assistantLanguage,"messagePlaceholder")} maxLength={2000} disabled={assistantBusy}/><button type="submit" disabled={assistantBusy || !assistantInput.trim()} aria-label="إرسال الطلب"><Send size={16}/></button></form>
       {assistantBusy && <div className="assistant-run-controls"><small>مساعد التصميم يعالج طلبك... {assistantElapsed} ث</small><button type="button" onClick={pauseAssistantRequest}><Pause size={13}/> إيقاف مؤقت</button><button type="button" onClick={cancelAssistantRequest}><Square size={12}/> إلغاء</button></div>}
       {!assistantBusy && assistantPausedPrompt && <div className="assistant-run-controls"><small>توقف الطلب قبل اكتماله.</small><button type="button" onClick={() => void sendAssistantText(assistantPausedPrompt)}><Play size={13}/> متابعة</button><button type="button" onClick={() => setAssistantPausedPrompt(null)}><Square size={12}/> إلغاء</button></div>}
-      <AssistantConversationPanel projectId={projectId ?? undefined} title="محادثة المساعد المحفوظة" compact/>
+      <AssistantConversationPanel projectId={projectId ?? undefined} title="محادثة المساعد المحفوظة" compact onConversationReady={setAssistantConversationId}/>
     </section>}
     {resetConfirmOpen && <div className="reset-confirm-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setResetConfirmOpen(false); }}><section className="reset-confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-confirm-title"><div className="reset-confirm-icon"><RotateCcw size={21}/></div><h2 id="reset-confirm-title">ما معنى إعادة الضبط؟</h2><p>إعادة الضبط تعيد تصميم الخزانة الحالي إلى الإعدادات الافتراضية، مثل العرض والارتفاع والعمق وعدد الأبواب والرفوف والخامة.</p><p>ستختفي التعديلات الحالية من مساحة العمل. النسخ المحفوظة سابقاً في سجل النسخ لا تُحذف، لكن التغييرات غير المحفوظة لن تُستعاد تلقائياً.</p><p className="reset-undo-note">إذا أكدت العملية، يمكنك الرجوع عن إعادة الضبط مباشرةً باستخدام زر «تراجع» أو Ctrl + Z.</p><div className="reset-confirm-actions"><button type="button" className="reset-cancel" onClick={() => setResetConfirmOpen(false)}>لا، رجوع للتصميم</button><button type="button" className="reset-accept" onClick={confirmReset}>نعم، إعادة الضبط</button></div></section></div>}
     {historyOpen && <div className="history-backdrop" onClick={() => setHistoryOpen(false)}><section className="history-panel" onClick={(event) => event.stopPropagation()}><div className="history-heading"><div><b>سجل نسخ المشروع</b><small>اختر نسخة لتحميل إعداداتها إلى المحرر</small></div><button onClick={() => setHistoryOpen(false)}>×</button></div>{historyLoading ? <p className="history-empty">جارٍ تحميل النسخ...</p> : versions.length === 0 ? <p className="history-empty">لا توجد نسخ محفوظة لهذا المشروع.</p> : versions.map((version) => <article className="history-item" key={version.id}><div><b>النسخة {version.version}</b><small>{version.note || "حفظ التصميم"} · {new Date(version.createdAt).toLocaleString("en-US")}</small></div><button onClick={() => restoreVersion(version)}>استعادة</button></article>)}</section></div>}
