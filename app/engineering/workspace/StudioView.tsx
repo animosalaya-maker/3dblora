@@ -10,7 +10,7 @@ import { nextStudioPartCode, partsFromDraftShapes } from "@/lib/studio-parts";
 type Kind = Parameters<typeof build>[0];
 type Dimensions = Parameters<typeof build>[1];
 type PartParameters = Parameters<typeof build>[2];
-type CustomPart = Parameters<typeof build>[3][number] & { specification: string };
+type CustomPart = Parameters<typeof build>[3][number] & { specification: string; material?: string };
 type CadShape = Parameters<typeof buildCadOverlay>[0][number];
 type GizmoMode = "translate" | "rotate" | "scale";
 type View = "iso" | "front" | "top" | "right";
