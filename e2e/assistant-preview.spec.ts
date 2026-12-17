@@ -1,0 +1,87 @@
+import { test, expect } from "@playwright/test";
+
+const ORIGIN = process.env.BELORA_BASE_URL || "http://localhost:3000";
+
+test("assistant previews a first-part width change before apply, saves it, and rejects scene edits", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.91.0.1" },
+    data: { email: "assistant-preview@example.com", password: "Cedar-Quartz-Harbor-84", displayName: "Assistant Preview" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.91.0.2" },
+    data: { name: "Assistant preview project", category: "custom-product", model: {
+      schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: "Assistant preview project",
+      dimensions: { width: 800, height: 600, depth: 500 },
+      customParts: [{ code: "PART-001", name: "First panel", quantity: 1, shape: "box", dimensions: { width: 100, height: 50, depth: 30 }, position: { x: 0, y: 25, z: 0 }, specification: "" }],
+      notes: "", cadDrawing: { layers: ["0"], shapes: [] }
+    } }
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  const projectId = (await created.json()).project.id as string;
+
+  await page.route("**/api/assistant/engineering", async route => {
+    const request = route.request().postDataJSON() as { message?: string; model?: Record<string, unknown> };
+    if ((request.message ?? "").includes("المشهد")) {
+      await route.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ error: "تعديل المشهد أو الكاميرا غير مدعوم." }) });
+      return;
+    }
+    const model = request.model as {
+      schemaVersion: 1; domain: "engineering"; kind: string; units: "mm";
+      dimensions: { width: number; height: number; depth: number };
+      parameters: Record<string, number>; customParts: Array<Record<string, unknown>>;
+      cadDrawing?: { shapes: unknown[]; layers: string[] }; notes: string;
+    };
+    const nextModel = structuredClone(model);
+    nextModel.customParts[0] = {
+      ...nextModel.customParts[0],
+      dimensions: { ...(nextModel.customParts[0].dimensions as Record<string, number>), width: 600 }
+    };
+    await route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        reply: "سأزيد عرض القطعة الأولى إلى 600 mm.",
+        model: nextModel,
+        commands: [{ parts: [{ type: "update", code: "PART-001", dimensions: { width: 600 } }] }],
+        changes: ["تعديل المكوّن: First panel · الأبعاد"],
+        applied: true
+      })
+    });
+  });
+
+  await page.goto("/engineering/workspace?project=" + projectId);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  await expect(page.locator(".assistant-chat-panel")).toBeVisible();
+
+  const input = page.locator(".engineering-assistant form input");
+  await input.fill("كبّر القطعة الأولى لعرض 600");
+  await page.locator(".engineering-assistant form button[type=submit]").click();
+  await expect(page.getByText("معاينة التعديلات قبل التطبيق")).toBeVisible();
+  await expect(page.getByText(/First panel/)).toBeVisible();
+
+  const recordResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "POST");
+  await page.getByRole("button", { name: "تطبيق التعديلات" }).click();
+  expect((await recordResponse).status()).toBe(201);
+  await expect(page.getByText(/تم تطبيق المعاينة على مساحة العمل/)).toBeVisible();
+
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
+  const saved = await page.request.get("/api/projects/" + projectId);
+  expect((await saved.json()).project.model.customParts[0].dimensions.width).toBe(600);
+
+  await page.reload();
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const reopened = await page.request.get("/api/projects/" + projectId);
+  expect((await reopened.json()).project.model.customParts[0].dimensions.width).toBe(600);
+
+  await input.fill("عدّل المشهد والكاميرا");
+  await page.locator(".engineering-assistant form button[type=submit]").click();
+  await expect(page.getByText("تعديل المشهد أو الكاميرا غير مدعوم.")).toBeVisible();
+  const unchanged = await page.request.get("/api/projects/" + projectId);
+  expect((await unchanged.json()).project.model.customParts[0].dimensions.width).toBe(600);
+  expect(pageErrors).toEqual([]);
+});
