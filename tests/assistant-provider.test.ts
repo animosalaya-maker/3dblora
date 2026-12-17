@@ -35,8 +35,26 @@ test("Gemini provider rejects model path injection and missing credentials befor
 
 test("configured Gemini model falls back safely when the environment value is invalid", () => {
   const previous = process.env.GEMINI_MODEL;
+  const previousFast = process.env.GEMINI_MODEL_FAST;
   process.env.GEMINI_MODEL = "../unsafe";
+  delete process.env.GEMINI_MODEL_FAST;
   assert.equal(getGeminiModel(), "gemini-3.7-flash");
   if (previous === undefined) delete process.env.GEMINI_MODEL;
   else process.env.GEMINI_MODEL = previous;
+  if (previousFast === undefined) delete process.env.GEMINI_MODEL_FAST;
+  else process.env.GEMINI_MODEL_FAST = previousFast;
+});
+
+test("fast and complex Gemini models are independently configurable with a shared fallback", () => {
+  const previous = { base: process.env.GEMINI_MODEL, fast: process.env.GEMINI_MODEL_FAST, complex: process.env.GEMINI_MODEL_COMPLEX };
+  process.env.GEMINI_MODEL = "gemini-base";
+  process.env.GEMINI_MODEL_FAST = "gemini-fast";
+  process.env.GEMINI_MODEL_COMPLEX = "gemini-complex";
+  assert.equal(getGeminiModel("fast"), "gemini-fast");
+  assert.equal(getGeminiModel("complex"), "gemini-complex");
+  delete process.env.GEMINI_MODEL_COMPLEX;
+  assert.equal(getGeminiModel("complex"), "gemini-base");
+  if (previous.base === undefined) delete process.env.GEMINI_MODEL; else process.env.GEMINI_MODEL = previous.base;
+  if (previous.fast === undefined) delete process.env.GEMINI_MODEL_FAST; else process.env.GEMINI_MODEL_FAST = previous.fast;
+  if (previous.complex === undefined) delete process.env.GEMINI_MODEL_COMPLEX; else process.env.GEMINI_MODEL_COMPLEX = previous.complex;
 });

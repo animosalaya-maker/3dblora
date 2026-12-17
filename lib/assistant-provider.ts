@@ -12,9 +12,10 @@ export type AssistantProvider = {
 const MODEL_ID_PATTERN = /^[a-z0-9][a-z0-9.-]{1,62}$/;
 const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
 
-export function getGeminiModel(): string {
-  const configured = (process.env.GEMINI_MODEL || "").trim();
-  return MODEL_ID_PATTERN.test(configured) ? configured : DEFAULT_GEMINI_MODEL;
+export function getGeminiModel(task: "fast" | "complex" = "fast"): string {
+  const preferred = task === "complex" ? process.env.GEMINI_MODEL_COMPLEX : process.env.GEMINI_MODEL_FAST;
+  const configured = [preferred, process.env.GEMINI_MODEL].map(value => (value || "").trim()).find(value => MODEL_ID_PATTERN.test(value));
+  return configured ?? DEFAULT_GEMINI_MODEL;
 }
 
 export function createGeminiAssistantProvider(fetcher: typeof fetch = fetch): AssistantProvider {
