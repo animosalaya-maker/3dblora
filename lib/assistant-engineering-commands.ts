@@ -11,6 +11,7 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
       height: z.number().positive().max(10000),
       depth: z.number().positive().max(10000)
     }).strict(),
+    material: z.string().trim().min(1).max(80).optional(),
     specification: z.string().trim().max(300).optional()
   }).strict(),
   z.object({ type: z.literal("add_library"), itemId: z.string().uuid(), quantity: z.number().int().min(1).max(10000) }).strict(),
@@ -33,8 +34,9 @@ export const engineeringPartCommandSchema = z.discriminatedUnion("type", [
       z: z.number().finite().min(-360).max(360).optional()
     }).strict().refine(value => Object.keys(value).length > 0).optional(),
     color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+    material: z.string().trim().min(1).max(80).optional(),
     specification: z.string().max(300).optional()
-  }).strict().refine(value => Boolean(value.dimensions || value.position || value.rotation || value.color !== undefined || value.specification !== undefined)),
+  }).strict().refine(value => Boolean(value.dimensions || value.position || value.rotation || value.color !== undefined || value.material !== undefined || value.specification !== undefined)),
   z.object({ type: z.literal("remove"), code: z.string().regex(/^[A-Z0-9_-]{2,24}$/) }).strict()
 ]);
 
@@ -49,6 +51,7 @@ export type EngineeringCustomPart = {
   position?: { x: number; y: number; z: number };
   rotation?: { x: number; y: number; z: number };
   color?: string;
+  material?: string;
   specification: string;
 };
 
@@ -70,6 +73,7 @@ export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], 
         code, name: command.name, quantity: command.quantity, shape: command.shape,
         dimensions: { ...command.dimensions },
         position: { x: 0, y: command.dimensions.height / 2, z: 0 },
+        ...(command.material ? { material: command.material } : {}),
         specification: command.specification ?? ""
       });
     } else if (command.type === "update") {
@@ -80,6 +84,7 @@ export function applyEngineeringPartCommands(existing: EngineeringCustomPart[], 
         ...current,
         ...(command.dimensions ? { dimensions: { ...current.dimensions, ...command.dimensions } } : {}),
         ...(command.position ? { position: { x: current.position?.x ?? 0, y: current.position?.y ?? current.dimensions.height / 2, z: current.position?.z ?? 0, ...command.position } } : {}),
+        ...(command.material !== undefined ? { material: command.material } : {}),
         ...(command.specification !== undefined ? { specification: command.specification } : {})
       };
       if (command.rotation) {
