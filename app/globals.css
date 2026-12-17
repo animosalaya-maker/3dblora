@@ -264,3 +264,9 @@
 .blora-studio-library ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;max-height:220px;overflow-y:auto}
 .blora-studio-library li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #29343a;border-radius:8px;padding:6px 8px;font-size:12px}
 .blora-studio-library li>span{display:flex;flex-direction:column;min-width:0}.blora-studio-library small{color:#8e9a9f;font-size:10px;overflow-wrap:anywhere}
+.engineering-calculations{margin:12px 0;padding:12px 14px;border:1px solid #3a3d33;border-radius:12px;background:#151915;display:flex;flex-direction:column;gap:8px}
+.engineering-calculations ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.engineering-calculations li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 9px;border-radius:8px;border:1px solid #2f332b;font-size:12px}
+.engineering-calculations li small{grid-column:1/-1;color:#9c978b;font-size:11px}
+.engineering-calculations li.calc-ok{border-color:#3c5b3a}.engineering-calculations li.calc-warning{border-color:#8a6c2c;background:#221d12}.engineering-calculations li.calc-error{border-color:#8a3d33;background:#261512}
+.engineering-calculations>small,.engineering-calculations p{color:#9c978b;font-size:11px;margin:0}
