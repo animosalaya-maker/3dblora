@@ -105,7 +105,7 @@ export async function POST(request: NextRequest) {
       "For custom parts, return a parts command array using add, add_library, remove, or update. add_library requires itemId copied exactly from the provided library_candidates list and an integer quantity from 1 to 10000. Never invent a library item ID; if no candidate fits, ask the user to select an item from the library and return no command. The server resolves library items through libraryItemToStudioPart and rejects unsupported or ambiguous geometries. If the user says first/second/last part, identify that exact item by its order in current_model.customParts and use its existing code. Update requires an exact code from current_model.customParts and may include only explicitly requested fields: dimensions (width/height/depth in mm), position (x/y/z in mm), rotation (x/y/z in degrees), color (#RRGGBB), or specification. A part update must change at least one supported field. Never invent a part code. Never edit scene, camera, lights, references, external objects, layers, or project metadata. For a ring, depth is the inner diameter and must remain smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
     ].join("\n");
 
-    const response = await assistantProvider.generateContent(getGeminiModel(), apiKey, {
+    const response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, {
       method: "POST",
       headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
       body: JSON.stringify({

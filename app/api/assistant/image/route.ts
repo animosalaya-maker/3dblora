@@ -65,7 +65,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "نوع الصورة لا يطابق محتوى الملف. أعد اختيار صورة JPG أو PNG أو WebP صحيحة." }, { status: 415 });
     }
 
-    const response = await assistantProvider.generateContent(getGeminiModel(), apiKey, {
+    const response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, {
         method: "POST",
         headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -82,11 +82,11 @@ export async function POST(request: NextRequest) {
         signal: AbortSignal.timeout(GEMINI_TIMEOUT_MS)
     };
     try {
-      response = await assistantProvider.generateContent(getGeminiModel(), apiKey, geminiRequest);
+      response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, geminiRequest);
       // Gemini occasionally returns 503 during a brief capacity spike; retry once before reporting it as busy.
       if (response.status === 503) {
         await new Promise((resolve) => setTimeout(resolve, 900));
-        response = await assistantProvider.generateContent(getGeminiModel(), apiKey, geminiRequest);
+        response = await assistantProvider.generateContent(getGeminiModel("complex"), apiKey, geminiRequest);
       }
     } catch (error) {
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
