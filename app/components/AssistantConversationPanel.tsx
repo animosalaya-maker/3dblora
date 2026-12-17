@@ -1,4 +1,5 @@
 "use client";
+import { summarizeDxfForAssistant } from "@/lib/assistant-files";
 
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, MessageCircle, Paperclip, Send } from "lucide-react";
@@ -79,7 +80,15 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
     setError("");
     try {
       let imageData: string | undefined;
-      if (image) {
+      let body = clean;
+      const isDxf = !!image && /\.dxf$/i.test(image.name);
+      if (image && isDxf) {
+        // DXF drawings are read in the browser; only a short structured summary is sent to the assistant.
+        if (image.size > 5 * 1024 * 1024) throw new Error("ملف DXF أكبر من 5 MB.");
+        const summary = summarizeDxfForAssistant(await image.text());
+        body = (clean ? clean + "\n\n" : "اشرح لي هذا المخطط.\n\n") + "ملف DXF مرفق (" + image.name.slice(0, 80) + "):\n" + summary;
+        body = body.slice(0, 2000);
+      } else if (image) {
         imageData = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => {
@@ -94,7 +103,7 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
       }
       const response = await fetch("/api/assistant/conversations/" + encodeURIComponent(conversationId) + "/messages", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ body: clean || undefined, language, ...(imageData && image ? { imageData, mimeType: image.type } : {}) })
+        body: JSON.stringify({ body: body || undefined, language, ...(imageData && image && !isDxf ? { imageData, mimeType: image.type } : {}) })
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
@@ -118,14 +127,14 @@ export default function AssistantConversationPanel({ projectId, title = "محا�
       {loading ? <p className="assistant-chat-empty">جارٍ تحميل المحادثة...</p> : messages.length === 0 ? <p className="assistant-chat-empty">اكتب سؤالك أو أرفق صورة لمخطط أو منتج. لن يغيّر هذا الحوار التصميم تلقائياً.</p> : messages.filter((message) => message.role !== "SYSTEM").map((message) =>
         <article className={"assistant-chat-message " + message.role.toLowerCase()} key={message.id}>
           <b>{message.role === "USER" ? "أنت" : "مساعد BLORA CAD"}</b><p>{message.body}</p>
-          {message.metadata?.imageAttached === true && <small>أُرفقت صورة بهذه الرسالة</small>}
+          {message.metadata?.imageAttached === true && <small>{message.metadata?.mimeType === "application/pdf" ? "أُرفق ملف PDF بهذه الرسالة" : "أُرفقت صورة بهذه الرسالة"}</small>}
         </article>
       )}
     </div>
     {error && <p className="assistant-chat-error" role="alert">{error}</p>}
     {image && <div className="assistant-chat-file">{image.name} <button type="button" onClick={() => { setImage(null); if (inputRef.current) inputRef.current.value = ""; }}>إزالة</button></div>}
     <form className="assistant-chat-compose" onSubmit={send}>
-      <label className="assistant-chat-attach" title="إرفاق صورة"><Paperclip size={17}/><input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} disabled={busy}/></label>
+      <label className="assistant-chat-attach" title="إرفاق صورة أو PDF أو DXF"><Paperclip size={17}/><input ref={inputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.dxf" onChange={(event) => setImage(event.target.files?.[0] ?? null)} disabled={busy}/></label>
       <input value={input} onChange={(event) => setInput(event.target.value)} maxLength={2000} placeholder="اكتب رسالتك..." disabled={busy || loading}/>
       <button type="submit" disabled={busy || loading || (!input.trim() && !image)} aria-label="إرسال">{busy ? <LoaderCircle size={17} className="assistant-chat-spin"/> : <Send size={17}/>}</button>
     </form>

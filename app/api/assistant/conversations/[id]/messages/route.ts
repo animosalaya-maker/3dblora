@@ -90,7 +90,7 @@ export async function POST(request: NextRequest, context: Context) {
     if (parsed.data.imageData && parsed.data.mimeType) {
       imageBuffer = Buffer.from(parsed.data.imageData, "base64");
       if (imageBuffer.length === 0 || imageBuffer.length > MAX_ASSISTANT_IMAGE_BYTES) {
-        return NextResponse.json({ error: "يجب ألا يتجاوز حجم الصورة 5 ميغابايت." }, { status: 413 });
+        return NextResponse.json({ error: "يجب ألا يتجاوز حجم الصورة أو ملف PDF 5 ميغابايت." }, { status: 413 });
       }
       if (imageBuffer.toString("base64").replace(/=+$/, "") !== parsed.data.imageData.replace(/=+$/, "")) {
         return NextResponse.json({ error: "بيانات الصورة غير صالحة." }, { status: 400 });
