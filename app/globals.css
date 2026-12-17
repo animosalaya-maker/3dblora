@@ -312,3 +312,24 @@
 @media(max-width:760px){.belora-cad .cad-workspace,.belora-cad.inspector-closed .cad-workspace{grid-template-columns:1fr}.cad-vbar{flex-direction:row;overflow-x:auto}}
 .belora-cad:not(.is-fullscreen) .belora-cad-canvas{height:max(480px,calc(100vh - 330px))}
 @media(max-width:700px){.belora-cad:not(.is-fullscreen) .belora-cad-canvas{height:360px}}
+/* Assistant drawer (right side) */
+.blora-assistant-toggle{display:inline-flex;align-items:center;gap:6px}
+.blora-assistant-toggle.active{background:#d7b56d!important;color:#14110a!important}
+.blora-assistant-drawer{position:fixed;top:0;right:0;bottom:0;z-index:1060;width:min(420px,100vw);background:#111612;border-left:1px solid #3a3d33;box-shadow:-18px 0 50px #000a;display:flex;flex-direction:column;gap:10px;padding:0 14px 14px;overflow-y:auto;transform:translateX(105%);transition:transform .2s ease;visibility:hidden;direction:rtl}
+.blora-assistant-drawer.open{transform:none;visibility:visible}
+.blora-assistant-drawer>header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;padding:12px 0;background:#111612;border-bottom:1px solid #2f332b}
+.blora-assistant-drawer>header b{display:inline-flex;align-items:center;gap:6px;color:#e9d39c}
+.blora-assistant-drawer>header button{background:#22261f;border:1px solid #3d4236;color:#ece7dc;border-radius:7px;padding:5px 8px;cursor:pointer}
+.blora-assistant-drawer .engineering-assistant{margin:0}
+
+.blora-studio .cad-titlebar{display:flex;align-items:center;gap:12px;padding:6px 12px;background:#080b0c;border-bottom:1px solid #1e272a}
+.blora-studio .cad-titlebar .cad-view-toggles{margin-inline-start:auto}
+.blora-studio .cad-ribbon{display:flex;flex-wrap:nowrap;align-items:stretch;padding:4px 4px 0;background:#141c1f;border-bottom:1px solid #263236;overflow-x:auto}
+.blora-studio .cad-ribbon .cad-rb-big{display:flex;flex-direction:column;align-items:center;gap:3px;width:52px;min-height:58px;padding:5px 2px;border:1px solid transparent;border-radius:6px;background:none;color:#dfe6e8;font:inherit;font-size:11px;line-height:1.2;text-align:center}
+.blora-studio .cad-ribbon .cad-rb-big svg{color:#e9d39c}
+.blora-studio .cad-ribbon .cad-rb-small{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border:1px solid transparent;border-radius:5px;background:none;color:#dfe6e8;font:inherit;font-size:11.5px;white-space:nowrap}
+.blora-studio .cad-ribbon .cad-rb-big:hover:not(:disabled),.blora-studio .cad-ribbon .cad-rb-small:hover:not(:disabled){background:#22303a;border-color:#33444d}
+.blora-studio .cad-ribbon .active{background:#3a3020!important;border-color:#d7b56d!important;color:#f7e6bd}
+.blora-studio .cad-ribbon .cad-modify-notice{align-self:center;margin:0 8px;font-size:12px;color:#e9d39c}
+.blora-studio-body{min-height:max(520px,calc(100vh - 300px))}
+.blora-studio-viewport{min-height:max(520px,calc(100vh - 300px))}

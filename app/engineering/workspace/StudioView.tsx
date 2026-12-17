@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import { Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Trash2, Undo2, Disc, Focus, Layers3, Shapes, BookOpen, Search } from "lucide-react";
+import { Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Square, Trash2, Undo2, Disc, Focus, Layers3, Shapes, BookOpen, Search } from "lucide-react";
 import { build, buildCadOverlay } from "./EngineeringViewport";
 import { nextStudioPartCode, partsFromDraftShapes } from "@/lib/studio-parts";
 import { libraryItemToStudioPart, type LibraryItem } from "@/lib/library";
@@ -290,25 +290,48 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
       onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}/></label>;
 
   return <section className={"blora-studio" + (fullscreen ? " is-fullscreen" : "")} aria-label="مساحة النمذجة Studio">
-    <header className="blora-studio-head">
-      <div><b>BLORA CAD Studio</b><small>نمذجة ثلاثية الأبعاد على بيانات المشروع نفسها · mm</small></div>
-      <div className="blora-studio-tools" role="toolbar" aria-label="أدوات Studio">
-        <button type="button" aria-pressed={mode === "translate"} onClick={() => setMode("translate")} title="تحريك (W)"><Move3d size={15}/> تحريك</button>
-        <button type="button" aria-pressed={mode === "rotate"} onClick={() => setMode("rotate")} title="تدوير (E)"><Rotate3d size={15}/> تدوير</button>
-        <button type="button" aria-pressed={mode === "scale"} onClick={() => setMode("scale")} title="تحجيم (R)"><Scaling size={15}/> تحجيم</button>
-        <span className="cad-separator"/>
-        <button type="button" onClick={() => addPart("box")}><Box size={15}/> صندوق</button>
-        <button type="button" onClick={() => addPart("cylinder")}><Circle size={15}/> أسطوانة</button>
-        <button type="button" onClick={() => addPart("ring")}><Disc size={15}/> حلقة</button>
-        <button type="button" onClick={importDraft} title="تحويل المستطيلات والدوائر المرسومة في Draft إلى قطع"><Shapes size={15}/> من Draft</button>
-        <button type="button" aria-expanded={libraryOpen} onClick={() => { setLibraryOpen(value => !value); if (!libraryItems.length) void searchLibrary(); }}><BookOpen size={15}/> من المكتبة</button>
-        <span className="cad-separator"/>
-        <button type="button" disabled={!part} onClick={duplicate} title="Ctrl+D"><Copy size={15}/> نسخ</button>
-        <button type="button" disabled={!part} onClick={remove} title="Delete"><Trash2 size={15}/> حذف</button>
-        <button type="button" disabled={!past.length} onClick={undo} title="Ctrl+Z"><Undo2 size={15}/> تراجع</button>
-        <button type="button" disabled={!future.length} onClick={redo} title="Ctrl+Y"><Redo2 size={15}/> إعادة</button>
-      </div>
+    <header className="cad-titlebar blora-studio-titlebar">
+      <div className="cad-titlebar-brand"><strong>BLORA CAD · Studio</strong><small>نمذجة ثلاثية الأبعاد على بيانات المشروع نفسها · mm</small></div>
+      <span className="cad-view-toggles"><button type="button" aria-pressed={fullscreen} onClick={() => setFullscreen(value => !value)} title="ملء الشاشة (Esc للخروج)">{fullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}{fullscreen ? "تصغير" : "ملء الشاشة"}</button></span>
     </header>
+    <div className="cad-ribbon blora-studio-ribbon" role="toolbar" aria-label="أدوات Studio">
+      <section className="cad-rb-panel"><div className="cad-rb-row">
+        <button type="button" className={"cad-rb-big" + (mode === "translate" ? " active" : "")} aria-pressed={mode === "translate"} onClick={() => setMode("translate")} title="تحريك: اسحب الأسهم لتحريك المكوّن (W)"><Move3d size={22} strokeWidth={1.7}/><span>تحريك</span></button>
+        <button type="button" className={"cad-rb-big" + (mode === "rotate" ? " active" : "")} aria-pressed={mode === "rotate"} onClick={() => setMode("rotate")} title="تدوير: اسحب الحلقات لتدوير المكوّن (E)"><Rotate3d size={22} strokeWidth={1.7}/><span>تدوير</span></button>
+        <button type="button" className={"cad-rb-big" + (mode === "scale" ? " active" : "")} aria-pressed={mode === "scale"} onClick={() => setMode("scale")} title="تحجيم: اسحب المربعات لتغيير الأبعاد (R)"><Scaling size={22} strokeWidth={1.7}/><span>تحجيم</span></button>
+      </div><footer>تحويل</footer></section>
+      <section className="cad-rb-panel"><div className="cad-rb-row">
+        <button type="button" className="cad-rb-big" onClick={() => addPart("box")} title="إضافة صندوق 200 × 200 × 200 mm"><Box size={22} strokeWidth={1.7}/><span>صندوق</span></button>
+        <button type="button" className="cad-rb-big" onClick={() => addPart("cylinder")} title="إضافة أسطوانة"><Circle size={22} strokeWidth={1.7}/><span>أسطوانة</span></button>
+        <button type="button" className="cad-rb-big" onClick={() => addPart("ring")} title="إضافة حلقة (قطر خارجي وداخلي)"><Disc size={22} strokeWidth={1.7}/><span>حلقة</span></button>
+        <div className="cad-rb-smalls">
+          <button type="button" className="cad-rb-small" onClick={importDraft} title="تحويل المستطيلات والدوائر المرسومة في Draft إلى قطع ثلاثية الأبعاد"><Shapes size={15} strokeWidth={1.7}/><span>من Draft</span></button>
+          <button type="button" className={"cad-rb-small" + (libraryOpen ? " active" : "")} aria-expanded={libraryOpen} onClick={() => { setLibraryOpen(value => !value); if (!libraryItems.length) void searchLibrary(); }} title="إدراج قطع حقيقية من المكتبة الهندسية"><BookOpen size={15} strokeWidth={1.7}/><span>من المكتبة</span></button>
+        </div>
+      </div><footer>إضافة</footer></section>
+      <section className="cad-rb-panel"><div className="cad-rb-row">
+        <button type="button" className="cad-rb-big" disabled={!past.length} onClick={undo} title="تراجع عن آخر خطوة (Ctrl+Z)"><Undo2 size={22} strokeWidth={1.7}/><span>تراجع</span></button>
+        <button type="button" className="cad-rb-big" disabled={!future.length} onClick={redo} title="إعادة الخطوة الملغاة (Ctrl+Y)"><Redo2 size={22} strokeWidth={1.7}/><span>إعادة</span></button>
+        <div className="cad-rb-smalls">
+          <button type="button" className="cad-rb-small" disabled={!part} onClick={duplicate} title="نسخ المكوّن المحدد (Ctrl+D)"><Copy size={15} strokeWidth={1.7}/><span>نسخ</span></button>
+          <button type="button" className="cad-rb-small" disabled={!part} onClick={remove} title="حذف المكوّن المحدد (Delete)"><Trash2 size={15} strokeWidth={1.7}/><span>حذف</span></button>
+        </div>
+      </div><footer>تعديل</footer></section>
+      <section className="cad-rb-panel"><div className="cad-rb-row">
+        <button type="button" className="cad-rb-big" onClick={() => fit("iso")} title="عرض منظوري وملاءمة المشهد (F)"><Focus size={22} strokeWidth={1.7}/><span>منظور</span></button>
+        <div className="cad-rb-smalls">
+          <button type="button" className="cad-rb-small" onClick={() => fit("front")} title="عرض أمامي"><Square size={15} strokeWidth={1.7}/><span>أمامي</span></button>
+          <button type="button" className="cad-rb-small" onClick={() => fit("top")} title="عرض من الأعلى"><Grid3x3 size={15} strokeWidth={1.7}/><span>علوي</span></button>
+          <button type="button" className="cad-rb-small" onClick={() => fit("right")} title="عرض جانبي"><Box size={15} strokeWidth={1.7}/><span>جانبي</span></button>
+        </div>
+      </div><footer>الكاميرا</footer></section>
+      <section className="cad-rb-panel"><div className="cad-rb-row"><div className="cad-rb-smalls">
+        <button type="button" className={"cad-rb-small" + (showGrid ? " active" : "")} aria-pressed={showGrid} onClick={() => setShowGrid(value => !value)} title="إظهار/إخفاء الشبكة"><Grid3x3 size={15} strokeWidth={1.7}/><span>الشبكة</span></button>
+        <button type="button" className={"cad-rb-small" + (showSketch ? " active" : "")} aria-pressed={showSketch} onClick={() => setShowSketch(value => !value)} title="إظهار/إخفاء رسم Draft المجسّم">{showSketch ? <Eye size={15}/> : <EyeOff size={15}/>}<span>رسم Draft</span></button>
+        <button type="button" className={"cad-rb-small" + (wireframe ? " active" : "")} aria-pressed={wireframe} onClick={() => setWireframe(value => !value)} title="عرض الهيكل السلكي"><Layers3 size={15} strokeWidth={1.7}/><span>هيكل سلكي</span></button>
+      </div></div><footer>عرض</footer></section>
+      {notice && <span role="status" className="cad-modify-notice">{notice}</span>}
+    </div>
     {libraryOpen && <div className="blora-studio-library" aria-label="إدراج من المكتبة الهندسية">
       <form onSubmit={searchLibrary}><input aria-label="بحث في المكتبة" value={libraryQuery} maxLength={120} placeholder="مثلاً: وردة M8، ISO 7089، 2020" onChange={event => setLibraryQuery(event.target.value)}/><button type="submit" disabled={libraryBusy}><Search size={14}/> بحث</button></form>
       <ul>{libraryItems.map(item => {
@@ -317,18 +340,6 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
           <button type="button" disabled={!usable} title={usable ? "إدراج في Studio" : "لا يوجد شكل ثلاثي الأبعاد محدد بدقة لهذا العنصر"} onClick={() => insertLibraryItem(item)}>{usable ? "إدراج" : "غير قابل للإدراج"}</button></li>;
       })}{!libraryItems.length && !libraryBusy && <li className="blora-studio-empty">لا توجد نتائج.</li>}</ul>
     </div>}
-    <div className="blora-studio-views" role="toolbar" aria-label="العرض والكاميرا">
-      <button type="button" onClick={() => fit("iso")} title="F"><Focus size={14}/> منظور</button>
-      <button type="button" onClick={() => fit("front")}>أمامي</button>
-      <button type="button" onClick={() => fit("top")}>علوي</button>
-      <button type="button" onClick={() => fit("right")}>جانبي</button>
-      <span className="cad-separator"/>
-      <button type="button" aria-pressed={showGrid} onClick={() => setShowGrid(value => !value)}><Grid3x3 size={14}/> الشبكة</button>
-      <button type="button" aria-pressed={showSketch} onClick={() => setShowSketch(value => !value)}>{showSketch ? <Eye size={14}/> : <EyeOff size={14}/>} رسم Draft</button>
-      <button type="button" aria-pressed={wireframe} onClick={() => setWireframe(value => !value)}><Layers3 size={14}/> هيكل سلكي</button>
-      <button type="button" onClick={() => setFullscreen(value => !value)}>{fullscreen ? <Minimize2 size={14}/> : <Maximize2 size={14}/>} {fullscreen ? "تصغير" : "ملء الشاشة"}</button>
-      {notice && <span role="status" className="cad-modify-notice">{notice}</span>}
-    </div>
     <div className="blora-studio-body">
       <aside className="blora-studio-tree" aria-label="شجرة العناصر">
         <b>شجرة العناصر</b>

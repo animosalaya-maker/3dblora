@@ -56,6 +56,9 @@ test("assistant previews a first-part width change before apply, saves it, and r
   const conversationCreated = page.waitForResponse(response => response.url().includes("/api/assistant/conversations") && response.request().method() === "POST");
   await page.goto("/engineering/workspace?project=" + projectId);
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  // The assistant lives in a drawer on the right, opened from the top bar.
+  await expect(page.locator(".blora-assistant-drawer")).not.toBeVisible();
+  await page.getByRole("button", { name: "المساعد", exact: true }).click();
   await expect(page.locator(".assistant-chat-panel")).toBeVisible();
   const conversationResponse = await conversationCreated;
   expect(conversationResponse.status()).toBe(201);
@@ -92,6 +95,7 @@ test("assistant previews a first-part width change before apply, saves it, and r
 
   await page.reload();
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  await page.getByRole("button", { name: "المساعد", exact: true }).click();
   const reopened = await page.request.get("/api/projects/" + projectId);
   expect((await reopened.json()).project.model.customParts[0].dimensions.width).toBe(600);
 
