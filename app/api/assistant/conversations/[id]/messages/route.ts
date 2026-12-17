@@ -139,7 +139,7 @@ export async function POST(request: NextRequest, context: Context) {
       "For image analysis, do not infer exact dimensions from pixels. Ask for a known reference measurement when scale is unknown. Do not claim structural, electrical, material-strength, or manufacturing safety from an image alone."
     ].filter(Boolean).join("\n");
 
-    const response = await assistantProvider.generateContent(getGeminiModel(), apiKey, {
+    const response = await assistantProvider.generateContent(getGeminiModel("fast"), apiKey, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
