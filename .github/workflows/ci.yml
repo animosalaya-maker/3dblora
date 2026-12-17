@@ -2,7 +2,7 @@ name: BELORA CI
 
 on:
   push:
-    branches: [main, master, feature/manufacturing-export-phase3]
+    branches: [main, master, feature/manufacturing-export-phase3, task-6/assistant]
   pull_request:
   workflow_dispatch:
 

@@ -118,7 +118,8 @@ export async function POST(request: NextRequest, context: Context) {
       select: { id: true, role: true, body: true, metadata: true, createdAt: true }
     });
 
-    const contents = history.reverse().map((item) => ({
+    type GeminiContentPart = { text?: string; inlineData?: { mimeType: string; data: string } };
+    const contents: Array<{ role: "user" | "model"; parts: GeminiContentPart[] }> = history.reverse().map((item) => ({
       role: item.role === "ASSISTANT" ? "model" : "user",
       parts: [{ text: item.body }]
     }));
