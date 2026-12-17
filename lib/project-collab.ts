@@ -55,3 +55,16 @@ export function findMentions(body: string, team: TeamMember[]): string[] {
 export function visibleMessagesWhere(projectId: string, userId: string) {
   return { projectId, deletedAt: null, OR: [{ recipientId: null }, { recipientId: userId }, { authorId: userId }] };
 }
+
+/** Live feed: how often the server checks for changes, and how long one stream lives before the browser reconnects. */
+export const LIVE_CHECK_MS = 2_000;
+export const LIVE_STREAM_MS = 4 * 60_000;
+
+/** What changes the client cares about; presence order and timestamps are ignored. */
+export function syncFingerprint(state: { present: { userId: string; mode: string }[]; latestVersion: { version: number } | null; lastMessage: { id: string } | null }): string {
+  const people = state.present.map(person => person.userId + ":" + person.mode).sort().join(",");
+  return [people, state.latestVersion?.version ?? 0, state.lastMessage?.id ?? ""].join("|");
+}
+
+/** Presence heartbeat while the live feed is connected (must stay well under PRESENCE_TTL_MS). */
+export const LIVE_HEARTBEAT_MS = 20_000;

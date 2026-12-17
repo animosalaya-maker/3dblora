@@ -14,3 +14,14 @@ test("findMentions matches whole names, longest first", () => {
 test("visibleMessagesWhere hides other people's private messages", () => {
   assert.deepEqual(visibleMessagesWhere("p", "u").OR, [{ recipientId: null }, { recipientId: "u" }, { authorId: "u" }]);
 });
+
+import { syncFingerprint } from "../lib/project-collab";
+
+test("syncFingerprint ignores presence order and changes on new version or message", () => {
+  const base = { present: [{ userId: "a", name: "A", mode: "draft", you: true }, { userId: "b", name: "B", mode: "studio", you: false }], latestVersion: null, lastMessage: null };
+  const swapped = { ...base, present: [...base.present].reverse() };
+  assert.equal(syncFingerprint(base), syncFingerprint(swapped));
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, latestVersion: { version: 2 } }));
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, lastMessage: { id: "m" } }));
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, present: [{ ...base.present[0], mode: "studio" }, base.present[1]] }));
+});
