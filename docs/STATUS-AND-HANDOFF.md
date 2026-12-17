@@ -257,3 +257,16 @@ These are requirements, not claims that implementation has begun:
 - Merge/deploy: not merged; no production deployment.
 - Next step: wait for CI results, fix any reported failures, then add the missing acceptance tests and remaining Draft/undo work.
 - Owner approvals still required: merge and any production deployment.
+
+
+### 2026-12-17 — Task 6 follow-up progress
+- Current branch head: `2cd8a16e6ccb05768c52299e84a67727e102f7a5`; PR #105 remains draft and is not merged.
+- Additional implementation:
+  - Draft assistant commands now include bounded `transform_shape` operations (translation, scale and rotation around the shape centre) using exact existing shape IDs; out-of-range geometry and scene/camera operations are rejected.
+  - Added library-backed component insertion using `lib/library-to-part.ts`. The server supplies a bounded set of active library candidates to Gemini, requires an exact candidate item ID, converts only supported explicit-mm geometry, and rejects unsupported/ambiguous library items.
+  - Added optional `GEMINI_MODEL_FAST` and `GEMINI_MODEL_COMPLEX` environment settings. Simple conversation replies use the fast model; CAD commands and image analysis use the complex model. Both fall back to the existing `GEMINI_MODEL`; Gemini remains the only provider.
+  - Added an engineering assistant undo action for the last applied assistant proposal.
+  - Added Playwright coverage for the first-part width-600 flow: mocked assistant response, preview, apply, audit record, save, reload, and a mocked rejected scene-edit request.
+- CI evidence: validation job on commit `554f7a5dfcb82e11e7d9c3c41d6cd414cbd365e0` completed successfully: ESLint, TypeScript and all 375 unit tests passed (375/375). This run predates the later library-insertion and task-model commits, so it does not validate the current head.
+- Current-head CI: push and pull_request runs were queued for `2cd8a16e6ccb05768c52299e84a67727e102f7a5`; final results still need inspection. Production image smoke and the new Playwright acceptance test have not yet been confirmed successful.
+- Remaining: verify current-head lint/typecheck/unit tests/build and browser smoke; inspect/fix any failures; review private conversation isolation and audit transitions; complete final end-to-end verification. No merge or deployment.
