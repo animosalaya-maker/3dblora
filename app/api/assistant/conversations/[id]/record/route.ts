@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getProjectAccess } from "@/lib/project-access-server";
+import { projectCan } from "@/lib/project-access";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
@@ -24,6 +25,7 @@ const updateSchema = z.object({
 type Context = { params: Promise<{ id: string }> };
 
 async function ownedConversation(userId: string, id: string) {
+  if (!z.string().uuid().safeParse(id).success) return null;
   const conversation = await db.assistantConversation.findFirst({
     where: { id, ownerId: userId },
     select: { id: true, projectId: true }
@@ -49,6 +51,10 @@ export async function POST(request: NextRequest, context: Context) {
     const { id } = await context.params;
     const conversation = await ownedConversation(user.id, id);
     if (!conversation) return NextResponse.json({ error: "المحادثة غير موجودة أو لا تملك صلاحية الوصول إليها." }, { status: 404 });
+    if (conversation.projectId) {
+      const role = await getProjectAccess(user.id, conversation.projectId);
+      if (!role || !projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك لا تسمح بتسجيل أو اعتماد أوامر تعديل لهذا المشروع." }, { status: 403 });
+    }
 
     const saved = await db.$transaction(async (tx) => {
       const userMessage = await tx.assistantMessage.create({
@@ -94,7 +100,12 @@ export async function PATCH(request: NextRequest, context: Context) {
     const parsed = updateSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات تحديث السجل غير صالحة." }, { status: 400 });
     const { id } = await context.params;
-    if (!await ownedConversation(user.id, id)) return NextResponse.json({ error: "المحادثة غير موجودة أو لا تملك صلاحية الوصول إليها." }, { status: 404 });
+    const conversation = await ownedConversation(user.id, id);
+    if (!conversation) return NextResponse.json({ error: "المحادثة غير موجودة أو لا تملك صلاحية الوصول إليها." }, { status: 404 });
+    if (conversation.projectId) {
+      const role = await getProjectAccess(user.id, conversation.projectId);
+      if (!role || !projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك لا تسمح بتسجيل أو اعتماد أوامر تعديل لهذا المشروع." }, { status: 403 });
+    }
     const updated = await db.assistantCommandLog.updateMany({
       where: { id: parsed.data.logId, conversationId: id, requesterId: user.id, status: "PROPOSED" },
       data: { status: parsed.data.status, result: { clientConfirmed: parsed.data.status === "APPLIED" } }
