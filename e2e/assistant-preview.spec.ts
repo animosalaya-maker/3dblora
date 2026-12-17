@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 const ORIGIN = process.env.BELORA_BASE_URL || "http://localhost:3000";
 
-test("assistant previews a first-part width change before apply, saves it, and rejects scene edits", async ({ page }) => {
+test("assistant previews a first-part width change before apply, saves it, and rejects scene edits", async ({ page, browser }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", error => pageErrors.push(error.message));
 
@@ -57,8 +57,20 @@ test("assistant previews a first-part width change before apply, saves it, and r
   await page.goto("/engineering/workspace?project=" + projectId);
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
   await expect(page.locator(".assistant-chat-panel")).toBeVisible();
-  expect((await conversationCreated).status()).toBe(201);
+  const conversationResponse = await conversationCreated;
+  expect(conversationResponse.status()).toBe(201);
+  const conversationId = (await conversationResponse.json()).conversation.id as string;
   await expect(page.locator(".assistant-chat-empty")).toContainText("اكتب سؤالك");
+
+  const secondPage = await browser.newPage();
+  const secondRegister = await secondPage.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.91.0.3" },
+    data: { email: "assistant-preview-second@example.com", password: "Cedar-Quartz-Harbor-85", displayName: "Second Assistant User" }
+  });
+  expect(secondRegister.status(), await secondRegister.text()).toBe(201);
+  const privateHistory = await secondPage.request.get("/api/assistant/conversations/" + conversationId + "/messages");
+  expect(privateHistory.status()).toBe(404);
+  await secondPage.close();
 
   const input = page.locator(".engineering-assistant form input");
   await input.fill("كبّر القطعة الأولى لعرض 600");
