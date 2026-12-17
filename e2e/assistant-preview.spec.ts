@@ -53,9 +53,12 @@ test("assistant previews a first-part width change before apply, saves it, and r
     });
   });
 
+  const conversationCreated = page.waitForResponse(response => response.url().includes("/api/assistant/conversations") && response.request().method() === "POST");
   await page.goto("/engineering/workspace?project=" + projectId);
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
   await expect(page.locator(".assistant-chat-panel")).toBeVisible();
+  expect((await conversationCreated).status()).toBe(201);
+  await expect(page.locator(".assistant-chat-empty")).toContainText("اكتب سؤالك");
 
   const input = page.locator(".engineering-assistant form input");
   await input.fill("كبّر القطعة الأولى لعرض 600");
