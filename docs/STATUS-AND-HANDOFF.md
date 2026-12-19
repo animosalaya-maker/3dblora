@@ -298,3 +298,16 @@ These are requirements, not claims that implementation has begun:
 - CI: 406 اختبار وحدة، 23 Playwright ناجحة.
 - النشر: لم يُنشر. المالك سينشر عبر Coolify.
 - المتبقي من المواصفات: MFA والاشتراكات (مؤجلة بقرار المالك)، واختبار يدوي بأربعة حسابات على الإنتاج.
+
+
+### 2026-12-20 — Repository audit and four-member collaboration acceptance coverage
+- Agent: ChatGPT GitHub integration.
+- Branch: `feat/project-sections-foundation`, based on main commit `59c2a8fe40787b9c735ab466a8241539db9a2596`.
+- Audit reviewed the master specification, agent handoff, current status, README, Prisma schema/migrations, project CRUD/version APIs, access control, invitations/membership, presence/sync/SSE, team chat, engineering workspace, CAD model validation, CI workflow and existing Playwright coverage.
+- Confirmed already implemented in main: project Owner/Editor/Reviewer/Viewer authorization, single-use invitation flow, private/team project messages and mentions, element references, presence heartbeat with per-member Draft/Studio mode, SSE updates, conflict-safe version saves, offline drafts, version comparison, library and furniture workflows, Gemini assistant, and the existing CI production-container smoke tests.
+- Confirmed important remaining product gaps from the source/spec (not represented as completed): project-level multi-discipline sections sharing one project; full-site Arabic/English/Turkish localization (the dashboard currently exposes Arabic as a fixed label); deeper parametric CAD constraints/history and robust solid/B-rep kernel; broader discipline-specific validated geometry/calculations; security/backup/restore/load acceptance and production verification. MFA and subscriptions are explicitly future/owner-deferred items in §14.
+- Added `e2e/team-four-users.spec.ts`: four independent accounts (Owner, Editor, Reviewer, Viewer) accept invitations, establish independent Draft/Studio presence, verify all four appear in the presence feed, verify role reporting, and assert that only the Editor/Owner can save while Reviewer/Viewer cannot.
+- Test status: not yet run in this tool session. GitHub Actions must validate this branch head; do not report this new test as passing until the Playwright job completes.
+- Merge/deploy: no merge to main and no Coolify deployment.
+- Next step: inspect the CI result for this branch. Then proceed in small verified increments, beginning with the project-section architecture and its editor/data persistence integration; do not create disconnected section records that the editors cannot actually open or save.
+- Owner approval still required for merge and production deployment.
