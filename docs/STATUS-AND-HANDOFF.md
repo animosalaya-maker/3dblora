@@ -1,11 +1,11 @@
 # BELORA — Current Status & Cross-Agent Handoff
 
-> Updated: 2026-12-17 UTC (Section 9 engineering library PR #103 final-head CI verification recorded). This snapshot is based on GitHub repository inspection during this session. It is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
+> Updated: 2026-12-20 UTC. Current main observed at `59c2a8fe40787b9c735ab466a8241539db9a2596`; GitHub Actions run #1137 passed validation and production-image smoke tests. This is not a live Coolify deployment verification. Recheck main, open PRs, CI and the live site before each new work session.
 
 ## Repository snapshot
 - Repository: `animosalaya-maker/3dblora`
 - Production branch: `main`
-- Main commit observed: `856d2bfb43f31bebf90681b1841b8dfcadd19daf`
+- Main commit observed: `59c2a8fe40787b9c735ab466a8241539db9a2596`
 - Production URL: https://belora.alaya.business
 - Hosting reported/configured in project documentation: Coolify on Hetzner.
 - Stack observed: Next.js 15, Prisma, PostgreSQL, Upstash-compatible Redis, Docker.
