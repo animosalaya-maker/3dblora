@@ -90,3 +90,52 @@ test("project sections are isolated, versioned and protected by project roles", 
     await Promise.all(contexts.map(context => context.close()));
   }
 });
+
+test("engineering workspace switches sections and saves each model independently", async ({ browser }) => {
+  const context = await register(browser, "sections-ui-owner@example.com", "Amber-Field-Cedar-93", "10.96.4.3");
+  try {
+    const projectResponse = await context.request.post("/api/projects", {
+      headers,
+      data: { name: "Section workspace isolation", category: "custom-product", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 100, height: 120, depth: 140 }, parameters: {}, customParts: [], notes: "" } }
+    });
+    expect(projectResponse.status(), await projectResponse.text()).toBe(201);
+    const projectId = (await projectResponse.json()).project.id as string;
+    const initialResponse = await context.request.get("/api/projects/" + projectId + "/sections");
+    const initial = (await initialResponse.json()).sections as Array<{ id: string }>;
+    expect(initial).toHaveLength(1);
+
+    const secondResponse = await context.request.post("/api/projects/" + projectId + "/sections", {
+      headers,
+      data: { name: "Second custom section", discipline: "CUSTOM", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 222, height: 230, depth: 240 }, parameters: {}, customParts: [], notes: "" } }
+    });
+    expect(secondResponse.status(), await secondResponse.text()).toBe(201);
+    const secondId = (await secondResponse.json()).section.id as string;
+
+    await context.page.goto("/engineering/workspace?project=" + projectId);
+    const sectionPicker = context.page.getByLabel("القسم الهندسي الحالي");
+    await expect(sectionPicker).toBeVisible();
+    await expect(sectionPicker).toHaveValue(initial[0].id);
+
+    await sectionPicker.selectOption(secondId);
+    await expect(context.page.getByLabel("العرض")).toHaveValue("222");
+    await context.page.getByLabel("العرض").fill("333");
+    await context.page.getByRole("button", { name: "حفظ المشروع" }).click();
+    await expect(context.page.getByText("تم حفظ التصميم ونسخة من سجل التعديلات.")).toBeVisible();
+
+    let listed = (await (await context.request.get("/api/projects/" + projectId + "/sections")).json()).sections as Array<{ id: string; model: { dimensions: { width: number } } }>;
+    expect(listed.find(section => section.id === secondId)?.model.dimensions.width).toBe(333);
+    expect(listed.find(section => section.id === initial[0].id)?.model.dimensions.width).toBe(100);
+
+    await sectionPicker.selectOption(initial[0].id);
+    await expect(context.page.getByLabel("العرض")).toHaveValue("100");
+    await context.page.getByLabel("العرض").fill("111");
+    await context.page.getByRole("button", { name: "حفظ المشروع" }).click();
+    await expect(context.page.getByText("تم حفظ التصميم ونسخة من سجل التعديلات.")).toBeVisible();
+
+    listed = (await (await context.request.get("/api/projects/" + projectId + "/sections")).json()).sections as Array<{ id: string; model: { dimensions: { width: number } } }>;
+    expect(listed.find(section => section.id === initial[0].id)?.model.dimensions.width).toBe(111);
+    expect(listed.find(section => section.id === secondId)?.model.dimensions.width).toBe(333);
+  } finally {
+    await context.close();
+  }
+});
