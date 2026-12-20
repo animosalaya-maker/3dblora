@@ -302,7 +302,6 @@ export default function FurnitureEditorPage() {
         } else if (model && ["table","chair","bed","shelf"].includes(String(model.kind))) {
           applySavedFurniture(model);
         } else if (model && typeof model === "object" && "width" in model) {
-          setBaseModel(model);
           setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
         } else {
           setBaseModel(model);
