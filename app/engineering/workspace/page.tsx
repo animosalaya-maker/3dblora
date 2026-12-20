@@ -176,19 +176,21 @@ export default function EngineeringWorkspace() {
   const discardStoredDraft=()=>{if(projectId)clearOfflineDraft(projectId);setStoredDraft(null);setPendingOffline(false);};
   /** Brings in the latest saved version; local unsaved edits to other elements are kept (three-way merge). */
   const mergeLatest=async()=>{
-    if(!projectId)return;
-    const response=await fetch("/api/projects/"+encodeURIComponent(projectId),{credentials:"same-origin",cache:"no-store"});
+    if(!projectId||!selectedSectionId)return;
+    const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections",{credentials:"same-origin",cache:"no-store"});
     const data=await response.json().catch(()=>({}));
     if(!response.ok){setError(data.error||"تعذر تحميل أحدث نسخة.");return;}
-    const parsed=engineeringProjectModelSchema.safeParse(data.project.model);
-    if(!parsed.success||typeof data.project.latestVersion!=="number"){setError("أحدث نسخة غير صالحة للدمج.");return;}
+    const section=(data.sections||[]).find((item:{id:string})=>item.id===selectedSectionId);
+    if(!section){setError("القسم الحالي لم يعد موجوداً.");return;}
+    const parsed=engineeringProjectModelSchema.safeParse(section.model);
+    if(!parsed.success||typeof section.latestVersion!=="number"){setError("أحدث نسخة من القسم غير صالحة للدمج.");return;}
     const theirs=(parsed.data.units==="inch"?convertEngineeringModelUnits(parsed.data,"mm"):parsed.data) as Model;
-    if(!baseModel||!hasLocalChanges){applyEngineeringModel(theirs);setCaptureBase(true);setBaseVersion(data.project.latestVersion);setMessage("تم تحديث مساحة العمل إلى أحدث نسخة ("+data.project.latestVersion+").");return;}
+    if(!baseModel||!hasLocalChanges){applyEngineeringModel(theirs);setBaseModel(theirs);setCaptureBase(true);setBaseVersion(section.latestVersion);setMessage("تم تحديث القسم إلى أحدث نسخة ("+section.latestVersion+").");return;}
     const result=mergeEngineeringModels(baseModel as never,model as never,theirs as never) as {model:Model;conflicts:{kind:string;key:string}[]};
     const checked=engineeringProjectModelSchema.safeParse(result.model);
     if(!checked.success){setError("تعذر دمج التعديلات تلقائياً لأن الناتج غير صالح؛ احفظ نسخة من عملك ثم حمّل أحدث نسخة.");return;}
-    applyEngineeringModel(checked.data as Model);setBaseModel(theirs);setBaseVersion(data.project.latestVersion);
-    setMessage(result.conflicts.length?"تم الدمج مع النسخة "+data.project.latestVersion+". "+result.conflicts.length+" عنصر عدّله عضو آخر وعدّلته أنت أيضاً، فاعتُمدت نسخته: "+result.conflicts.map(item=>item.key).slice(0,8).join("، ")+". احفظ لتثبيت الدمج.":"تم دمج تعديلاتك مع النسخة "+data.project.latestVersion+" بدون تعارض. احفظ لتثبيت الدمج.");
+    applyEngineeringModel(checked.data as Model);setBaseModel(theirs);setBaseVersion(section.latestVersion);
+    setMessage(result.conflicts.length?"تم الدمج مع النسخة "+section.latestVersion+". "+result.conflicts.length+" عنصر عدّله عضو آخر وعدّلته أنت أيضاً، فاعتُمدت نسخته: "+result.conflicts.map(item=>item.key).slice(0,8).join("، ")+". احفظ لتثبيت الدمج.":"تم دمج تعديلاتك مع النسخة "+section.latestVersion+" بدون تعارض. احفظ لتثبيت الدمج.");
   };
   const handleCadDrawingChange=useCallback((shapes:CadShape[],layers:string[],layerStyles:CadLayerStyles)=>{setCadShapes(shapes);setCadLayers(layers);setCadLayerStyles(layerStyles);},[]);
   const parts=useMemo(()=>buildEngineeringPartsList(model),[model]);
