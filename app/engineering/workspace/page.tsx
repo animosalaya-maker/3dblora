@@ -163,7 +163,7 @@ export default function EngineeringWorkspace() {
     if(online||!projectId||!hasLocalChanges||!canEdit)return;
     const timer=window.setTimeout(()=>{if(saveOfflineDraft(activeDraftKey||projectId,model,sectionBaseVersion))setPendingOffline(true);},800);
     return()=>window.clearTimeout(timer);
-  },[online,projectId,hasLocalChanges,canEdit,model,baseVersion]);
+  },[online,projectId,hasLocalChanges,canEdit,model,sectionBaseVersion]);
   useEffect(()=>{
     if(online&&pendingOffline&&!saving)void saveRef.current();
   // eslint-disable-next-line react-hooks/exhaustive-deps
