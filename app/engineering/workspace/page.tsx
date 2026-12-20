@@ -80,7 +80,7 @@ export default function EngineeringWorkspace() {
   const [newSectionName,setNewSectionName]=useState("");
   const [newSectionDiscipline,setNewSectionDiscipline]=useState<"MECHANICAL"|"ELECTRONICS"|"CUSTOM">("MECHANICAL");
   const [creatingSection,setCreatingSection]=useState(false);
-  const activeDraftKey=projectId&&selectedSectionId?projectId+":"+selectedSectionId:projectId;
+  // Preserve the historical project-level offline key for the default section;\n  // additional sections receive isolated keys so their drafts never overwrite one another.\n  const activeDraftKey=projectId&&selectedSectionId&&sections[0]?.id!==selectedSectionId?projectId+":"+selectedSectionId:projectId;
   const [baseVersion,setBaseVersion]=useState<number | undefined>(undefined);
   const [sectionBaseVersion,setSectionBaseVersion]=useState<number>(0);
   // The model as last loaded or saved: the common ancestor for merging other members' saves.
