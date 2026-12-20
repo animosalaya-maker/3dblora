@@ -397,6 +397,15 @@ export default function FurnitureEditorPage() {
       if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
       let activeSectionId = sectionId;
       if (!activeSectionId) {
+        const sectionsResponse = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections", {
+          credentials: "same-origin", cache: "no-store"
+        });
+        const sectionsData = await sectionsResponse.json();
+        if (!sectionsResponse.ok) throw new Error(sectionsData.error || "تعذر تحميل أقسام المشروع.");
+        activeSectionId = sectionsData.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+        if (activeSectionId) setSectionId(activeSectionId);
+      }
+      if (!activeSectionId) {
         const createdSection = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections", {
           method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
           body: JSON.stringify({ name: "Furniture", discipline: "FURNITURE", model: modelToSave })
