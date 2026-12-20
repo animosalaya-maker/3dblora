@@ -81,7 +81,27 @@ export async function POST(request: NextRequest, context: Context) {
         where: { id: sectionId },
         data: { model: parsed.data.model as Prisma.InputJsonObject }
       });
-      return { kind: "SAVED" as const, version };
+      // Keep the legacy project snapshot/version stream in sync for existing
+      // editors, exports, collaboration and integrations during the migration.
+      const project = await tx.project.findUnique({ where: { id }, select: { id: true } });
+      if (!project) return { kind: "NOT_FOUND" as const };
+      const projectLatest = await tx.projectVersion.findFirst({
+        where: { projectId: id }, orderBy: { version: "desc" }, select: { version: true }
+      });
+      const projectVersion = await tx.projectVersion.create({
+        data: {
+          projectId: id,
+          version: (projectLatest?.version ?? 0) + 1,
+          model: parsed.data.model as Prisma.InputJsonObject,
+          note: parsed.data.note ?? "حفظ القسم: " + sectionId,
+          authorId: user.id
+        },
+        select: { id: true, version: true, note: true, createdAt: true }
+      });
+      await tx.project.update({
+        where: { id }, data: { model: parsed.data.model as Prisma.InputJsonObject }
+      });
+      return { kind: "SAVED" as const, version, projectVersion };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     if (result.kind === "NOT_FOUND") return NextResponse.json({ error: "القسم غير موجود." }, { status: 404 });
@@ -90,7 +110,7 @@ export async function POST(request: NextRequest, context: Context) {
       code: "VERSION_CONFLICT",
       latestVersion: result.latestVersion
     }, { status: 409, headers: { "Cache-Control": "no-store" } });
-    return NextResponse.json({ version: result.version }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ version: result.version, projectVersion: result.projectVersion }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {
       return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
