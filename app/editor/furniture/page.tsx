@@ -432,14 +432,30 @@ export default function FurnitureEditorPage() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id && sectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf?sectionId=" + encodeURIComponent(sectionId);
+    if (!id) return;
+    let activeSectionId = sectionId;
+    if (!activeSectionId) {
+      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      activeSectionId = data.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+      if (activeSectionId) setSectionId(activeSectionId);
+    }
+    if (activeSectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf?sectionId=" + encodeURIComponent(activeSectionId);
   }
 
   async function downloadDxf() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id && sectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf?sectionId=" + encodeURIComponent(sectionId);
+    if (!id) return;
+    let activeSectionId = sectionId;
+    if (!activeSectionId) {
+      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      activeSectionId = data.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+      if (activeSectionId) setSectionId(activeSectionId);
+    }
+    if (activeSectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf?sectionId=" + encodeURIComponent(activeSectionId);
   }
 
   function downloadSheetDxf() {
