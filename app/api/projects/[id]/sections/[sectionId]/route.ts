@@ -6,6 +6,7 @@ import { getProjectAccess } from "@/lib/project-access-server";
 import { projectCan } from "@/lib/project-access";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { readRequestTextLimited } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
@@ -23,7 +24,11 @@ export async function PATCH(request: NextRequest, context: Context) {
     const roleCheck = await getProjectAccess(user.id, (await context.params).id);
     if (!roleCheck) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (!projectCan(roleCheck, "manage")) return NextResponse.json({ error: "إدارة أسماء الأقسام متاحة لمالك المشروع فقط." }, { status: 403 });
-    const parsed = patchSchema.safeParse(await request.json().catch(() => null));
+    const raw = await readRequestTextLimited(request, 16_384);
+    if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
+    const parsed = patchSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اسم القسم غير صالح." }, { status: 400 });
     const { id, sectionId } = await context.params;
     const section = await db.projectSection.updateMany({
