@@ -22,7 +22,7 @@ test("project sections are isolated, versioned and protected by project roles", 
 
     const projectResponse = await owner.request.post("/api/projects", {
       headers,
-      data: { name: "Multi discipline project", category: "custom-product", model: { legacy: true } }
+      data: { name: "Multi discipline project", category: "custom-product", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 100, height: 100, depth: 100 }, parameters: {}, customParts: [], notes: "" } }
     });
     expect(projectResponse.status(), await projectResponse.text()).toBe(201);
     const projectId = (await projectResponse.json()).project.id as string;
@@ -32,7 +32,7 @@ test("project sections are isolated, versioned and protected by project roles", 
     const initialSections = (await initial.json()).sections as Array<{ id: string; discipline: string; model: Record<string, unknown> }>;
     expect(initialSections).toHaveLength(1);
     expect(initialSections[0].discipline).toBe("CUSTOM");
-    expect(initialSections[0].model).toEqual({ legacy: true });
+    expect(initialSections[0].model).toMatchObject({ schemaVersion: 1, domain: "engineering", kind: "custom-product" });
 
     const invitation = await owner.request.post("/api/projects/" + projectId + "/invitations", {
       headers,
