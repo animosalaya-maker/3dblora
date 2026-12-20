@@ -304,7 +304,6 @@ export default function FurnitureEditorPage() {
         } else if (model && typeof model === "object" && "width" in model) {
           setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
         } else {
-          setBaseModel(model);
           setMessage("سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.");
         }
       })
