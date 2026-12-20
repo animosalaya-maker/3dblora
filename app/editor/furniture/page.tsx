@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
-import { ArrowRight, Download, Save, Sofa, Table2 } from "lucide-react";
+import { Download, Save, Sofa, Table2 } from "lucide-react";
 import { buildFurnitureProductCutList, validateFurnitureProduct, type FurnitureProductSpec } from "@/lib/furniture-products";
 import { estimateFurnitureProductCost } from "@/lib/furniture-product-costing";
 import { buildFurnitureManufacturingPlan, buildFurnitureSheetDxf, defaultFurnitureManufacturingSettings } from "@/lib/furniture-manufacturing";
