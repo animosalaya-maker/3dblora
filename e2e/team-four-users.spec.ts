@@ -84,6 +84,15 @@ test("four independent project members keep roles and Draft/Studio presence isol
       { request: viewer.request, expectedRole: "VIEWER", mode: "studio" }
     ] as const;
 
+    // Register every member's heartbeat before asserting the complete presence list.
+    for (const member of members) {
+      const sync = await member.request.post("/api/projects/" + projectId + "/sync", {
+        headers: json,
+        data: { mode: member.mode }
+      });
+      expect(sync.status(), await sync.text()).toBe(200);
+    }
+
     for (const member of members) {
       const project = await member.request.get("/api/projects/" + projectId);
       expect(project.status(), await project.text()).toBe(200);
