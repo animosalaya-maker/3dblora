@@ -432,14 +432,14 @@ export default function FurnitureEditorPage() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf";
+    if (id && sectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf?sectionId=" + encodeURIComponent(sectionId);
   }
 
   async function downloadDxf() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf";
+    if (id && sectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf?sectionId=" + encodeURIComponent(sectionId);
   }
 
   function downloadSheetDxf() {
