@@ -57,6 +57,13 @@ test("project sections are isolated, versioned and protected by project roles", 
     expect(saved.status(), await saved.text()).toBe(201);
     expect((await saved.json()).version.version).toBe(1);
 
+    // A non-default discipline save must not replace the legacy project model.
+    const legacyProject = await owner.request.get("/api/projects/" + projectId);
+    expect(legacyProject.status()).toBe(200);
+    expect((await legacyProject.json()).project.model).toMatchObject({
+      schemaVersion: 1, domain: "engineering", kind: "custom-product"
+    });
+
     const conflict = await owner.request.post("/api/projects/" + projectId + "/sections/" + sectionId + "/versions", {
       headers,
       data: { model: { schemaVersion: 1, circuits: [] }, baseVersion: 0 }
