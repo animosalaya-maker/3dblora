@@ -245,7 +245,8 @@ export default function FurnitureEditorPage() {
   const [projectId, setProjectId] = useState<string | null>(null);
   const [baseModel, setBaseModel] = useState<Record<string, unknown> | null>(null);
   const [projectName, setProjectName] = useState("تصميم أثاث جديد");
-  const [baseVersion, setBaseVersion] = useState(0);
+  const [sectionId, setSectionId] = useState<string | null>(null);
+  const [sectionBaseVersion, setSectionBaseVersion] = useState(0);
   const [role, setRole] = useState("OWNER");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -268,9 +269,16 @@ export default function FurnitureEditorPage() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "تعذر تحميل المشروع.");
         setProjectName(data.project.name);
-        setBaseVersion(data.project.latestVersion || 0);
         setRole(data.project.role || "VIEWER");
-        const model = data.project.model as Record<string, unknown>;
+        const sectionResponse = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+        if (!sectionResponse.ok) throw new Error("تعذر تحميل أقسام المشروع.");
+        const sectionData = await sectionResponse.json();
+        const furnitureSection = (sectionData.sections || []).find((section: { discipline: string }) => section.discipline === "FURNITURE");
+        if (furnitureSection) {
+          setSectionId(furnitureSection.id);
+          setSectionBaseVersion(furnitureSection.latestVersion || 0);
+        }
+        const model = (furnitureSection?.model ?? data.project.model) as Record<string, unknown>;
         const applySavedFurniture = (saved: Record<string, unknown>) => {
           const { costing, manufacturing, ...product } = saved;
           setSpec(product as FurnitureProductSpec);
@@ -362,7 +370,7 @@ export default function FurnitureEditorPage() {
       return false;
     }
     const furnitureModel = { ...spec, ...(costing ? { costing } : {}), manufacturing };
-    const modelToSave = baseModel ? { ...baseModel, furniture: furnitureModel } : furnitureModel;
+    const modelToSave = furnitureModel;
     setSaving(true); setMessage("");
     try {
       let id = projectId;
@@ -377,7 +385,10 @@ export default function FurnitureEditorPage() {
         if (!createdId) throw new Error("لم يرجع الخادم معرّف المشروع.");
         id = createdId;
         setProjectId(createdId);
-        setBaseVersion(0);
+        const createdSectionId = createdData.project.sections?.[0]?.id;
+        if (!createdSectionId) throw new Error("تم إنشاء المشروع لكن لم يرجع معرّف قسم الأثاث.");
+        setSectionId(createdSectionId);
+        setSectionBaseVersion(0);
         window.history.replaceState(null, "", "/editor/furniture?project=" + encodeURIComponent(createdId));
       } else {
         const rename = await fetch("/api/projects/" + encodeURIComponent(id), {
@@ -389,14 +400,27 @@ export default function FurnitureEditorPage() {
       }
       const savedProjectId = id;
       if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
-      const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/versions", {
+      let activeSectionId = sectionId;
+      if (!activeSectionId) {
+        const createdSection = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections", {
+          method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+          body: JSON.stringify({ name: "Furniture", discipline: "FURNITURE", model: modelToSave })
+        });
+        const sectionData = await createdSection.json();
+        if (!createdSection.ok) throw new Error(sectionData.error || "تعذر إنشاء قسم الأثاث داخل المشروع.");
+        activeSectionId = String(sectionData.section.id);
+        if (!activeSectionId) throw new Error("لم يرجع الخادم معرّف قسم الأثاث.");
+        setSectionId(activeSectionId);
+        setSectionBaseVersion(0);
+      }
+      const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections/" + encodeURIComponent(activeSectionId) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: modelToSave, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: modelToSave, note: "حفظ من محرر الأثاث", baseVersion: sectionBaseVersion })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
-      setBaseVersion(data.version.version);
-      setMessage("تم حفظ التصميم · النسخة " + data.version.version);
+      if (!response.ok) throw new Error(data.error || "تعذر حفظ قسم الأثاث.");
+      setSectionBaseVersion(data.version.version);
+      setMessage("تم حفظ التصميم · نسخة القسم " + data.version.version);
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "حدث خطأ أثناء الحفظ.");
