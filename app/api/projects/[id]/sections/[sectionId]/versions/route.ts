@@ -56,7 +56,7 @@ export async function POST(request: NextRequest, context: Context) {
     const result = await db.$transaction(async tx => {
       const section = await tx.projectSection.findFirst({
         where: { id: sectionId, projectId: id },
-        select: { id: true, model: true }
+        select: { id: true, model: true, sortOrder: true }
       });
       if (!section) return { kind: "NOT_FOUND" as const };
       const latest = await tx.projectSectionVersion.findFirst({
@@ -81,26 +81,33 @@ export async function POST(request: NextRequest, context: Context) {
         where: { id: sectionId },
         data: { model: parsed.data.model as Prisma.InputJsonObject }
       });
-      // Keep the legacy project snapshot/version stream in sync for existing
-      // editors, exports, collaboration and integrations during the migration.
-      const project = await tx.project.findUnique({ where: { id }, select: { id: true } });
-      if (!project) return { kind: "NOT_FOUND" as const };
-      const projectLatest = await tx.projectVersion.findFirst({
-        where: { projectId: id }, orderBy: { version: "desc" }, select: { version: true }
+      // Only the project's default section is mirrored to the legacy project
+      // snapshot. Saving another discipline must never overwrite that snapshot
+      // or make older editors/exports mistake its model for the active section.
+      const defaultSection = await tx.projectSection.findFirst({
+        where: { projectId: id },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        select: { id: true }
       });
-      const projectVersion = await tx.projectVersion.create({
-        data: {
-          projectId: id,
-          version: (projectLatest?.version ?? 0) + 1,
-          model: parsed.data.model as Prisma.InputJsonObject,
-          note: parsed.data.note ?? "حفظ القسم: " + sectionId,
-          authorId: user.id
-        },
-        select: { id: true, version: true, note: true, createdAt: true }
-      });
-      await tx.project.update({
-        where: { id }, data: { model: parsed.data.model as Prisma.InputJsonObject }
-      });
+      let projectVersion: { id: string; version: number; note: string | null; createdAt: Date } | null = null;
+      if (defaultSection?.id === sectionId) {
+        const projectLatest = await tx.projectVersion.findFirst({
+          where: { projectId: id }, orderBy: { version: "desc" }, select: { version: true }
+        });
+        projectVersion = await tx.projectVersion.create({
+          data: {
+            projectId: id,
+            version: (projectLatest?.version ?? 0) + 1,
+            model: parsed.data.model as Prisma.InputJsonObject,
+            note: parsed.data.note ?? "حفظ القسم: " + sectionId,
+            authorId: user.id
+          },
+          select: { id: true, version: true, note: true, createdAt: true }
+        });
+        await tx.project.update({
+          where: { id }, data: { model: parsed.data.model as Prisma.InputJsonObject }
+        });
+      }
       return { kind: "SAVED" as const, version, projectVersion };
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
