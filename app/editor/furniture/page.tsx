@@ -243,7 +243,6 @@ export default function FurnitureEditorPage() {
   const [spec, setSpec] = useState<FurnitureProductSpec>(defaultTable);
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
-  const [baseModel, setBaseModel] = useState<Record<string, unknown> | null>(null);
   const [projectName, setProjectName] = useState("تصميم أثاث جديد");
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [sectionBaseVersion, setSectionBaseVersion] = useState(0);
@@ -299,10 +298,8 @@ export default function FurnitureEditorPage() {
           }
         };
         if (model && typeof model === "object" && model.furniture && ["table","chair","bed","shelf"].includes(String((model.furniture as Record<string, unknown>).kind))) {
-          setBaseModel(model);
           applySavedFurniture(model.furniture as Record<string, unknown>);
         } else if (model && ["table","chair","bed","shelf"].includes(String(model.kind))) {
-          setBaseModel(null);
           applySavedFurniture(model);
         } else if (model && typeof model === "object" && "width" in model) {
           setBaseModel(model);
