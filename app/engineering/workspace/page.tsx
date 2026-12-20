@@ -75,6 +75,9 @@ function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensio
 
 export default function EngineeringWorkspace() {
   const [projectId,setProjectId]=useState<string | null>(null);const [projectRole,setProjectRole]=useState<"OWNER"|"EDITOR"|"REVIEWER"|"VIEWER">("OWNER");const canEdit=projectRole==="OWNER"||projectRole==="EDITOR";
+  const [sections,setSections]=useState<Array<{id:string;name:string;discipline:string;model:Record<string,unknown>;latestVersion:number}>>([]);
+  const [selectedSectionId,setSelectedSectionId]=useState<string|null>(null);
+  const activeDraftKey=projectId&&selectedSectionId?projectId+":"+selectedSectionId:projectId;
   const [baseVersion,setBaseVersion]=useState<number | undefined>(undefined);
   // The model as last loaded or saved: the common ancestor for merging other members' saves.
   const [baseModel,setBaseModel]=useState<Model|null>(null);
@@ -154,7 +157,7 @@ export default function EngineeringWorkspace() {
   },[]);
   useEffect(()=>{
     if(online||!projectId||!hasLocalChanges||!canEdit)return;
-    const timer=window.setTimeout(()=>{if(saveOfflineDraft(projectId,model,baseVersion))setPendingOffline(true);},800);
+    const timer=window.setTimeout(()=>{if(saveOfflineDraft(activeDraftKey||projectId,model,baseVersion))setPendingOffline(true);},800);
     return()=>window.clearTimeout(timer);
   },[online,projectId,hasLocalChanges,canEdit,model,baseVersion]);
   useEffect(()=>{
@@ -164,9 +167,9 @@ export default function EngineeringWorkspace() {
   useEffect(()=>{
     if(loading||!projectId||!baseModel||checkedStoredDraft.current)return;
     checkedStoredDraft.current=true;
-    const draft=loadOfflineDraft<Model>(projectId);
+    const draft=loadOfflineDraft<Model>(activeDraftKey||projectId);
     if(!draft)return;
-    if(JSON.stringify(draft.model)===JSON.stringify(baseModel)){clearOfflineDraft(projectId);return;}
+    if(JSON.stringify(draft.model)===JSON.stringify(baseModel)){clearOfflineDraft(activeDraftKey||projectId);return;}
     setStoredDraft(draft);
   },[loading,projectId,baseModel]);
   const restoreStoredDraft=()=>{if(!storedDraft)return;applyEngineeringModel(storedDraft.model);setStoredDraft(null);setPendingOffline(true);setMessage("تم استرجاع التعديلات المحفوظة على هذا الجهاز.");};
@@ -209,12 +212,34 @@ export default function EngineeringWorkspace() {
   useEffect(()=>{
     const id = new URLSearchParams(window.location.search).get("project");
     setProjectId(id);
-    if(id) fetch("/api/projects/"+encodeURIComponent(id)+"/versions",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data?.versions)setVersions(data.versions);}).catch(()=>{});
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
-    fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"})
-      .then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.error||"تعذر تحميل المشروع.");const p=data.project;if(typeof p.latestVersion==="number")setBaseVersion(p.latestVersion);if(p.role==="EDITOR"||p.role==="REVIEWER"||p.role==="VIEWER"||p.role==="OWNER")setProjectRole(p.role);setName(p.name);const rawModel=p.model as Record<string,unknown>;if(rawModel?.domain==="engineering"){const parsed=engineeringProjectModelSchema.safeParse(rawModel);if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ المشروع لتثبيت النسخة المحوّلة.");const loadedKind=normalized.kind;setKind(loadedKind);setDimensions(normalized.dimensions);setNotes(normalized.notes||"");setParameters(parametersForKind(loadedKind,normalized.parameters));setCustomParts(normalizeEngineeringCustomParts(normalized.customParts));setElectronicsDesign(normalized.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(normalized.cadDrawing?.shapes)?normalized.cadDrawing.shapes:[]);setCadLayers(Array.isArray(normalized.cadDrawing?.layers)&&normalized.cadDrawing.layers.length?normalized.cadDrawing.layers:["0","Construction","Dimensions"]);setCadLayerStyles(normalized.cadDrawing?.layerStyles??{});setCaptureBase(true);}else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}})
-      .catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع."))
-      .finally(()=>setLoading(false));
+    (async()=>{
+      const response=await fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل المشروع.");
+      const p=data.project;
+      if(p.role==="EDITOR"||p.role==="REVIEWER"||p.role==="VIEWER"||p.role==="OWNER")setProjectRole(p.role);
+      setName(p.name);
+      const sectionResponse=await fetch("/api/projects/"+encodeURIComponent(id)+"/sections",{credentials:"same-origin",cache:"no-store"});
+      const sectionData=await sectionResponse.json();if(!sectionResponse.ok)throw new Error(sectionData.error||"تعذر تحميل أقسام المشروع.");
+      const available=Array.isArray(sectionData.sections)?sectionData.sections:[];
+      if(!available.length)throw new Error("لا يحتوي المشروع على أقسام هندسية. حدّث الصفحة أو تواصل مع الدعم.");
+      setSections(available);
+      const preferred=available.find((section:{discipline:string})=>["MECHANICAL","ELECTRONICS","CUSTOM","FURNITURE"].includes(section.discipline))??available[0];
+      setSelectedSectionId(preferred.id);
+      const rawModel=preferred.model as Record<string,unknown>;
+      if(rawModel?.domain==="engineering"){
+        const parsed=engineeringProjectModelSchema.safeParse(rawModel);
+        if(!parsed.success)throw new Error("بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.");
+        const source=parsed.data;const normalized=source.units==="inch"?convertEngineeringModelUnits(source,"mm"):source;
+        if(source.units==="inch")setMessage("تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ القسم لتثبيت النسخة المحوّلة.");
+        applyEngineeringModel(normalized);setBaseModel(normalized);setCaptureBase(true);
+      } else if(p.category==="wheelchair"){setKind("wheelchair");setParameters(parametersForKind("wheelchair"));setDimensions({width:650,height:950,depth:1050});}
+      else if(p.category==="electronics"){setKind("electronics");setParameters(parametersForKind("electronics"));setDimensions({width:100,height:2,depth:80});}
+      const latest=typeof preferred.latestVersion==="number"?preferred.latestVersion:0;
+      setBaseVersion(latest);
+      const historyResponse=await fetch("/api/projects/"+encodeURIComponent(id)+"/sections/"+encodeURIComponent(preferred.id)+"/versions",{credentials:"same-origin",cache:"no-store"});
+      const history=await historyResponse.json();if(historyResponse.ok)setVersions(history.versions||[]);
+    })().catch(e=>setError(e instanceof Error?e.message:"تعذر تحميل المشروع.")).finally(()=>setLoading(false));
   },[]);
 
   saveRef.current=save;
@@ -226,12 +251,13 @@ export default function EngineeringWorkspace() {
       const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
       const data=await r.json();
       if(!r.ok)throw new Error(data.error||"تعذر حفظ اسم المشروع.");
-      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note:"حفظ التصميم الهندسي",...(baseVersion!==undefined?{baseVersion}:{})})});
+      if(!selectedSectionId)throw new Error("اختر قسماً هندسياً قبل الحفظ.");
+      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections/"+encodeURIComponent(selectedSectionId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note:"حفظ التصميم الهندسي",...(baseVersion!==undefined?{baseVersion}:{})})});
       const saved=await v.json();
-      if(!v.ok)throw new Error(saved.error||"تعذر حفظ نسخة التصميم.");
+      if(!v.ok)throw new Error(saved.error||"تعذر حفظ نسخة القسم.");
       setBaseVersion(saved.version.version);
       setBaseModel(model);
-      const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/versions",{credentials:"same-origin",cache:"no-store"});
+      const list=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections/"+encodeURIComponent(selectedSectionId)+"/versions",{credentials:"same-origin",cache:"no-store"});
       if(list.ok){const history=await list.json();setVersions(history.versions||[]);}
       clearOfflineDraft(projectId);setPendingOffline(false);setStoredDraft(null);
       setMessage("تم حفظ التصميم ونسخة من سجل التعديلات.");
@@ -453,7 +479,7 @@ export default function EngineeringWorkspace() {
 
   return <main className="engineering-shell">
     <header className="engineering-header"><Link href="/engineering" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>ENGINEERING STUDIO</small></Link><Link href="/" className="engineering-back"><ArrowRight size={16}/> مساحة العمل</Link></header>
-    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p></div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button type="button" className={"blora-assistant-toggle"+(assistantOpen?" active":"")} aria-pressed={assistantOpen} onClick={()=>setAssistantOpen(value=>!value)} title="افتح مساعد الذكاء: اطلب تعديلات بالكلام وراجعها قبل التطبيق"><Sparkles size={16}/>المساعد</button>{projectId&&!loading&&!error&&<ProjectMembers projectId={projectId} role={projectRole} onLeft={()=>{window.location.href="/";}}/>}<button onClick={save} disabled={loading||saving||!!error||!modelValidation.success||!canEdit} title={canEdit?undefined:"صلاحيتك للقراءة فقط"}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button>{projectRole==="OWNER"&&<button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button>}</div></section>
+    <section className="engineering-work-head"><div><div className="engineering-eyebrow">ENGINEERING PROJECT</div><h1>{titles[kind]}</h1><p>إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر</p>{sections.length>0&&<label className="engineering-section-picker">القسم الهندسي<select aria-label="القسم الهندسي الحالي" value={selectedSectionId??""} onChange={async event=>{const nextId=event.target.value;const next=sections.find(section=>section.id===nextId);if(!next)return;setLoading(true);setError("");try{const parsed=engineeringProjectModelSchema.safeParse(next.model);if(!parsed.success)throw new Error("بيانات هذا القسم ليست نموذجاً هندسياً متوافقاً مع محرر الهندسة الحالي.");applyEngineeringModel(parsed.data);setBaseModel(parsed.data);setBaseVersion(next.latestVersion);setSelectedSectionId(nextId);setCaptureBase(true);const response=await fetch("/api/projects/"+encodeURIComponent(projectId!)+"/sections/"+encodeURIComponent(nextId)+"/versions",{credentials:"same-origin",cache:"no-store"});const history=await response.json();if(!response.ok)throw new Error(history.error||"تعذر تحميل سجل القسم.");setVersions(history.versions||[]);setStoredDraft(null);setPendingOffline(false);checkedStoredDraft.current=false;}catch(error){setError(error instanceof Error?error.message:"تعذر فتح القسم.");}finally{setLoading(false);}}}>{sections.map(section=><option key={section.id} value={section.id}>{section.name} · {section.discipline}</option>)}</select></label>}</div><div className="engineering-work-actions"><button onClick={exportSpecification} disabled={loading||!!error}><Download size={16}/>تصدير المواصفات JSON</button><button onClick={exportPartsList} disabled={loading||!!error}><Download size={16}/>تصدير قائمة الأجزاء CSV</button><button onClick={exportAssemblySummary} disabled={loading||!!error}><Download size={16}/>تصدير ملخص التجميعة CSV</button><button onClick={exportAssemblyParts} disabled={loading||!!error}><Download size={16}/>تصدير مكونات التجميعة CSV</button><button onClick={exportEngineeringDxf} disabled={loading||!!error}><Download size={16}/>تصدير رسم DXF</button><button onClick={exportEngineeringPdf} disabled={loading||!!error}><Download size={16}/>تصدير ورقة PDF</button><button type="button" className={"blora-assistant-toggle"+(assistantOpen?" active":"")} aria-pressed={assistantOpen} onClick={()=>setAssistantOpen(value=>!value)} title="افتح مساعد الذكاء: اطلب تعديلات بالكلام وراجعها قبل التطبيق"><Sparkles size={16}/>المساعد</button>{projectId&&!loading&&!error&&<ProjectMembers projectId={projectId} role={projectRole} onLeft={()=>{window.location.href="/";}}/>}<button onClick={save} disabled={loading||saving||!!error||!modelValidation.success||!canEdit} title={canEdit?undefined:"صلاحيتك للقراءة فقط"}><Save size={16}/>{saving?"جارٍ الحفظ...":"حفظ المشروع"}</button>{projectRole==="OWNER"&&<button type="button" className="engineering-delete-project" onClick={()=>{setDeleteConfirmText("");setShowDeleteConfirm(true);}} disabled={loading||!!error}>حذف المشروع</button>}</div></section>
     {!online&&<p className="engineering-offline" role="status">أنت غير متصل بالإنترنت. استمر بالعمل؛ تعديلاتك تُحفظ على هذا الجهاز وتُرفع تلقائياً عند عودة الاتصال.</p>}
     {storedDraft&&<div className="engineering-offline" role="alert"><span>يوجد تعديل غير مرفوع محفوظ على هذا الجهاز ({new Date(storedDraft.savedAt).toLocaleString("en-GB")}).</span><button type="button" onClick={restoreStoredDraft}>استرجاع ورفع</button><button type="button" onClick={discardStoredDraft}>تجاهل</button></div>}
     {projectId&&!loading&&!error&&<ProjectCollab projectId={projectId} mode={editorMode} baseVersion={baseVersion} onLoadLatest={()=>window.location.reload()} onMergeLatest={mergeLatest} autoSync={!hasLocalChanges}/>}{!loading&&!canEdit&&<p className="engineering-readonly" role="status">صلاحيتك في هذا المشروع: {projectRole==="REVIEWER"?"مراجع":"مشاهد"}. يمكنك الاطلاع والتصدير، ولا يمكن حفظ التعديلات.</p>}{loading?<p className="engineering-status">جارٍ تحميل المشروع...</p>:<><div className="engineering-work-grid">
