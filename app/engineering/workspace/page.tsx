@@ -338,7 +338,7 @@ export default function EngineeringWorkspace() {
     setAssistantMessages(items=>[...items,{role:"user",text:prompt}]);
     setAssistantBusy(true);
     try {
-      const response=await fetch("/api/assistant/engineering",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({message:prompt,model,language:assistantLanguage,projectId:projectId??undefined})});
+      const response=await fetch("/api/assistant/engineering",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({message:prompt,model,language:assistantLanguage,projectId:projectId??undefined,sectionId:selectedSectionId??undefined})});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"تعذر الاتصال بالمساعد الهندسي.");
       let logId: string | undefined;
