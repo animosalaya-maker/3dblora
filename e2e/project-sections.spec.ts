@@ -118,8 +118,8 @@ test("engineering workspace switches sections and saves each model independently
     await expect(sectionPicker).toHaveValue(initial[0].id);
 
     await sectionPicker.selectOption(secondId);
-    await expect(page.getByLabel("العرض")).toHaveValue("222");
-    await page.getByLabel("العرض").fill("333");
+    await expect(page.getByRole("spinbutton", { name: "العرض", exact: true })).toHaveValue("222");
+    await page.getByRole("spinbutton", { name: "العرض", exact: true }).fill("333");
     await page.getByRole("button", { name: "حفظ المشروع" }).click();
     await expect(page.getByText("تم حفظ التصميم ونسخة من سجل التعديلات.")).toBeVisible();
 
@@ -128,8 +128,8 @@ test("engineering workspace switches sections and saves each model independently
     expect(listed.find(section => section.id === initial[0].id)?.model.dimensions.width).toBe(100);
 
     await sectionPicker.selectOption(initial[0].id);
-    await expect(page.getByLabel("العرض")).toHaveValue("100");
-    await page.getByLabel("العرض").fill("111");
+    await expect(page.getByRole("spinbutton", { name: "العرض", exact: true })).toHaveValue("100");
+    await page.getByRole("spinbutton", { name: "العرض", exact: true }).fill("111");
     await page.getByRole("button", { name: "حفظ المشروع" }).click();
     await expect(page.getByText("تم حفظ التصميم ونسخة من سجل التعديلات.")).toBeVisible();
 
