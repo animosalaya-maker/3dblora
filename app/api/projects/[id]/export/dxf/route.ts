@@ -9,7 +9,7 @@ import type { FurnitureProductSpec } from "@/lib/furniture-products";
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, context: Context) {
+export async function GET(request: NextRequest, context: Context) {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "يلزم تسجيل الدخول." }, { status: 401 });
   try {
@@ -25,8 +25,18 @@ export async function GET(_request: NextRequest, context: Context) {
     select: { name: true, model: true }
   });
   if (!project) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
+  let selectedModel = project.model;
+  const sectionId = request.nextUrl.searchParams.get("sectionId");
+  if (sectionId) {
+    const section = await db.projectSection.findFirst({
+      where: { id: sectionId, projectId: id },
+      select: { model: true }
+    });
+    if (!section) return NextResponse.json({ error: "قسم المشروع غير موجود." }, { status: 404 });
+    selectedModel = section.model;
+  }
   try {
-    const model = project.model as Record<string, unknown>;
+    const model = selectedModel as Record<string, unknown>;
     const savedFurniture = model.furniture && typeof model.furniture === "object" ? model.furniture as Record<string, unknown> : model;
     const cabinetModel = {
       width: model.width, height: model.height, depth: model.depth,

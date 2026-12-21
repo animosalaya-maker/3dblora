@@ -83,6 +83,7 @@ model Project {
   presence    ProjectPresence[]
   assistantConversations AssistantConversation[]
   assistantCommandLogs AssistantCommandLog[]
+  sections     ProjectSection[]
 
   @@index([ownerId, updatedAt(sort: Desc)])
   @@index([status, updatedAt(sort: Desc)])
@@ -419,4 +420,51 @@ model AssistantCommandLog {
   @@index([projectId, createdAt(sort: Desc)])
   @@index([conversationId, createdAt])
   @@map("assistant_command_logs")
+}
+
+
+/// Independent discipline workspace within a project. Legacy project data is copied
+/// into a default section by migration 202612200001_project_sections.
+enum ProjectDiscipline {
+  ARCHITECTURE
+  STRUCTURAL
+  FURNITURE
+  MECHANICAL
+  ELECTRICAL
+  PLUMBING
+  HVAC
+  SOLAR
+  ELECTRONICS
+  CUSTOM
+}
+
+model ProjectSection {
+  id         String            @id @default(uuid()) @db.Uuid
+  projectId  String            @map("project_id") @db.Uuid
+  name       String            @db.VarChar(120)
+  discipline ProjectDiscipline
+  model      Json              @default("{}")
+  sortOrder  Int               @default(0) @map("sort_order")
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  project    Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  versions   ProjectSectionVersion[]
+
+  @@index([projectId, sortOrder, createdAt])
+  @@unique([projectId, name])
+  @@map("project_sections")
+}
+
+model ProjectSectionVersion {
+  id        String        @id @default(uuid()) @db.Uuid
+  sectionId String        @map("section_id") @db.Uuid
+  version   Int
+  model     Json
+  note      String?       @db.VarChar(240)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  section   ProjectSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, version])
+  @@index([sectionId, createdAt(sort: Desc)])
+  @@map("project_section_versions")
 }

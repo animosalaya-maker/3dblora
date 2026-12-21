@@ -24,7 +24,8 @@ const inputSchema = z.object({
   message: z.string().trim().min(2).max(2000),
   model: z.record(z.string(), z.unknown()),
   language: z.enum(assistantLanguages).optional(),
-  projectId: z.string().uuid().optional()
+  projectId: z.string().uuid().optional(),
+  sectionId: z.string().uuid().optional()
 }).strict();
 
 const outputSchema = z.object({
@@ -57,10 +58,21 @@ export async function POST(request: NextRequest) {
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة الطلب غير صالحة." }, { status: 400 }); }
     const parsed = inputSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "اكتب طلباً واضحاً وأرسل نموذجاً هندسياً صالحاً." }, { status: 400 });
+    let activeSectionContext = "No active project section was supplied.";
     if (parsed.data.projectId) {
       const role = await getProjectAccess(user.id, parsed.data.projectId);
       if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
       if (!projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك للقراءة فقط؛ لا يمكنك طلب تعديل عبر المساعد." }, { status: 403 });
+      if (parsed.data.sectionId) {
+        const section = await db.projectSection.findFirst({
+          where: { id: parsed.data.sectionId, projectId: parsed.data.projectId },
+          select: { id: true, name: true, discipline: true }
+        });
+        if (!section) return NextResponse.json({ error: "القسم المحدد لا يتبع هذا المشروع." }, { status: 404 });
+        activeSectionContext = "Active project section: " + section.name + " (" + section.discipline + "). Keep all proposed changes scoped to this section's model.";
+      }
+    } else if (parsed.data.sectionId) {
+      return NextResponse.json({ error: "يلزم تحديد المشروع مع القسم الهندسي." }, { status: 400 });
     }
 
     const current = engineeringProjectModelSchema.safeParse(parsed.data.model);
@@ -95,6 +107,7 @@ export async function POST(request: NextRequest) {
       "You are BLORA CAD's engineering design assistant for multiple product disciplines.",
       assistantLanguageInstruction(parsed.data.language ?? "auto"),
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
+      activeSectionContext,
       "Library candidates available for exact insertion (itemId must be copied exactly): " + JSON.stringify(libraryCandidates),
       "Return JSON only: return a reply and changes with optional dimensions, parameters, parts, and drawing arrays. Drawing operations are add_shape with a supported shape and points, remove_shape with an exact id, or add_layer with a name.",
       "You may update requested numeric dimensions and category parameters, add or remove custom components, and create or edit the 2D CAD drawing only when explicitly requested. Do not change category, units, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",

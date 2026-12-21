@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
-import { ArrowRight, Download, Save, Sofa, Table2 } from "lucide-react";
+import { Download, Save, Sofa, Table2 } from "lucide-react";
 import { buildFurnitureProductCutList, validateFurnitureProduct, type FurnitureProductSpec } from "@/lib/furniture-products";
 import { estimateFurnitureProductCost } from "@/lib/furniture-product-costing";
 import { buildFurnitureManufacturingPlan, buildFurnitureSheetDxf, defaultFurnitureManufacturingSettings } from "@/lib/furniture-manufacturing";
@@ -243,9 +243,9 @@ export default function FurnitureEditorPage() {
   const [spec, setSpec] = useState<FurnitureProductSpec>(defaultTable);
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [projectId, setProjectId] = useState<string | null>(null);
-  const [baseModel, setBaseModel] = useState<Record<string, unknown> | null>(null);
   const [projectName, setProjectName] = useState("تصميم أثاث جديد");
-  const [baseVersion, setBaseVersion] = useState(0);
+  const [sectionId, setSectionId] = useState<string | null>(null);
+  const [sectionBaseVersion, setSectionBaseVersion] = useState(0);
   const [role, setRole] = useState("OWNER");
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -268,9 +268,16 @@ export default function FurnitureEditorPage() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "تعذر تحميل المشروع.");
         setProjectName(data.project.name);
-        setBaseVersion(data.project.latestVersion || 0);
         setRole(data.project.role || "VIEWER");
-        const model = data.project.model as Record<string, unknown>;
+        const sectionResponse = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+        if (!sectionResponse.ok) throw new Error("تعذر تحميل أقسام المشروع.");
+        const sectionData = await sectionResponse.json();
+        const furnitureSection = (sectionData.sections || []).find((section: { discipline: string }) => section.discipline === "FURNITURE");
+        if (furnitureSection) {
+          setSectionId(furnitureSection.id);
+          setSectionBaseVersion(furnitureSection.latestVersion || 0);
+        }
+        const model = (furnitureSection?.model ?? data.project.model) as Record<string, unknown>;
         const applySavedFurniture = (saved: Record<string, unknown>) => {
           const { costing, manufacturing, ...product } = saved;
           setSpec(product as FurnitureProductSpec);
@@ -291,16 +298,12 @@ export default function FurnitureEditorPage() {
           }
         };
         if (model && typeof model === "object" && model.furniture && ["table","chair","bed","shelf"].includes(String((model.furniture as Record<string, unknown>).kind))) {
-          setBaseModel(model);
           applySavedFurniture(model.furniture as Record<string, unknown>);
         } else if (model && ["table","chair","bed","shelf"].includes(String(model.kind))) {
-          setBaseModel(null);
           applySavedFurniture(model);
         } else if (model && typeof model === "object" && "width" in model) {
-          setBaseModel(model);
           setMessage("يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.");
         } else {
-          setBaseModel(model);
           setMessage("سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.");
         }
       })
@@ -362,7 +365,7 @@ export default function FurnitureEditorPage() {
       return false;
     }
     const furnitureModel = { ...spec, ...(costing ? { costing } : {}), manufacturing };
-    const modelToSave = baseModel ? { ...baseModel, furniture: furnitureModel } : furnitureModel;
+    const modelToSave = furnitureModel;
     setSaving(true); setMessage("");
     try {
       let id = projectId;
@@ -377,7 +380,10 @@ export default function FurnitureEditorPage() {
         if (!createdId) throw new Error("لم يرجع الخادم معرّف المشروع.");
         id = createdId;
         setProjectId(createdId);
-        setBaseVersion(0);
+        const createdSectionId = createdData.project.sections?.[0]?.id;
+        if (!createdSectionId) throw new Error("تم إنشاء المشروع لكن لم يرجع معرّف قسم الأثاث.");
+        setSectionId(createdSectionId);
+        setSectionBaseVersion(0);
         window.history.replaceState(null, "", "/editor/furniture?project=" + encodeURIComponent(createdId));
       } else {
         const rename = await fetch("/api/projects/" + encodeURIComponent(id), {
@@ -389,14 +395,36 @@ export default function FurnitureEditorPage() {
       }
       const savedProjectId = id;
       if (!savedProjectId) throw new Error("تعذر تحديد المشروع لحفظ التصميم.");
-      const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/versions", {
+      let activeSectionId = sectionId;
+      if (!activeSectionId) {
+        const sectionsResponse = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections", {
+          credentials: "same-origin", cache: "no-store"
+        });
+        const sectionsData = await sectionsResponse.json();
+        if (!sectionsResponse.ok) throw new Error(sectionsData.error || "تعذر تحميل أقسام المشروع.");
+        activeSectionId = sectionsData.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+        if (activeSectionId) setSectionId(activeSectionId);
+      }
+      if (!activeSectionId) {
+        const createdSection = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections", {
+          method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+          body: JSON.stringify({ name: "Furniture", discipline: "FURNITURE", model: modelToSave })
+        });
+        const sectionData = await createdSection.json();
+        if (!createdSection.ok) throw new Error(sectionData.error || "تعذر إنشاء قسم الأثاث داخل المشروع.");
+        activeSectionId = String(sectionData.section.id);
+        if (!activeSectionId) throw new Error("لم يرجع الخادم معرّف قسم الأثاث.");
+        setSectionId(activeSectionId);
+        setSectionBaseVersion(0);
+      }
+      const response = await fetch("/api/projects/" + encodeURIComponent(savedProjectId) + "/sections/" + encodeURIComponent(activeSectionId) + "/versions", {
         method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
-        body: JSON.stringify({ model: modelToSave, note: "حفظ من محرر الأثاث", baseVersion })
+        body: JSON.stringify({ model: modelToSave, note: "حفظ من محرر الأثاث", baseVersion: sectionBaseVersion })
       });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذر حفظ التصميم.");
-      setBaseVersion(data.version.version);
-      setMessage("تم حفظ التصميم · النسخة " + data.version.version);
+      if (!response.ok) throw new Error(data.error || "تعذر حفظ قسم الأثاث.");
+      setSectionBaseVersion(data.version.version);
+      setMessage("تم حفظ التصميم · نسخة القسم " + data.version.version);
       return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "حدث خطأ أثناء الحفظ.");
@@ -408,14 +436,30 @@ export default function FurnitureEditorPage() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf";
+    if (!id) return;
+    let activeSectionId = sectionId;
+    if (!activeSectionId) {
+      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      activeSectionId = data.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+      if (activeSectionId) setSectionId(activeSectionId);
+    }
+    if (activeSectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/pdf?sectionId=" + encodeURIComponent(activeSectionId);
   }
 
   async function downloadDxf() {
     const saved = await save();
     if (!saved) return;
     const id = projectId || new URLSearchParams(window.location.search).get("project");
-    if (id) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf";
+    if (!id) return;
+    let activeSectionId = sectionId;
+    if (!activeSectionId) {
+      const response = await fetch("/api/projects/" + encodeURIComponent(id) + "/sections", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      activeSectionId = data.sections?.find((section: { discipline: string }) => section.discipline === "FURNITURE")?.id ?? null;
+      if (activeSectionId) setSectionId(activeSectionId);
+    }
+    if (activeSectionId) window.location.href = "/api/projects/" + encodeURIComponent(id) + "/export/dxf?sectionId=" + encodeURIComponent(activeSectionId);
   }
 
   function downloadSheetDxf() {

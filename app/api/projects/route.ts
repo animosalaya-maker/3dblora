@@ -11,6 +11,20 @@ import { readRequestTextLimited } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 
+function defaultDiscipline(category: string): "FURNITURE" | "ELECTRONICS" | "MECHANICAL" | "CUSTOM" {
+  if (["table", "chair", "bed", "shelf", "wardrobe", "kitchen", "bedroom", "desk", "cabinet"].includes(category)) return "FURNITURE";
+  if (category === "electronics") return "ELECTRONICS";
+  if (["mechanical", "hydraulic-seat", "bicycle", "scooter", "wheelchair"].includes(category)) return "MECHANICAL";
+  return "CUSTOM";
+}
+
+function defaultSectionName(discipline: ReturnType<typeof defaultDiscipline>): string {
+  if (discipline === "FURNITURE") return "Furniture";
+  if (discipline === "ELECTRONICS") return "Electronics";
+  if (discipline === "MECHANICAL") return "Mechanical";
+  return "General";
+}
+
 const createSchema = z.object({
   name: z.string().trim().min(1).max(120),
   category: projectCategorySchema.default("wardrobe"),
@@ -55,14 +69,26 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "مواصفات النموذج لا تطابق تخصص المشروع أو تتجاوز الحدود." }, { status: 400 });
     }
 
+    const discipline = defaultDiscipline(parsed.data.category);
     const project = await db.project.create({
       data: {
         ownerId: user.id,
         name: parsed.data.name,
         category: parsed.data.category,
-        model: (parsed.data.model ?? {}) as Prisma.InputJsonObject
+        model: (parsed.data.model ?? {}) as Prisma.InputJsonObject,
+        sections: {
+          create: {
+            name: defaultSectionName(discipline),
+            discipline,
+            model: (parsed.data.model ?? {}) as Prisma.InputJsonObject,
+            sortOrder: 0
+          }
+        }
       },
-      select: { id: true, name: true, category: true, status: true, createdAt: true, updatedAt: true }
+      select: {
+        id: true, name: true, category: true, status: true, createdAt: true, updatedAt: true,
+        sections: { select: { id: true, name: true, discipline: true }, take: 1 }
+      }
     });
     return NextResponse.json({ project }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {

@@ -94,7 +94,33 @@ export async function POST(request: NextRequest, context: Context) {
         },
         select: { id: true, version: true, note: true, createdAt: true }
       });
-          return version;
+      // Mirror legacy project-level saves into the default section so older
+      // editors and integrations remain compatible with section-based workspaces.
+      const defaultSection = await tx.projectSection.findFirst({
+        where: { projectId: id },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        select: { id: true }
+      });
+      if (defaultSection) {
+        const sectionLatest = await tx.projectSectionVersion.findFirst({
+          where: { sectionId: defaultSection.id },
+          orderBy: { version: "desc" },
+          select: { version: true }
+        });
+        await tx.projectSectionVersion.create({
+          data: {
+            sectionId: defaultSection.id,
+            version: (sectionLatest?.version ?? 0) + 1,
+            model: parsed.data.model as Prisma.InputJsonObject,
+            note: parsed.data.note ?? "حفظ التصميم",
+          }
+        });
+        await tx.projectSection.update({
+          where: { id: defaultSection.id },
+          data: { model: parsed.data.model as Prisma.InputJsonObject }
+        });
+      }
+      return version;
         }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
         break;
       } catch (error) {
