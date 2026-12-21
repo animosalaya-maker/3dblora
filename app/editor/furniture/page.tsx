@@ -481,7 +481,7 @@ export default function FurnitureEditorPage() {
     const anchor = document.createElement("a"); anchor.href = url; anchor.download = spec.kind + "-cut-list.csv"; anchor.click(); URL.revokeObjectURL(url);
   }
 
-  return <main className="furniture-shell" dir="rtl">
+  return <main className="furniture-shell">
     <header className="furniture-topbar"><Link href="/" className="furniture-brand">BLORA CAD</Link><span className="furniture-breadcrumb">/ الأثاث والتصميم</span><input aria-label="اسم المشروع" value={projectName} onChange={event => setProjectName(event.target.value)} maxLength={120}/><div className="furniture-actions"><Link href={projectId ? "/editor?project="+encodeURIComponent(projectId) : "/editor"}>محرر الخزائن</Link><button onClick={exportCsv} disabled={!cutList}><Download size={15}/> قائمة القص CSV</button><button onClick={downloadPdf} disabled={!cutList || saving}><Download size={15}/> PDF</button><button onClick={downloadDxf} disabled={!cutList || saving}><Download size={15}/> DXF</button><button className="primary" onClick={save} disabled={saving || errors.length > 0}><Save size={15}/> {saving ? "جارٍ الحفظ..." : "حفظ"}</button></div></header>
     <div className="furniture-layout">
       <aside className="furniture-properties">

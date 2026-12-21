@@ -48,7 +48,7 @@ export default function InvitePage() {
     }
   };
 
-  return <main className="auth-shell" dir="rtl">
+  return <main className="auth-shell">
     <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>
     <section className="auth-card">
       <div className="auth-kicker">PROJECT INVITATION</div>

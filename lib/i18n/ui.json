@@ -1,0 +1,5686 @@
+{
+"(نسخة)": [
+"(version)",
+"(sürüm)"
+],
+". احفظ لتثبيت الدمج.": [
+". Save to keep the merge.",
+". Birleştirmeyi korumak için kaydedin."
+],
+"/ الأثاث والتصميم": [
+"/ Furniture & design",
+"/ Mobilya ve tasarım"
+],
+"3D تفاعلي": [
+"Interactive 3D",
+"Etkileşimli 3D"
+],
+"BLORA CAD — بلورا كاد للتصميم الهندسي": [
+"BLORA CAD — engineering design platform",
+"BLORA CAD — mühendislik tasarım platformu"
+],
+"BLORA CAD: منصة تصميم هندسي ثنائي وثلاثي الأبعاد للأثاث والآلات والمنتجات، مع رسومات وملفات تصنيع جاهزة.": [
+"BLORA CAD: a 2D and 3D engineering design platform for furniture, machines and products, with ready drawings and manufacturing files.",
+"BLORA CAD: mobilya, makine ve ürünler için 2D ve 3D mühendislik tasarım platformu; hazır çizimler ve üretim dosyalarıyla."
+],
+"Draft · رسم ثنائي الأبعاد": [
+"Draft · 2D drawing",
+"Draft · 2D çizim"
+],
+"FRONT ELEVATION · الواجهة الأمامية": [
+"FRONT ELEVATION",
+"ÖN GÖRÜNÜŞ"
+],
+"SIDE · الجانب": [
+"SIDE",
+"YAN"
+],
+"Shift+نقر لتحديد عدة عناصر · اسحب لتحريك المجموعة · Ctrl+D لنسخها · Escape للإلغاء.": [
+"Shift+click to select several items · drag to move the group · Ctrl+D to copy · Escape to cancel.",
+"Birden fazla öğe seçmek için Shift+tık · grubu taşımak için sürükleyin · kopyalamak için Ctrl+D · iptal için Escape."
+],
+"Studio · نمذجة ثلاثية الأبعاد": [
+"Studio · 3D modeling",
+"Studio · 3D modelleme"
+],
+"W تحريك · E تدوير · R تحجيم · F ملاءمة · Delete حذف · Esc إلغاء التحديد": [
+"W move · E rotate · R scale · F fit · Delete remove · Esc deselect",
+"W taşı · E döndür · R ölçekle · F sığdır · Delete sil · Esc seçimi kaldır"
+],
+"mm · سماكة": [
+"mm · thickness",
+"mm · kalınlık"
+],
+"mm · مساحة": [
+"mm · area",
+"mm · alan"
+],
+"mm. انقر العنصر ثم الجهة.": [
+"mm. Click the item, then the side.",
+"mm. Öğeye, sonra yöne tıklayın."
+],
+"mm. انقر على عنصر آخر للإزاحة مرة أخرى.": [
+"mm. Click another item to offset again.",
+"mm. Tekrar ötelemek için başka bir öğeye tıklayın."
+],
+"mm² · محيط": [
+"mm² · perimeter",
+"mm² · çevre"
+],
+"m²) · المحيط": [
+"m²) · perimeter",
+"m²) · çevre"
+],
+"» من المكتبة.": [
+"\" from the library.",
+"\" kütüphaneden."
+],
+"آخر تعديل محفوظ": [
+"Last saved change",
+"Son kaydedilen değişiklik"
+],
+"آخر نشاط": [
+"Last activity",
+"Son etkinlik"
+],
+"أبعاد المكوّن (mm)": [
+"Component dimensions (mm)",
+"Bileşen ölçüleri (mm)"
+],
+"أثاث متنوع": [
+"Miscellaneous furniture",
+"Çeşitli mobilya"
+],
+"أحدث نسخة من القسم غير صالحة للدمج.": [
+"The latest version of the section is not valid for merging.",
+"Bölümün en son sürümü birleştirme için geçerli değil."
+],
+"أداة سريعة": [
+"Quick tool",
+"Hızlı araç"
+],
+"أداة سريعة: إعادة": [
+"Quick tool: Redo",
+"Hızlı araç: Yinele"
+],
+"أداة سريعة: تراجع": [
+"Quick tool: Undo",
+"Hızlı araç: Geri al"
+],
+"أداة سريعة: حذف": [
+"Quick tool: Delete",
+"Hızlı araç: Sil"
+],
+"أدخل أبعاد الخزانة والخامة، وراجع القطع والمواد وتوزيع الألواح قبل تصدير ملفات الورشة.": [
+"Enter the cabinet dimensions and material, then review parts, materials and sheet layout before exporting workshop files.",
+"Dolap ölçülerini ve malzemeyi girin; atölye dosyalarını dışa aktarmadan önce parçaları, malzemeleri ve plaka yerleşimini inceleyin."
+],
+"أدخل أبعاداً صحيحة ضمن الحدود الموضحة لكل حقل.": [
+"Enter valid dimensions within the limits shown for each field.",
+"Her alan için gösterilen sınırlar içinde geçerli ölçüler girin."
+],
+"أدخل أسعار جميع المواد لاحتساب المجموع الكامل. العناصر غير المسعّرة مستثناة من المجموع الجزئي.": [
+"Enter prices for all materials to calculate the full total. Unpriced items are excluded from the subtotal.",
+"Tam toplamı hesaplamak için tüm malzemelerin fiyatlarını girin. Fiyatlandırılmamış öğeler ara toplama dahil edilmez."
+],
+"أدخل أسعارك الفعلية؛ لا نستخدم أسعار موردين افتراضية": [
+"Enter your actual prices; we don't use default supplier prices",
+"Gerçek fiyatlarınızı girin; varsayılan tedarikçi fiyatları kullanmıyoruz"
+],
+"أدخل اسم المشروع واختر نوع الأثاث.": [
+"Enter the project name and choose the furniture type.",
+"Proje adını girin ve mobilya türünü seçin."
+],
+"أدخل السعر": [
+"Enter price",
+"Fiyat girin"
+],
+"أدخل العرض والارتفاع والعمق بالسنتيمتر. تُحفظ الأبعاد داخلياً بالميليمتر. احفظ التصميم لإنشاء نسخة محفوظة يمكنك الرجوع إليها.": [
+"Enter width, height and depth in centimetres. Dimensions are stored internally in millimetres. Save the design to create a version you can return to.",
+"Genişlik, yükseklik ve derinliği santimetre olarak girin. Ölçüler içeride milimetre olarak saklanır. Geri dönebileceğiniz bir sürüm oluşturmak için tasarımı kaydedin."
+],
+"أدخل المبلغ": [
+"Enter amount",
+"Tutar girin"
+],
+"أدخل النقطة الأولى، مثل 0,0.": [
+"Enter the first point, e.g. 0,0.",
+"İlk noktayı girin, örn. 0,0."
+],
+"أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لتعيين كلمة مرور جديدة.": [
+"Enter your email and we'll send you a secure link to set a new password.",
+"E-postanızı girin, yeni şifre belirlemeniz için güvenli bir bağlantı gönderelim."
+],
+"أدخل خصائص المادة لحساب الكمية والوزن والتكلفة. تُحسب القطع المخصصة ذات الأبعاد فقط؛ المكونات القياسية التي لا تملك رسماً تفصيلياً تظهر كعناصر تحتاج استكمالاً ولا نخترع لها أبعاد قص.": [
+"Enter the material properties to calculate quantity, weight and cost. Only custom parts with dimensions are calculated; standard components without a detailed drawing are shown as items to complete, and we don't invent cutting dimensions for them.",
+"Miktar, ağırlık ve maliyeti hesaplamak için malzeme özelliklerini girin. Yalnızca ölçüleri olan özel parçalar hesaplanır; ayrıntılı çizimi olmayan standart bileşenler tamamlanması gereken öğeler olarak gösterilir ve onlar için kesim ölçüsü uydurulmaz."
+],
+"أدخل رمز عملة صحيحاً وأسعار المواد لعرض التقدير. الأسعار الفارغة لا تُحسب.": [
+"Enter a valid currency code and material prices to see the estimate. Empty prices are not counted.",
+"Tahmini görmek için geçerli bir para birimi kodu ve malzeme fiyatları girin. Boş fiyatlar hesaba katılmaz."
+],
+"أدخل سعر الكيلو": [
+"Enter price per kg",
+"Kilogram fiyatını girin"
+],
+"أدخل معلمات التخصص لعرض الحسابات.": [
+"Enter the discipline parameters to show the calculations.",
+"Hesaplamaları görmek için disiplin parametrelerini girin."
+],
+"أدوات Studio": [
+"Studio tools",
+"Studio araçları"
+],
+"أدوات التحكم بالمجسم": [
+"Model controls",
+"Model kontrolleri"
+],
+"أدوات سريعة": [
+"Quick tools",
+"Hızlı araçlar"
+],
+"أرسلنا رابط تأكيد جديداً إلى بريدك.": [
+"We sent a new confirmation link to your email.",
+"E-postanıza yeni bir doğrulama bağlantısı gönderdik."
+],
+"أسطوانة": [
+"Cylinder",
+"Silindir"
+],
+"أسود": [
+"Black",
+"Siyah"
+],
+"أسود مطفي": [
+"Matte black",
+"Mat siyah"
+],
+"أصلح القياسات لعرض قائمة القطع.": [
+"Fix the dimensions to show the cut list.",
+"Kesim listesini görmek için ölçüleri düzeltin."
+],
+"أضف المكونات على اللوحة، ثم اختر طرفين لإنشاء اتصال. جميع المواضع بوحدة mm.": [
+"Add components to the board, then pick two pins to create a connection. All positions are in mm.",
+"Bileşenleri karta ekleyin, ardından bağlantı oluşturmak için iki uç seçin. Tüm konumlar mm cinsindendir."
+],
+"أضف مكونات المنتج المخصص من قائمة المكونات أدناه، دون فرض مواصفات ميكانيكية مسبقة.": [
+"Add the custom product's components from the component list below, without preset mechanical specifications.",
+"Özel ürünün bileşenlerini aşağıdaki bileşen listesinden ekleyin; önceden tanımlı mekanik özellikler dayatılmaz."
+],
+"أعضاء المشروع": [
+"Project members",
+"Proje üyeleri"
+],
+"أعضاء متصلون": [
+"Members online",
+"Çevrimiçi üyeler"
+],
+"أقسام الهندسة": [
+"Engineering sections",
+"Mühendislik bölümleri"
+],
+"أقسام شريط الأدوات": [
+"Toolbar sections",
+"Araç çubuğu bölümleri"
+],
+"أكواب وأواني": [
+"Cups and tableware",
+"Bardak ve mutfak eşyası"
+],
+"أكّد بريدك لحماية حسابك والتمكن من استعادة كلمة المرور.": [
+"Confirm your email to protect your account and be able to recover your password.",
+"Hesabınızı korumak ve şifrenizi kurtarabilmek için e-postanızı doğrulayın."
+],
+"ألواح خام حسب توزيع الصفوف": [
+"Raw sheets by row layout",
+"Satır yerleşimine göre ham plakalar"
+],
+"أمامي": [
+"Front",
+"Ön"
+],
+"أنت": [
+"You",
+"Siz"
+],
+"أنت · طلبك": [
+"You · your request",
+"Siz · isteğiniz"
+],
+"أنت على وشك حذف المشروع": [
+"You are about to delete the project",
+"Projeyi silmek üzeresiniz"
+],
+"أنت غير متصل بالإنترنت. استمر بالعمل؛ تعديلاتك تُحفظ على هذا الجهاز وتُرفع تلقائياً عند عودة الاتصال.": [
+"You are offline. Keep working; your changes are saved on this device and uploaded automatically when the connection returns.",
+"Çevrimdışısınız. Çalışmaya devam edin; değişiklikleriniz bu cihazda saklanır ve bağlantı geri geldiğinde otomatik olarak yüklenir."
+],
+"أنشئ حسابك": [
+"Create your account",
+"Hesabınızı oluşturun"
+],
+"أنشئ قائمة قص تفصيلية، احسب الألواح والمفصلات والبراغي وتلبيس الحواف، ووزّع القطع على ألواح الخام مع تصدير PDF وDXF.": [
+"Create a detailed cut list, calculate sheets, hinges, screws and edge banding, and nest parts on raw sheets with PDF and DXF export.",
+"Ayrıntılı kesim listesi oluşturun; plakaları, menteşeleri, vidaları ve kenar bantlarını hesaplayın, parçaları ham plakalara yerleştirin ve PDF ile DXF olarak dışa aktarın."
+],
+"أنشئ موديلات باصات نقل وسياحية ومدرسية وميني باص، مع هيكل خارجي وتوزيع داخلي قابل للتطوير.": [
+"Create transit, tour, school and minibus models, with an exterior body and an expandable interior layout.",
+"Şehir içi, turizm, okul ve minibüs modelleri oluşturun; dış gövde ve geliştirilebilir iç yerleşimle."
+],
+"أنواع قطع": [
+"Part types",
+"Parça türleri"
+],
+"أهلاً بعودتك": [
+"Welcome back",
+"Tekrar hoş geldiniz"
+],
+"أهلاً بك في": [
+"Welcome to",
+"Hoş geldiniz:"
+],
+"أو": [
+"or",
+"veya"
+],
+"أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.": [
+"Any save from you will now be rejected until you load the latest version.",
+"En son sürümü yükleyene kadar yapacağınız kayıtlar reddedilecek."
+],
+"أُرفق ملف PDF بهذه الرسالة": [
+"A PDF file was attached to this message",
+"Bu mesaja bir PDF dosyası eklendi"
+],
+"أُرفقت صورة بهذه الرسالة": [
+"An image was attached to this message",
+"Bu mesaja bir görsel eklendi"
+],
+"إجمالي البراغي": [
+"Total screws",
+"Toplam vida"
+],
+"إجمالي القطع": [
+"Total parts",
+"Toplam parça"
+],
+"إجمالي المشاريع": [
+"Total projects",
+"Toplam proje"
+],
+"إجمالي المفصلات": [
+"Total hinges",
+"Toplam menteşe"
+],
+"إخراج": [
+"Output",
+"Çıktı"
+],
+"إخفاء": [
+"Hide",
+"Gizle"
+],
+"إخفاء الأشرطة الإضافية": [
+"Hide extra bars",
+"Ek çubukları gizle"
+],
+"إخفاء الأشرطة الإضافية لتكبير مساحة الرسم": [
+"Hide extra bars to enlarge the drawing area",
+"Çizim alanını büyütmek için ek çubukları gizle"
+],
+"إخفاء القياسات": [
+"Hide dimensions",
+"Ölçüleri gizle"
+],
+"إدارة": [
+"Manage",
+"Yönet"
+],
+"إدارة الرسم": [
+"Drawing management",
+"Çizim yönetimi"
+],
+"إدارة ملفك الشخصي وأمان حسابك والأجهزة المسجّلة.": [
+"Manage your profile, account security and signed-in devices.",
+"Profilinizi, hesap güvenliğinizi ve kayıtlı cihazlarınızı yönetin."
+],
+"إدخال صوتي": [
+"Voice input",
+"Sesli giriş"
+],
+"إدراج": [
+"Insert",
+"Ekle"
+],
+"إدراج في Studio": [
+"Insert into Studio",
+"Studio'ya ekle"
+],
+"إدراج قطع حقيقية من المكتبة الهندسية": [
+"Insert real parts from the engineering library",
+"Mühendislik kütüphanesinden gerçek parçalar ekleyin"
+],
+"إدراج من المكتبة الهندسية": [
+"Insert from the engineering library",
+"Mühendislik kütüphanesinden ekle"
+],
+"إذا أكدت العملية، يمكنك الرجوع عن إعادة الضبط مباشرةً باستخدام زر «تراجع» أو Ctrl + Z.": [
+"If you confirm, you can revert the reset right away with the \"Undo\" button or Ctrl + Z.",
+"Onaylarsanız sıfırlamayı hemen \"Geri al\" düğmesi veya Ctrl + Z ile geri alabilirsiniz."
+],
+"إذا كان البريد مسجلاً فستصلك رسالة خلال دقائق.": [
+"If the email is registered, you'll get a message within minutes.",
+"E-posta kayıtlıysa birkaç dakika içinde bir mesaj alacaksınız."
+],
+"إرجاع الأبواب": [
+"Restore doors",
+"Kapıları geri getir"
+],
+"إرسال": [
+"Send",
+"Gönder"
+],
+"إرسال إلى": [
+"Send to",
+"Alıcı"
+],
+"إرسال الدعوة": [
+"Send invitation",
+"Davet gönder"
+],
+"إرسال الطلب": [
+"Send request",
+"İsteği gönder"
+],
+"إرسال رابط الاستعادة": [
+"Send recovery link",
+"Kurtarma bağlantısı gönder"
+],
+"إرسال رابط التأكيد": [
+"Send confirmation link",
+"Doğrulama bağlantısı gönder"
+],
+"إرسال رابط جديد من صفحة الحساب": [
+"Send a new link from the account page",
+"Hesap sayfasından yeni bağlantı gönderin"
+],
+"إرفاق صورة أو PDF أو DXF": [
+"Attach an image, PDF or DXF",
+"Görsel, PDF veya DXF ekle"
+],
+"إزاحة الأرجل": [
+"Leg offset",
+"Ayak ötelemesi"
+],
+"إزاحة موازية": [
+"Offset",
+"Ötele"
+],
+"إزاحة موازية (O): انقر العنصر ثم انقر جهة الإزاحة.": [
+"Offset (O): click the item, then click the offset side.",
+"Ötele (O): öğeye, sonra öteleme yönüne tıklayın."
+],
+"إزاحة: اكتب المسافة ثم انقر العنصر ثم الجهة.": [
+"Offset: type the distance, click the item, then the side.",
+"Ötele: mesafeyi yazın, öğeye sonra yöne tıklayın."
+],
+"إزالة": [
+"Remove",
+"Kaldır"
+],
+"إزالة الأبواب": [
+"Remove doors",
+"Kapıları kaldır"
+],
+"إضافة": [
+"Add",
+"Ekle"
+],
+"إضافة أسطوانة": [
+"Add cylinder",
+"Silindir ekle"
+],
+"إضافة المكوّن للقائمة": [
+"Add component to the list",
+"Bileşeni listeye ekle"
+],
+"إضافة حلقة (قطر خارجي وداخلي)": [
+"Add ring (outer and inner diameter)",
+"Halka ekle (dış ve iç çap)"
+],
+"إضافة صندوق 200 × 200 × 200 mm": [
+"Add box 200 × 200 × 200 mm",
+"Kutu ekle 200 × 200 × 200 mm"
+],
+"إضافة قسم": [
+"Add section",
+"Bölüm ekle"
+],
+"إضافة كلمة مرور": [
+"Add password",
+"Şifre ekle"
+],
+"إضافة مكوّن مخصص": [
+"Add custom component",
+"Özel bileşen ekle"
+],
+"إضافة نص (T)": [
+"Add text (T)",
+"Metin ekle (T)"
+],
+"إطفاء الضوء": [
+"Lights off",
+"Işığı kapat"
+],
+"إظهار": [
+"Show",
+"Göster"
+],
+"إظهار الأشرطة": [
+"Show bars",
+"Çubukları göster"
+],
+"إظهار الرسم كاملاً": [
+"Show the whole drawing",
+"Tüm çizimi göster"
+],
+"إظهار القياسات": [
+"Show dimensions",
+"Ölçüleri göster"
+],
+"إظهار وإخفاء طبقات الرسم": [
+"Show and hide drawing layers",
+"Çizim katmanlarını göster/gizle"
+],
+"إظهار/إخفاء الشبكة": [
+"Show/hide grid",
+"Izgarayı göster/gizle"
+],
+"إظهار/إخفاء رسم Draft المجسّم": [
+"Show/hide the extruded Draft drawing",
+"Katılaştırılmış Draft çizimini göster/gizle"
+],
+"إعادة": [
+"Redo",
+"Yinele"
+],
+"إعادة (Ctrl+Y)": [
+"Redo (Ctrl+Y)",
+"Yinele (Ctrl+Y)"
+],
+"إعادة · Ctrl/⌘ + Y": [
+"Redo · Ctrl/⌘ + Y",
+"Yinele · Ctrl/⌘ + Y"
+],
+"إعادة الخطوة الملغاة (Ctrl+Y)": [
+"Redo the undone step (Ctrl+Y)",
+"Geri alınan adımı yinele (Ctrl+Y)"
+],
+"إعادة الضبط تعيد تصميم الخزانة الحالي إلى الإعدادات الافتراضية، مثل العرض والارتفاع والعمق وعدد الأبواب والرفوف والخامة.": [
+"Reset returns the current cabinet design to the defaults, such as width, height, depth, number of doors and shelves, and material.",
+"Sıfırlama, mevcut dolap tasarımını genişlik, yükseklik, derinlik, kapı ve raf sayısı ile malzeme gibi varsayılan ayarlara döndürür."
+],
+"إعادة تسمية": [
+"Rename",
+"Yeniden adlandır"
+],
+"إعادة تسمية الطبقة الحالية": [
+"Rename the current layer",
+"Geçerli katmanı yeniden adlandır"
+],
+"إعادة سريعة": [
+"Quick redo",
+"Hızlı yinele"
+],
+"إعادة ضبط التصميم": [
+"Reset design",
+"Tasarımı sıfırla"
+],
+"إعادة ضبط جميع إعدادات العرض": [
+"Reset all view settings",
+"Tüm görünüm ayarlarını sıfırla"
+],
+"إعادة ضبط زاوية الكاميرا": [
+"Reset camera angle",
+"Kamera açısını sıfırla"
+],
+"إعادة فتح": [
+"Reopen",
+"Yeniden aç"
+],
+"إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر": [
+"Initial project settings · all dimensions in millimetres",
+"Projenin ilk ayarları · tüm ölçüler milimetre cinsinden"
+],
+"إعدادات التصميم": [
+"Design settings",
+"Tasarım ayarları"
+],
+"إعدادات التصنيع غير صالحة. تحقق من سماكة المنشار وأبعاد اللوح.": [
+"Invalid manufacturing settings. Check the saw kerf and sheet size.",
+"Üretim ayarları geçersiz. Testere payını ve plaka ölçülerini kontrol edin."
+],
+"إعدادات التصنيع وتوزيع الألواح": [
+"Manufacturing settings and sheet layout",
+"Üretim ayarları ve plaka yerleşimi"
+],
+"إعدادات لوح الخام": [
+"Raw sheet settings",
+"Ham plaka ayarları"
+],
+"إغلاق": [
+"Close",
+"Kapat"
+],
+"إغلاق المحادثة": [
+"Close chat",
+"Sohbeti kapat"
+],
+"إغلاق المساعد": [
+"Close assistant",
+"Asistanı kapat"
+],
+"إغلاق كل الأبواب": [
+"Close all doors",
+"Tüm kapıları kapat"
+],
+"إغلاق كل السحّابات": [
+"Close all drawers",
+"Tüm çekmeceleri kapat"
+],
+"إغلاق لوحة الخصائص": [
+"Close properties panel",
+"Özellikler panelini kapat"
+],
+"إلغاء": [
+"Cancel",
+"İptal"
+],
+"إلكترونيات": [
+"Electronics",
+"Elektronik"
+],
+"إلى": [
+"To",
+"Alıcı"
+],
+"إلى الرسم.": [
+"to the drawing.",
+"çizime."
+],
+"إنشاء الحساب": [
+"Create account",
+"Hesap oluştur"
+],
+"إنشاء حساب": [
+"Create an account",
+"Hesap oluştur"
+],
+"إنشاء طبقة جديدة": [
+"Create new layer",
+"Yeni katman oluştur"
+],
+"إنشاء وفتح المحرر": [
+"Create and open editor",
+"Oluştur ve düzenleyiciyi aç"
+],
+"إنهاء": [
+"Finish",
+"Bitir"
+],
+"إنهاء المحادثة الصوتية": [
+"End voice conversation",
+"Sesli konuşmayı bitir"
+],
+"إيقاف": [
+"Stop",
+"Durdur"
+],
+"إيقاف الإدخال الصوتي": [
+"Stop voice input",
+"Sesli girişi durdur"
+],
+"إيقاف الاستماع": [
+"Stop listening",
+"Dinlemeyi durdur"
+],
+"إيقاف القراءة": [
+"Stop reading",
+"Okumayı durdur"
+],
+"إيقاف مؤقت": [
+"Pause",
+"Duraklat"
+],
+"ابحث بالاسم أو الرمز أو الوصف...": [
+"Search by name, code or description...",
+"Ad, kod veya açıklamaya göre ara..."
+],
+"ابحث عن أمر": [
+"Search for a command",
+"Komut ara"
+],
+"ابحث عن أمر…": [
+"Search for a command…",
+"Komut ara…"
+],
+"ابحث عن مشروع...": [
+"Search for a project...",
+"Proje ara..."
+],
+"ابدأ بحفظ مشاريعك وتصاميمك في مكان واحد.": [
+"Start saving your projects and designs in one place.",
+"Projelerinizi ve tasarımlarınızı tek bir yerde kaydetmeye başlayın."
+],
+"ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.": [
+"Start with a request like: make the width 240 cm and the height 220 cm.",
+"Şöyle bir istekle başlayın: genişliği 240 cm ve yüksekliği 220 cm yap."
+],
+"ابدأ تصميم الباص": [
+"Start bus design",
+"Otobüs tasarımına başla"
+],
+"ابدأ تصميم الصوبة": [
+"Start heater design",
+"Soba tasarımına başla"
+],
+"ابدأ تصميم الكرفان": [
+"Start caravan design",
+"Karavan tasarımına başla"
+],
+"ابدأ تصميم الميكروويف": [
+"Start microwave design",
+"Mikrodalga tasarımına başla"
+],
+"ابدأ تصميم منتج جديد": [
+"Start a new product design",
+"Yeni ürün tasarımına başla"
+],
+"ابدأ مشروعاً جديداً": [
+"Start a new project",
+"Yeni proje başlat"
+],
+"احتفظ بالأصل": [
+"Keep the original",
+"Orijinali koru"
+],
+"احتياجات المشروع": [
+"Project needs",
+"Proje gereksinimleri"
+],
+"احفظ المشروع لتثبيت التغيير.": [
+"Save the project to keep the change.",
+"Değişikliği korumak için projeyi kaydedin."
+],
+"اختر": [
+"Choose",
+"Seç"
+],
+"اختر أداة رسم أولاً، مثل L أو REC أو C أو PL.": [
+"Choose a drawing tool first, such as L, REC, C or PL.",
+"Önce L, REC, C veya PL gibi bir çizim aracı seçin."
+],
+"اختر الطرف الثاني لإكمال السلك.": [
+"Choose the second pin to complete the wire.",
+"Teli tamamlamak için ikinci ucu seçin."
+],
+"اختر تخصصاً جاهزاً أو ابدأ منتجاً حراً من الصفر؛ لا توجد قائمة مغلقة للأفكار التي يمكنك تصميمها.": [
+"Pick a ready discipline or start a free product from scratch; there's no closed list of ideas you can design.",
+"Hazır bir disiplin seçin veya sıfırdan serbest bir ürün başlatın; tasarlayabileceğiniz fikirler kapalı bir listeyle sınırlı değil."
+],
+"اختر صورة JPG أو PNG أو WebP لا يتجاوز حجمها 5 ميغابايت.": [
+"Choose a JPG, PNG or WebP image up to 5 MB.",
+"En fazla 5 MB boyutunda JPG, PNG veya WebP görsel seçin."
+],
+"اختر صورة JPG أو PNG أو WebP.": [
+"Choose a JPG, PNG or WebP image.",
+"JPG, PNG veya WebP görsel seçin."
+],
+"اختر قسماً هندسياً قبل الحفظ.": [
+"Choose an engineering section before saving.",
+"Kaydetmeden önce bir mühendislik bölümü seçin."
+],
+"اختر كلمة مرور قوية. سيتم تسجيل خروجك من جميع الأجهزة بعد الحفظ.": [
+"Choose a strong password. You'll be signed out of all devices after saving.",
+"Güçlü bir şifre seçin. Kaydettikten sonra tüm cihazlardan çıkış yapılacak."
+],
+"اختر نسخة لتحميل إعداداتها إلى المحرر": [
+"Choose a version to load its settings into the editor",
+"Ayarlarını düzenleyiciye yüklemek için bir sürüm seçin"
+],
+"اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تبقى تقريبية وتتأثر بالمنظور.": [
+"Optional: enter a known measurement of a clearly visible part in the image to improve the estimate. The result remains approximate and affected by perspective.",
+"İsteğe bağlı: tahmini iyileştirmek için görselde net görünen bir parçanın bilinen ölçüsünü girin. Sonuç yaklaşık kalır ve perspektiften etkilenir."
+],
+"اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تقريبية وتتأثر بالمنظور.": [
+"Optional: enter a known measurement of a clearly visible part in the image to improve the estimate. The result is approximate and affected by perspective.",
+"İsteğe bağlı: tahmini iyileştirmek için görselde net görünen bir parçanın bilinen ölçüsünü girin. Sonuç yaklaşıktır ve perspektiften etkilenir."
+],
+"ادمجها مع تعديلاتك قبل الحفظ؛ العناصر التي لم تعدّلها أنت تُحدَّث وتبقى تعديلاتك.": [
+"Merge it with your changes before saving; items you didn't change are updated and your changes are kept.",
+"Kaydetmeden önce değişikliklerinizle birleştirin; sizin değiştirmediğiniz öğeler güncellenir ve değişiklikleriniz korunur."
+],
+"ارتفاع الباب التقريبي": [
+"Approximate door height",
+"Yaklaşık kapı yüksekliği"
+],
+"ارتفاع القاعدة": [
+"Base height",
+"Taban yüksekliği"
+],
+"ارتفاع اللوح (mm)": [
+"Board height (mm)",
+"Plaka yüksekliği (mm)"
+],
+"ارتفاع المقعد": [
+"Seat height",
+"Oturma yüksekliği"
+],
+"ارتفاع المكوّن": [
+"Component height",
+"Bileşen yüksekliği"
+],
+"ارتفاع المنصة المطلوب (mm)": [
+"Required platform height (mm)",
+"Gerekli platform yüksekliği (mm)"
+],
+"ارتفاع النص (mm)": [
+"Text height (mm)",
+"Metin yüksekliği (mm)"
+],
+"ارتفاع النص بالملليمتر": [
+"Text height in millimetres",
+"Milimetre cinsinden metin yüksekliği"
+],
+"ارتفاع رأس السرير": [
+"Headboard height",
+"Başlık yüksekliği"
+],
+"ارتفاع واجهة الباب التقريبي": [
+"Approximate door front height",
+"Yaklaşık kapı ön yüksekliği"
+],
+"ارتفاع واجهة السحاب التقريبي": [
+"Approximate drawer front height",
+"Yaklaşık çekmece ön yüksekliği"
+],
+"ارتفاع وحدة الرفوف": [
+"Shelf unit height",
+"Raf ünitesi yüksekliği"
+],
+"استئناف": [
+"Resume",
+"Devam et"
+],
+"استرجاع": [
+"Restore",
+"Geri yükle"
+],
+"استرجاع ورفع": [
+"Restore and upload",
+"Geri yükle ve yükle"
+],
+"استعادة": [
+"Recover",
+"Kurtar"
+],
+"استيراد مخطط DXF أو CAD JSON": [
+"Import a DXF drawing or CAD JSON",
+"DXF çizimi veya CAD JSON içe aktar"
+],
+"اسحب بزر الفأرة الأوسط لتحريك العرض": [
+"Drag with the middle mouse button to pan the view",
+"Görünümü kaydırmak için orta fare tuşuyla sürükleyin"
+],
+"اسحب للتدوير · عجلة الفأرة للتقريب": [
+"Drag to rotate · mouse wheel to zoom",
+"Döndürmek için sürükleyin · yakınlaştırmak için fare tekerleği"
+],
+"اسحب للتدوير · مرّر للتقريب · خطوط CAD تعرض الرسم على أرضية المشهد · معاينة حتى 8 نسخ لكل مكوّن": [
+"Drag to rotate · scroll to zoom · CAD lines show the drawing on the scene floor · preview up to 8 copies per component",
+"Döndürmek için sürükleyin · yakınlaştırmak için kaydırın · CAD çizgileri çizimi sahne zemininde gösterir · bileşen başına en fazla 8 kopya önizlenir"
+],
+"اسحب مستطيلاً ليُرسم القطع الناقص داخله.": [
+"Drag a rectangle; the ellipse is drawn inside it.",
+"Bir dikdörtgen sürükleyin; elips içine çizilir."
+],
+"اسم الطبقة الجديد": [
+"New layer name",
+"Yeni katman adı"
+],
+"اسم الطبقة الجديدة": [
+"Name of the new layer",
+"Yeni katmanın adı"
+],
+"اسم القسم الجديد": [
+"New section name",
+"Yeni bölüm adı"
+],
+"اسم المشروع": [
+"Project name",
+"Proje adı"
+],
+"اسم المكوّن": [
+"Component name",
+"Bileşen adı"
+],
+"اسم المنتج": [
+"Product name",
+"Ürün adı"
+],
+"اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.": [
+"Allow the site to use the microphone in your browser settings.",
+"Tarayıcı ayarlarından sitenin mikrofonu kullanmasına izin verin."
+],
+"اسمك": [
+"Your name",
+"Adınız"
+],
+"اشرح لي هذا المخطط.\\n\\n": [
+"Explain this drawing to me.",
+"Bu çizimi bana açıkla."
+],
+"اضغط Enter أو انقر خارج الحقل لتطبيق التعديل. Ctrl+Z للتراجع.": [
+"Press Enter or click outside the field to apply. Ctrl+Z to undo.",
+"Uygulamak için Enter'a basın veya alanın dışına tıklayın. Geri almak için Ctrl+Z."
+],
+"اضغط على أطراف المكونات لربطها.": [
+"Click component pins to connect them.",
+"Bağlamak için bileşen uçlarına tıklayın."
+],
+"اضغط على أي قيمة لتعديلها مباشرة": [
+"Click any value to edit it directly",
+"Doğrudan düzenlemek için herhangi bir değere tıklayın"
+],
+"اطلب من المساعد تعديل الرسم أو شرحه": [
+"Ask the assistant to change or explain the drawing",
+"Asistandan çizimi değiştirmesini veya açıklamasını isteyin"
+],
+"افتح المساعد": [
+"Open the assistant",
+"Asistanı aç"
+],
+"افتح المشروع لمتابعة التصميم": [
+"Open the project to continue designing",
+"Tasarıma devam etmek için projeyi açın"
+],
+"افتح مساحة تصنيع الخزائن": [
+"Open the cabinet manufacturing workspace",
+"Dolap üretim çalışma alanını aç"
+],
+"افتح مساعد الذكاء: اطلب تعديلات بالكلام وراجعها قبل التطبيق": [
+"Open the AI assistant: ask for changes by voice and review them before applying",
+"Yapay zekâ asistanını açın: değişiklikleri sesle isteyin ve uygulamadan önce inceleyin"
+],
+"افتراضات الحساب": [
+"Calculation assumptions",
+"Hesaplama varsayımları"
+],
+"اقتراحات المنشن": [
+"Mention suggestions",
+"Bahsetme önerileri"
+],
+"اكتب أمراً أو إحداثيات ثم Enter: L ، REC ، C ، 100,50 ، @200,0 ، @500<90": [
+"Type a command or coordinates then Enter: L, REC, C, 100,50, @200,0, @500<90",
+"Bir komut veya koordinat yazıp Enter'a basın: L, REC, C, 100,50, @200,0, @500<90"
+],
+"اكتب اسم المشروع للتأكيد": [
+"Type the project name to confirm",
+"Onaylamak için proje adını yazın"
+],
+"اكتب اسم المنتج حتى لو لم يكن موجوداً في الأقسام الجاهزة، وابدأ مشروعاً عاماً تضيف إليه القطع والأبعاد والخامات.": [
+"Type the product name even if it isn't in the ready sections, and start a general project where you add parts, dimensions and materials.",
+"Hazır bölümlerde olmasa bile ürün adını yazın ve parça, ölçü ve malzeme ekleyeceğiniz genel bir proje başlatın."
+],
+"اكتب النص أولاً في حقل «النص».": [
+"Type the text first in the \"Text\" field.",
+"Önce metni \"Metin\" alanına yazın."
+],
+"اكتب النص ثم انقر مكان إدراجه.": [
+"Type the text, then click where to place it.",
+"Metni yazın, ardından yerleştirileceği yere tıklayın."
+],
+"اكتب رسالة للفريق… استخدم @ للمنشن": [
+"Write a message to the team… use @ to mention",
+"Ekibe mesaj yazın… bahsetmek için @ kullanın"
+],
+"اكتب رسالتك أو اضغط الميكروفون...": [
+"Type your message or press the microphone...",
+"Mesajınızı yazın veya mikrofona basın..."
+],
+"اكتب سؤالك أو أرفق صورة لمخطط أو منتج. لن يغيّر هذا الحوار التصميم تلقائياً.": [
+"Type your question or attach an image of a drawing or product. This chat won't change the design automatically.",
+"Sorunuzu yazın veya bir çizim ya da ürün görseli ekleyin. Bu sohbet tasarımı otomatik olarak değiştirmez."
+],
+"اكتب طلبك بالعربي، متل: «ارسم مستطيل 600 × 400» أو «كبّر الدائرة لقطر 200». بتشوف التعديل قبل ما ينطبق.": [
+"Write your request, e.g.: \"draw a 600 × 400 rectangle\" or \"make the circle 200 in diameter\". You'll see the change before it's applied.",
+"İsteğinizi yazın, örn.: \"600 × 400 dikdörtgen çiz\" veya \"daireyi 200 çapa büyüt\". Değişikliği uygulanmadan önce görürsünüz."
+],
+"اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام...": [
+"Describe the product, materials, required parts and how it's used...",
+"Ürünü, malzemeleri, gerekli parçaları ve kullanım şeklini açıklayın..."
+],
+"الآن انقر على الجهة التي تريد الإزاحة نحوها.": [
+"Now click the side you want to offset towards.",
+"Şimdi ötelemek istediğiniz yöne tıklayın."
+],
+"الآن انقر مكان النص.": [
+"Now click where the text goes.",
+"Şimdi metnin yerine tıklayın."
+],
+"الأبعاد (mm)": [
+"Dimensions (mm)",
+"Ölçüler (mm)"
+],
+"الأبعاد الأساسية": [
+"Basic dimensions",
+"Temel ölçüler"
+],
+"الأبعاد الأساسية (mm)": [
+"Basic dimensions (mm)",
+"Temel ölçüler (mm)"
+],
+"الأبعاد التقريبية": [
+"Approximate dimensions",
+"Yaklaşık ölçüler"
+],
+"الأبعاد الحالية": [
+"Current dimensions",
+"Mevcut ölçüler"
+],
+"الأبعاد والمقاسات": [
+"Dimensions and sizes",
+"Ölçüler ve boyutlar"
+],
+"الأبعاد: غير متاحة": [
+"Dimensions: not available",
+"Ölçüler: mevcut değil"
+],
+"الأبعاد، الشاسيه، المحاور، العجلات، النوافذ، الأبواب، الأسرة، المطبخ، الحمام والخزانات.": [
+"Dimensions, chassis, axles, wheels, windows, doors, beds, kitchen, bathroom and tanks.",
+"Ölçüler, şasi, akslar, tekerlekler, pencereler, kapılar, yataklar, mutfak, banyo ve tanklar."
+],
+"الأجهزة والجلسات النشطة": [
+"Active devices and sessions",
+"Etkin cihazlar ve oturumlar"
+],
+"الأساس": [
+"Base",
+"Taban"
+],
+"الألواح وقائمة القص": [
+"Sheets and cut list",
+"Plakalar ve kesim listesi"
+],
+"الإدخال الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو اكتب طلبك.": [
+"Voice input isn't supported in this browser. Use Chrome or type your request.",
+"Bu tarayıcı sesli girişi desteklemiyor. Chrome kullanın veya isteğinizi yazın."
+],
+"الارتفاع": [
+"Height",
+"Yükseklik"
+],
+"الارتفاع (mm)": [
+"Height (mm)",
+"Yükseklik (mm)"
+],
+"الارتفاع / السماكة": [
+"Height / thickness",
+"Yükseklik / kalınlık"
+],
+"الارتفاع Y": [
+"Height Y",
+"Yükseklik Y"
+],
+"الارتفاع الكلي": [
+"Overall height",
+"Toplam yükseklik"
+],
+"الاسم": [
+"Name",
+"Ad"
+],
+"الاسم الظاهر": [
+"Display name",
+"Görünen ad"
+],
+"الانتقال إلى النمذجة ثلاثية الأبعاد": [
+"Switch to 3D modeling",
+"3D modellemeye geç"
+],
+"البريد": [
+"Email",
+"E-posta"
+],
+"البريد الإلكتروني": [
+"Email",
+"E-posta"
+],
+"البعد المرجعي الظاهر": [
+"Visible reference dimension",
+"Görünen referans ölçü"
+],
+"البند": [
+"Item",
+"Kalem"
+],
+"التالي": [
+"Next",
+"Sonraki"
+],
+"التثبيت المخفي": [
+"Concealed fixing",
+"Gizli bağlantı"
+],
+"التثبيت والبراغي": [
+"Fixings and screws",
+"Bağlantılar ve vidalar"
+],
+"التجميعة الأساسية": [
+"Main assembly",
+"Ana montaj"
+],
+"التحدث الصوتي غير مدعوم في هذا المتصفح. جرّب Chrome أو استخدم الكتابة.": [
+"Voice speech isn't supported in this browser. Try Chrome or type instead.",
+"Bu tarayıcı sesli konuşmayı desteklemiyor. Chrome'u deneyin veya yazın."
+],
+"التحديث كل 10 ثوانٍ": [
+"Updates every 10 seconds",
+"10 saniyede bir güncellenir"
+],
+"التحديثات تصل مباشرة": [
+"Updates arrive live",
+"Güncellemeler anında gelir"
+],
+"التحكم الصوتي": [
+"Voice control",
+"Ses kontrolü"
+],
+"التخصص": [
+"Discipline",
+"Disiplin"
+],
+"التصاميم الأولية ليست اعتماداً تصنيعياً أو طبياً. الكرسي المتحرك يحتاج إلى تحليل أحمال وثبات وفرامل واختبارات سلامة ومراجعة مهندسين مختصين قبل التصنيع أو الاستخدام.": [
+"Preliminary designs are not manufacturing or medical approval. A wheelchair needs load, stability, brake and safety testing and review by qualified engineers before manufacture or use.",
+"Ön tasarımlar üretim veya tıbbi onay değildir. Tekerlekli sandalye, üretim veya kullanımdan önce yük, denge, fren ve güvenlik testleri ile uzman mühendis incelemesi gerektirir."
+],
+"التصميم الإلكتروني": [
+"Electronic design",
+"Elektronik tasarım"
+],
+"التصميم الحالي (غير محفوظ)": [
+"Current design (unsaved)",
+"Mevcut tasarım (kaydedilmemiş)"
+],
+"التصنيع والتصدير": [
+"Manufacturing and export",
+"Üretim ve dışa aktarma"
+],
+"التغييرات": [
+"Changes",
+"Değişiklikler"
+],
+"التقاط": [
+"Snap",
+"Yakala"
+],
+"التقاط الشبكة": [
+"Grid snap",
+"Izgara yakalama"
+],
+"التقاط النهايات والمنتصف والمركز": [
+"Snap to endpoints, midpoints and centres",
+"Uç, orta ve merkez noktalarını yakala"
+],
+"التقاط كائنات": [
+"Object snap",
+"Nesne yakalama"
+],
+"التقدير أولي ويحسب مساحة الألواح وحجم الخشب المصمت مع نسبة الهدر المدخلة؛ لا يشمل عرض سعر مورّد أو حساب تصنيع معتمد.": [
+"The estimate is preliminary and calculates sheet area and solid wood volume with the waste rate entered; it doesn't include a supplier quote or certified manufacturing calculation.",
+"Tahmin ön niteliktedir; girilen fire oranıyla plaka alanını ve masif ahşap hacmini hesaplar; tedarikçi teklifi veya onaylı üretim hesabı içermez."
+],
+"التقدير غير مكتمل؛ أدخل الأسعار الناقصة قبل الاعتماد.": [
+"The estimate is incomplete; enter the missing prices before relying on it.",
+"Tahmin eksik; güvenmeden önce eksik fiyatları girin."
+],
+"التقسيم الداخلي": [
+"Internal layout",
+"İç bölümleme"
+],
+"التكلفة التقديرية": [
+"Estimated cost",
+"Tahmini maliyet"
+],
+"الجدول": [
+"Table",
+"Tablo"
+],
+"الحجم الإجمالي": [
+"Total volume",
+"Toplam hacim"
+],
+"الحجم بسماكة": [
+"Volume at thickness",
+"Kalınlığa göre hacim"
+],
+"الحجم، الارتفاع، القطر، سماكة الجدار، القاعدة والمقبض.": [
+"Volume, height, diameter, wall thickness, base and handle.",
+"Hacim, yükseklik, çap, et kalınlığı, taban ve kulp."
+],
+"الحد الأقصى 100 مكوّن في المشروع.": [
+"Maximum 100 components per project.",
+"Proje başına en fazla 100 bileşen."
+],
+"الحسابات الهندسية": [
+"Engineering calculations",
+"Mühendislik hesapları"
+],
+"الخاصة": [
+"Private",
+"Özel"
+],
+"الخامات": [
+"Materials",
+"Malzemeler"
+],
+"الخامة": [
+"Material",
+"Malzeme"
+],
+"الخامة والتشطيب": [
+"Material and finish",
+"Malzeme ve yüzey"
+],
+"الخروج من ملء الشاشة (Ctrl+Shift+F)": [
+"Exit fullscreen (Ctrl+Shift+F)",
+"Tam ekrandan çık (Ctrl+Shift+F)"
+],
+"الخصائص": [
+"Properties",
+"Özellikler"
+],
+"الدوائر واللوحات الإلكترونية": [
+"Circuits and electronic boards",
+"Devreler ve elektronik kartlar"
+],
+"الدوران": [
+"Rotation",
+"Döndürme"
+],
+"الدوران (°)": [
+"Rotation (°)",
+"Döndürme (°)"
+],
+"الذكاء": [
+"AI",
+"Yapay zekâ"
+],
+"الرئيسية": [
+"Home",
+"Giriş"
+],
+"الرابط غير مكتمل. افتح الرابط من رسالة البريد مرة أخرى أو اطلب رابطاً جديداً.": [
+"The link is incomplete. Open the link from the email again or request a new one.",
+"Bağlantı eksik. E-postadaki bağlantıyı tekrar açın veya yeni bir bağlantı isteyin."
+],
+"الرابط غير مكتمل. افتحه من رسالة البريد مرة أخرى.": [
+"The link is incomplete. Open it from the email again.",
+"Bağlantı eksik. E-postadan tekrar açın."
+],
+"الردود بدون صوت": [
+"Replies without voice",
+"Sessiz yanıtlar"
+],
+"الردود بصوت": [
+"Spoken replies",
+"Sesli yanıtlar"
+],
+"الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.": [
+"The drawing is schematic only, not a certified manufacturing or medical model. Don't use the wheelchair dimensions or drawings to decide on manufacture or use before analysis, testing and review by a qualified engineer.",
+"Çizim yalnızca şematiktir; onaylı bir üretim veya tıbbi model değildir. Analiz, test ve uzman mühendis incelemesinden önce tekerlekli sandalye ölçülerini veya çizimlerini üretim ya da kullanım kararı için kullanmayın."
+],
+"الرسم نظيف: لا توجد عناصر فارغة أو طبقات غير مستخدمة.": [
+"The drawing is clean: no empty items or unused layers.",
+"Çizim temiz: boş öğe veya kullanılmayan katman yok."
+],
+"الرقم وحده يُستخدم لنصف قطر الدائرة، أو لطول الخط باتجاه المؤشر، أو لمسافة الإزاحة.": [
+"A number alone is used as the circle radius, the line length toward the cursor, or the offset distance.",
+"Tek başına bir sayı, daire yarıçapı, imlece doğru çizgi uzunluğu veya öteleme mesafesi olarak kullanılır."
+],
+"الزاوية": [
+"Angle",
+"Açı"
+],
+"السابق": [
+"Previous",
+"Önceki"
+],
+"السجل": [
+"History",
+"Geçmiş"
+],
+"السحّابات المطلوبة": [
+"Required drawers",
+"Gerekli çekmeceler"
+],
+"السحّابات والأدراج": [
+"Drawers",
+"Çekmeceler"
+],
+"السعة المستهدفة (لتر)": [
+"Target capacity (litres)",
+"Hedef kapasite (litre)"
+],
+"السعة، القدرة المستهدفة، قطر الصحن، الغلاف، الباب والحجرة الداخلية.": [
+"Capacity, target power, turntable diameter, casing, door and inner cavity.",
+"Kapasite, hedef güç, döner tabla çapı, gövde, kapı ve iç hazne."
+],
+"السعر غير مدخل": [
+"Price not entered",
+"Fiyat girilmedi"
+],
+"السقف": [
+"Roof",
+"Tavan"
+],
+"السكة الجانبية التلسكوبية خيار مبدئي. يلزم خصم الخلوص الجانبي حسب كتالوج السكة قبل قص صندوق الدرج؛ أبعاد الصندوق هنا تقديرية وليست قياس تصنيع نهائي.": [
+"The telescopic side runner is a preliminary choice. Deduct the side clearance from the runner catalogue before cutting the drawer box; box dimensions here are estimates, not final manufacturing sizes.",
+"Teleskopik yan ray ön bir seçimdir. Çekmece kutusunu kesmeden önce ray kataloğuna göre yan boşluğu düşün; buradaki kutu ölçüleri tahminidir, nihai üretim ölçüsü değildir."
+],
+"السلامة والتحقق الهندسي": [
+"Safety and engineering checks",
+"Güvenlik ve mühendislik kontrolleri"
+],
+"السماح بتدوير الألواح 90° (تحقق من اتجاه العروق قبل التفعيل)": [
+"Allow rotating parts 90° (check the grain direction before enabling)",
+"Parçaların 90° döndürülmesine izin ver (etkinleştirmeden önce elyaf yönünü kontrol edin)"
+],
+"السماكة": [
+"Thickness",
+"Kalınlık"
+],
+"السماكة (mm)": [
+"Thickness (mm)",
+"Kalınlık (mm)"
+],
+"الشبكة": [
+"Grid",
+"Izgara"
+],
+"الشكل": [
+"Shape",
+"Şekil"
+],
+"الشكل أصغر من مسافة التهشير.": [
+"The shape is smaller than the hatch spacing.",
+"Şekil tarama aralığından küçük."
+],
+"الشكل غير محدد": [
+"Shape not specified",
+"Şekil belirtilmedi"
+],
+"الصلاحية": [
+"Role",
+"Yetki"
+],
+"الصور حتى 5 MB. التحليل استشاري؛ لا تُعتمد القياسات قبل التحقق منها.": [
+"Images up to 5 MB. Analysis is advisory; don't rely on measurements before checking them.",
+"En fazla 5 MB görseller. Analiz tavsiye niteliğindedir; ölçüleri doğrulamadan güvenmeyin."
+],
+"الطبقة": [
+"Layer",
+"Katman"
+],
+"الطبقة مقفلة: لا يمكن تحديد عناصرها أو تعديلها": [
+"Layer locked: its items can't be selected or edited",
+"Katman kilitli: öğeleri seçilemez veya düzenlenemez"
+],
+"الطول": [
+"Length",
+"Uzunluk"
+],
+"الطول (mm)": [
+"Length (mm)",
+"Uzunluk (mm)"
+],
+"الطول × العرض × السماكة": [
+"Length × width × thickness",
+"Uzunluk × genişlik × kalınlık"
+],
+"الطول والعرض والارتفاع، الهيكل، الأبواب، النوافذ، المقاعد، المحاور والعجلات.": [
+"Length, width and height, body, doors, windows, seats, axles and wheels.",
+"Uzunluk, genişlik ve yükseklik, gövde, kapılar, pencereler, koltuklar, akslar ve tekerlekler."
+],
+"الظهر": [
+"Back",
+"Arka"
+],
+"العدد": [
+"Count",
+"Adet"
+],
+"العربية": [
+"Arabic",
+"Arapça"
+],
+"العرض": [
+"Width",
+"Genişlik"
+],
+"العرض (mm)": [
+"Width (mm)",
+"Genişlik (mm)"
+],
+"العرض / القطر الخارجي": [
+"Width / outer diameter",
+"Genişlik / dış çap"
+],
+"العرض X": [
+"Width X",
+"Genişlik X"
+],
+"العرض الداخلي الصافي": [
+"Net inner width",
+"Net iç genişlik"
+],
+"العرض الكلي": [
+"Overall width",
+"Toplam genişlik"
+],
+"العروق": [
+"Grain",
+"Elyaf"
+],
+"العمق": [
+"Depth",
+"Derinlik"
+],
+"العمق (mm)": [
+"Depth (mm)",
+"Derinlik (mm)"
+],
+"العمق / القطر الداخلي": [
+"Depth / inner diameter",
+"Derinlik / iç çap"
+],
+"العمق Z": [
+"Depth Z",
+"Derinlik Z"
+],
+"العمق الكلي": [
+"Overall depth",
+"Toplam derinlik"
+],
+"العنصر غير موجود أو لا يمكن الوصول إليه.": [
+"The item doesn't exist or can't be accessed.",
+"Öğe mevcut değil veya erişilemiyor."
+],
+"العودة إلى المشاريع": [
+"Back to projects",
+"Projelere dön"
+],
+"العودة إلى المكتبة": [
+"Back to the library",
+"Kütüphaneye dön"
+],
+"العودة إلى مساحة العمل": [
+"Back to the workspace",
+"Çalışma alanına dön"
+],
+"العودة إلى مشاريعي": [
+"Back to my projects",
+"Projelerime dön"
+],
+"العودة لمساحة العمل": [
+"Back to workspace",
+"Çalışma alanına dön"
+],
+"الفاصل بين القطع (mm)": [
+"Gap between parts (mm)",
+"Parçalar arası boşluk (mm)"
+],
+"الفروق بين النسختين": [
+"Differences between the two versions",
+"İki sürüm arasındaki farklar"
+],
+"القاعدة": [
+"Base",
+"Taban"
+],
+"القدرة الاسمية المستهدفة (W)": [
+"Target rated power (W)",
+"Hedef nominal güç (W)"
+],
+"القدرة المستهدفة، مستويات التسخين، الهيكل، عنصر التسخين وشبكة الحماية.": [
+"Target power, heat levels, body, heating element and safety grille.",
+"Hedef güç, ısı kademeleri, gövde, ısıtıcı eleman ve koruma ızgarası."
+],
+"القسم الحالي لم يعد موجوداً.": [
+"The current section no longer exists.",
+"Geçerli bölüm artık mevcut değil."
+],
+"القسم الهندسي": [
+"Engineering section",
+"Mühendislik bölümü"
+],
+"القسم الهندسي الحالي": [
+"Current engineering section",
+"Geçerli mühendislik bölümü"
+],
+"القطر": [
+"Diameter",
+"Çap"
+],
+"القطر (mm)": [
+"Diameter (mm)",
+"Çap (mm)"
+],
+"القطر الداخلي": [
+"Inner diameter",
+"İç çap"
+],
+"القطر الداخلي للحلقة يجب أن يكون أصغر من قطرها الخارجي.": [
+"The ring's inner diameter must be smaller than its outer diameter.",
+"Halkanın iç çapı dış çapından küçük olmalıdır."
+],
+"القطع الميكانيكية": [
+"Mechanical parts",
+"Mekanik parçalar"
+],
+"القطعة": [
+"Part",
+"Parça"
+],
+"القياس الحقيقي (mm)": [
+"Actual measurement (mm)",
+"Gerçek ölçü (mm)"
+],
+"القياس المرجعي يجب أن يكون رقماً صحيحاً بين 1 و10000 mm.": [
+"The reference measurement must be a whole number between 1 and 10000 mm.",
+"Referans ölçü 1 ile 10000 mm arasında bir tam sayı olmalıdır."
+],
+"القياسات التفصيلية": [
+"Detailed measurements",
+"Ayrıntılı ölçüler"
+],
+"القيمة / النوع": [
+"Value / type",
+"Değer / tür"
+],
+"القيمة غير صالحة لهذا النوع من العناصر.": [
+"Invalid value for this type of item.",
+"Bu öğe türü için geçersiz değer."
+],
+"القيود والالتقاط": [
+"Constraints and snapping",
+"Kısıtlar ve yakalama"
+],
+"الكاميرا": [
+"Camera",
+"Kamera"
+],
+"الكتلة التقديرية مع الهدر والـ Kerf": [
+"Estimated mass with waste and kerf",
+"Fire ve testere payı dahil tahmini kütle"
+],
+"الكثافة (kg/m³)": [
+"Density (kg/m³)",
+"Yoğunluk (kg/m³)"
+],
+"الكل": [
+"All",
+"Tümü"
+],
+"الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.": [
+"Calculated sheet quantities are exact for the current cutting model. Hinge, screw and shelf-support counts are estimates and need the part type confirmed before purchase.",
+"Hesaplanan plaka miktarları mevcut kesim modeline göre kesindir. Menteşe, vida ve raf pimi sayıları tahminidir; satın almadan önce parça türünün onaylanması gerekir."
+],
+"الكمية": [
+"Quantity",
+"Miktar"
+],
+"الكمية غير محددة": [
+"Quantity not specified",
+"Miktar belirtilmedi"
+],
+"اللغة": [
+"Language",
+"Dil"
+],
+"اللون": [
+"Colour",
+"Renk"
+],
+"اللون / الخامة": [
+"Colour / material",
+"Renk / malzeme"
+],
+"المادة": [
+"Material",
+"Malzeme"
+],
+"المادة / القطعة": [
+"Material / part",
+"Malzeme / parça"
+],
+"المادة أو المقاس أو ملاحظات": [
+"Material, size or notes",
+"Malzeme, ölçü veya notlar"
+],
+"المادة المشتركة للقطع المحسوبة": [
+"Shared material for calculated parts",
+"Hesaplanan parçalar için ortak malzeme"
+],
+"المتابعة إلى مساحة العمل": [
+"Continue to the workspace",
+"Çalışma alanına devam et"
+],
+"المتابعة باستخدام Google": [
+"Continue with Google",
+"Google ile devam et"
+],
+"المتصلون الآن": [
+"Online now",
+"Şu an çevrimiçi"
+],
+"المجموع التقديري": [
+"Estimated total",
+"Tahmini toplam"
+],
+"المجموع الجزئي للأسعار المدخلة": [
+"Subtotal of entered prices",
+"Girilen fiyatların ara toplamı"
+],
+"المحادثة": [
+"Chat",
+"Sohbet"
+],
+"المحادثة الصوتية تحتاج متصفحاً يدعم الميكروفون والصوت معاً، مثل Chrome أو Edge.": [
+"Voice conversation needs a browser that supports both microphone and speech, such as Chrome or Edge.",
+"Sesli konuşma, mikrofon ve sesi birlikte destekleyen bir tarayıcı gerektirir; örneğin Chrome veya Edge."
+],
+"المرجع": [
+"Reference",
+"Referans"
+],
+"المرجعية والدقة": [
+"Reference and accuracy",
+"Referans ve doğruluk"
+],
+"المساحة": [
+"Area",
+"Alan"
+],
+"المساحة × السماكة المكتوبة في شريط التحويل": [
+"Area × the thickness typed in the transform bar",
+"Alan × dönüştürme çubuğuna yazılan kalınlık"
+],
+"المساعد": [
+"Assistant",
+"Asistan"
+],
+"المساعد يفكّر…": [
+"The assistant is thinking…",
+"Asistan düşünüyor…"
+],
+"المسافة": [
+"Distance",
+"Mesafe"
+],
+"المسافة الصافية بين الرفوف": [
+"Clear distance between shelves",
+"Raflar arası net mesafe"
+],
+"المسقط الأمامي والجانبي للخزانة": [
+"Front and side views of the cabinet",
+"Dolabın ön ve yan görünüşleri"
+],
+"المسقط الجانبي": [
+"Side view",
+"Yan görünüş"
+],
+"المسقط الجانبي بالأبعاد": [
+"Dimensioned side view",
+"Ölçülü yan görünüş"
+],
+"المسقط العلوي": [
+"Top view",
+"Üst görünüş"
+],
+"المسقط العلوي بالأبعاد": [
+"Dimensioned top view",
+"Ölçülü üst görünüş"
+],
+"المشاريع": [
+"Projects",
+"Projeler"
+],
+"المشاريع قيد العمل": [
+"Projects in progress",
+"Devam eden projeler"
+],
+"المصدر": [
+"Source",
+"Kaynak"
+],
+"المصدر والترخيص": [
+"Source and licence",
+"Kaynak ve lisans"
+],
+"المعلومات المطلوبة": [
+"Required information",
+"Gerekli bilgiler"
+],
+"المعيار": [
+"Standard",
+"Standart"
+],
+"المعيار المرجعي": [
+"Reference standard",
+"Referans standart"
+],
+"المفصلات والأبواب": [
+"Hinges and doors",
+"Menteşeler ve kapılar"
+],
+"المقاس النهائي (mm)": [
+"Finished size (mm)",
+"Bitmiş ölçü (mm)"
+],
+"المقاس النهائي ومقاس القص بعد خصم شريط الحواف": [
+"Finished size and cutting size after edge-band deduction",
+"Kenar bandı düşüldükten sonra bitmiş ölçü ve kesim ölçüsü"
+],
+"المقاسات المسجلة": [
+"Recorded dimensions",
+"Kayıtlı ölçüler"
+],
+"المكتبة": [
+"Library",
+"Kütüphane"
+],
+"المكتبة الهندسية": [
+"Engineering library",
+"Mühendislik kütüphanesi"
+],
+"المكتبة الهندسية — BLORA CAD": [
+"Engineering library — BLORA CAD",
+"Mühendislik kütüphanesi — BLORA CAD"
+],
+"المكونات": [
+"Components",
+"Bileşenler"
+],
+"الملف الشخصي": [
+"Profile",
+"Profil"
+],
+"المنتج الظاهر": [
+"Visible product",
+"Görünen ürün"
+],
+"المواد والإكسسوارات": [
+"Materials and accessories",
+"Malzemeler ve aksesuarlar"
+],
+"المواصفات": [
+"Specification",
+"Özellikler"
+],
+"الموضع (mm)": [
+"Position (mm)",
+"Konum (mm)"
+],
+"النسخة الأحدث للمقارنة": [
+"Newer version to compare",
+"Karşılaştırılacak yeni sürüm"
+],
+"النسخة الأقدم للمقارنة": [
+"Older version to compare",
+"Karşılaştırılacak eski sürüm"
+],
+"النص": [
+"Text",
+"Metin"
+],
+"النص لا يمكن أن يكون فارغاً.": [
+"Text can't be empty.",
+"Metin boş olamaz."
+],
+"النقطة التالية مطابقة للسابقة.": [
+"The next point is the same as the previous one.",
+"Sonraki nokta öncekiyle aynı."
+],
+"النقطة الثانية مطابقة للأولى.": [
+"The second point is the same as the first.",
+"İkinci nokta birinciyle aynı."
+],
+"النموذج وقائمة القص تقدير هندسي أولي. لا تتضمن هذه النسخة تحليل الأحمال أو اعتماد الوصلات أو مسارات CNC.": [
+"The model and cut list are a preliminary engineering estimate. This version doesn't include load analysis, joint approval or CNC paths.",
+"Model ve kesim listesi ön mühendislik tahminidir. Bu sürüm yük analizi, bağlantı onayı veya CNC yolları içermez."
+],
+"النوع": [
+"Type",
+"Tür"
+],
+"الهامش (mm)": [
+"Margin (mm)",
+"Kenar payı (mm)"
+],
+"الهندسة العامة": [
+"General engineering",
+"Genel mühendislik"
+],
+"الهندسية": [
+"Engineering",
+"Mühendislik"
+],
+"الواجهة الأمامية": [
+"Front elevation",
+"Ön görünüş"
+],
+"الوحدة": [
+"Unit",
+"Birim"
+],
+"الوصول السريع": [
+"Quick access",
+"Hızlı erişim"
+],
+"انتهت جلسة تسجيل Google. حاول مرة ثانية.": [
+"The Google sign-in session expired. Please try again.",
+"Google oturum açma süresi doldu. Lütfen tekrar deneyin."
+],
+"انتهى الأمر.": [
+"Command finished.",
+"Komut tamamlandı."
+],
+"انقر الرأس ثم نقطة على كل ضلع": [
+"Click the vertex, then a point on each side",
+"Köşeye, ardından her kenarda bir noktaya tıklayın"
+],
+"انقر المكان المشار إليه ثم مكان النص": [
+"Click the point to mark, then where the text goes",
+"İşaretlenecek noktaya, ardından metnin yerine tıklayın"
+],
+"انقر المكان المشار إليه.": [
+"Click the point to mark.",
+"İşaretlenecek noktaya tıklayın."
+],
+"انقر النقطة الأولى.": [
+"Click the first point.",
+"İlk noktaya tıklayın."
+],
+"انقر النقطة الثانية.": [
+"Click the second point.",
+"İkinci noktaya tıklayın."
+],
+"انقر دائرة لإضافة بُعد قطرها": [
+"Click a circle to add its diameter dimension",
+"Çap ölçüsü eklemek için bir daireye tıklayın"
+],
+"انقر داخل شكل مغلق لتهشيره (H)": [
+"Click inside a closed shape to hatch it (H)",
+"Taramak için kapalı bir şeklin içine tıklayın (H)"
+],
+"انقر داخل شكل مغلق لتهشيره.": [
+"Click inside a closed shape to hatch it.",
+"Taramak için kapalı bir şeklin içine tıklayın."
+],
+"انقر داخل شكل مغلق لقياس مساحته ومحيطه": [
+"Click inside a closed shape to measure its area and perimeter",
+"Alanını ve çevresini ölçmek için kapalı bir şeklin içine tıklayın"
+],
+"انقر داخل شكل مغلق.": [
+"Click inside a closed shape.",
+"Kapalı bir şeklin içine tıklayın."
+],
+"انقر داخل مستطيل أو دائرة أو مضلع مغلق.": [
+"Click inside a rectangle, circle or closed polygon.",
+"Bir dikdörtgen, daire veya kapalı çokgenin içine tıklayın."
+],
+"انقر رأس الزاوية ثم نقطة على كل ضلع": [
+"Click the angle's vertex, then a point on each side",
+"Açının köşesine, ardından her kenarda bir noktaya tıklayın"
+],
+"انقر رأس الزاوية.": [
+"Click the angle's vertex.",
+"Açının köşesine tıklayın."
+],
+"انقر على أي عنصر لمسحه.": [
+"Click any item to erase it.",
+"Silmek için herhangi bir öğeye tıklayın."
+],
+"انقر على الجزء الذي تريد قصّه من خط أو قوس.": [
+"Click the part of a line or arc you want to trim.",
+"Kırpmak istediğiniz çizgi veya yay parçasına tıklayın."
+],
+"انقر على الجزء الذي تريد قصّه.": [
+"Click the part you want to trim.",
+"Kırpmak istediğiniz parçaya tıklayın."
+],
+"انقر على العنصر الذي تريد إزاحته.": [
+"Click the item you want to offset.",
+"Ötelemek istediğiniz öğeye tıklayın."
+],
+"انقر على دائرة.": [
+"Click a circle.",
+"Bir daireye tıklayın."
+],
+"انقر على عنصر لمسحه (E)": [
+"Click an item to erase it (E)",
+"Silmek için bir öğeye tıklayın (E)"
+],
+"انقر على عنصر لمسحه.": [
+"Click an item to erase it.",
+"Silmek için bir öğeye tıklayın."
+],
+"انقر على مستطيل أو مضلع أو خط متعدد.": [
+"Click a rectangle, polygon or polyline.",
+"Bir dikdörtgen, çokgen veya çoklu çizgiye tıklayın."
+],
+"انقر على مستطيل أو مضلع لتدوير زواياه.": [
+"Click a rectangle or polygon to round its corners.",
+"Köşelerini yuvarlatmak için bir dikdörtgen veya çokgene tıklayın."
+],
+"انقر على مستطيل أو مضلع لتفجيره.": [
+"Click a rectangle or polygon to explode it.",
+"Patlatmak için bir dikdörtgen veya çokgene tıklayın."
+],
+"انقر على مستطيل أو مضلع لشطف زواياه.": [
+"Click a rectangle or polygon to chamfer its corners.",
+"Köşelerine pah kırmak için bir dikdörtgen veya çokgene tıklayın."
+],
+"انقر على مستطيل أو مضلع.": [
+"Click a rectangle or polygon.",
+"Bir dikdörtgen veya çokgene tıklayın."
+],
+"انقر على مكوّن في المشهد أو في شجرة العناصر لعرض خصائصه وتحريكه.": [
+"Click a component in the scene or the item tree to see its properties and move it.",
+"Özelliklerini görmek ve taşımak için sahnede veya öğe ağacında bir bileşene tıklayın."
+],
+"انقر قرب طرف الخط الذي تريد تمديده.": [
+"Click near the end of the line you want to extend.",
+"Uzatmak istediğiniz çizginin ucuna yakın tıklayın."
+],
+"انقر قرب طرف خط لتمديده حتى أقرب عنصر (EX)": [
+"Click near a line end to extend it to the nearest item (EX)",
+"En yakın öğeye kadar uzatmak için bir çizgi ucunun yakınına tıklayın (EX)"
+],
+"انقر لإدراج جدول": [
+"Click to insert a table",
+"Tablo eklemek için tıklayın"
+],
+"انقر لإضافة رؤوس المضلع، وانقر مرتين لإنهائه.": [
+"Click to add polygon vertices, double-click to finish.",
+"Çokgen köşeleri eklemek için tıklayın, bitirmek için çift tıklayın."
+],
+"انقر مستطيلاً أو مضلعاً لتحويله إلى خطوط منفصلة (X)": [
+"Click a rectangle or polygon to turn it into separate lines (X)",
+"Ayrı çizgilere dönüştürmek için bir dikdörtgen veya çokgene tıklayın (X)"
+],
+"انقر مستطيلاً أو مضلعاً لتدوير زواياه (F)": [
+"Click a rectangle or polygon to round its corners (F)",
+"Köşelerini yuvarlatmak için bir dikdörtgen veya çokgene tıklayın (F)"
+],
+"انقر مستطيلاً أو مضلعاً لشطف زواياه (CHA)": [
+"Click a rectangle or polygon to chamfer its corners (CHA)",
+"Köşelerine pah kırmak için bir dikdörtgen veya çokgene tıklayın (CHA)"
+],
+"انقر مكان الزاوية العلوية للجدول.": [
+"Click where the table's top corner goes.",
+"Tablonun üst köşesinin yerine tıklayın."
+],
+"انقر مكان النقطة.": [
+"Click where the point goes.",
+"Noktanın yerine tıklayın."
+],
+"انقر نقطة على الضلع الأول.": [
+"Click a point on the first side.",
+"Birinci kenarda bir noktaya tıklayın."
+],
+"انقر نقطة على الضلع الثاني.": [
+"Click a point on the second side.",
+"İkinci kenarda bir noktaya tıklayın."
+],
+"انقر نقطتين لقياس المسافة بينهما (DI)": [
+"Click two points to measure the distance between them (DI)",
+"Aralarındaki mesafeyi ölçmek için iki noktaya tıklayın (DI)"
+],
+"باب": [
+"Door",
+"Kapı"
+],
+"بحث": [
+"Search",
+"Ara"
+],
+"بحث في المكتبة": [
+"Search the library",
+"Kütüphanede ara"
+],
+"بدون اسم": [
+"Untitled",
+"Adsız"
+],
+"بدون تعارض. احفظ لتثبيت الدمج.": [
+"with no conflicts. Save to keep the merge.",
+"çakışma olmadan. Birleştirmeyi korumak için kaydedin."
+],
+"براغي الأدراج": [
+"Drawer screws",
+"Çekmece vidaları"
+],
+"براغي المفصلات": [
+"Hinge screws",
+"Menteşe vidaları"
+],
+"براغي تجميع الهيكل": [
+"Carcass assembly screws",
+"Gövde montaj vidaları"
+],
+"برغي": [
+"Screw",
+"Vida"
+],
+"برغي تقديري": [
+"Estimated screw",
+"Tahmini vida"
+],
+"بريدك الإلكتروني غير مؤكد": [
+"Your email is not confirmed",
+"E-postanız doğrulanmadı"
+],
+"بريدك مؤكد بالفعل.": [
+"Your email is already confirmed.",
+"E-postanız zaten doğrulandı."
+],
+"بصلاحية": [
+"with role",
+"yetkisiyle"
+],
+"بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن أبعاد المكوّنات الأساسية والمخصصة بين 1 و10000 مم، مع الالتزام بحدود كل نوع من المنتجات.": [
+"Some dimensions or component shapes are invalid. Make sure a ring's inner diameter is smaller than its outer diameter, and that basic and custom component dimensions are between 1 and 10000 mm, within each product type's limits.",
+"Bazı ölçüler veya bileşen şekilleri geçersiz. Halkanın iç çapının dış çapından küçük olduğundan ve temel ve özel bileşen ölçülerinin her ürün türünün sınırları içinde 1 ile 10000 mm arasında olduğundan emin olun."
+],
+"بكرة": [
+"Pulley",
+"Kasnak"
+],
+"بلوط": [
+"Oak",
+"Meşe"
+],
+"بلوط طبيعي": [
+"Natural oak",
+"Doğal meşe"
+],
+"بنود مواد وإكسسوارات": [
+"Material and accessory items",
+"Malzeme ve aksesuar kalemleri"
+],
+"بيانات المشروع": [
+"Project details",
+"Proje bilgileri"
+],
+"بيانات النموذج الهندسي غير صالحة؛ لم يتم تغيير وحداته أو أبعاده.": [
+"The engineering model data is invalid; its units and dimensions were not changed.",
+"Mühendislik modeli verisi geçersiz; birimleri ve ölçüleri değiştirilmedi."
+],
+"بيانات مرجعية — تحقق من المصدر قبل التصنيع أو الاعتماد الهندسي.": [
+"Reference data — check the source before manufacturing or engineering approval.",
+"Referans veri — üretim veya mühendislik onayından önce kaynağı kontrol edin."
+],
+"بيانات هذا القسم ليست نموذجاً هندسياً متوافقاً مع محرر الهندسة الحالي.": [
+"This section's data isn't an engineering model compatible with the current engineering editor.",
+"Bu bölümün verisi mevcut mühendislik düzenleyicisiyle uyumlu bir mühendislik modeli değil."
+],
+"بُعد خطي (DIM)": [
+"Linear dimension (DIM)",
+"Doğrusal ölçü (DIM)"
+],
+"بُعد خطي بين نقطتين (DIM)": [
+"Linear dimension between two points (DIM)",
+"İki nokta arası doğrusal ölçü (DIM)"
+],
+"بُعد زاوي": [
+"Angular dimension",
+"Açı ölçüsü"
+],
+"تأكد أن الهوامش أقل من نصف أبعاد اللوح وأن إعدادات اللوح ضمن الحدود.": [
+"Make sure the margins are less than half the sheet size and the sheet settings are within limits.",
+"Kenar paylarının plaka ölçüsünün yarısından az olduğundan ve plaka ayarlarının sınırlar içinde olduğundan emin olun."
+],
+"تأكيد البريد الإلكتروني": [
+"Confirm email",
+"E-postayı doğrula"
+],
+"تأكيد الحذف": [
+"Confirm deletion",
+"Silmeyi onayla"
+],
+"تأكيد حذف المشروع": [
+"Confirm project deletion",
+"Proje silmeyi onayla"
+],
+"تأكيد كلمة المرور": [
+"Confirm password",
+"Şifreyi onayla"
+],
+"تأكيد كلمة المرور الجديدة": [
+"Confirm new password",
+"Yeni şifreyi onayla"
+],
+"تابع أعمالك وافتح التصميم للمتابعة.": [
+"Pick up your work and open a design to continue.",
+"İşinize devam edin ve sürdürmek için bir tasarım açın."
+],
+"تباعد الرفوف التقريبي": [
+"Approximate shelf spacing",
+"Yaklaşık raf aralığı"
+],
+"تتضمن مساحة العمل رسماً ثنائي الأبعاد CAD ومكتبة مكونات أولية وتجميعات مترابطة حسب التخصص وفحوصاً هندسية تقريبية. النتائج تصورية وليست بديلاً عن CAD ثلاثي الأبعاد احترافي أو تحليل عناصر محددة أو اعتماد تصنيع. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.": [
+"The workspace includes 2D CAD drawing, a starter component library, discipline-based linked assemblies and approximate engineering checks. Results are conceptual and are not a substitute for professional 3D CAD, finite element analysis or manufacturing approval. Caravan and bus designs are also conceptual and don't approve towing weights, chassis, electrical, gas or water systems for manufacture before engineering review and safety testing.",
+"Çalışma alanı 2D CAD çizimi, başlangıç bileşen kütüphanesi, disipline göre bağlantılı montajlar ve yaklaşık mühendislik kontrolleri içerir. Sonuçlar kavramsaldır; profesyonel 3D CAD, sonlu elemanlar analizi veya üretim onayının yerini tutmaz. Karavan ve otobüs tasarımları da kavramsaldır; mühendislik incelemesi ve güvenlik testlerinden önce çeki ağırlıklarını, şasiyi, elektrik, gaz veya su sistemlerini üretim için onaylamaz."
+],
+"تثبيت الزوايا": [
+"Angle lock",
+"Açı kilidi"
+],
+"تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.": [
+"Fix the back in a groove or from behind once the system is chosen.",
+"Sistem seçildikten sonra arkalığı bir kanala veya arkadan sabitleyin."
+],
+"تجاهل": [
+"Dismiss",
+"Yoksay"
+],
+"تجميع صناديق الأدراج وتركيب أزواج السحّابات والمسكات.": [
+"Assemble the drawer boxes and fit the runner pairs and handles.",
+"Çekmece kutularını birleştirin, ray çiftlerini ve kulpları takın."
+],
+"تجهيز الجنبين والسقف والقاعدة، ثم تحديد ثقوب الوصلات المخفية.": [
+"Prepare the sides, top and base, then mark the concealed joint holes.",
+"Yanları, tavanı ve tabanı hazırlayın, ardından gizli bağlantı deliklerini işaretleyin."
+],
+"تحتاج أبعاداً أو كميات": [
+"Needs dimensions or quantities",
+"Ölçü veya miktar gerekiyor"
+],
+"تحجيم": [
+"Scale",
+"Ölçekle"
+],
+"تحجيم: اسحب المربعات لتغيير الأبعاد (R)": [
+"Scale: drag the squares to change dimensions (R)",
+"Ölçekle: ölçüleri değiştirmek için kareleri sürükleyin (R)"
+],
+"تحديد": [
+"Select",
+"Seç"
+],
+"تحديد العناصر وتحريكها بالسحب (V)": [
+"Select items and drag to move them (V)",
+"Öğeleri seçin ve taşımak için sürükleyin (V)"
+],
+"تحديد المكوّن": [
+"Select component",
+"Bileşeni seç"
+],
+"تحديد.": [
+"Select.",
+"Seç."
+],
+"تحذير: توجد قطع لم تدخل ضمن مقاس اللوح.": [
+"Warning: some parts didn't fit the sheet size.",
+"Uyarı: bazı parçalar plaka ölçüsüne sığmadı."
+],
+"تحريك": [
+"Move",
+"Taşı"
+],
+"تحريك العرض": [
+"Pan view",
+"Görünümü kaydır"
+],
+"تحريك: اسحب الأسهم لتحريك المكوّن (W)": [
+"Move: drag the arrows to move the component (W)",
+"Taşı: bileşeni taşımak için okları sürükleyin (W)"
+],
+"تحقق من سماكة المنشار ومقاس اللوح قبل الحفظ.": [
+"Check the saw kerf and sheet size before saving.",
+"Kaydetmeden önce testere payını ve plaka ölçüsünü kontrol edin."
+],
+"تحليل الصورة": [
+"Image analysis",
+"Görsel analizi"
+],
+"تحميل أحدث نسخة": [
+"Load latest version",
+"En son sürümü yükle"
+],
+"تحميل أحدث نسخة؟ ستفقد التعديلات غير المحفوظة في هذه الصفحة.": [
+"Load the latest version? You'll lose unsaved changes on this page.",
+"En son sürüm yüklensin mi? Bu sayfadaki kaydedilmemiş değişiklikler kaybolacak."
+],
+"تحويل": [
+"Transform",
+"Dönüştür"
+],
+"تحويل المستطيلات والدوائر المرسومة في Draft إلى قطع ثلاثية الأبعاد": [
+"Turn rectangles and circles drawn in Draft into 3D parts",
+"Draft'ta çizilen dikdörtgen ve daireleri 3D parçalara dönüştür"
+],
+"تخصص القسم الجديد": [
+"New section discipline",
+"Yeni bölümün disiplini"
+],
+"تخصص مخصص": [
+"Custom discipline",
+"Özel disiplin"
+],
+"تدوير": [
+"Rotate",
+"Döndür"
+],
+"تدوير الزوايا": [
+"Fillet",
+"Köşe yuvarlat"
+],
+"تدوير العنصر المحدد (°)": [
+"Rotate the selected item (°)",
+"Seçili öğeyi döndür (°)"
+],
+"تدوير المحدد بالزاوية المكتوبة في شريط التحويل": [
+"Rotate the selection by the angle typed in the transform bar",
+"Seçimi dönüştürme çubuğuna yazılan açıyla döndür"
+],
+"تدوير: اسحب الحلقات لتدوير المكوّن (E)": [
+"Rotate: drag the rings to rotate the component (E)",
+"Döndür: bileşeni döndürmek için halkaları sürükleyin (E)"
+],
+"تذكرت كلمة المرور؟": [
+"Remember your password?",
+"Şifrenizi hatırladınız mı?"
+],
+"تراجع": [
+"Undo",
+"Geri al"
+],
+"تراجع (Ctrl+Z)": [
+"Undo (Ctrl+Z)",
+"Geri al (Ctrl+Z)"
+],
+"تراجع · Ctrl/⌘ + Z": [
+"Undo · Ctrl/⌘ + Z",
+"Geri al · Ctrl/⌘ + Z"
+],
+"تراجع سريع": [
+"Quick undo",
+"Hızlı geri al"
+],
+"تراجع عن آخر تعديل للمساعد": [
+"Undo the assistant's last change",
+"Asistanın son değişikliğini geri al"
+],
+"تراجع عن آخر خطوة (Ctrl+Z)": [
+"Undo the last step (Ctrl+Z)",
+"Son adımı geri al (Ctrl+Z)"
+],
+"ترس": [
+"Gear",
+"Dişli"
+],
+"تركيب الرفوف وحواملها وضبط مواقعها.": [
+"Fit the shelves and their supports and adjust their positions.",
+"Rafları ve destek pimlerini takın, konumlarını ayarlayın."
+],
+"تركيب القاعدة والسقف بين الجنبين باستخدام نظام وصلات معتمد.": [
+"Fit the base and top between the sides using an approved joint system.",
+"Taban ve tavanı onaylı bir bağlantı sistemiyle yanlar arasına takın."
+],
+"تركيب واجهات الأبواب، ثم قواعد المفصلات وضبط الفواصل.": [
+"Fit the door fronts, then the hinge plates, and adjust the gaps.",
+"Kapı önlerini, ardından menteşe tabanlarını takın ve boşlukları ayarlayın."
+],
+"تركيز": [
+"Focus",
+"Odak"
+],
+"تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.": [
+"Gears, shafts, couplings, brackets, parts and assemblies.",
+"Dişliler, miller, kaplinler, braketler, parçalar ve montajlar."
+],
+"تسجيل Google لم يُفعّل بعد. جرّب البريد وكلمة المرور حالياً.": [
+"Google sign-in isn't enabled yet. Use email and password for now.",
+"Google ile giriş henüz etkin değil. Şimdilik e-posta ve şifre kullanın."
+],
+"تسجيل الخروج": [
+"Sign out",
+"Çıkış yap"
+],
+"تسجيل الخروج من الأجهزة الأخرى": [
+"Sign out of other devices",
+"Diğer cihazlardan çıkış yap"
+],
+"تسجيل الدخول": [
+"Sign in",
+"Giriş yap"
+],
+"تشغيل الضوء": [
+"Lights on",
+"Işığı aç"
+],
+"تشمل الحجم المفقود من القطع وسماحية الهدر": [
+"Includes the volume lost from parts and the waste allowance",
+"Parçalardan kaybedilen hacim ve fire payı dahil"
+],
+"تصدير": [
+"Export",
+"Dışa aktar"
+],
+"تصدير BOM CSV": [
+"Export BOM CSV",
+"BOM CSV dışa aktar"
+],
+"تصدير DXF": [
+"Export DXF",
+"DXF dışa aktar"
+],
+"تصدير DXF لتوزيع الألواح": [
+"Export DXF of the sheet layout",
+"Plaka yerleşimini DXF olarak dışa aktar"
+],
+"تصدير Netlist CSV": [
+"Export Netlist CSV",
+"Netlist CSV dışa aktar"
+],
+"تصدير المواصفات JSON": [
+"Export specification JSON",
+"Özellikleri JSON olarak dışa aktar"
+],
+"تصدير توزيع الألواح DXF": [
+"Export sheet layout DXF",
+"Plaka yerleşimi DXF dışa aktar"
+],
+"تصدير حساب المواد CSV": [
+"Export material calculation CSV",
+"Malzeme hesabını CSV olarak dışa aktar"
+],
+"تصدير خطوات التجميع CSV": [
+"Export assembly steps CSV",
+"Montaj adımlarını CSV olarak dışa aktar"
+],
+"تصدير رسم DXF": [
+"Export DXF drawing",
+"DXF çizimi dışa aktar"
+],
+"تصدير قائمة الأجزاء CSV": [
+"Export parts list CSV",
+"Parça listesini CSV olarak dışa aktar"
+],
+"تصدير قائمة القص CSV": [
+"Export cut list CSV",
+"Kesim listesini CSV olarak dışa aktar"
+],
+"تصدير مكونات التجميعة CSV": [
+"Export assembly components CSV",
+"Montaj bileşenlerini CSV olarak dışa aktar"
+],
+"تصدير ملخص التجميعة CSV": [
+"Export assembly summary CSV",
+"Montaj özetini CSV olarak dışa aktar"
+],
+"تصدير ملف التصنيع PDF": [
+"Export manufacturing PDF",
+"Üretim PDF'ini dışa aktar"
+],
+"تصدير ورقة PDF": [
+"Export PDF sheet",
+"PDF paftası dışa aktar"
+],
+"تصغير": [
+"Zoom out",
+"Uzaklaştır"
+],
+"تصغير العرض": [
+"Zoom out",
+"Görünümü uzaklaştır"
+],
+"تصغير العرض (عجلة الفأرة)": [
+"Zoom out (mouse wheel)",
+"Uzaklaştır (fare tekerleği)"
+],
+"تصفية الرسائل": [
+"Filter messages",
+"Mesajları filtrele"
+],
+"تصفية حسب": [
+"Filter by",
+"Filtrele"
+],
+"تصميم أثاث جديد": [
+"New furniture design",
+"Yeni mobilya tasarımı"
+],
+"تصميم إلكتروني": [
+"Electronic design",
+"Elektronik tasarım"
+],
+"تصميم الأجهزة المنزلية": [
+"Home appliance design",
+"Ev aletleri tasarımı"
+],
+"تصميم الكرفانات والمنازل المتنقلة": [
+"Caravan and mobile home design",
+"Karavan ve mobil ev tasarımı"
+],
+"تصميم المنتجات والأواني": [
+"Product and tableware design",
+"Ürün ve mutfak eşyası tasarımı"
+],
+"تصميم دراجة هوائية جديدة": [
+"New bicycle design",
+"Yeni bisiklet tasarımı"
+],
+"تصميم سكوتر جديد": [
+"New scooter design",
+"Yeni scooter tasarımı"
+],
+"تصميم صوبة كهربائية": [
+"Electric heater design",
+"Elektrikli soba tasarımı"
+],
+"تصميم صوبة كهربائية جديدة": [
+"New electric heater design",
+"Yeni elektrikli soba tasarımı"
+],
+"تصميم كاسة جديدة": [
+"New cup design",
+"Yeni bardak tasarımı"
+],
+"تصميم كاسة وأواني": [
+"Cup and tableware design",
+"Bardak ve mutfak eşyası tasarımı"
+],
+"تصميم كرسي متحرك جديد": [
+"New wheelchair design",
+"Yeni tekerlekli sandalye tasarımı"
+],
+"تصميم كرفان جديد": [
+"New caravan design",
+"Yeni karavan tasarımı"
+],
+"تصميم كرفان وموتور هوم": [
+"Caravan and motorhome design",
+"Karavan ve motokaravan tasarımı"
+],
+"تصميم مقعد رفع هيدروليكي جديد": [
+"New hydraulic lift seat design",
+"Yeni hidrolik kaldırma koltuğu tasarımı"
+],
+"تصميم منتج حر من الصفر": [
+"Free product design from scratch",
+"Sıfırdan serbest ürün tasarımı"
+],
+"تصميم منتجات يومية بأبعاد ومواد وأجزاء قابلة للتخصيص.": [
+"Design everyday products with customizable dimensions, materials and parts.",
+"Özelleştirilebilir ölçü, malzeme ve parçalarla gündelik ürünler tasarlayın."
+],
+"تصميم موديل باص": [
+"Bus model design",
+"Otobüs modeli tasarımı"
+],
+"تصميم موديل باص جديد": [
+"New bus model design",
+"Yeni otobüs modeli tasarımı"
+],
+"تصميم موديلات الباصات": [
+"Bus model design",
+"Otobüs modelleri tasarımı"
+],
+"تصميم ميكروويف": [
+"Microwave design",
+"Mikrodalga tasarımı"
+],
+"تصميم ميكروويف جديد": [
+"New microwave design",
+"Yeni mikrodalga tasarımı"
+],
+"تصنيع الخزائن": [
+"Cabinet manufacturing",
+"Dolap üretimi"
+],
+"تصنيع الخزائن والأثاث": [
+"Cabinet and furniture manufacturing",
+"Dolap ve mobilya üretimi"
+],
+"تطبيق التدوير": [
+"Apply rotation",
+"Döndürmeyi uygula"
+],
+"تطبيق التعديلات": [
+"Apply changes",
+"Değişiklikleri uygula"
+],
+"تظهر القطع في قائمة المواد والتصدير والمعاينة ثلاثية الأبعاد بشكل تصوري. تعرض المعاينة حتى 8 نسخ لكل مكوّن، بينما تحتفظ قائمة المواد بالكمية الكاملة.": [
+"Parts appear conceptually in the bill of materials, exports and 3D preview. The preview shows up to 8 copies per component, while the bill of materials keeps the full quantity.",
+"Parçalar malzeme listesinde, dışa aktarımlarda ve 3D önizlemede kavramsal olarak görünür. Önizleme bileşen başına en fazla 8 kopya gösterir; malzeme listesi tam miktarı korur."
+],
+"تعامدي": [
+"Ortho",
+"Orto"
+],
+"تعديل": [
+"Modify",
+"Değiştir"
+],
+"تعديل العنصر": [
+"Edit item",
+"Öğeyi düzenle"
+],
+"تعديل نص العنصر المحدد": [
+"Edit the selected item's text",
+"Seçili öğenin metnini düzenle"
+],
+"تعذر إرسال الرابط حالياً.": [
+"Couldn't send the link right now.",
+"Bağlantı şu anda gönderilemedi."
+],
+"تعذر إرسال الرسالة.": [
+"Couldn't send the message.",
+"Mesaj gönderilemedi."
+],
+"تعذر إكمال العملية.": [
+"Couldn't complete the operation.",
+"İşlem tamamlanamadı."
+],
+"تعذر إكمال تسجيل الدخول بواسطة Google. حاول مرة ثانية.": [
+"Couldn't complete Google sign-in. Please try again.",
+"Google ile giriş tamamlanamadı. Lütfen tekrar deneyin."
+],
+"تعذر إنشاء القسم.": [
+"Couldn't create the section.",
+"Bölüm oluşturulamadı."
+],
+"تعذر إنشاء المشروع.": [
+"Couldn't create the project.",
+"Proje oluşturulamadı."
+],
+"تعذر إنشاء قسم الأثاث داخل المشروع.": [
+"Couldn't create the furniture section in the project.",
+"Projede mobilya bölümü oluşturulamadı."
+],
+"تعذر إنشاء محادثة المساعد.": [
+"Couldn't create the assistant chat.",
+"Asistan sohbeti oluşturulamadı."
+],
+"تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مرة أخرى.": [
+"Couldn't reach the server. Check your internet and try again.",
+"Sunucuya ulaşılamadı. İnternetinizi kontrol edip tekrar deneyin."
+],
+"تعذر الاتصال بالمساعد الهندسي.": [
+"Couldn't reach the engineering assistant.",
+"Mühendislik asistanına ulaşılamadı."
+],
+"تعذر الاتصال بمساعد التصميم.": [
+"Couldn't reach the design assistant.",
+"Tasarım asistanına ulaşılamadı."
+],
+"تعذر البحث في المكتبة.": [
+"Couldn't search the library.",
+"Kütüphanede arama yapılamadı."
+],
+"تعذر التعرف على الصوت.": [
+"Couldn't recognise the speech.",
+"Konuşma tanınamadı."
+],
+"تعذر تأكيد البريد الإلكتروني.": [
+"Couldn't confirm the email.",
+"E-posta doğrulanamadı."
+],
+"تعذر تحديث اسم المشروع.": [
+"Couldn't update the project name.",
+"Proje adı güncellenemedi."
+],
+"تعذر تحديد المشروع لحفظ التصميم.": [
+"Couldn't determine the project to save the design.",
+"Tasarımı kaydetmek için proje belirlenemedi."
+],
+"تعذر تحليل الصورة.": [
+"Couldn't analyse the image.",
+"Görsel analiz edilemedi."
+],
+"تعذر تحميل أحدث نسخة.": [
+"Couldn't load the latest version.",
+"En son sürüm yüklenemedi."
+],
+"تعذر تحميل أقسام المشروع.": [
+"Couldn't load the project sections.",
+"Proje bölümleri yüklenemedi."
+],
+"تعذر تحميل الأعضاء.": [
+"Couldn't load the members.",
+"Üyeler yüklenemedi."
+],
+"تعذر تحميل العنصر.": [
+"Couldn't load the item.",
+"Öğe yüklenemedi."
+],
+"تعذر تحميل المحادثة.": [
+"Couldn't load the chat.",
+"Sohbet yüklenemedi."
+],
+"تعذر تحميل المشاريع.": [
+"Couldn't load the projects.",
+"Projeler yüklenemedi."
+],
+"تعذر تحميل المشروع.": [
+"Couldn't load the project.",
+"Proje yüklenemedi."
+],
+"تعذر تحميل سجل القسم.": [
+"Couldn't load the section history.",
+"Bölüm geçmişi yüklenemedi."
+],
+"تعذر تحميل سجل المحادثة.": [
+"Couldn't load the chat history.",
+"Sohbet geçmişi yüklenemedi."
+],
+"تعذر تحميل سجل النسخ.": [
+"Couldn't load the version history.",
+"Sürüm geçmişi yüklenemedi."
+],
+"تعذر تحميل محادثة المساعد.": [
+"Couldn't load the assistant chat.",
+"Asistan sohbeti yüklenemedi."
+],
+"تعذر تحميل نتائج المكتبة.": [
+"Couldn't load library results.",
+"Kütüphane sonuçları yüklenemedi."
+],
+"تعذر تصدير DXF.": [
+"Couldn't export DXF.",
+"DXF dışa aktarılamadı."
+],
+"تعذر تصدير PDF.": [
+"Couldn't export PDF.",
+"PDF dışa aktarılamadı."
+],
+"تعذر تصدير الرسم الهندسي.": [
+"Couldn't export the engineering drawing.",
+"Mühendislik çizimi dışa aktarılamadı."
+],
+"تعذر تصدير ملف PDF.": [
+"Couldn't export the PDF file.",
+"PDF dosyası dışa aktarılamadı."
+],
+"تعذر تصدير ملف التصنيع.": [
+"Couldn't export the manufacturing file.",
+"Üretim dosyası dışa aktarılamadı."
+],
+"تعذر تعيين كلمة المرور.": [
+"Couldn't set the password.",
+"Şifre belirlenemedi."
+],
+"تعذر تنفيذ الأداة.": [
+"Couldn't run the tool.",
+"Araç çalıştırılamadı."
+],
+"تعذر تنفيذ الأمر على هذا العنصر.": [
+"Couldn't run the command on this item.",
+"Komut bu öğede çalıştırılamadı."
+],
+"تعذر تنفيذ الطلب": [
+"Couldn't complete the request",
+"İstek tamamlanamadı"
+],
+"تعذر تنفيذ العملية.": [
+"Couldn't complete the operation.",
+"İşlem gerçekleştirilemedi."
+],
+"تعذر حذف المشروع.": [
+"Couldn't delete the project.",
+"Proje silinemedi."
+],
+"تعذر حساب التكلفة.": [
+"Couldn't calculate the cost.",
+"Maliyet hesaplanamadı."
+],
+"تعذر حفظ اسم المشروع.": [
+"Couldn't save the project name.",
+"Proje adı kaydedilemedi."
+],
+"تعذر حفظ التصميم.": [
+"Couldn't save the design.",
+"Tasarım kaydedilemedi."
+],
+"تعذر حفظ قسم الأثاث.": [
+"Couldn't save the furniture section.",
+"Mobilya bölümü kaydedilemedi."
+],
+"تعذر حفظ نسخة القسم.": [
+"Couldn't save the section version.",
+"Bölüm sürümü kaydedilemedi."
+],
+"تعذر دمج التعديلات تلقائياً لأن الناتج غير صالح؛ احفظ نسخة من عملك ثم حمّل أحدث نسخة.": [
+"Couldn't merge the changes automatically because the result is invalid; save a copy of your work and then load the latest version.",
+"Sonuç geçersiz olduğu için değişiklikler otomatik birleştirilemedi; çalışmanızın bir kopyasını kaydedin, ardından en son sürümü yükleyin."
+],
+"تعذر فتح القسم.": [
+"Couldn't open the section.",
+"Bölüm açılamadı."
+],
+"تعذر فتح الملف. تأكد من صحة الملف وألا يتجاوز حجمه 5 MB.": [
+"Couldn't open the file. Make sure it's valid and no larger than 5 MB.",
+"Dosya açılamadı. Geçerli olduğundan ve 5 MB'ı aşmadığından emin olun."
+],
+"تعذر قبول الدعوة.": [
+"Couldn't accept the invitation.",
+"Davet kabul edilemedi."
+],
+"تعذر قراءة الدعوة.": [
+"Couldn't read the invitation.",
+"Davet okunamadı."
+],
+"تعذر قراءة الصورة.": [
+"Couldn't read the image.",
+"Görsel okunamadı."
+],
+"تعذر قراءة الملف. تأكد من صحة تنسيق BLORA CAD JSON أو ASCII DXF.": [
+"Couldn't read the file. Make sure it's valid BLORA CAD JSON or ASCII DXF.",
+"Dosya okunamadı. Geçerli BLORA CAD JSON veya ASCII DXF olduğundan emin olun."
+],
+"تعذر قراءة ملف الصورة.": [
+"Couldn't read the image file.",
+"Görsel dosyası okunamadı."
+],
+"تعذرت قراءة الصورة.": [
+"Couldn't read the image.",
+"Görsel okunamadı."
+],
+"تعذرت قراءة ملف الصورة.": [
+"Couldn't read the image file.",
+"Görsel dosyası okunamadı."
+],
+"تعليقات": [
+"Annotations",
+"Açıklamalar"
+],
+"تعليقات وأبعاد": [
+"Annotations and dimensions",
+"Açıklamalar ve ölçüler"
+],
+"تعيين كلمة مرور جديدة": [
+"Set a new password",
+"Yeni şifre belirle"
+],
+"تغيير كلمة المرور": [
+"Change password",
+"Şifre değiştir"
+],
+"تفاصيل التصنيع": [
+"Manufacturing details",
+"Üretim ayrıntıları"
+],
+"تفاصيل العنصر — BLORA CAD": [
+"Item details — BLORA CAD",
+"Öğe ayrıntıları — BLORA CAD"
+],
+"تفجير": [
+"Explode",
+"Patlat"
+],
+"تقدير أولي": [
+"Preliminary estimate",
+"Ön tahmin"
+],
+"تقدير تكلفة المواد": [
+"Material cost estimate",
+"Malzeme maliyet tahmini"
+],
+"تقدير تكلفة المواد والإكسسوارات": [
+"Material and accessory cost estimate",
+"Malzeme ve aksesuar maliyet tahmini"
+],
+"تقديرات أولية بالملليمتر": [
+"Preliminary estimates in millimetres",
+"Milimetre cinsinden ön tahminler"
+],
+"تقديري": [
+"Estimated",
+"Tahmini"
+],
+"تكبير": [
+"Zoom in",
+"Yakınlaştır"
+],
+"تكبير العرض": [
+"Zoom in",
+"Görünümü yakınlaştır"
+],
+"تكبير العرض (عجلة الفأرة)": [
+"Zoom in (mouse wheel)",
+"Yakınlaştır (fare tekerleği)"
+],
+"تكبير/تصغير المحدد بالمعامل المكتوب في شريط التحويل (SC)": [
+"Scale the selection up or down by the factor typed in the transform bar (SC)",
+"Seçimi dönüştürme çubuğuna yazılan katsayıyla büyüt/küçült (SC)"
+],
+"تكلّم بدل الكتابة": [
+"Speak instead of typing",
+"Yazmak yerine konuşun"
+],
+"تلبيس الحواف": [
+"Edge banding",
+"Kenar bandı"
+],
+"تلقائي": [
+"Automatic",
+"Otomatik"
+],
+"تم إدراج «": [
+"Inserted \"",
+"Eklendi: \""
+],
+"تم إرسال الدعوة بالبريد. يمكنك أيضاً نسخ الرابط ومشاركته.": [
+"The invitation was sent by email. You can also copy and share the link.",
+"Davet e-postayla gönderildi. Bağlantıyı kopyalayıp paylaşabilirsiniz de."
+],
+"تم إغلاق المضلع.": [
+"Polygon closed.",
+"Çokgen kapatıldı."
+],
+"تم إلغاء اختيار الطرف.": [
+"Pin selection cancelled.",
+"Uç seçimi iptal edildi."
+],
+"تم إلغاء الدعوة.": [
+"Invitation cancelled.",
+"Davet iptal edildi."
+],
+"تم إلغاء الطلب. لم يتم استكماله.": [
+"The request was cancelled and not completed.",
+"İstek iptal edildi ve tamamlanmadı."
+],
+"تم إلغاء تسجيل الدخول بواسطة Google.": [
+"Google sign-in was cancelled.",
+"Google ile giriş iptal edildi."
+],
+"تم إنشاء": [
+"Created",
+"Oluşturuldu"
+],
+"تم إنشاء اتصال جديد. راجع قواعد التوصيل قبل اعتماد المخطط.": [
+"A new connection was created. Review the wiring rules before approving the schematic.",
+"Yeni bir bağlantı oluşturuldu. Şemayı onaylamadan önce bağlantı kurallarını gözden geçirin."
+],
+"تم إنشاء الدعوة.": [
+"Invitation created.",
+"Davet oluşturuldu."
+],
+"تم إنشاء الدعوة. البريد غير مهيأ، انسخ الرابط وأرسله بنفسك.": [
+"Invitation created. Email isn't set up; copy the link and send it yourself.",
+"Davet oluşturuldu. E-posta yapılandırılmamış; bağlantıyı kopyalayıp kendiniz gönderin."
+],
+"تم إنشاء القسم الهندسي المستقل. احفظه بعد إجراء التعديلات.": [
+"The separate engineering section was created. Save it after making changes.",
+"Ayrı mühendislik bölümü oluşturuldu. Değişiklik yaptıktan sonra kaydedin."
+],
+"تم إنشاء المشروع لكن لم يرجع معرّف قسم الأثاث.": [
+"The project was created but no furniture section ID was returned.",
+"Proje oluşturuldu ancak mobilya bölümü kimliği dönmedi."
+],
+"تم إنشاء مخطط القص DXF الاسمي. لا يتضمن تعويض مسار أداة أو ترتيب قص محسّناً.": [
+"The nominal DXF cutting layout was created. It doesn't include tool path compensation or optimised cutting order.",
+"Nominal DXF kesim planı oluşturuldu. Takım yolu telafisi veya optimize kesim sırası içermez."
+],
+"تم إنشاء مخطط توزيع الألواح DXF.": [
+"The DXF sheet layout was created.",
+"DXF plaka yerleşimi oluşturuldu."
+],
+"تم إنشاء ملف التصنيع PDF. راجع البنود غير المكتملة قبل الإنتاج.": [
+"The manufacturing PDF was created. Review incomplete items before production.",
+"Üretim PDF'i oluşturuldu. Üretimden önce eksik kalemleri gözden geçirin."
+],
+"تم إنشاء ملف تصنيع الخزانة PDF.": [
+"The cabinet manufacturing PDF was created.",
+"Dolap üretim PDF'i oluşturuldu."
+],
+"تم إنشاء نسخة معكوسة.": [
+"A mirrored copy was created.",
+"Aynalanmış bir kopya oluşturuldu."
+],
+"تم إنهاء الجلسة.": [
+"Session ended.",
+"Oturum sonlandırıldı."
+],
+"تم استرجاع التعديلات المحفوظة على هذا الجهاز.": [
+"Changes saved on this device were restored.",
+"Bu cihazda kaydedilen değişiklikler geri yüklendi."
+],
+"تم استرجاع النسخة في المحرر. اضغط حفظ لتثبيتها.": [
+"The version was restored in the editor. Press save to keep it.",
+"Sürüm düzenleyicide geri yüklendi. Korumak için kaydet'e basın."
+],
+"تم استيراد": [
+"Imported",
+"İçe aktarıldı"
+],
+"تم التحجيم بمعامل": [
+"Scaled by a factor of",
+"Ölçekleme katsayısı"
+],
+"تم التدوير": [
+"Rotated",
+"Döndürüldü"
+],
+"تم التراجع عن آخر تعديل للمساعد.": [
+"The assistant's last change was undone.",
+"Asistanın son değişikliği geri alındı."
+],
+"تم الدمج مع النسخة": [
+"Merged with version",
+"Şu sürümle birleştirildi:"
+],
+"تم تأكيد بريدك الإلكتروني بنجاح.": [
+"Your email was confirmed successfully.",
+"E-postanız başarıyla doğrulandı."
+],
+"تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.": [
+"Your email is confirmed. Sign in to continue.",
+"E-postanız doğrulandı. Devam etmek için giriş yapın."
+],
+"تم تحديث مساحة العمل إلى أحدث نسخة (": [
+"The workspace was updated to the latest version (",
+"Çalışma alanı en son sürüme güncellendi ("
+],
+"تم تحليل الطلب.": [
+"Request analysed.",
+"İstek analiz edildi."
+],
+"تم تحميل النسخة": [
+"Loaded version",
+"Yüklenen sürüm"
+],
+"تم تحويل": [
+"Converted",
+"Dönüştürüldü"
+],
+"تم تحويل النموذج المحفوظ بالإنش إلى المليمتر عند تحميله. احفظ القسم لتثبيت النسخة المحوّلة.": [
+"The model saved in inches was converted to millimetres on load. Save the section to keep the converted version.",
+"İnç olarak kaydedilmiş model yüklenirken milimetreye dönüştürüldü. Dönüştürülmüş sürümü korumak için bölümü kaydedin."
+],
+"تم تدوير الزوايا.": [
+"Corners rounded.",
+"Köşeler yuvarlatıldı."
+],
+"تم تصدير رسم DXF التصوري. يجب مراجعته هندسياً قبل أي استخدام.": [
+"The conceptual DXF drawing was exported. It needs engineering review before any use.",
+"Kavramsal DXF çizimi dışa aktarıldı. Herhangi bir kullanımdan önce mühendislik incelemesi gerekir."
+],
+"تم تصدير ورقة هندسية PDF للمواصفات المحفوظة. الملف تصوري وغير معتمد للتصنيع.": [
+"An engineering PDF sheet of the saved specification was exported. The file is conceptual and not approved for manufacture.",
+"Kaydedilen özelliklerin mühendislik PDF paftası dışa aktarıldı. Dosya kavramsaldır ve üretim için onaylı değildir."
+],
+"تم تطبيق التعديلات على مساحة العمل. يمكنك التراجع عنها باستخدام زر التراجع.": [
+"The changes were applied to the workspace. You can undo them with the undo button.",
+"Değişiklikler çalışma alanına uygulandı. Geri al düğmesiyle geri alabilirsiniz."
+],
+"تم تطبيق المعاينة على مساحة العمل. احفظ المشروع لتثبيتها.": [
+"The preview was applied to the workspace. Save the project to keep it.",
+"Önizleme çalışma alanına uygulandı. Korumak için projeyi kaydedin."
+],
+"تم تعديل الصلاحية.": [
+"Role updated.",
+"Yetki güncellendi."
+],
+"تم تعيين كلمة المرور الجديدة. سجّل الدخول بها الآن.": [
+"Your new password is set. Sign in with it now.",
+"Yeni şifreniz belirlendi. Şimdi onunla giriş yapın."
+],
+"تم تفجير العنصر إلى": [
+"Item exploded into",
+"Öğe şuna patlatıldı:"
+],
+"تم تمديد الخط.": [
+"Line extended.",
+"Çizgi uzatıldı."
+],
+"تم تهشير الشكل بـ": [
+"Shape hatched with",
+"Şekil tarandı:"
+],
+"تم حذف": [
+"Deleted",
+"Silindi"
+],
+"تم حذف الخط بالكامل لأنه لا يتقاطع إلا عند طرفيه.": [
+"The whole line was deleted because it only intersects at its ends.",
+"Çizgi yalnızca uçlarında kesiştiği için tamamen silindi."
+],
+"تم حذف السلك المحدد.": [
+"The selected wire was deleted.",
+"Seçili tel silindi."
+],
+"تم حذف المكوّن وتوصيلاته.": [
+"The component and its connections were deleted.",
+"Bileşen ve bağlantıları silindi."
+],
+"تم حفظ التصميم · النسخة": [
+"Design saved · version",
+"Tasarım kaydedildi · sürüm"
+],
+"تم حفظ التصميم · نسخة القسم": [
+"Design saved · section version",
+"Tasarım kaydedildi · bölüm sürümü"
+],
+"تم حفظ التصميم ونسخة من سجل التعديلات.": [
+"Design saved, with a copy in the change history.",
+"Tasarım kaydedildi ve değişiklik geçmişine bir kopya eklendi."
+],
+"تم دمج تعديلاتك مع النسخة": [
+"Your changes were merged with version",
+"Değişiklikleriniz şu sürümle birleştirildi:"
+],
+"تم رسم خط. أدخل النقطة التالية، أو Enter للإنهاء.": [
+"Line drawn. Enter the next point, or Enter to finish.",
+"Çizgi çizildi. Sonraki noktayı girin veya bitirmek için Enter."
+],
+"تم رسم دائرة نصف قطرها": [
+"Drew a circle with radius",
+"Çizilen dairenin yarıçapı:"
+],
+"تم شطف الزوايا.": [
+"Corners chamfered.",
+"Köşelere pah kırıldı."
+],
+"تم عكس العناصر المحددة.": [
+"The selected items were mirrored.",
+"Seçili öğeler aynalandı."
+],
+"تم قص الجزء المحدد.": [
+"The selected part was trimmed.",
+"Seçili parça kırpıldı."
+],
+"تم مسح العنصر. Ctrl+Z للتراجع.": [
+"Item erased. Ctrl+Z to undo.",
+"Öğe silindi. Geri almak için Ctrl+Z."
+],
+"تم نسخ الرابط.": [
+"Link copied.",
+"Bağlantı kopyalandı."
+],
+"تم وضع النص. أدخل نقطة أخرى لنسخة جديدة، أو Escape.": [
+"Text placed. Enter another point for a new copy, or Escape.",
+"Metin yerleştirildi. Yeni kopya için başka bir nokta girin veya Escape."
+],
+"تم. أدخل نقطة جديدة أو أمراً آخر.": [
+"Done. Enter a new point or another command.",
+"Tamam. Yeni bir nokta veya başka bir komut girin."
+],
+"تمت إزالة العضو.": [
+"Member removed.",
+"Üye çıkarıldı."
+],
+"تمت إضافة": [
+"Added",
+"Eklendi"
+],
+"تمت إضافة بُعد القطر.": [
+"Diameter dimension added.",
+"Çap ölçüsü eklendi."
+],
+"تمت إضافة بُعد زاوي.": [
+"Angular dimension added.",
+"Açı ölçüsü eklendi."
+],
+"تمت إضافة جدول": [
+"Table added",
+"Tablo eklendi"
+],
+"تمت إضافة سهم توضيحي.": [
+"Leader arrow added.",
+"Açıklama oku eklendi."
+],
+"تمت إضافة عنصر": [
+"Item added",
+"Öğe eklendi"
+],
+"تمت إضافة نقطة مرجعية.": [
+"Reference point added.",
+"Referans noktası eklendi."
+],
+"تمت الإزاحة": [
+"Offset done",
+"Öteleme yapıldı"
+],
+"تمت المعالجة": [
+"Processed",
+"İşlendi"
+],
+"تمديد": [
+"Extend",
+"Uzat"
+],
+"تنبيه": [
+"Warning",
+"Uyarı"
+],
+"تنبيه تداخل هندسي تقريبي": [
+"Approximate geometric overlap warning",
+"Yaklaşık geometrik çakışma uyarısı"
+],
+"تنبيهات التصنيع": [
+"Manufacturing warnings",
+"Üretim uyarıları"
+],
+"تنزيل CAD JSON": [
+"Download CAD JSON",
+"CAD JSON indir"
+],
+"تنزيل DXF": [
+"Download DXF",
+"DXF indir"
+],
+"تنزيل SVG": [
+"Download SVG",
+"SVG indir"
+],
+"تنزيل الرسم بصيغة BLORA CAD": [
+"Download the drawing in BLORA CAD format",
+"Çizimi BLORA CAD formatında indir"
+],
+"تنزيل الرسم كصورة SVG": [
+"Download the drawing as an SVG image",
+"Çizimi SVG görseli olarak indir"
+],
+"تنزيل الرسم كملف CAD JSON": [
+"Download the drawing as a CAD JSON file",
+"Çizimi CAD JSON dosyası olarak indir"
+],
+"تنزيل الرسم كملف DXF لبرامج CAD": [
+"Download the drawing as a DXF file for CAD programs",
+"Çizimi CAD programları için DXF dosyası olarak indir"
+],
+"تنزيل صورة المنظور 3D": [
+"Download the 3D perspective image",
+"3D perspektif görselini indir"
+],
+"تنظيف الرسم": [
+"Clean up drawing",
+"Çizimi temizle"
+],
+"تهشير": [
+"Hatch",
+"Tara"
+],
+"توزيع الألواح DXF (بدون تدوير)": [
+"Sheet layout DXF (no rotation)",
+"Plaka yerleşimi DXF (döndürmesiz)"
+],
+"توزيع اللوح": [
+"Sheet layout",
+"Plaka yerleşimi"
+],
+"توزيع محسّن للألواح DXF (مع التدوير)": [
+"Optimised sheet layout DXF (with rotation)",
+"Optimize plaka yerleşimi DXF (döndürmeli)"
+],
+"توقف الطلب قبل اكتماله.": [
+"The request stopped before finishing.",
+"İstek tamamlanmadan durdu."
+],
+"جارٍ إنشاء DXF...": [
+"Creating DXF...",
+"DXF oluşturuluyor..."
+],
+"جارٍ إنشاء PDF...": [
+"Creating PDF...",
+"PDF oluşturuluyor..."
+],
+"جارٍ إنشاء المشروع": [
+"Creating project",
+"Proje oluşturuluyor"
+],
+"جارٍ إنشاء المشروع...": [
+"Creating project...",
+"Proje oluşturuluyor..."
+],
+"جارٍ الإرسال...": [
+"Sending...",
+"Gönderiliyor..."
+],
+"جارٍ الإنشاء": [
+"Creating",
+"Oluşturuluyor"
+],
+"جارٍ الإنشاء...": [
+"Creating...",
+"Oluşturuluyor..."
+],
+"جارٍ الاستماع...": [
+"Listening...",
+"Dinleniyor..."
+],
+"جارٍ الاستماع… تكلّم الآن": [
+"Listening… speak now",
+"Dinleniyor… şimdi konuşun"
+],
+"جارٍ التغيير...": [
+"Changing...",
+"Değiştiriliyor..."
+],
+"جارٍ التنفيذ...": [
+"Working...",
+"Çalışıyor..."
+],
+"جارٍ الحذف...": [
+"Deleting...",
+"Siliniyor..."
+],
+"جارٍ الحفظ...": [
+"Saving...",
+"Kaydediliyor..."
+],
+"جارٍ الدمج...": [
+"Merging...",
+"Birleştiriliyor..."
+],
+"جارٍ القبول...": [
+"Accepting...",
+"Kabul ediliyor..."
+],
+"جارٍ تأكيد بريدك...": [
+"Confirming your email...",
+"E-postanız doğrulanıyor..."
+],
+"جارٍ تحميل المحادثة...": [
+"Loading chat...",
+"Sohbet yükleniyor..."
+],
+"جارٍ تحميل المشروع...": [
+"Loading project...",
+"Proje yükleniyor..."
+],
+"جارٍ تحميل النسخ...": [
+"Loading versions...",
+"Sürümler yükleniyor..."
+],
+"جارٍ تحميل بيانات الحساب...": [
+"Loading account data...",
+"Hesap bilgileri yükleniyor..."
+],
+"جارٍ تحميل تفاصيل العنصر...": [
+"Loading item details...",
+"Öğe ayrıntıları yükleniyor..."
+],
+"جارٍ تحميل عناصر المكتبة...": [
+"Loading library items...",
+"Kütüphane öğeleri yükleniyor..."
+],
+"جارٍ تحميل مشاريعك...": [
+"Loading your projects...",
+"Projeleriniz yükleniyor..."
+],
+"جارٍ قراءة الدعوة...": [
+"Reading the invitation...",
+"Davet okunuyor..."
+],
+"جارٍ...": [
+"Working...",
+"Çalışıyor..."
+],
+"جانبي": [
+"Side",
+"Yan"
+],
+"جدول": [
+"Table",
+"Tablo"
+],
+"جدول الأبعاد التفصيلية": [
+"Detailed dimensions table",
+"Ayrıntılı ölçü tablosu"
+],
+"جنب الخزينة": [
+"Cabinet side",
+"Dolap yanı"
+],
+"جوز": [
+"Walnut",
+"Ceviz"
+],
+"جوز داكن": [
+"Dark walnut",
+"Koyu ceviz"
+],
+"جيدة": [
+"Good",
+"İyi"
+],
+"حامل زاوية": [
+"Angle bracket",
+"Köşe braketi"
+],
+"حجم": [
+"Volume",
+"Hacim"
+],
+"حجم الصورة يجب ألا يتجاوز 5 ميغابايت.": [
+"The image must not exceed 5 MB.",
+"Görsel 5 MB'ı aşmamalıdır."
+],
+"حدث خطأ أثناء إرسال الرسالة.": [
+"An error occurred while sending the message.",
+"Mesaj gönderilirken bir hata oluştu."
+],
+"حدث خطأ أثناء الحفظ.": [
+"An error occurred while saving.",
+"Kaydedilirken bir hata oluştu."
+],
+"حدث خطأ أثناء تحليل الصورة.": [
+"An error occurred while analysing the image.",
+"Görsel analiz edilirken bir hata oluştu."
+],
+"حدث خطأ أثناء تحميل مساحة العمل.": [
+"An error occurred while loading the workspace.",
+"Çalışma alanı yüklenirken bir hata oluştu."
+],
+"حدث خطأ أثناء تنفيذ الطلب.": [
+"An error occurred while running the request.",
+"İstek yürütülürken bir hata oluştu."
+],
+"حدث خطأ أثناء حذف المشروع.": [
+"An error occurred while deleting the project.",
+"Proje silinirken bir hata oluştu."
+],
+"حدث خطأ غير متوقع.": [
+"An unexpected error occurred.",
+"Beklenmeyen bir hata oluştu."
+],
+"حدث خطأ.": [
+"An error occurred.",
+"Bir hata oluştu."
+],
+"حدد عنصراً أولاً ثم RO ومعه الزاوية، مثل RO 90.": [
+"Select an item first, then RO with the angle, e.g. RO 90.",
+"Önce bir öğe seçin, ardından açıyla RO yazın, örn. RO 90."
+],
+"حدد عنصراً من الرسم لعرض خصائصه وتعديل أبعاده هنا.": [
+"Select an item in the drawing to see its properties and edit its dimensions here.",
+"Özelliklerini görmek ve ölçülerini burada düzenlemek için çizimden bir öğe seçin."
+],
+"حدد عنصراً واحداً لتعديل أبعاده، أو استخدم أدوات المجموعة.": [
+"Select a single item to edit its dimensions, or use the group tools.",
+"Ölçülerini düzenlemek için tek bir öğe seçin veya grup araçlarını kullanın."
+],
+"حذف": [
+"Delete",
+"Sil"
+],
+"حذف الرسالة": [
+"Delete message",
+"Mesajı sil"
+],
+"حذف الرسالة؟": [
+"Delete the message?",
+"Mesaj silinsin mi?"
+],
+"حذف السلك المحدد": [
+"Delete the selected wire",
+"Seçili teli sil"
+],
+"حذف الطبقة": [
+"Delete layer",
+"Katmanı sil"
+],
+"حذف الطبقة الفارغة «": [
+"Delete the empty layer \"",
+"Boş katmanı sil: \""
+],
+"حذف العناصر الفارغة والطبقات غير المستخدمة": [
+"Delete empty items and unused layers",
+"Boş öğeleri ve kullanılmayan katmanları sil"
+],
+"حذف العناصر المحددة (Delete)": [
+"Delete selected items (Delete)",
+"Seçili öğeleri sil (Delete)"
+],
+"حذف المحدد (Delete)": [
+"Delete selection (Delete)",
+"Seçimi sil (Delete)"
+],
+"حذف المشروع": [
+"Delete project",
+"Projeyi sil"
+],
+"حذف المكوّن": [
+"Delete component",
+"Bileşeni sil"
+],
+"حذف المكوّن المحدد (Delete)": [
+"Delete the selected component (Delete)",
+"Seçili bileşeni sil (Delete)"
+],
+"حرفاً على الأقل": [
+"characters at least",
+"karakter en az"
+],
+"حركات معاينة للمجسم؛ فتح الأبواب والسحّابات والإضاءة تمثيل تفاعلي أولي.": [
+"Preview animations of the model; opening doors and drawers and lighting are a preliminary interactive representation.",
+"Modelin önizleme hareketleri; kapı ve çekmecelerin açılması ve aydınlatma ön etkileşimli bir temsildir."
+],
+"حرّك المؤشر باتجاه الرسم ثم اكتب الطول.": [
+"Move the cursor in the drawing direction, then type the length.",
+"İmleci çizim yönüne hareket ettirin, ardından uzunluğu yazın."
+],
+"حسابات مرحلة التصميم المبدئي فقط؛ لا تثبت المتانة أو السلامة أو المطابقة.": [
+"Preliminary design-stage calculations only; they don't prove strength, safety or compliance.",
+"Yalnızca ön tasarım aşaması hesaplarıdır; dayanım, güvenlik veya uygunluğu kanıtlamaz."
+],
+"حسابك يستخدم Google لتسجيل الدخول ولا يملك كلمة مرور. يمكنك إضافة كلمة مرور عبر رابط يُرسل إلى بريدك.": [
+"Your account signs in with Google and has no password. You can add a password via a link sent to your email.",
+"Hesabınız Google ile giriş yapıyor ve şifresi yok. E-postanıza gönderilen bir bağlantıyla şifre ekleyebilirsiniz."
+],
+"حسابي": [
+"My account",
+"Hesabım"
+],
+"حفظ": [
+"Save",
+"Kaydet"
+],
+"حفظ · Ctrl/⌘ + S": [
+"Save · Ctrl/⌘ + S",
+"Kaydet · Ctrl/⌘ + S"
+],
+"حفظ التصميم": [
+"Save design",
+"Tasarımı kaydet"
+],
+"حفظ التصميم الهندسي": [
+"Save engineering design",
+"Mühendislik tasarımını kaydet"
+],
+"حفظ التغييرات": [
+"Save changes",
+"Değişiklikleri kaydet"
+],
+"حفظ المشروع": [
+"Save project",
+"Projeyi kaydet"
+],
+"حفظ المشروع (نسخة جديدة)": [
+"Save project (new version)",
+"Projeyi kaydet (yeni sürüm)"
+],
+"حفظ كلمة المرور": [
+"Save password",
+"Şifreyi kaydet"
+],
+"حفظ من محرر الأثاث": [
+"Saved from the furniture editor",
+"Mobilya düzenleyicisinden kaydedildi"
+],
+"حفظ من محرر التصميم": [
+"Saved from the design editor",
+"Tasarım düzenleyicisinden kaydedildi"
+],
+"حلقة": [
+"Ring",
+"Halka"
+],
+"حمولة التصميم المستهدفة (kg)": [
+"Target design load (kg)",
+"Hedef tasarım yükü (kg)"
+],
+"حوامل الرفوف": [
+"Shelf supports",
+"Raf pimleri"
+],
+"حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.": [
+"Turn your ideas into precise furniture designs ready to build.",
+"Fikirlerinizi üretime hazır, hassas mobilya tasarımlarına dönüştürün."
+],
+"خام القص": [
+"Cutting stock",
+"Kesim hammaddesi"
+],
+"خدمة البريد غير مهيأة بعد على الخادم.": [
+"The email service isn't set up on the server yet.",
+"E-posta hizmeti sunucuda henüz yapılandırılmadı."
+],
+"خروج": [
+"Sign out",
+"Çıkış"
+],
+"خزائن": [
+"Cabinets",
+"Dolaplar"
+],
+"خزائن ووحدات": [
+"Cabinets and units",
+"Dolaplar ve üniteler"
+],
+"خزانة / وحدة": [
+"Cabinet / unit",
+"Dolap / ünite"
+],
+"خزانة جديدة": [
+"New cabinet",
+"Yeni dolap"
+],
+"خزانة ملابس": [
+"Wardrobe",
+"Gardırop"
+],
+"خزانة ملابس جديدة": [
+"New wardrobe",
+"Yeni gardırop"
+],
+"خصائص التصميم": [
+"Design properties",
+"Tasarım özellikleri"
+],
+"خصائص العنصر المحدد": [
+"Selected item properties",
+"Seçili öğe özellikleri"
+],
+"خصائص المكوّن": [
+"Component properties",
+"Bileşen özellikleri"
+],
+"خط": [
+"Line",
+"Çizgi"
+],
+"خط مستقيم بين نقطتين (L)": [
+"Straight line between two points (L)",
+"İki nokta arası düz çizgi (L)"
+],
+"خط: أدخل النقطة التالية، أو Enter للإنهاء.": [
+"Line: enter the next point, or Enter to finish.",
+"Çizgi: sonraki noktayı girin veya bitirmek için Enter."
+],
+"خطأ": [
+"Error",
+"Hata"
+],
+"خطاً.": [
+"lines.",
+"çizgi."
+],
+"خطوة الشبكة": [
+"Grid step",
+"Izgara aralığı"
+],
+"خطوة الشبكة بالملليمتر": [
+"Grid step in millimetres",
+"Milimetre cinsinden ızgara aralığı"
+],
+"خطوة تثبيت الزوايا بالدرجات": [
+"Angle lock step in degrees",
+"Derece cinsinden açı kilidi adımı"
+],
+"خطوط.": [
+"lines.",
+"çizgi."
+],
+"خيارات": [
+"Options",
+"Seçenekler"
+],
+"دائرة": [
+"Circle",
+"Daire"
+],
+"دائرة بالمركز ونصف القطر (C)": [
+"Circle by centre and radius (C)",
+"Merkez ve yarıçapla daire (C)"
+],
+"دائرة توزيع الثقوب PCD (تصوري)": [
+"Bolt hole circle PCD (conceptual)",
+"Delik dağılım dairesi PCD (kavramsal)"
+],
+"دائرة: أدخل نقطة على المحيط أو نصف القطر بالأرقام.": [
+"Circle: enter a point on the circumference or the radius as a number.",
+"Daire: çevre üzerinde bir nokta veya yarıçapı sayı olarak girin."
+],
+"دراجة هوائية": [
+"Bicycle",
+"Bisiklet"
+],
+"دراجة هوائية (سكليت)": [
+"Bicycle",
+"Bisiklet"
+],
+"دعاك إلى مشروع": [
+"invited you to a project",
+"sizi bir projeye davet etti"
+],
+"دعوات قيد الانتظار": [
+"Pending invitations",
+"Bekleyen davetler"
+],
+"دعوة عضو جديد": [
+"Invite a new member",
+"Yeni üye davet et"
+],
+"دعوة للمشاركة في مشروع": [
+"Invitation to join a project",
+"Bir projeye katılım daveti"
+],
+"دمج تعديلاتي مع أحدث نسخة": [
+"Merge my changes with the latest version",
+"Değişikliklerimi en son sürümle birleştir"
+],
+"دوران": [
+"Rotation",
+"Döndürme"
+],
+"رابط الدعوة": [
+"Invitation link",
+"Davet bağlantısı"
+],
+"رابط الدعوة غير مكتمل. افتحه من رسالة البريد مرة أخرى.": [
+"The invitation link is incomplete. Open it from the email again.",
+"Davet bağlantısı eksik. E-postadan tekrar açın."
+],
+"رابط المشروع غير مكتمل.": [
+"The project link is incomplete.",
+"Proje bağlantısı eksik."
+],
+"راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.": [
+"Check component dimensions and project values before saving.",
+"Kaydetmeden önce bileşen ölçülerini ve proje değerlerini kontrol edin."
+],
+"راجع أقطار المحور والقاعدة": [
+"Check the shaft and base diameters",
+"Mil ve taban çaplarını kontrol edin"
+],
+"راجع القياسات": [
+"Check the dimensions",
+"Ölçüleri kontrol edin"
+],
+"راجع المعاينة واضغط تطبيق التعديلات لاعتمادها.": [
+"Review the preview and press Apply changes to accept them.",
+"Önizlemeyi inceleyin ve kabul etmek için Değişiklikleri uygula'ya basın."
+],
+"رسائل جديدة": [
+"New messages",
+"Yeni mesajlar"
+],
+"رسالة إلى المساعد": [
+"Message to the assistant",
+"Asistana mesaj"
+],
+"رسالة إلى فريق المشروع": [
+"Message to the project team",
+"Proje ekibine mesaj"
+],
+"رسالة خاصة… لا يراها غيركما": [
+"Private message… only the two of you can see it",
+"Özel mesaj… yalnızca ikiniz görebilirsiniz"
+],
+"رسالة لك": [
+"A message for you",
+"Size bir mesaj"
+],
+"رسم": [
+"Draw",
+"Çiz"
+],
+"رسم Draft": [
+"Draft drawing",
+"Draft çizimi"
+],
+"رسم أفقي/عمودي": [
+"Horizontal/vertical drawing",
+"Yatay/dikey çizim"
+],
+"رسم بمنظرين (علوي وأمامي) مولَّد من المقاسات المنشورة أعلاه فقط، بوحدة المليمتر.": [
+"A two-view drawing (top and front) generated only from the published dimensions above, in millimetres.",
+"Yalnızca yukarıdaki yayımlanmış ölçülerden üretilmiş iki görünüşlü çizim (üst ve ön), milimetre cinsinden."
+],
+"رسم تخطيطي أولي للمشروع الهندسي": [
+"Preliminary schematic of the engineering project",
+"Mühendislik projesinin ön şematik çizimi"
+],
+"رسم ثنائي الأبعاد · mm": [
+"2D drawing · mm",
+"2D çizim · mm"
+],
+"رسم حر بالفأرة": [
+"Freehand drawing with the mouse",
+"Fareyle serbest çizim"
+],
+"رف": [
+"Shelf",
+"Raf"
+],
+"رف داخلي": [
+"Inner shelf",
+"İç raf"
+],
+"رفوف": [
+"Shelves",
+"Raflar"
+],
+"رمز العملة": [
+"Currency code",
+"Para birimi kodu"
+],
+"رمز العملة غير مدعوم. استخدم USD أو EUR أو GBP أو TRY أو SYP، أو اتركه فارغاً لحفظ التصميم دون تكلفة.": [
+"Unsupported currency code. Use USD, EUR, GBP, TRY or SYP, or leave it empty to save the design without cost.",
+"Desteklenmeyen para birimi kodu. USD, EUR, GBP, TRY veya SYP kullanın ya da tasarımı maliyetsiz kaydetmek için boş bırakın."
+],
+"زاوية": [
+"Angle",
+"Açı"
+],
+"زر الفأرة الأوسط للتحريك · عجلة الفأرة للتكبير": [
+"Middle mouse button to pan · mouse wheel to zoom",
+"Kaydırmak için orta fare tuşu · yakınlaştırmak için fare tekerleği"
+],
+"زوج سحّاب": [
+"Runner pair",
+"Ray çifti"
+],
+"ستختفي التعديلات الحالية من مساحة العمل. النسخ المحفوظة سابقاً في سجل النسخ لا تُحذف، لكن التغييرات غير المحفوظة لن تُستعاد تلقائياً.": [
+"The current changes will disappear from the workspace. Versions saved earlier in the version history are not deleted, but unsaved changes won't be restored automatically.",
+"Mevcut değişiklikler çalışma alanından kaybolacak. Sürüm geçmişinde daha önce kaydedilen sürümler silinmez, ancak kaydedilmemiş değişiklikler otomatik olarak geri gelmez."
+],
+"سجل النسخ": [
+"Version history",
+"Sürüm geçmişi"
+],
+"سجل النسخ وإعادة ضبط التصميم": [
+"Version history and design reset",
+"Sürüm geçmişi ve tasarım sıfırlama"
+],
+"سجل نسخ التصميم": [
+"Design version history",
+"Tasarım sürüm geçmişi"
+],
+"سجل نسخ المشروع": [
+"Project version history",
+"Proje sürüm geçmişi"
+],
+"سجّل الدخول لفتح المكتبة.": [
+"Sign in to open the library.",
+"Kütüphaneyi açmak için giriş yapın."
+],
+"سجّل الدخول للمتابعة إلى مساحة تصميمك.": [
+"Sign in to continue to your design workspace.",
+"Tasarım çalışma alanınıza devam etmek için giriş yapın."
+],
+"سرير": [
+"Bed",
+"Yatak"
+],
+"سطر أوامر الرسم": [
+"Drawing command line",
+"Çizim komut satırı"
+],
+"سعة الكاسة (ml)": [
+"Cup capacity (ml)",
+"Bardak kapasitesi (ml)"
+],
+"سعة خزان المياه (لتر)": [
+"Water tank capacity (litres)",
+"Su deposu kapasitesi (litre)"
+],
+"سعر الكيلو (اختياري، بالعملة التي تعتمدها)": [
+"Price per kg (optional, in your currency)",
+"Kilogram fiyatı (isteğe bağlı, kendi para biriminizde)"
+],
+"سعر اللوح الخام الواحد": [
+"Price of one raw sheet",
+"Bir ham plakanın fiyatı"
+],
+"سعر المتر المربع للألواح": [
+"Sheet price per square metre",
+"Plakaların metrekare fiyatı"
+],
+"سعر المتر المكعب للخشب المصمت": [
+"Solid wood price per cubic metre",
+"Masif ahşabın metreküp fiyatı"
+],
+"سعر الوحدة": [
+"Unit price",
+"Birim fiyat"
+],
+"سكوتر": [
+"Scooter",
+"Scooter"
+],
+"سم": [
+"cm",
+"cm"
+],
+"سم.": [
+"cm.",
+"cm."
+],
+"سماكة": [
+"Thickness",
+"Kalınlık"
+],
+"سماكة ألواح رسم CAD (mm)": [
+"CAD drawing panel thickness (mm)",
+"CAD çizim plakası kalınlığı (mm)"
+],
+"سماكة الألواح": [
+"Panel thickness",
+"Plaka kalınlığı"
+],
+"سماكة الألواح (mm)": [
+"Panel thickness (mm)",
+"Plaka kalınlığı (mm)"
+],
+"سماكة الجدار (mm)": [
+"Wall thickness (mm)",
+"Et kalınlığı (mm)"
+],
+"سماكة الجوانب": [
+"Side thickness",
+"Yan kalınlığı"
+],
+"سماكة السطح": [
+"Top thickness",
+"Tabla kalınlığı"
+],
+"سماكة الظهر": [
+"Back thickness",
+"Arkalık kalınlığı"
+],
+"سماكة اللوحة (mm)": [
+"Board thickness (mm)",
+"Kart kalınlığı (mm)"
+],
+"سماكة المقعد": [
+"Seat thickness",
+"Oturak kalınlığı"
+],
+"سماكة المنشار (mm)": [
+"Saw kerf (mm)",
+"Testere payı (mm)"
+],
+"سماكة حساب الحجم": [
+"Thickness for volume calculation",
+"Hacim hesabı için kalınlık"
+],
+"سماكة شريط الحواف": [
+"Edge band thickness",
+"Kenar bandı kalınlığı"
+],
+"سهم توضيحي": [
+"Leader arrow",
+"Açıklama oku"
+],
+"سيتم حذف": [
+"Will be deleted",
+"Silinecek"
+],
+"سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.": [
+"The furniture design will be added as a separate section, keeping the current model without replacing it.",
+"Mobilya tasarımı ayrı bir bölüm olarak eklenecek; mevcut model değiştirilmeden korunacak."
+],
+"شاشة كاملة": [
+"Full screen",
+"Tam ekran"
+],
+"شبكة": [
+"Grid",
+"Izgara"
+],
+"شجرة العناصر": [
+"Item tree",
+"Öğe ağacı"
+],
+"شرح قبل إعادة التصميم للقيم الافتراضية": [
+"Explanation before resetting the design to defaults",
+"Tasarımı varsayılanlara sıfırlamadan önce açıklama"
+],
+"شروط الاستخدام": [
+"Terms of use",
+"Kullanım koşulları"
+],
+"شطف": [
+"Chamfer",
+"Pah kır"
+],
+"شكل المكوّن": [
+"Component shape",
+"Bileşen şekli"
+],
+"شكل من Draft إلى قطع ثلاثية الأبعاد بسماكة": [
+"shapes from Draft to 3D parts with thickness",
+"şekil Draft'tan 3D parçalara, kalınlık:"
+],
+"صحّح القياسات قبل الحفظ.": [
+"Correct the dimensions before saving.",
+"Kaydetmeden önce ölçüleri düzeltin."
+],
+"صحّح المقاسات قبل الحفظ.": [
+"Correct the sizes before saving.",
+"Kaydetmeden önce boyutları düzeltin."
+],
+"صفّ": [
+"Array",
+"Dizi"
+],
+"صلاحية": [
+"Role",
+"Yetki"
+],
+"صلاحية المشاهدة تسمح بقراءة المحادثة فقط.": [
+"The viewer role only allows reading the chat.",
+"İzleyici yetkisi yalnızca sohbeti okumaya izin verir."
+],
+"صلاحيتك": [
+"Your role",
+"Yetkiniz"
+],
+"صلاحيتك في هذا المشروع للقراءة فقط؛ لم يتم حفظ أي تعديل.": [
+"Your access to this project is read-only; no change was saved.",
+"Bu projedeki yetkiniz salt okunur; hiçbir değişiklik kaydedilmedi."
+],
+"صلاحيتك للقراءة فقط": [
+"Your access is read-only",
+"Yetkiniz salt okunur"
+],
+"صلاحيتك للقراءة فقط؛ لم يتم حفظ أي تعديل.": [
+"Your access is read-only; no change was saved.",
+"Yetkiniz salt okunur; hiçbir değişiklik kaydedilmedi."
+],
+"صمّم أي شيء يخطر ببالك": [
+"Design anything you can think of",
+"Aklınıza gelen her şeyi tasarlayın"
+],
+"صمّم كرفان سحب أو موتور هوم مع توزيع المساحة الداخلية ومناطق النوم والمطبخ والحمام والتخزين والطاقة.": [
+"Design a towable caravan or motorhome with the interior layout, sleeping areas, kitchen, bathroom, storage and power.",
+"İç yerleşim, uyku alanları, mutfak, banyo, depolama ve enerjiyle çekme karavan veya motokaravan tasarlayın."
+],
+"صندوق": [
+"Box",
+"Kutu"
+],
+"صندوق / متوازي مستطيلات": [
+"Box / rectangular prism",
+"Kutu / dikdörtgenler prizması"
+],
+"صوبة كهربائية": [
+"Electric heater",
+"Elektrikli soba"
+],
+"صُمّم للدقة والإبداع": [
+"Designed for precision and creativity",
+"Hassasiyet ve yaratıcılık için tasarlandı"
+],
+"طاولة": [
+"Table",
+"Masa"
+],
+"طباعة": [
+"Print",
+"Yazdır"
+],
+"طباعة الصفحة": [
+"Print the page",
+"Sayfayı yazdır"
+],
+"طبقات": [
+"Layers",
+"Katmanlar"
+],
+"طبقة جديدة": [
+"New layer",
+"Yeni katman"
+],
+"طبقة غير مستخدمة.": [
+"unused layer(s).",
+"kullanılmayan katman."
+],
+"طرق الدخول": [
+"Sign-in methods",
+"Giriş yöntemleri"
+],
+"طريقة التجميع المقترحة": [
+"Suggested assembly method",
+"Önerilen montaj yöntemi"
+],
+"طلب رابط جديد": [
+"Request a new link",
+"Yeni bağlantı iste"
+],
+"طول السرير": [
+"Bed length",
+"Yatak uzunluğu"
+],
+"طول السكة المقترح": [
+"Suggested runner length",
+"Önerilen ray uzunluğu"
+],
+"طول اللوح (mm)": [
+"Board length (mm)",
+"Plaka uzunluğu (mm)"
+],
+"عدد أعمدة الجدول": [
+"Number of table columns",
+"Tablo sütun sayısı"
+],
+"عدد أعمدة الصفّ": [
+"Number of array columns",
+"Dizi sütun sayısı"
+],
+"عدد ألواح الطاقة الشمسية": [
+"Number of solar panels",
+"Güneş paneli sayısı"
+],
+"عدد أماكن النوم": [
+"Number of sleeping places",
+"Yatak yeri sayısı"
+],
+"عدد الأبواب": [
+"Number of doors",
+"Kapı sayısı"
+],
+"عدد الأبواب / الرفوف": [
+"Number of doors / shelves",
+"Kapı / raf sayısı"
+],
+"عدد الأدراج في النموذج": [
+"Number of drawers in the model",
+"Modeldeki çekmece sayısı"
+],
+"عدد الأسرة": [
+"Number of beds",
+"Yatak sayısı"
+],
+"عدد الألواح": [
+"Number of panels",
+"Plaka sayısı"
+],
+"عدد الرفوف": [
+"Number of shelves",
+"Raf sayısı"
+],
+"عدد الرفوف الداخلية": [
+"Number of inner shelves",
+"İç raf sayısı"
+],
+"عدد الركاب المستهدف": [
+"Target passenger count",
+"Hedef yolcu sayısı"
+],
+"عدد القطع": [
+"Number of parts",
+"Parça sayısı"
+],
+"عدد المحاور": [
+"Number of axles",
+"Aks sayısı"
+],
+"عدد المقاعد": [
+"Number of seats",
+"Koltuk sayısı"
+],
+"عدد الموصلات": [
+"Number of connectors",
+"Konnektör sayısı"
+],
+"عدد النوافذ": [
+"Number of windows",
+"Pencere sayısı"
+],
+"عدد ثقوب التثبيت": [
+"Number of mounting holes",
+"Montaj deliği sayısı"
+],
+"عدد صفوف الجدول": [
+"Number of table rows",
+"Tablo satır sayısı"
+],
+"عدد صفوف الصفّ": [
+"Number of array rows",
+"Dizi satır sayısı"
+],
+"عدد طبقات PCB": [
+"Number of PCB layers",
+"PCB katman sayısı"
+],
+"عدد عوارض القاعدة": [
+"Number of base runners",
+"Taban kirişi sayısı"
+],
+"عدد مستويات التسخين": [
+"Number of heat levels",
+"Isı kademesi sayısı"
+],
+"عرض": [
+"View",
+"Görünüm"
+],
+"عرض أمامي": [
+"Front view",
+"Ön görünüş"
+],
+"عرض الباب التقريبي": [
+"Approximate door width",
+"Yaklaşık kapı genişliği"
+],
+"عرض التفاصيل": [
+"View details",
+"Ayrıntıları gör"
+],
+"عرض السرير": [
+"Bed width",
+"Yatak genişliği"
+],
+"عرض القطع المفقود من المنشار Kerf (mm)": [
+"Saw kerf width (mm)",
+"Testere payı genişliği (mm)"
+],
+"عرض الكرسي": [
+"Chair width",
+"Sandalye genişliği"
+],
+"عرض اللوح (mm)": [
+"Board width (mm)",
+"Plaka genişliği (mm)"
+],
+"عرض المقعد (mm)": [
+"Seat width (mm)",
+"Oturak genişliği (mm)"
+],
+"عرض المكوّن": [
+"Component width",
+"Bileşen genişliği"
+],
+"عرض الهيكل السلكي": [
+"Wireframe view",
+"Tel kafes görünümü"
+],
+"عرض جانبي": [
+"Side view",
+"Yan görünüş"
+],
+"عرض صندوق السحاب التقريبي": [
+"Approximate drawer box width",
+"Yaklaşık çekmece kutusu genişliği"
+],
+"عرض من الأعلى": [
+"Top view",
+"Üstten görünüş"
+],
+"عرض منظوري وملاءمة المشهد (F)": [
+"Perspective view and fit the scene (F)",
+"Perspektif görünüm ve sahneyi sığdır (F)"
+],
+"عرض واجهة الباب التقريبي": [
+"Approximate door front width",
+"Yaklaşık kapı ön genişliği"
+],
+"عرض وحدة الرفوف": [
+"Shelf unit width",
+"Raf ünitesi genişliği"
+],
+"عضو آخر": [
+"Another member",
+"Başka bir üye"
+],
+"عضو آخر متصل": [
+"Another member online",
+"Başka bir üye çevrimiçi"
+],
+"عضو منذ": [
+"Member since",
+"Üyelik tarihi"
+],
+"عكس أفقي": [
+"Mirror horizontally",
+"Yatay aynala"
+],
+"عكس حول محور أفقي (Shift+M)": [
+"Mirror about a horizontal axis (Shift+M)",
+"Yatay eksene göre aynala (Shift+M)"
+],
+"عكس حول محور عمودي (M)": [
+"Mirror about a vertical axis (M)",
+"Dikey eksene göre aynala (M)"
+],
+"عكس عمودي": [
+"Mirror vertically",
+"Dikey aynala"
+],
+"علوي": [
+"Top",
+"Üst"
+],
+"عمق الصندوق التمثيلي": [
+"Representative box depth",
+"Temsili kutu derinliği"
+],
+"عمق الكرسي": [
+"Chair depth",
+"Sandalye derinliği"
+],
+"عمق المكوّن": [
+"Component depth",
+"Bileşen derinliği"
+],
+"عمق وحدة الرفوف": [
+"Shelf unit depth",
+"Raf ünitesi derinliği"
+],
+"عنصر عدّله عضو آخر وعدّلته أنت أيضاً، فاعتُمدت نسخته": [
+"item(s) edited by another member and by you too, so their version was used",
+"öğe hem başka bir üye hem de siz tarafından düzenlendi; onların sürümü kullanıldı"
+],
+"عنصر فارغ و": [
+"empty item(s) and",
+"boş öğe ve"
+],
+"عنصر، لكن توجد ملاحظات مهمة:\\n\\n": [
+"items, but there are important notes:",
+"öğe, ancak önemli notlar var:"
+],
+"غادرت المشروع.": [
+"You left the project.",
+"Projeden ayrıldınız."
+],
+"غرف نوم": [
+"Bedrooms",
+"Yatak odaları"
+],
+"غرفة نوم": [
+"Bedroom",
+"Yatak odası"
+],
+"غير قابل للإدراج": [
+"Can't be inserted",
+"Eklenemez"
+],
+"غير مؤكد": [
+"Not confirmed",
+"Doğrulanmadı"
+],
+"غير متاح بسبب الأبعاد الحالية": [
+"Not available with the current dimensions",
+"Mevcut ölçülerle kullanılamaz"
+],
+"غير محدد": [
+"Not specified",
+"Belirtilmedi"
+],
+"غير محددة": [
+"Not specified",
+"Belirtilmedi"
+],
+"فتح": [
+"Open",
+"Aç"
+],
+"فتح المشروع": [
+"Open project",
+"Projeyi aç"
+],
+"فتح المصدر": [
+"Open source",
+"Kaynağı aç"
+],
+"فتح المصدر الرسمي": [
+"Open the official source",
+"Resmî kaynağı aç"
+],
+"فتح قفل الطبقة": [
+"Unlock layer",
+"Katman kilidini aç"
+],
+"فتح كل الأبواب": [
+"Open all doors",
+"Tüm kapıları aç"
+],
+"فتح كل السحّابات": [
+"Open all drawers",
+"Tüm çekmeceleri aç"
+],
+"فتح لوحة الخصائص": [
+"Open properties panel",
+"Özellikler panelini aç"
+],
+"فتح مساعد BLORA CAD": [
+"Open the BLORA CAD assistant",
+"BLORA CAD asistanını aç"
+],
+"فتح ملف": [
+"Open file",
+"Dosya aç"
+],
+"فتح ملف DXF": [
+"Open DXF file",
+"DXF dosyası aç"
+],
+"فتح ملف DXF أو CAD JSON": [
+"Open a DXF or CAD JSON file",
+"DXF veya CAD JSON dosyası aç"
+],
+"فحص التربيع والاستواء والخلوص وفتح الأبواب والأدراج.": [
+"Check squareness, flatness, clearances and opening of doors and drawers.",
+"Gönye, düzlük, boşluklar ile kapı ve çekmecelerin açılışını kontrol edin."
+],
+"فلنجة": [
+"Flange",
+"Flanş"
+],
+"في المحرر. احفظها لتثبيت التغييرات.": [
+"in the editor. Save it to keep the changes.",
+"düzenleyicide. Değişiklikleri korumak için kaydedin."
+],
+"في منتصف الرسم": [
+"in the middle of the drawing",
+"çizimin ortasına"
+],
+"قائمة الأجزاء والمكونات": [
+"Parts and components list",
+"Parça ve bileşen listesi"
+],
+"قائمة الأعضاء": [
+"Members list",
+"Üye listesi"
+],
+"قائمة القص": [
+"Cut list",
+"Kesim listesi"
+],
+"قائمة القص CSV": [
+"Cut list CSV",
+"Kesim listesi CSV"
+],
+"قائمة القص والتجميع": [
+"Cut and assembly list",
+"Kesim ve montaj listesi"
+],
+"قائمة القص والتوزيع تقديرية وفق نموذج خزانة أولي. يجب مراجعة الوصلات، الخلوص، اتجاه العروق، نوع المفصلات، سماكة المنشار والتفاوتات قبل اعتماد التصنيع. DXF يصدّر حدوداً اسمية ولا يحتوي مسارات CNC أو تعويض أداة.": [
+"The cut list and layout are estimates based on a preliminary cabinet model. Review joints, clearances, grain direction, hinge type, saw kerf and tolerances before approving manufacture. DXF exports nominal outlines and contains no CNC paths or tool compensation.",
+"Kesim listesi ve yerleşim, ön dolap modeline göre tahminidir. Üretimi onaylamadan önce bağlantıları, boşlukları, elyaf yönünü, menteşe türünü, testere payını ve toleransları gözden geçirin. DXF nominal sınırları dışa aktarır; CNC yolu veya takım telafisi içermez."
+],
+"قائمة القطع والإكسسوارات وطريقة التجميع": [
+"Parts, accessories and assembly method",
+"Parçalar, aksesuarlar ve montaj yöntemi"
+],
+"قائمة القطع والتصنيع": [
+"Parts list and manufacturing",
+"Parça listesi ve üretim"
+],
+"قائمة المشتريات CSV": [
+"Shopping list CSV",
+"Satın alma listesi CSV"
+],
+"قائمة تصورية أولية؛ ليست قائمة تصنيع معتمدة.": [
+"Preliminary conceptual list; not an approved manufacturing list.",
+"Ön kavramsal liste; onaylı bir üretim listesi değildir."
+],
+"قاعدة العجلات (mm)": [
+"Wheelbase (mm)",
+"Dingil mesafesi (mm)"
+],
+"قبل التصنيع الفعلي": [
+"before actual manufacturing",
+"gerçek üretimden önce"
+],
+"قبول الدعوة وفتح المشروع": [
+"Accept the invitation and open the project",
+"Daveti kabul et ve projeyi aç"
+],
+"قدرة المحرك (W)": [
+"Motor power (W)",
+"Motor gücü (W)"
+],
+"قراءة الرد بصوت": [
+"Read the reply aloud",
+"Yanıtı sesli oku"
+],
+"قراءة ردود المساعد بصوت تلقائياً": [
+"Read the assistant's replies aloud automatically",
+"Asistanın yanıtlarını otomatik olarak sesli oku"
+],
+"قراءة فقط": [
+"Read only",
+"Salt okunur"
+],
+"قسم الهندسة": [
+"Engineering section",
+"Mühendislik bölümü"
+],
+"قسم الهندسة الإلكترونية": [
+"Electronic engineering section",
+"Elektronik mühendisliği bölümü"
+],
+"قسم الهندسة الميكانيكية": [
+"Mechanical engineering section",
+"Makine mühendisliği bölümü"
+],
+"قسم مستقل تماماً للدوائر والأنظمة الإلكترونية وتصميم لوحات PCB والأجهزة.": [
+"A fully separate section for circuits and electronic systems, PCB design and devices.",
+"Devreler ve elektronik sistemler, PCB tasarımı ve cihazlar için tamamen ayrı bir bölüm."
+],
+"قسم مستقل لتصميم وسائل التنقل ومقاعد الرفع الهيدروليكية والمنتجات والقطع الميكانيكية بتخصصات منفصلة.": [
+"A separate section for mobility designs, hydraulic lift seats, products and mechanical parts, in separate disciplines.",
+"Ayrı disiplinlerde hareketlilik tasarımları, hidrolik kaldırma koltukları, ürünler ve mekanik parçalar için ayrı bir bölüm."
+],
+"قص": [
+"Trim",
+"Kırp"
+],
+"قص (T): انقر الجزء المراد حذفه بين خطين متقاطعين.": [
+"Trim (T): click the part to remove between two intersecting lines.",
+"Kırp (T): kesişen iki çizgi arasındaki silinecek parçaya tıklayın."
+],
+"قص الجزء بين خطين متقاطعين (TR)": [
+"Trim the part between two intersecting lines (TR)",
+"Kesişen iki çizgi arasındaki parçayı kırp (TR)"
+],
+"قص: انقر الجزء المراد حذفه.": [
+"Trim: click the part to remove.",
+"Kırp: silinecek parçaya tıklayın."
+],
+"قصيرة —": [
+"Short —",
+"Kısa —"
+],
+"قطر": [
+"Diameter",
+"Çap"
+],
+"قطر أنبوب الهيكل (mm)": [
+"Frame tube diameter (mm)",
+"Gövde borusu çapı (mm)"
+],
+"قطر الثقب التقديري": [
+"Estimated hole diameter",
+"Tahmini delik çapı"
+],
+"قطر الصحن الدوار (mm)": [
+"Turntable diameter (mm)",
+"Döner tabla çapı (mm)"
+],
+"قطر العجلة (mm)": [
+"Wheel diameter (mm)",
+"Tekerlek çapı (mm)"
+],
+"قطر العجلة الأمامية (mm)": [
+"Front wheel diameter (mm)",
+"Ön tekerlek çapı (mm)"
+],
+"قطر القاعدة (mm)": [
+"Base diameter (mm)",
+"Taban çapı (mm)"
+],
+"قطر المحور (mm)": [
+"Shaft diameter (mm)",
+"Mil çapı (mm)"
+],
+"قطع جاهزة للتقدير": [
+"Parts ready to estimate",
+"Tahmine hazır parçalar"
+],
+"قطع جاهزة: لوح، فلنجة، محور، برغي…": [
+"Ready parts: plate, flange, shaft, screw…",
+"Hazır parçalar: plaka, flanş, mil, vida…"
+],
+"قطع لم توضع": [
+"Unplaced parts",
+"Yerleştirilmeyen parçalar"
+],
+"قطع لم توضع على الألواح": [
+"Parts not placed on sheets",
+"Plakalara yerleştirilmeyen parçalar"
+],
+"قطع ميكانيكية": [
+"Mechanical parts",
+"Mekanik parçalar"
+],
+"قطع ناقص": [
+"Ellipse",
+"Elips"
+],
+"قطع ناقص داخل مستطيل تسحبه (EL)": [
+"Ellipse inside a rectangle you drag (EL)",
+"Sürüklediğiniz dikdörtgenin içinde elips (EL)"
+],
+"قطعة": [
+"Part",
+"Parça"
+],
+"قطعة لوح محسوبة": [
+"Calculated board part",
+"Hesaplanan plaka parçası"
+],
+"قطعة ميكانيكية": [
+"Mechanical part",
+"Mekanik parça"
+],
+"قطعة ميكانيكية جديدة": [
+"New mechanical part",
+"Yeni mekanik parça"
+],
+"قفل الطبقة": [
+"Lock layer",
+"Katmanı kilitle"
+],
+"قلم حر": [
+"Freehand",
+"Serbest çizim"
+],
+"قوس": [
+"Arc",
+"Yay"
+],
+"قوس (A)": [
+"Arc (A)",
+"Yay (A)"
+],
+"قوس: أدخل نقطة البداية على القوس.": [
+"Arc: enter the start point on the arc.",
+"Yay: yay üzerindeki başlangıç noktasını girin."
+],
+"قوية جداً": [
+"Very strong",
+"Çok güçlü"
+],
+"قياس": [
+"Dimension",
+"Ölçü"
+],
+"قياس هندسي": [
+"Engineering measurement",
+"Mühendislik ölçümü"
+],
+"قياس: أدخل النقطة الثانية.": [
+"Dimension: enter the second point.",
+"Ölçü: ikinci noktayı girin."
+],
+"قياسات المجسم": [
+"Model dimensions",
+"Model ölçüleri"
+],
+"قياسه الحقيقي (mm)": [
+"Its actual size (mm)",
+"Gerçek ölçüsü (mm)"
+],
+"قيمة": [
+"Value",
+"Değer"
+],
+"قيمة محسوبة من قطر القاعدة والمحور": [
+"Value calculated from the base and shaft diameters",
+"Taban ve mil çaplarından hesaplanan değer"
+],
+"كاسة وأكواب وأوعية": [
+"Cups, mugs and containers",
+"Bardaklar, kupalar ve kaplar"
+],
+"كاسة وأواني": [
+"Cups and tableware",
+"Bardak ve mutfak eşyası"
+],
+"كرسي": [
+"Chair",
+"Sandalye"
+],
+"كرسي تنقل مستقل بعجلات ومقعد ومساند وفرامل.": [
+"A self-propelled mobility chair with wheels, seat, rests and brakes.",
+"Tekerlek, oturak, destekler ve frenlerle bağımsız bir hareket sandalyesi."
+],
+"كرسي متحرك": [
+"Wheelchair",
+"Tekerlekli sandalye"
+],
+"كرسي متحرك يدوي": [
+"Manual wheelchair",
+"Manuel tekerlekli sandalye"
+],
+"كرفان": [
+"Caravan",
+"Karavan"
+],
+"كل 10 ث": [
+"every 10 s",
+"10 sn'de bir"
+],
+"كل الفريق": [
+"Whole team",
+"Tüm ekip"
+],
+"كلمة المرور": [
+"Password",
+"Şifre"
+],
+"كلمة المرور الجديدة": [
+"New password",
+"Yeni şifre"
+],
+"كلمة المرور الحالية": [
+"Current password",
+"Mevcut şifre"
+],
+"كلمتا المرور الجديدتان غير متطابقتين.": [
+"The two new passwords don't match.",
+"İki yeni şifre eşleşmiyor."
+],
+"كلمتا المرور غير متطابقتين.": [
+"The passwords don't match.",
+"Şifreler eşleşmiyor."
+],
+"كمية المكوّن": [
+"Component quantity",
+"Bileşen miktarı"
+],
+"كوب مخفي 35 مم · اختيار مبدئي": [
+"35 mm concealed cup · preliminary choice",
+"35 mm gizli kap · ön seçim"
+],
+"كونفرمات أو دَوِل حسب الاعتماد": [
+"Confirmat or dowel, depending on the approval",
+"Onaya göre konfirmat veya kavela"
+],
+"لا توجد جلسات نشطة.": [
+"No active sessions.",
+"Etkin oturum yok."
+],
+"لا توجد رسائل بعد. اكتب ملاحظة لفريق المشروع.": [
+"No messages yet. Write a note to the project team.",
+"Henüz mesaj yok. Proje ekibine bir not yazın."
+],
+"لا توجد رسائل هنا.": [
+"No messages here.",
+"Burada mesaj yok."
+],
+"لا توجد عناصر مطابقة للفلاتر الحالية.": [
+"No items match the current filters.",
+"Mevcut filtrelerle eşleşen öğe yok."
+],
+"لا توجد مستطيلات أو دوائر مغلقة في Draft لتحويلها، أو تم بلوغ الحد الأقصى للمكوّنات.": [
+"There are no closed rectangles or circles in Draft to convert, or the component limit has been reached.",
+"Draft'ta dönüştürülecek kapalı dikdörtgen veya daire yok ya da bileşen sınırına ulaşıldı."
+],
+"لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.": [
+"No projects yet. Create your first project to start designing.",
+"Henüz proje yok. Tasarıma başlamak için ilk projenizi oluşturun."
+],
+"لا توجد مقاسات منشورة لهذا العنصر.": [
+"No published dimensions for this item.",
+"Bu öğe için yayımlanmış ölçü yok."
+],
+"لا توجد مكوّنات بعد. أضف صندوقاً أو أسطوانة أو حوّل رسم Draft.": [
+"No components yet. Add a box or cylinder, or convert the Draft drawing.",
+"Henüz bileşen yok. Bir kutu veya silindir ekleyin ya da Draft çizimini dönüştürün."
+],
+"لا توجد نتائج.": [
+"No results.",
+"Sonuç yok."
+],
+"لا توجد نسخ محفوظة بعد.": [
+"No saved versions yet.",
+"Henüz kaydedilmiş sürüm yok."
+],
+"لا توجد نسخ محفوظة لهذا المشروع.": [
+"No saved versions for this project.",
+"Bu proje için kaydedilmiş sürüm yok."
+],
+"لا عناصر": [
+"No items",
+"Öğe yok"
+],
+"لا فرق بين النسختين.": [
+"No difference between the two versions.",
+"İki sürüm arasında fark yok."
+],
+"لا يتوفر ملف CAD لهذا العنصر لأن مقاساته المنشورة لا تكفي لرسم شكله بدقة.": [
+"No CAD file is available for this item because its published dimensions aren't enough to draw its shape accurately.",
+"Yayımlanmış ölçüleri şeklini doğru çizmeye yetmediği için bu öğe için CAD dosyası yok."
+],
+"لا يحتوي المشروع على أقسام هندسية. حدّث الصفحة أو تواصل مع الدعم.": [
+"The project has no engineering sections. Refresh the page or contact support.",
+"Projede mühendislik bölümü yok. Sayfayı yenileyin veya destekle iletişime geçin."
+],
+"لا يمكن تحديد طول وقطر البرغي أو نقاط الحفر المخفية بدقة قبل تحديد نظام الوصلات وسماكة الظهر وطريقة تثبيته. هذه كميات أولية للمراجعة وليست أمر شراء نهائي.": [
+"The screw length and diameter or concealed drilling points can't be determined accurately before the joint system, back thickness and fixing method are chosen. These are preliminary quantities for review, not a final purchase order.",
+"Bağlantı sistemi, arkalık kalınlığı ve sabitleme yöntemi belirlenmeden vida uzunluğu ve çapı ya da gizli delme noktaları kesin olarak belirlenemez. Bunlar inceleme için ön miktarlardır, nihai satın alma siparişi değildir."
+],
+"لا يوجد اتصال بالإنترنت. حُفظ التصميم على هذا الجهاز وسيُرفع تلقائياً عند عودة الاتصال.": [
+"No internet connection. The design was saved on this device and will upload automatically when the connection returns.",
+"İnternet bağlantısı yok. Tasarım bu cihazda kaydedildi ve bağlantı geri geldiğinde otomatik olarak yüklenecek."
+],
+"لا يوجد شكل ثلاثي الأبعاد محدد بدقة لهذا العنصر": [
+"No precisely defined 3D shape for this item",
+"Bu öğe için kesin tanımlı bir 3D şekil yok"
+],
+"لا يوجد نشاط بعد.": [
+"No activity yet.",
+"Henüz etkinlik yok."
+],
+"لا، رجوع للتصميم": [
+"No, back to the design",
+"Hayır, tasarıma dön"
+],
+"لديك حساب بالفعل؟": [
+"Already have an account?",
+"Zaten hesabınız var mı?"
+],
+"لغة المساعد": [
+"Assistant language",
+"Asistan dili"
+],
+"لغة الواجهة الحالية": [
+"Current interface language",
+"Geçerli arayüz dili"
+],
+"لك": [
+"for you",
+"size"
+],
+"للمكوّن": [
+"for the component",
+"bileşen için"
+],
+"لم أجد أمراً بهذا الاسم.": [
+"I couldn't find a command with that name.",
+"Bu adla bir komut bulamadım."
+],
+"لم تصلك الرسالة؟ تحقّق من مجلد الرسائل غير المرغوب فيها، أو أعد المحاولة بعد دقائق.": [
+"Didn't get the email? Check your spam folder or try again in a few minutes.",
+"E-posta gelmedi mi? İstenmeyen klasörünü kontrol edin veya birkaç dakika sonra tekrar deneyin."
+],
+"لم يتم إنشاء معرّف للمحادثة.": [
+"No chat ID was created.",
+"Sohbet kimliği oluşturulmadı."
+],
+"لم يتم العثور على عناصر هندسية مدعومة في الملف.": [
+"No supported engineering items were found in the file.",
+"Dosyada desteklenen mühendislik öğesi bulunamadı."
+],
+"لم يتم تغيير النموذج.": [
+"The model wasn't changed.",
+"Model değiştirilmedi."
+],
+"لم يرجع الخادم معرّف المشروع.": [
+"The server didn't return a project ID.",
+"Sunucu proje kimliği döndürmedi."
+],
+"لم يرجع الخادم معرّف قسم الأثاث.": [
+"The server didn't return a furniture section ID.",
+"Sunucu mobilya bölümü kimliği döndürmedi."
+],
+"لوح": [
+"Board",
+"Plaka"
+],
+"لوح تثبيت": [
+"Mounting plate",
+"Montaj plakası"
+],
+"لوحة إلكترونية تفاعلية لإضافة المكونات وربط الأطراف": [
+"Interactive electronic board for adding components and connecting pins",
+"Bileşen eklemek ve uçları bağlamak için etkileşimli elektronik kart"
+],
+"لوحة الإدارة": [
+"Admin panel",
+"Yönetim paneli"
+],
+"لوحة التحكم": [
+"Dashboard",
+"Kontrol paneli"
+],
+"لون الطبقة": [
+"Layer colour",
+"Katman rengi"
+],
+"لون المكوّن": [
+"Component colour",
+"Bileşen rengi"
+],
+"ليس لديك حساب؟": [
+"Don't have an account?",
+"Hesabınız yok mu?"
+],
+"ليس مقاس تثبيت معتمداً": [
+"Not an approved fixing size",
+"Onaylı bir bağlantı ölçüsü değil"
+],
+"مؤرشف": [
+"Archived",
+"Arşivlendi"
+],
+"مؤكد": [
+"Confirmed",
+"Doğrulandı"
+],
+"ما معنى إعادة الضبط؟": [
+"What does reset mean?",
+"Sıfırlama ne demek?"
+],
+"مادة المكوّن": [
+"Component material",
+"Bileşen malzemesi"
+],
+"مالك": [
+"Owner",
+"Sahip"
+],
+"مباشر": [
+"Live",
+"Canlı"
+],
+"متابعة": [
+"Continue",
+"Devam"
+],
+"متر": [
+"metre",
+"metre"
+],
+"متصفحك لا يدعم الإدخال الصوتي. جرّب Chrome أو Edge.": [
+"Your browser doesn't support voice input. Try Chrome or Edge.",
+"Tarayıcınız sesli girişi desteklemiyor. Chrome veya Edge'i deneyin."
+],
+"مثلاً 600": [
+"e.g. 600",
+"örn. 600"
+],
+"مثلاً 8": [
+"e.g. 8",
+"örn. 8"
+],
+"مثلاً: حامل محمل": [
+"e.g.: bearing holder",
+"örn.: rulman yatağı"
+],
+"مثلاً: خزانة غرفة النوم": [
+"e.g.: bedroom wardrobe",
+"örn.: yatak odası dolabı"
+],
+"مثلاً: صوبة كهربائية، ميكروويف، كرسي Gaming، طاولة...": [
+"e.g.: electric heater, microwave, gaming chair, table...",
+"örn.: elektrikli soba, mikrodalga, oyuncu koltuğu, masa..."
+],
+"مثلاً: وردة M8، ISO 7089، 2020": [
+"e.g.: M8 washer, ISO 7089, 2020",
+"örn.: M8 pul, ISO 7089, 2020"
+],
+"محادثة المساعد المحفوظة": [
+"Saved assistant chat",
+"Kaydedilen asistan sohbeti"
+],
+"محادثة المشروع": [
+"Project chat",
+"Proje sohbeti"
+],
+"محادثة خاصة بالمشروع": [
+"Project chat",
+"Projeye özel sohbet"
+],
+"محادثة خاصة بحسابك": [
+"Your private chat",
+"Hesabınıza özel sohbet"
+],
+"محادثة خاصة بك داخل هذا المشروع": [
+"Your private chat in this project",
+"Bu projedeki özel sohbetiniz"
+],
+"محادثة صوتية": [
+"Voice conversation",
+"Sesli konuşma"
+],
+"محادثة مساعد BLORA CAD": [
+"BLORA CAD assistant chat",
+"BLORA CAD asistan sohbeti"
+],
+"محادثتك وتعديلاتك تبقى ظاهرة أثناء العمل": [
+"Your chat and changes stay visible while you work",
+"Sohbetiniz ve değişiklikleriniz çalışırken görünür kalır"
+],
+"محاولات كثيرة. حاول بعد قليل.": [
+"Too many attempts. Try again shortly.",
+"Çok fazla deneme. Biraz sonra tekrar deneyin."
+],
+"محرر": [
+"Editor",
+"Düzenleyici"
+],
+"محرر الخزائن": [
+"Cabinet editor",
+"Dolap düzenleyici"
+],
+"محرر الدوائر الإلكترونية وPCB": [
+"Electronic circuit and PCB editor",
+"Elektronik devre ve PCB düzenleyici"
+],
+"محسوب": [
+"Calculated",
+"Hesaplandı"
+],
+"محفوظ": [
+"Saved",
+"Kaydedildi"
+],
+"محمل": [
+"Bearing",
+"Rulman"
+],
+"محور": [
+"Shaft",
+"Mil"
+],
+"مخصص الإكسسوارات والتجميع": [
+"Accessories and assembly summary",
+"Aksesuar ve montaj özeti"
+],
+"مخطط 2D": [
+"2D plan",
+"2D plan"
+],
+"مخطط القياسات": [
+"Dimension plan",
+"Ölçü planı"
+],
+"مخطط القياسات فقط": [
+"Dimension plan only",
+"Yalnızca ölçü planı"
+],
+"مخطط الواجهة الأمامية بالأبعاد": [
+"Dimensioned front elevation",
+"Ölçülü ön görünüş"
+],
+"مخطط خطّي بالأبعاد فقط، دون خامات أو منظور ثلاثي الأبعاد. الأبعاد الداخلية تقديرية حسب نموذج الخزانة الحالي.": [
+"A line drawing with dimensions only, without materials or 3D perspective. Inner dimensions are estimates based on the current cabinet model.",
+"Yalnızca ölçülü bir çizgi çizimi; malzeme veya 3D perspektif içermez. İç ölçüler mevcut dolap modeline göre tahminidir."
+],
+"مخطط علوي": [
+"Top plan",
+"Üst plan"
+],
+"مخطط علوي مبدئي · جميع الأبعاد بالميليمتر": [
+"Preliminary top plan · all dimensions in millimetres",
+"Ön üst plan · tüm ölçüler milimetre cinsinden"
+],
+"مخططات الدوائر، PCB، مواقع المكونات، التوصيلات وأغلفة الأجهزة.": [
+"Circuit diagrams, PCB, component placement, wiring and device enclosures.",
+"Devre şemaları, PCB, bileşen yerleşimi, bağlantılar ve cihaz muhafazaları."
+],
+"مخططات القص DXF": [
+"DXF cutting plans",
+"DXF kesim planları"
+],
+"مراجع": [
+"Reviewer",
+"İnceleyici"
+],
+"مركز القطعة داخل التجميعة (mm)": [
+"Part centre within the assembly (mm)",
+"Parçanın montaj içindeki merkezi (mm)"
+],
+"مسؤول": [
+"Admin",
+"Yönetici"
+],
+"مساحة": [
+"Area",
+"Alan"
+],
+"مساحة التصميم الخاصة بك": [
+"Your design space",
+"Tasarım alanınız"
+],
+"مساحة الرسم Draft": [
+"Draft drawing area",
+"Draft çizim alanı"
+],
+"مساحة العمل": [
+"Workspace",
+"Çalışma alanı"
+],
+"مساحة النمذجة Studio": [
+"Studio modeling space",
+"Studio modelleme alanı"
+],
+"مساحة خامات القص التقديرية": [
+"Estimated cutting stock area",
+"Tahmini kesim hammaddesi alanı"
+],
+"مساعد BLORA CAD": [
+"BLORA CAD assistant",
+"BLORA CAD asistanı"
+],
+"مساعد BLORA CAD الذكي": [
+"BLORA CAD AI assistant",
+"BLORA CAD yapay zekâ asistanı"
+],
+"مساعد التصميم": [
+"Design assistant",
+"Tasarım asistanı"
+],
+"مساعد التصميم الذكي": [
+"AI design assistant",
+"Yapay zekâ tasarım asistanı"
+],
+"مسافة": [
+"Distance",
+"Mesafe"
+],
+"مسافة X/Y": [
+"X/Y spacing",
+"X/Y aralığı"
+],
+"مسافة الإزاحة": [
+"Offset distance",
+"Öteleme mesafesi"
+],
+"مسافة الإزاحة (mm)": [
+"Offset distance (mm)",
+"Öteleme mesafesi (mm)"
+],
+"مسافة الإزاحة الموازية بالملليمتر": [
+"Offset distance in millimetres",
+"Milimetre cinsinden öteleme mesafesi"
+],
+"مسافة الإزاحة يجب أن تكون أكبر من صفر.": [
+"The offset distance must be greater than zero.",
+"Öteleme mesafesi sıfırdan büyük olmalıdır."
+],
+"مسافة التهشير": [
+"Hatch spacing",
+"Tarama aralığı"
+],
+"مسافة التهشير (mm)": [
+"Hatch spacing (mm)",
+"Tarama aralığı (mm)"
+],
+"مسافة الشطف (mm)": [
+"Chamfer distance (mm)",
+"Pah mesafesi (mm)"
+],
+"مسافة الشطف أو نصف قطر التدوير": [
+"Chamfer distance or fillet radius",
+"Pah mesafesi veya köşe yarıçapı"
+],
+"مسافة الصفّ الأفقية": [
+"Horizontal array spacing",
+"Yatay dizi aralığı"
+],
+"مسافة الصفّ العمودية": [
+"Vertical array spacing",
+"Dikey dizi aralığı"
+],
+"مستبعد: الكمية صفر": [
+"Excluded: quantity zero",
+"Hariç: miktar sıfır"
+],
+"مستخدم": [
+"User",
+"Kullanıcı"
+],
+"مستطيل": [
+"Rectangle",
+"Dikdörtgen"
+],
+"مستطيل من زاويتين (REC)": [
+"Rectangle by two corners (REC)",
+"İki köşeyle dikdörtgen (REC)"
+],
+"مستطيل: أدخل الزاوية المقابلة، مثل @600,400.": [
+"Rectangle: enter the opposite corner, e.g. @600,400.",
+"Dikdörtgen: karşı köşeyi girin, örn. @600,400."
+],
+"مسح": [
+"Clear",
+"Temizle"
+],
+"مسكة الأدراج": [
+"Drawer handle",
+"Çekmece kulpu"
+],
+"مسودة": [
+"Draft",
+"Taslak"
+],
+"مشاريع غير مؤرشفة": [
+"Unarchived projects",
+"Arşivlenmemiş projeler"
+],
+"مشاريع محفوظة": [
+"Saved projects",
+"Kayıtlı projeler"
+],
+"مشاريعك": [
+"Your projects",
+"Projeleriniz"
+],
+"مشاريعي": [
+"My projects",
+"Projelerim"
+],
+"مشاهد": [
+"Viewer",
+"İzleyici"
+],
+"مشترك من": [
+"Shared by",
+"Paylaşan"
+],
+"مشروع إلكتروني": [
+"Electronics project",
+"Elektronik proje"
+],
+"مشروع إلكتروني جديد": [
+"New electronics project",
+"Yeni elektronik proje"
+],
+"مشروع جديد": [
+"New project",
+"Yeni proje"
+],
+"مشروع كرفان جديد": [
+"New caravan project",
+"Yeni karavan projesi"
+],
+"مشروع مشترك": [
+"Shared project",
+"Paylaşılan proje"
+],
+"مشروع هندسي جديد": [
+"New engineering project",
+"Yeni mühendislik projesi"
+],
+"مشوار الرفع (mm)": [
+"Lift stroke (mm)",
+"Kaldırma stroku (mm)"
+],
+"مضلع": [
+"Polygon",
+"Çokgen"
+],
+"مضلّع": [
+"Polygon",
+"Çokgen"
+],
+"مضلّع مغلق: انقر الرؤوس وانقر مرتين للإنهاء (PL)": [
+"Closed polygon: click the vertices and double-click to finish (PL)",
+"Kapalı çokgen: köşelere tıklayın, bitirmek için çift tıklayın (PL)"
+],
+"مطابخ": [
+"Kitchens",
+"Mutfaklar"
+],
+"مطبخ": [
+"Kitchen",
+"Mutfak"
+],
+"مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.": [
+"with its saved version history. This can't be undone.",
+"kayıtlı sürüm geçmişiyle birlikte. Bu işlem geri alınamaz."
+],
+"معامل التحجيم": [
+"Scale factor",
+"Ölçek katsayısı"
+],
+"معاينة التعديلات قبل التطبيق": [
+"Preview changes before applying",
+"Uygulamadan önce değişiklikleri önizle"
+],
+"معاينة رسم CAD": [
+"CAD drawing preview",
+"CAD çizim önizlemesi"
+],
+"معطّل": [
+"Off",
+"Kapalı"
+],
+"معلمات": [
+"Parameters",
+"Parametreler"
+],
+"مغادرة المشروع": [
+"Leave project",
+"Projeden ayrıl"
+],
+"مغادرة المشروع؟ لن تتمكن من فتحه إلا بدعوة جديدة.": [
+"Leave the project? You won't be able to open it without a new invitation.",
+"Projeden ayrılınsın mı? Yeni bir davet olmadan açamayacaksınız."
+],
+"مفتاح محور": [
+"Shaft key",
+"Mil kaması"
+],
+"مفصلات لكل باب": [
+"Hinges per door",
+"Kapı başına menteşe"
+],
+"مفصلة باب": [
+"Door hinge",
+"Kapı menteşesi"
+],
+"مفعّل": [
+"On",
+"Açık"
+],
+"مقارنة نسختين": [
+"Compare two versions",
+"İki sürümü karşılaştır"
+],
+"مقاس القص (mm)": [
+"Cutting size (mm)",
+"Kesim ölçüsü (mm)"
+],
+"مقاس رقمي": [
+"Numeric size",
+"Sayısal ölçü"
+],
+"مقبولة — أضف أرقاماً أو رموزاً": [
+"Acceptable — add numbers or symbols",
+"Kabul edilebilir — sayı veya sembol ekleyin"
+],
+"مقطع الأرجل": [
+"Leg section",
+"Ayak kesiti"
+],
+"مقعد رفع هيدروليكي للسيارات والباصات": [
+"Hydraulic lift seat for cars and buses",
+"Otomobil ve otobüsler için hidrolik kaldırma koltuğu"
+],
+"مقعد رفع هيدروليكي للمركبات": [
+"Hydraulic lift seat for vehicles",
+"Araçlar için hidrolik kaldırma koltuğu"
+],
+"مقعد هيدروليكي": [
+"Hydraulic seat",
+"Hidrolik koltuk"
+],
+"مكاتب": [
+"Desks",
+"Çalışma masaları"
+],
+"مكتب": [
+"Desk",
+"Çalışma masası"
+],
+"مكتبة": [
+"Library",
+"Kütüphane"
+],
+"مكتبة العناصر": [
+"Element library",
+"Öğe kütüphanesi"
+],
+"مكونات ومواد ومرجعيات هندسية قابلة للبحث، مع توثيق المصدر والمقاسات وحدود الدقة.": [
+"Searchable components, materials and engineering references, with documented source, dimensions and accuracy limits.",
+"Kaynağı, ölçüleri ve doğruluk sınırları belgelenmiş, aranabilir bileşenler, malzemeler ve mühendislik referansları."
+],
+"مكوّن مخصص قابل للتعديل": [
+"Editable custom component",
+"Düzenlenebilir özel bileşen"
+],
+"ملء الشاشة": [
+"Full screen",
+"Tam ekran"
+],
+"ملء الشاشة (Ctrl+Shift+F)": [
+"Full screen (Ctrl+Shift+F)",
+"Tam ekran (Ctrl+Shift+F)"
+],
+"ملء الشاشة (Esc للخروج)": [
+"Full screen (Esc to exit)",
+"Tam ekran (çıkmak için Esc)"
+],
+"ملء الشاشة / تصغير (Ctrl+Shift+F)": [
+"Full screen / restore (Ctrl+Shift+F)",
+"Tam ekran / küçült (Ctrl+Shift+F)"
+],
+"ملاءمة": [
+"Fit",
+"Sığdır"
+],
+"ملاحظات السلامة": [
+"Safety notes",
+"Güvenlik notları"
+],
+"ملاحظات ومتطلبات التصميم": [
+"Design notes and requirements",
+"Tasarım notları ve gereksinimleri"
+],
+"ملاحظة": [
+"Note",
+"Not"
+],
+"ملخص التوزيع": [
+"Layout summary",
+"Yerleşim özeti"
+],
+"ملف DXF أكبر من 5 MB.": [
+"The DXF file is larger than 5 MB.",
+"DXF dosyası 5 MB'tan büyük."
+],
+"ملف DXF مرفق (": [
+"Attached DXF file (",
+"Ekli DXF dosyası ("
+],
+"ملف التصنيع PDF": [
+"Manufacturing PDF",
+"Üretim PDF'i"
+],
+"ملف تصنيع الخزينة": [
+"Cabinet manufacturing file",
+"Dolap üretim dosyası"
+],
+"ملفات CAD": [
+"CAD files",
+"CAD dosyaları"
+],
+"مم": [
+"mm",
+"mm"
+],
+"ممحاة": [
+"Eraser",
+"Silgi"
+],
+"من": [
+"from",
+"kaynak"
+],
+"من Draft": [
+"From Draft",
+"Draft'tan"
+],
+"من المشروع؟": [
+"from the project?",
+"projeden?"
+],
+"من المكتبة": [
+"From the library",
+"Kütüphaneden"
+],
+"منتج جديد من الصفر": [
+"New product from scratch",
+"Sıfırdan yeni ürün"
+],
+"منتج مخصص": [
+"Custom product",
+"Özel ürün"
+],
+"منتج مخصص جديد": [
+"New custom product",
+"Yeni özel ürün"
+],
+"منشن لي": [
+"Mentions me",
+"Benden bahseden"
+],
+"منصة مقعد، رفع وخفض، أسطوانة ومضخة، سكك انزلاق وأقفال أمان.": [
+"Seat platform, raise and lower, cylinder and pump, slide rails and safety locks.",
+"Koltuk platformu, kaldırma ve indirme, silindir ve pompa, kızak rayları ve emniyet kilitleri."
+],
+"منظور": [
+"Perspective",
+"Perspektif"
+],
+"منظور 3D": [
+"3D perspective",
+"3D perspektif"
+],
+"منظور 3D تفاعلي": [
+"Interactive 3D perspective",
+"Etkileşimli 3D perspektif"
+],
+"مواد وقطع": [
+"Materials and parts",
+"Malzemeler ve parçalar"
+],
+"مواصفات الدراجة": [
+"Bicycle specification",
+"Bisiklet özellikleri"
+],
+"مواصفات الرفع الهيدروليكي": [
+"Hydraulic lift specification",
+"Hidrolik kaldırma özellikleri"
+],
+"مواصفات السكوتر": [
+"Scooter specification",
+"Scooter özellikleri"
+],
+"مواصفات القطعة الميكانيكية": [
+"Mechanical part specification",
+"Mekanik parça özellikleri"
+],
+"مواصفات الكاسة": [
+"Cup specification",
+"Bardak özellikleri"
+],
+"مواصفات الكرسي": [
+"Chair specification",
+"Sandalye özellikleri"
+],
+"مواصفات الكرفان": [
+"Caravan specification",
+"Karavan özellikleri"
+],
+"مواصفات اللوحة الإلكترونية": [
+"Electronic board specification",
+"Elektronik kart özellikleri"
+],
+"مواصفات المكوّن": [
+"Component specification",
+"Bileşen özellikleri"
+],
+"مواصفات المنتج المخصص": [
+"Custom product specification",
+"Özel ürün özellikleri"
+],
+"موديل باص": [
+"Bus model",
+"Otobüs modeli"
+],
+"موديل باص جديد": [
+"New bus model",
+"Yeni otobüs modeli"
+],
+"موضع": [
+"Position",
+"Konum"
+],
+"موضع الكوب على الباب ومكان قاعدة المفصلة على جنب الخزينة يتحددان بعد اختيار زاوية الفتح ونوع التراكب وكتالوج الشركة. لا تعتمد ثقوب الحفر قبل اعتماد الموديل.": [
+"The cup position on the door and the hinge plate location on the cabinet side are set after choosing the opening angle, overlay type and manufacturer catalogue. Don't approve drilling holes before the model is approved.",
+"Kapıdaki kap konumu ve dolap yanındaki menteşe tabanı yeri; açılma açısı, bindirme türü ve üretici kataloğu seçildikten sonra belirlenir. Model onaylanmadan delme deliklerini onaylamayın."
+],
+"ميكانيك": [
+"Mechanical",
+"Mekanik"
+],
+"ميكروويف": [
+"Microwave",
+"Mikrodalga"
+],
+"نابض": [
+"Spring",
+"Yay"
+],
+"نتيجة التدوير تتجاوز حدود إحداثيات CAD المسموحة.": [
+"The rotation result exceeds the allowed CAD coordinate limits.",
+"Döndürme sonucu izin verilen CAD koordinat sınırlarını aşıyor."
+],
+"نسبة الهدر %": [
+"Waste %",
+"Fire %"
+],
+"نسبة الهدر التقريبية": [
+"Approximate waste rate",
+"Yaklaşık fire oranı"
+],
+"نسخ": [
+"Copy",
+"Kopyala"
+],
+"نسخ العناصر المحددة (Ctrl+D)": [
+"Copy selected items (Ctrl+D)",
+"Seçili öğeleri kopyala (Ctrl+D)"
+],
+"نسخ المحدد في صفوف وأعمدة حسب شريط التحويل (AR)": [
+"Copy the selection in rows and columns per the transform bar (AR)",
+"Seçimi dönüştürme çubuğuna göre satır ve sütunlarda kopyala (AR)"
+],
+"نسخ المكوّن المحدد (Ctrl+D)": [
+"Copy the selected component (Ctrl+D)",
+"Seçili bileşeni kopyala (Ctrl+D)"
+],
+"نسخة في صفّ": [
+"copies in an array of",
+"kopya, dizi:"
+],
+"نسخة موازية على مسافة محددة (O)": [
+"Parallel copy at a set distance (O)",
+"Belirli mesafede paralel kopya (O)"
+],
+"نسيت كلمة المرور؟": [
+"Forgot your password?",
+"Şifrenizi mi unuttunuz?"
+],
+"نشط": [
+"Active",
+"Etkin"
+],
+"نص": [
+"Text",
+"Metin"
+],
+"نص (X): انقر مكان بداية السطر. يمكن تعديل النص والارتفاع من لوحة الخصائص.": [
+"Text (X): click where the line starts. Text and height can be edited in the properties panel.",
+"Metin (X): satırın başlayacağı yere tıklayın. Metin ve yükseklik özellikler panelinden düzenlenebilir."
+],
+"نص · ارتفاع": [
+"Text · height",
+"Metin · yükseklik"
+],
+"نص السهم": [
+"Arrow text",
+"Ok metni"
+],
+"نص السهم التوضيحي": [
+"Leader arrow text",
+"Açıklama oku metni"
+],
+"نص الكتابة": [
+"Text to write",
+"Yazılacak metin"
+],
+"نص: اكتب النص في الحقل، ثم أدخل نقطة الإدراج مثل 0,0 أو انقر على الرسم.": [
+"Text: type it in the field, then enter the insertion point like 0,0 or click the drawing.",
+"Metin: alana yazın, ardından 0,0 gibi ekleme noktasını girin veya çizime tıklayın."
+],
+"نصف القطر يجب أن يكون أكبر من صفر.": [
+"The radius must be greater than zero.",
+"Yarıçap sıfırdan büyük olmalıdır."
+],
+"نصف قطر التدوير (mm)": [
+"Fillet radius (mm)",
+"Köşe yarıçapı (mm)"
+],
+"نعم، إعادة الضبط": [
+"Yes, reset",
+"Evet, sıfırla"
+],
+"نقاط. أدخل نقطة أخرى، أو Enter للإغلاق.": [
+"points. Enter another point, or Enter to close.",
+"nokta. Başka bir nokta girin veya kapatmak için Enter."
+],
+"نقطة": [
+"Point",
+"Nokta"
+],
+"نقطة مرجعية": [
+"Reference point",
+"Referans noktası"
+],
+"نقطة مرجعية (PO)": [
+"Reference point (PO)",
+"Referans noktası (PO)"
+],
+"نقل التحديد للطبقة": [
+"Move selection to layer",
+"Seçimi katmana taşı"
+],
+"نقل العناصر المحددة إلى الطبقة الحالية": [
+"Move the selected items to the current layer",
+"Seçili öğeleri geçerli katmana taşı"
+],
+"نماذج تصورية قابلة لتعديل الأبعاد والمكونات والإعدادات.": [
+"Conceptual models with editable dimensions, components and settings.",
+"Ölçüleri, bileşenleri ve ayarları düzenlenebilir kavramsal modeller."
+],
+"نمذجة ثلاثية الأبعاد على بيانات المشروع نفسها · mm": [
+"3D modeling on the same project data · mm",
+"Aynı proje verisinde 3D modelleme · mm"
+],
+"نموذج تصوري أولي، وليس مخطط تصنيع أو اعتماد سلامة.": [
+"A preliminary conceptual model, not a manufacturing plan or safety approval.",
+"Ön kavramsal model; üretim planı veya güvenlik onayı değildir."
+],
+"نموذج ثلاثي الأبعاد تفاعلي": [
+"Interactive 3D model",
+"Etkileşimli 3D model"
+],
+"نوع الحساب": [
+"Account type",
+"Hesap türü"
+],
+"نوع المشروع": [
+"Project type",
+"Proje türü"
+],
+"نوع المفصلة": [
+"Hinge type",
+"Menteşe türü"
+],
+"هدر المادة (%)": [
+"Material waste (%)",
+"Malzeme firesi (%)"
+],
+"هذا البريد مسجّل مسبقاً. ادخل بالطريقة الأصلية لهذا الحساب.": [
+"This email is already registered. Sign in with this account's original method.",
+"Bu e-posta zaten kayıtlı. Bu hesabın asıl yöntemiyle giriş yapın."
+],
+"هذا التوزيع تقدير أولي وليس مخطط تصنيع معتمداً أو مسارات CNC. راجع القياسات واتجاه العروق وسماحات الورشة قبل القص.": [
+"This layout is a preliminary estimate, not an approved manufacturing plan or CNC paths. Check dimensions, grain direction and workshop allowances before cutting.",
+"Bu yerleşim ön tahmindir; onaylı üretim planı veya CNC yolları değildir. Kesmeden önce ölçüleri, elyaf yönünü ve atölye toleranslarını kontrol edin."
+],
+"هذا الجهاز": [
+"This device",
+"Bu cihaz"
+],
+"هذا الحساب غير متاح حالياً.": [
+"This account isn't available right now.",
+"Bu hesap şu anda kullanılamıyor."
+],
+"هذا السلك موجود مسبقاً.": [
+"This wire already exists.",
+"Bu tel zaten mevcut."
+],
+"هذا العنصر لا يملك شكلاً ثلاثي الأبعاد محدداً بدقة، لذلك لا يُدرج تلقائياً.": [
+"This item has no precisely defined 3D shape, so it isn't inserted automatically.",
+"Bu öğenin kesin tanımlı bir 3D şekli yok, bu yüzden otomatik eklenmez."
+],
+"هذا المشروع لا يحتوي قسماً متوافقاً مع محرر الهندسة الميكانيكية الحالي.": [
+"This project has no section compatible with the current mechanical engineering editor.",
+"Bu projede mevcut makine mühendisliği düzenleyicisiyle uyumlu bir bölüm yok."
+],
+"هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على توزيع الصفوف الافتراضي، وليس على تخطيط MaxRects المحسّن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.": [
+"This is a preliminary estimate based on the prices you enter. Sheet cost relies on the default row layout, not on optimised MaxRects nesting or a final supplier quote. Estimated part quantities don't become a confirmed cost until their models are approved.",
+"Bu, girdiğiniz fiyatlara dayalı bir ön tahmindir. Plaka maliyeti optimize MaxRects yerleşimine veya nihai tedarikçi teklifine değil, varsayılan satır yerleşimine dayanır. Tahmini parça miktarları, modelleri onaylanana kadar kesin maliyete dönüşmez."
+],
+"هذا محرر تخطيطي أولي: لا ينفّذ محاكاة SPICE أو توجيهاً آلياً لمسارات النحاس أو DRC/ERC احترافياً، ولا يضمن سلامة الجهد أو التيار أو العزل. لا تعتمد اللوحة للتصنيع أو التوصيل الكهربائي قبل مراجعة مهندس إلكترونيات.": [
+"This is a preliminary schematic editor: it doesn't run SPICE simulation, automatic copper routing or professional DRC/ERC, and doesn't guarantee voltage, current or insulation safety. Don't approve the board for manufacture or electrical connection before review by an electronics engineer.",
+"Bu bir ön şema düzenleyicisidir: SPICE simülasyonu, otomatik bakır yol çizimi veya profesyonel DRC/ERC çalıştırmaz ve gerilim, akım ya da yalıtım güvenliğini garanti etmez. Kartı bir elektronik mühendisi incelemeden üretim veya elektrik bağlantısı için onaylamayın."
+],
+"هذه الحسابات تقديرية لقطعة خام واحدة من المادة المختارة وتطبق عليها سماحية الهدر والـ Kerf. لا يوجد حالياً تعشيق أوتوماتيكي للألواح، ولا تعويض مسار أداة CNC، ولا تسلسل تجميع معتمد. راجع نوع المادة واتجاه الألياف والتفاوتات والتثبيتات مع مختص قبل التصنيع.": [
+"These calculations are estimates for one raw piece of the chosen material, with the waste allowance and kerf applied. There's currently no automatic sheet nesting, CNC tool path compensation or approved assembly sequence. Review the material type, fibre direction, tolerances and fixings with a specialist before manufacturing.",
+"Bu hesaplar, seçilen malzemeden tek bir ham parça için tahminidir; fire payı ve testere payı uygulanır. Şu anda otomatik plaka yerleşimi, CNC takım yolu telafisi veya onaylı montaj sırası yoktur. Üretimden önce malzeme türünü, elyaf yönünü, toleransları ve bağlantıları bir uzmanla gözden geçirin."
+],
+"هذه الدعوة مرسلة إلى بريد آخر غير الحساب المسجّل حالياً. سجّل الخروج وادخل بالحساب الذي يملك البريد المدعو.": [
+"This invitation was sent to a different email from the account currently signed in. Sign out and sign in with the account that owns the invited email.",
+"Bu davet, şu anda oturum açmış hesaptan farklı bir e-postaya gönderildi. Çıkış yapın ve davet edilen e-postanın sahibi olan hesapla giriş yapın."
+],
+"هذه بيانات مرجعية وليست شهادة مطابقة أو اعتماد تصنيع. تحقق من رقم المنتج وإصدار المصدر والسماحات المطلوبة قبل الاستخدام الهندسي.": [
+"This is reference data, not a certificate of conformity or manufacturing approval. Check the product number, source edition and required tolerances before engineering use.",
+"Bu referans veridir; uygunluk belgesi veya üretim onayı değildir. Mühendislik kullanımından önce ürün numarasını, kaynak baskısını ve gerekli toleransları kontrol edin."
+],
+"هيكل التجميعة حسب التخصص": [
+"Assembly structure by discipline",
+"Disipline göre montaj yapısı"
+],
+"هيكل سلكي": [
+"Wireframe",
+"Tel kafes"
+],
+"هيكل، عجلات، شوكة، كرنك، سلسلة، تروس وفرامل.": [
+"Frame, wheels, fork, crank, chain, gears and brakes.",
+"Kadro, tekerlekler, çatal, aynakol, zincir, vitesler ve frenler."
+],
+"هيكل، عجلات، محرك، بطارية، مقود وفرامل.": [
+"Frame, wheels, motor, battery, handlebar and brakes.",
+"Gövde, tekerlekler, motor, batarya, gidon ve frenler."
+],
+"واجهات 2D": [
+"2D elevations",
+"2D görünüşler"
+],
+"واجهة باب": [
+"Door front",
+"Kapı önü"
+],
+"وحدة الإدخال: سم · الرسومات الفنية: مم": [
+"Input unit: cm · technical drawings: mm",
+"Giriş birimi: cm · teknik çizimler: mm"
+],
+"وحدة نقدية": [
+"Currency",
+"Para birimi"
+],
+"وردة": [
+"Washer",
+"Pul"
+],
+"وضع التحرير": [
+"Editing mode",
+"Düzenleme modu"
+],
+"وقوائم القص": [
+"and cut lists",
+"ve kesim listeleri"
+],
+"يجب أن تكون بين": [
+"must be between",
+"şu aralıkta olmalı:"
+],
+"يرجى مراجعة القيم": [
+"Please review the values",
+"Lütfen değerleri gözden geçirin"
+],
+"يفتح المشروع ويصدّره للقراءة فقط": [
+"Opens and exports the project, read only",
+"Projeyi açar ve dışa aktarır, salt okunur"
+],
+"يفتح المشروع ويصدّره ويراجعه دون حفظ تعديلات": [
+"Opens, exports and reviews the project without saving changes",
+"Projeyi açar, dışa aktarır ve değişiklik kaydetmeden inceler"
+],
+"يفتح المشروع ويعدّل التصميم ويحفظ نسخاً جديدة": [
+"Opens the project, edits the design and saves new versions",
+"Projeyi açar, tasarımı düzenler ve yeni sürümler kaydeder"
+],
+"يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة": [
+"Understands engineering product specifications and suggests verified numeric changes",
+"Mühendislik ürün özelliklerini anlar ve doğrulanmış sayısal değişiklikler önerir"
+],
+"يلزم رسم وأبعاد تصنيع": [
+"Needs a drawing and manufacturing dimensions",
+"Çizim ve üretim ölçüleri gerekiyor"
+],
+"يمكن حذف الطبقة الفارغة فقط": [
+"Only an empty layer can be deleted",
+"Yalnızca boş katman silinebilir"
+],
+"يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.": [
+"You can add a furniture section to this project; the cabinet design will be kept as is.",
+"Bu projeye bir mobilya bölümü ekleyebilirsiniz; dolap tasarımı olduğu gibi korunur."
+],
+"— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
+"— read only, you can't save changes.",
+"— salt okunur, değişiklik kaydedemezsiniz."
+],
+"✓ تم تطبيق التعديل": [
+"✓ Change applied",
+"✓ Değişiklik uygulandı"
+]
+}
