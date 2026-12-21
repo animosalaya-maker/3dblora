@@ -2,7 +2,7 @@
 import entries from "./ui.json";
 import type { Dictionary, Locale } from "./translate";
 
-const table = entries as Record<string, [string, string]>;
+const table = entries as unknown as Record<string, [string, string]>;
 const cache: Partial<Record<Locale, Dictionary>> = {};
 
 export function dictionaryFor(locale: Locale): Dictionary {
