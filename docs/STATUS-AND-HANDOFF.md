@@ -311,3 +311,11 @@ These are requirements, not claims that implementation has begun:
 - Merge/deploy: no merge to main and no Coolify deployment.
 - Next step: inspect the CI result for this branch. Then proceed in small verified increments, beginning with the project-section architecture and its editor/data persistence integration; do not create disconnected section records that the editors cannot actually open or save.
 - Owner approval still required for merge and production deployment.
+
+### 2026-12-22 — مراجعة ChatGPT، الأقسام المباشرة، ولغات الواجهة
+- #122 (ChatGPT): اختبار تعاون أربعة حسابات + تحديث التدقيق. دُمج.
+- #123 (ChatGPT): أقسام هندسية متعددة داخل المشروع. قبل الدمج أضاف Claude: التحقق من نموذج القسم (`isSectionModelValid`؛ القسم الأول يجب أن يطابق فئة المشروع، والبقية أي نموذج مدعوم أو فارغ) ومنع حذف القسم الرئيسي (409). دُمج.
+- #124: تزامن مباشر لكل قسم: `project_section_versions.author_id` (migration إضافية `202612220001_section_version_author`)، رؤوس الأقسام في البث المباشر، وProjectCollab يتابع القسم المفتوح.
+- #125: لغات الواجهة (القسم 3 من المواصفات): العربية والإنجليزية والتركية. مبدّل لغة في الزاوية، كوكي `blora-lang`، `html lang/dir` من الخادم، وترجمة النصوص في المتصفح من `lib/i18n/ui.json` (المفتاح هو النص العربي). حقول الإدخال ومحتوى المستخدم لا تُترجم. لإضافة نص جديد: أضف مفتاحه العربي مع الإنجليزي والتركي في ui.json (اختبار `tests/i18n-dictionary.test.ts` يتحقق من اكتمال الترجمة).
+- المتبقي: ترجمة نصوص lib (رسائل الحسابات والمساعد)، أدوات معمارية خاصة (جدران/أبواب/نوافذ) لقسم ARCHITECTURE، CAD بارامتري وقيود، MFA والاشتراكات.
+- النشر: لم يُنشر. الإنتاج ما زال على `856d2bf`.
