@@ -104,3 +104,15 @@ export function isProjectModelValidForCategory(category: string, model: unknown)
   if (!cabinetModelSchema.safeParse(cabinetModel).success) return false;
   return record.furniture === undefined || validateFurniture(record.furniture);
 }
+
+const ALL_MODEL_CATEGORIES: string[] = [...engineeringCategorySchema.options, ...projectCategorySchema.options];
+
+/**
+ * A project section's model. The default section mirrors the legacy project model, so it must stay valid
+ * for the project's category. Other sections may hold any supported model kind, or be empty while new.
+ */
+export function isSectionModelValid(model: unknown, projectCategory: string, isDefaultSection: boolean): boolean {
+  if (isDefaultSection) return isProjectModelValidForCategory(projectCategory, model);
+  if (model && typeof model === "object" && !Array.isArray(model) && Object.keys(model).length === 0) return true;
+  return ALL_MODEL_CATEGORIES.some(category => isProjectModelValidForCategory(category, model));
+}

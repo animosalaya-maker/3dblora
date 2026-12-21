@@ -8,6 +8,7 @@ import { projectCan } from "@/lib/project-access";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { isSectionModelValid } from "@/lib/project-model";
 
 export const runtime = "nodejs";
 
@@ -59,6 +60,13 @@ export async function POST(request: NextRequest, context: Context) {
         select: { id: true, model: true, sortOrder: true }
       });
       if (!section) return { kind: "NOT_FOUND" as const };
+      const project = await tx.project.findUnique({ where: { id }, select: { category: true } });
+      const firstSection = await tx.projectSection.findFirst({
+        where: { projectId: id },
+        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        select: { id: true }
+      });
+      if (!project || !isSectionModelValid(parsed.data.model, project.category, firstSection?.id === sectionId)) return { kind: "INVALID_MODEL" as const };
       const latest = await tx.projectSectionVersion.findFirst({
         where: { sectionId },
         orderBy: { version: "desc" },
@@ -112,6 +120,7 @@ export async function POST(request: NextRequest, context: Context) {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     if (result.kind === "NOT_FOUND") return NextResponse.json({ error: "القسم غير موجود." }, { status: 404 });
+    if (result.kind === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم غير صالحة لهذا القسم." }, { status: 400 });
     if (result.kind === "CONFLICT") return NextResponse.json({
       error: "تم حفظ نسخة أحدث من هذا القسم. أعد تحميله قبل الحفظ.",
       code: "VERSION_CONFLICT",

@@ -8,6 +8,7 @@ import { projectCan } from "@/lib/project-access";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { isSectionModelValid } from "@/lib/project-model";
 
 export const runtime = "nodejs";
 
@@ -55,6 +56,8 @@ export async function POST(request: NextRequest, context: Context) {
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     const parsed = createSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "بيانات القسم غير صالحة." }, { status: 400 });
+    const project = await db.project.findUnique({ where: { id }, select: { category: true } });
+    if (!project || !isSectionModelValid(parsed.data.model ?? {}, project.category, false)) return NextResponse.json({ error: "مواصفات التصميم غير صالحة لهذا القسم." }, { status: 400 });
     const count = await db.projectSection.count({ where: { projectId: id } });
     if (count >= 30) return NextResponse.json({ error: "وصل المشروع إلى الحد الأقصى وهو 30 قسماً." }, { status: 409 });
     const section = await db.projectSection.create({

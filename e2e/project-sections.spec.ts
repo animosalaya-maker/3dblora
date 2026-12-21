@@ -13,6 +13,8 @@ async function register(browser: Browser, email: string, password: string, ip: s
   return context;
 }
 
+const electrical = (width: number) => ({ schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: "Electrical", dimensions: { width, height: 100, depth: 100 }, parameters: {}, customParts: [], notes: "" });
+
 test("project sections are isolated, versioned and protected by project roles", async ({ browser }) => {
   const contexts: BrowserContext[] = [];
   try {
@@ -45,14 +47,14 @@ test("project sections are isolated, versioned and protected by project roles", 
 
     const created = await owner.request.post("/api/projects/" + projectId + "/sections", {
       headers,
-      data: { name: "Electrical", discipline: "ELECTRICAL", model: { schemaVersion: 1, circuits: [] } }
+      data: { name: "Electrical", discipline: "ELECTRICAL", model: electrical(300) }
     });
     expect(created.status(), await created.text()).toBe(201);
     const sectionId = (await created.json()).section.id as string;
 
     const saved = await owner.request.post("/api/projects/" + projectId + "/sections/" + sectionId + "/versions", {
       headers,
-      data: { model: { schemaVersion: 1, circuits: [{ id: "C1" }] }, note: "First electrical draft", baseVersion: 0 }
+      data: { model: electrical(320), note: "First electrical draft", baseVersion: 0 }
     });
     expect(saved.status(), await saved.text()).toBe(201);
     expect((await saved.json()).version.version).toBe(1);
@@ -66,9 +68,19 @@ test("project sections are isolated, versioned and protected by project roles", 
 
     const conflict = await owner.request.post("/api/projects/" + projectId + "/sections/" + sectionId + "/versions", {
       headers,
-      data: { model: { schemaVersion: 1, circuits: [] }, baseVersion: 0 }
+      data: { model: electrical(330), baseVersion: 0 }
     });
     expect(conflict.status()).toBe(409);
+
+    // Section models are validated like project models: arbitrary JSON is rejected.
+    const junk = await owner.request.post("/api/projects/" + projectId + "/sections/" + sectionId + "/versions", {
+      headers,
+      data: { model: { schemaVersion: 1, circuits: [{ id: "C1" }] }, baseVersion: 1 }
+    });
+    expect(junk.status()).toBe(400);
+    // The main (first) section mirrors the project model and cannot be deleted.
+    const deleteMain = await owner.request.delete("/api/projects/" + projectId + "/sections/" + initialSections[0].id, { headers });
+    expect(deleteMain.status()).toBe(409);
 
     const viewerCreate = await viewer.request.post("/api/projects/" + projectId + "/sections", {
       headers,
@@ -77,7 +89,7 @@ test("project sections are isolated, versioned and protected by project roles", 
     expect(viewerCreate.status()).toBe(403);
     const viewerSave = await viewer.request.post("/api/projects/" + projectId + "/sections/" + sectionId + "/versions", {
       headers,
-      data: { model: { schemaVersion: 1 }, baseVersion: 1 }
+      data: { model: electrical(340), baseVersion: 1 }
     });
     expect(viewerSave.status()).toBe(403);
 

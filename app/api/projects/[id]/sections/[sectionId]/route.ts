@@ -58,9 +58,13 @@ export async function DELETE(request: NextRequest, context: Context) {
     const deleted = await db.$transaction(async tx => {
       const count = await tx.projectSection.count({ where: { projectId: id } });
       if (count <= 1) return "LAST_SECTION" as const;
+      // The first section mirrors the project's main model; removing it would orphan that model.
+      const first = await tx.projectSection.findFirst({ where: { projectId: id }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }], select: { id: true } });
+      if (first?.id === sectionId) return "DEFAULT_SECTION" as const;
       const result = await tx.projectSection.deleteMany({ where: { id: sectionId, projectId: id } });
       return result.count ? "DELETED" as const : "NOT_FOUND" as const;
     });
+    if (deleted === "DEFAULT_SECTION") return NextResponse.json({ error: "لا يمكن حذف القسم الرئيسي للمشروع." }, { status: 409 });
     if (deleted === "LAST_SECTION") return NextResponse.json({ error: "لا يمكن حذف القسم الأخير في المشروع." }, { status: 409 });
     if (deleted === "NOT_FOUND") return NextResponse.json({ error: "القسم غير موجود." }, { status: 404 });
     return NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } });
