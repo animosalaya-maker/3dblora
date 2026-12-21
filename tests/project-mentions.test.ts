@@ -25,3 +25,8 @@ test("syncFingerprint ignores presence order and changes on new version or messa
   assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, lastMessage: { id: "m" } }));
   assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, present: [{ ...base.present[0], mode: "studio" }, base.present[1]] }));
 });
+
+test("syncFingerprint changes when a section gets a new version", () => {
+  const base = { present: [], latestVersion: null, lastMessage: null, sections: [{ id: "s1", latestVersion: 1 }] };
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, sections: [{ id: "s1", latestVersion: 2 }] }));
+});

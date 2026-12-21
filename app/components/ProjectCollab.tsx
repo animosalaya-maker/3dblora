@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtSign, CheckCheck, History, Lock, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
 import { EDITOR_MODE_LABELS, LIVE_HEARTBEAT_MS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
 
@@ -7,6 +7,7 @@ type Presence = { userId: string; name: string; mode: string; you: boolean };
 type Sync = {
   present: Presence[];
   latestVersion: { version: number; at: string; byYou: boolean; by: string | null } | null;
+  sections?: { id: string; latestVersion: number; byYou: boolean; by: string | null }[];
   lastMessage: { id: string; at: string; byYou: boolean; forYou?: boolean } | null;
 };
 type Message = { id: string; body: string; elementRef: string | null; resolvedAt: string | null; createdAt: string; mine: boolean; author: string; private?: boolean; to?: string | null; mentionsYou?: boolean };
@@ -20,7 +21,10 @@ const time = (value: string) => new Date(value).toLocaleString("en-GB", { hour: 
  * Presence avatars, "someone saved a newer version" notice and the project chat / activity panel.
  * Polls the server every 10 s while the tab is visible; all permissions are enforced by the APIs.
  */
-export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLatest, onMergeLatest, autoSync = false }: {
+export default function ProjectCollab({ projectId, mode, baseVersion, sectionId, sectionBaseVersion, onLoadLatest, onMergeLatest, autoSync = false }: {
+  /** When set, "newer version" tracking follows this section instead of the project. */
+  sectionId?: string | null;
+  sectionBaseVersion?: number;
   projectId: string;
   mode: EditorMode;
   baseVersion: number | undefined;
@@ -121,7 +125,12 @@ export default function ProjectCollab({ projectId, mode, baseVersion, onLoadLate
   };
 
   const others = (sync?.present ?? []).filter(person => !person.you);
-  const newer = sync?.latestVersion && baseVersion !== undefined && sync.latestVersion.version > baseVersion && !sync.latestVersion.byYou ? sync.latestVersion : null;
+  const sectionHead = sectionId ? sync?.sections?.find(section => section.id === sectionId) : undefined;
+  const projectHead = sync?.latestVersion;
+  const newer = useMemo(() => sectionId
+    ? (sectionHead && sectionBaseVersion !== undefined && sectionHead.latestVersion > sectionBaseVersion && !sectionHead.byYou ? { version: sectionHead.latestVersion, by: sectionHead.by } : null)
+    : (projectHead && baseVersion !== undefined && projectHead.version > baseVersion && !projectHead.byYou ? projectHead : null),
+  [sectionId, sectionHead, sectionBaseVersion, projectHead, baseVersion]);
   const [merging, setMerging] = useState(false);
   const autoSynced = useRef<number | null>(null);
   useEffect(() => {

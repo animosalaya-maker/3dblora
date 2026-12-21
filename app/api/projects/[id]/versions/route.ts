@@ -113,6 +113,7 @@ export async function POST(request: NextRequest, context: Context) {
             version: (sectionLatest?.version ?? 0) + 1,
             model: parsed.data.model as Prisma.InputJsonObject,
             note: parsed.data.note ?? "حفظ التصميم",
+            authorId: user.id
           }
         });
         await tx.projectSection.update({
