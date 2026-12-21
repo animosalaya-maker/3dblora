@@ -152,3 +152,40 @@ test("engineering workspace switches sections and saves each model independently
     await context.close();
   }
 });
+
+test("a teammate's save to the open section arrives live", async ({ browser }) => {
+  const owner = await register(browser, "sections-live-owner@example.com", "Amber-Field-Cedar-94", "10.96.4.4");
+  const editor = await register(browser, "sections-live-editor@example.com", "Silver-Bridge-Pine-95", "10.96.4.5");
+  const page = await owner.newPage();
+  try {
+    const projectResponse = await owner.request.post("/api/projects", {
+      headers,
+      data: { name: "Live sections", category: "custom-product", model: electrical(100) }
+    });
+    expect(projectResponse.status(), await projectResponse.text()).toBe(201);
+    const projectId = (await projectResponse.json()).project.id as string;
+    const second = await owner.request.post("/api/projects/" + projectId + "/sections", { headers, data: { name: "Electrical live", discipline: "CUSTOM", model: electrical(200) } });
+    expect(second.status(), await second.text()).toBe(201);
+    const secondId = (await second.json()).section.id as string;
+    const invitation = await owner.request.post("/api/projects/" + projectId + "/invitations", { headers, data: { email: "sections-live-editor@example.com", role: "EDITOR" } });
+    expect(invitation.status()).toBe(201);
+    const token = new URL((await invitation.json()).link).searchParams.get("token");
+    expect((await editor.request.post("/api/invitations/accept", { headers, data: { token } })).status()).toBe(200);
+
+    await page.goto("/engineering/workspace?project=" + projectId);
+    const picker = page.getByLabel("القسم الهندسي الحالي");
+    await picker.selectOption(secondId);
+    const width = page.getByRole("spinbutton", { name: "العرض", exact: true });
+    await expect(width).toHaveValue("200");
+
+    // The editor saves only the second section; the owner (no local edits) is updated automatically.
+    const saved = await editor.request.post("/api/projects/" + projectId + "/sections/" + secondId + "/versions", { headers, data: { model: electrical(444), baseVersion: 0 } });
+    expect(saved.status(), await saved.text()).toBe(201);
+    await expect(width).toHaveValue("444", { timeout: 20_000 });
+    const main = (await (await owner.request.get("/api/projects/" + projectId)).json()).project.model;
+    expect(main.dimensions.width).toBe(100);
+  } finally {
+    await owner.close();
+    await editor.close();
+  }
+});

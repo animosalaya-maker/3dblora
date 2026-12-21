@@ -81,7 +81,8 @@ export async function POST(request: NextRequest, context: Context) {
           sectionId,
           version: latestVersion + 1,
           model: parsed.data.model as Prisma.InputJsonObject,
-          note: parsed.data.note ?? "حفظ القسم"
+          note: parsed.data.note ?? "حفظ القسم",
+          authorId: user.id
         },
         select: { id: true, version: true, note: true, createdAt: true, model: true }
       });

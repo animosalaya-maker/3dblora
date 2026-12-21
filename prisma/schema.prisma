@@ -40,6 +40,7 @@ model User {
   projectVersions ProjectVersion[]
   projectMessages ProjectMessage[] @relation("ProjectMessageAuthor")
   privateProjectMessages ProjectMessage[] @relation("ProjectMessageRecipient")
+  sectionVersions ProjectSectionVersion[] @relation("ProjectSectionVersionAuthor")
   projectPresence ProjectPresence[]
   assistantConversations AssistantConversation[] @relation("AssistantConversationOwner")
   assistantMessages AssistantMessage[] @relation("AssistantMessageAuthor")
@@ -461,8 +462,10 @@ model ProjectSectionVersion {
   version   Int
   model     Json
   note      String?       @db.VarChar(240)
+  authorId  String?       @map("author_id") @db.Uuid
   createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   section   ProjectSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  author    User?         @relation("ProjectSectionVersionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
 
   @@unique([sectionId, version])
   @@index([sectionId, createdAt(sort: Desc)])

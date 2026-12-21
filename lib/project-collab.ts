@@ -61,9 +61,10 @@ export const LIVE_CHECK_MS = 2_000;
 export const LIVE_STREAM_MS = 4 * 60_000;
 
 /** What changes the client cares about; presence order and timestamps are ignored. */
-export function syncFingerprint(state: { present: { userId: string; mode: string }[]; latestVersion: { version: number } | null; lastMessage: { id: string } | null }): string {
+export function syncFingerprint(state: { present: { userId: string; mode: string }[]; latestVersion: { version: number } | null; lastMessage: { id: string } | null; sections?: { id: string; latestVersion: number }[] }): string {
   const people = state.present.map(person => person.userId + ":" + person.mode).sort().join(",");
-  return [people, state.latestVersion?.version ?? 0, state.lastMessage?.id ?? ""].join("|");
+  const sections = (state.sections ?? []).map(section => section.id + ":" + section.latestVersion).join(",");
+  return [people, state.latestVersion?.version ?? 0, state.lastMessage?.id ?? "", sections].join("|");
 }
 
 /** Presence heartbeat while the live feed is connected (must stay well under PRESENCE_TTL_MS). */
