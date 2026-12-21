@@ -26,6 +26,8 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
 
   const board = page.locator(".belora-cad");
+  await board.getByRole("tab", { name: "عمارة" }).click();
+  await expect(board.getByRole("button", { name: "جدار", exact: true })).toBeVisible();
   const canvas = board.locator(".belora-cad-canvas svg");
   await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
@@ -39,7 +41,6 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
     await page.mouse.move(b.x, b.y, { steps: 8 }); await page.mouse.up();
   };
   const click = async (fx: number, fy: number) => { const p = at(fx, fy); await page.mouse.click(p.x, p.y); };
-  await board.getByRole("tab", { name: "عمارة" }).click();
   const tool = (name: string) => board.locator(".belora-cad-tools").getByRole("button", { name, exact: true }).click();
   const notice = board.locator(".cad-modify-notice");
 
