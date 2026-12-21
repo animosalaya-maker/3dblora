@@ -69,3 +69,15 @@ test("intersection checks use the rotated envelope", () => {
   assert.equal(findPotentialPartIntersections([long, other]).length, 0);
   assert.equal(findPotentialPartIntersections([{ ...long, rotation: { x: 0, y: 90, z: 0 } }, other]).length, 1);
 });
+
+import { wallFromAxis } from "../lib/cad-architecture";
+
+test("architectural walls become full-height rotated boxes", () => {
+  let n = 100;
+  const wall = wallFromAxis({ x: 0, y: 0 }, { x: 0, y: 3000 }, 200, () => ++n);
+  const [part] = partsFromDraftShapes([wall], 18, []);
+  assert.equal(part.dimensions.width, 3000);
+  assert.equal(part.dimensions.depth, 200);
+  assert.equal(part.dimensions.height, 2800);
+  assert.equal(part.rotation?.y, -90);
+});
