@@ -44,7 +44,10 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
   if (!box) throw new Error("canvas not visible");
   const at = (fx: number, fy: number) => ({ x: box.x + box.width * fx, y: box.y + box.height * fy });
   const viewBox = await canvas.getAttribute("viewBox");
-  expect(Number(viewBox?.split(" ")[2])).toBeGreaterThan(3000);
+  const [, , vbWidth, vbHeight] = (viewBox ?? "0 0 1 1").split(" ").map(Number);
+  expect(vbWidth).toBeGreaterThan(3000);
+  // The room's walls sit outside the dragged inner rectangle: their centre line is half a wall (100 mm) out.
+  const wallOut = 100 / vbHeight;
   const drag = async (from: [number, number], to: [number, number]) => {
     const a = at(...from), b = at(...to);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
@@ -62,11 +65,11 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
   await expect(board.locator(".belora-cad-canvas svg text", { hasText: "m²" })).toBeVisible();
 
   await tool("باب");
-  await click(0.32, 0.75);
+  await click(0.32, 0.75 + wallOut);
   await expect(notice).toContainText("تمت إضافة باب بعرض 900 mm.");
 
   await tool("نافذة");
-  await click(0.4, 0.2);
+  await click(0.4, 0.2 - wallOut);
   await expect(notice).toContainText("تمت إضافة نافذة بعرض 1200 mm.");
 
   await tool("جدار");
