@@ -7,6 +7,8 @@ async function shapeCount(page: Page): Promise<number> {
   return Number((text ?? "").replace(/\D/g, ""));
 }
 
+test.use({ viewport: { width: 1400, height: 1000 } });
+
 test("architecture tools draw rooms, walls, doors, windows, columns and stairs", async ({ page }) => {
   const register = await page.request.post("/api/auth/register", {
     headers: { Origin: ORIGIN, "X-Forwarded-For": "10.89.7.1" },
@@ -26,15 +28,23 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
   await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
 
   const board = page.locator(".belora-cad");
+  // Full-screen board so the whole canvas is inside the browser window.
+  await board.locator(".cad-view-toggles").getByRole("button", { name: /ملء الشاشة/ }).click();
   await board.getByRole("tab", { name: "عمارة" }).click();
   await expect(board.getByRole("button", { name: "جدار", exact: true })).toBeVisible();
   const canvas = board.locator(".belora-cad-canvas svg");
   await canvas.scrollIntoViewIfNeeded();
+  const first = await canvas.boundingBox();
+  if (!first) throw new Error("canvas not visible");
+  await page.mouse.move(first.x + first.width / 2, first.y + first.height / 2);
+  for (let i = 0; i < 14; i++) await page.mouse.wheel(0, 300);
+  // Zooming must not scroll the page; measure the canvas again afterwards anyway.
+  await canvas.scrollIntoViewIfNeeded();
   const box = await canvas.boundingBox();
   if (!box) throw new Error("canvas not visible");
   const at = (fx: number, fy: number) => ({ x: box.x + box.width * fx, y: box.y + box.height * fy });
-  await page.mouse.move(at(0.5, 0.5).x, at(0.5, 0.5).y);
-  for (let i = 0; i < 14; i++) await page.mouse.wheel(0, 300);
+  const viewBox = await canvas.getAttribute("viewBox");
+  expect(Number(viewBox?.split(" ")[2])).toBeGreaterThan(3000);
   const drag = async (from: [number, number], to: [number, number]) => {
     const a = at(...from), b = at(...to);
     await page.mouse.move(a.x, a.y); await page.mouse.down();
