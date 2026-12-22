@@ -9,6 +9,7 @@ import { dummyPasswordHash, recordAudit } from "@/lib/account-service";
 import { sessionMetaFrom } from "@/lib/api-helpers";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { authAccountRateLimitKey } from "@/lib/auth-rate-limit-key";
+import { startMfaChallenge } from "@/lib/mfa-session";
 
 export const runtime = "nodejs";
 
@@ -42,6 +43,11 @@ export async function POST(request: NextRequest) {
     if (!valid || !user) return NextResponse.json({ error: "البريد الإلكتروني أو كلمة المرور غير صحيحة." }, { status: 401 });
 
     const meta = sessionMetaFrom(request);
+    if (user.mfaEnabledAt) {
+      // Password is right; the session is created only after the second step (/api/auth/mfa).
+      await startMfaChallenge(user.id);
+      return NextResponse.json({ mfaRequired: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
+    }
     await createSession(user.id, meta);
     await recordAudit(user.id, "USER_LOGIN", user.id, { method: "password" }, meta.ipHash);
     return NextResponse.json({

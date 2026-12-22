@@ -28,6 +28,11 @@ model User {
   disabledAt   DateTime?     @map("disabled_at") @db.Timestamptz(3)
   emailVerifiedAt DateTime?  @map("email_verified_at") @db.Timestamptz(3)
   passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(3)
+  mfaSecretEnc String?       @map("mfa_secret_enc") @db.VarChar(255)
+  mfaPendingEnc String?      @map("mfa_pending_enc") @db.VarChar(255)
+  mfaEnabledAt DateTime?     @map("mfa_enabled_at") @db.Timestamptz(3)
+  mfaLastStep  Int?          @map("mfa_last_step")
+  mfaRecoveryHashes String[] @default([]) @map("mfa_recovery_hashes")
   createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   projects     Project[]

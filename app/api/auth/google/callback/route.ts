@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { createSession } from "@/lib/auth";
+import { startMfaChallenge } from "@/lib/mfa-session";
 import { recordAudit } from "@/lib/account-service";
 import { sessionMetaFrom } from "@/lib/api-helpers";
 import { verifyGoogleIdToken } from "@/lib/google-oauth";
@@ -117,6 +118,10 @@ export async function GET(request: NextRequest) {
       await db.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
     }
     const meta = sessionMetaFrom(request);
+    if (user.mfaEnabledAt) {
+      await startMfaChallenge(user.id);
+      return clearOAuthCookies(NextResponse.redirect(new URL("/login?mfa=1", origin)));
+    }
     await createSession(user.id, meta);
     await recordAudit(user.id, "USER_LOGIN", user.id, { method: "google" }, meta.ipHash);
     return clearOAuthCookies(NextResponse.redirect(new URL("/", origin)));

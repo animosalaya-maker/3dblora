@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, BadgeCheck, CircleAlert, KeyRound, LaptopMinimal, LogOut, MailWarning, ShieldCheck, UserRound } from "lucide-react";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PasswordStrength } from "../login/password-strength";
+import { MfaCard } from "./mfa-card";
 import "./account.css";
 
 type Account = {
@@ -98,6 +99,7 @@ export default function AccountPage() {
     router.replace("/login");
   });
 
+  const showFlash = useCallback((kind: "ok" | "error", text: string) => setFlash({ kind, text }), []);
   const otherSessions = sessions.filter((s) => !s.current).length;
 
   return <main className="account-shell">
@@ -155,6 +157,8 @@ export default function AccountPage() {
             </div>}
           </section>
         </div>
+
+        <MfaCard onFlash={showFlash}/>
 
         <section className="account-card">
           <div className="account-card-head">
