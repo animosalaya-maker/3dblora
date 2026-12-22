@@ -61,7 +61,10 @@ export const engineeringProjectModelSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "id"], message: "CAD shape IDs must be unique." });
       }
       ids.add(shape.id);
-      if ((shape.type === "text") !== (shape.text !== undefined)) {
+      // Non-text shapes may carry only a building-services tag (lib/cad-mep.ts): "mep:<kind>" on points and
+      // appliances, "mep-run|..." on routed cables and pipes.
+      const serviceTag = shape.type !== "text" && shape.text !== undefined && /^(mep:[A-Za-z]{2,20}|mep-run\|[A-Za-z0-9=|.]{1,200})$/.test(shape.text);
+      if (!serviceTag && (shape.type === "text") !== (shape.text !== undefined)) {
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "text"], message: "Only text shapes carry text, and every text shape needs it." });
       }
       if (!model.cadDrawing!.layers.includes(shape.layer)) {

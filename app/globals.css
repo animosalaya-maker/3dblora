@@ -393,3 +393,19 @@
 .cad-constraints .cad-constraint-list li.bad{background:rgba(239,68,68,.14);color:#fca5a5}
 .cad-constraints .cad-constraint-list li button{font-size:11px;padding:2px 6px}
 .cad-constraint-warning{margin:4px 0 0;color:#fbbf24;font-size:12px}
+
+/* Building services (Draft → تمديدات) */
+.cad-mep-boq .cad-mep-boq-table{max-height:170px;overflow:auto;min-width:420px}
+.cad-mep-boq table{border-collapse:collapse;font-size:12px;width:100%}
+.cad-mep-boq th,.cad-mep-boq td{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:start;white-space:nowrap}
+.cad-mep-boq thead th{position:sticky;top:0;background:#1a1f26;color:#cbd5e1;font-weight:600}
+.cad-mep-boq tfoot td{font-weight:700;color:#f2d16b}
+.cad-mep-boq input{width:80px;padding:2px 4px;font-size:12px}
+.cad-mep-circuits{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:11px;color:#94a3b8}
+.mep-3d-overlay{position:fixed;inset:24px;z-index:80;background:#0d1014;border:1px solid rgba(255,255,255,.12);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.mep-3d-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px}
+.mep-3d-bar label{display:flex;align-items:center;gap:5px}
+.mep-3d-bar button{margin-inline-start:auto}
+.mep-3d-legend{display:flex;align-items:center;gap:6px;color:#94a3b8;font-size:12px}
+.mep-3d-legend i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.mep-3d-canvas{flex:1;min-height:0}
