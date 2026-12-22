@@ -80,3 +80,14 @@ test("without walls runs fall back to direct runs and say so", () => {
   assert.equal(result.warnings.length, 1);
   assert.deepEqual(routeElectrical([], next).warnings, ["ضع «لوحة كهرباء» أولاً."]);
 });
+
+test("tagged points, appliances and runs pass project validation; other text on shapes does not", async () => {
+  const { engineeringProjectModelSchema } = await import("../lib/engineering");
+  const { shapes, next } = kitchen();
+  const drawn = [...shapes, ...routeElectrical(shapes, next).add, ...routePlumbing(shapes, next).add];
+  const model = (list: MepShape[]) => ({ schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 600, height: 900, depth: 400 }, parameters: {}, customParts: [], notes: "", cadDrawing: { shapes: list, layers: [...new Set(["0", ...list.map(shape => shape.layer)])] } });
+  const ok = engineeringProjectModelSchema.safeParse(model(drawn));
+  assert.equal(ok.success, true, ok.success ? "" : JSON.stringify(ok.error.issues[0]));
+  const bad = engineeringProjectModelSchema.safeParse(model([{ id: 1, type: "circle", layer: "0", text: "hello", points: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }]));
+  assert.equal(bad.success, false);
+});
