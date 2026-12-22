@@ -20,4 +20,5 @@ test("new project picker opens a ready engine in Solid mode, and support accepts
   await page.getByLabel("رسالتك").fill("تجربة رسالة دعم من الاختبار");
   await page.getByRole("button", { name: /إرسال/ }).click();
   await expect(page.getByText("وصلت رسالتك")).toBeVisible();
+  await expect(page.getByRole("region", { name: "رسائلي" })).toContainText("تجربة رسالة دعم من الاختبار");
 });
