@@ -275,6 +275,14 @@
 "Ready-made machines with all parts",
 "Tüm parçalarıyla hazır makineler"
 ],
+"أجهزة وقطع جاهزة (محركات، قطع سيارات، كابلات، كهرباء)": [
+"Ready machines and parts (engines, car parts, cables, electrical)",
+"Hazır makineler ve parçalar (motorlar, otomobil parçaları, kablolar, elektrik)"
+],
+"أجهزة ومحركات": [
+"Machines and engines",
+"Makineler ve motorlar"
+],
 "أحادي": [
 "Single",
 "Tek"
@@ -4131,6 +4139,10 @@
 "Your email is already confirmed.",
 "E-postanız zaten doğrulandı."
 ],
+"بريزة كهربا (شوكو) مع إطار": [
+"Schuko socket with frame",
+"Çerçeveli Schuko priz"
+],
 "بصلاحية": [
 "with role",
 "yetkisiyle"
@@ -4142,6 +4154,10 @@
 "بطارية": [
 "Battery",
 "Batarya"
+],
+"بطارية سيارة 12V": [
+"12V car battery",
+"12V araç aküsü"
 ],
 "بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن أبعاد المكوّنات الأساسية والمخصصة بين 1 و10000 مم، مع الالتزام بحدود كل نوع من المنتجات.": [
 "Some dimensions or component shapes are invalid. Make sure a ring's inner diameter is smaller than its outer diameter, and that basic and custom component dimensions are between 1 and 10000 mm, within each product type's limits.",
@@ -4175,6 +4191,10 @@
 "Pulley",
 "Kasnak"
 ],
+"بكرة سير (طنبورة) متعددة المجاري": [
+"Multi-groove belt pulley",
+"Çok kanallı kayış kasnağı"
+],
 "بلا انتهاء": [
 "No end date",
 "Bitiş yok"
@@ -4199,9 +4219,17 @@
 "Material and accessory items",
 "Malzeme ve aksesuar kalemleri"
 ],
+"بوجي (شمعة إشعال)": [
+"Spark plug",
+"Buji"
+],
 "بورد إلكتروني": [
 "Electronics board",
 "Elektronik kart"
+],
+"بورد إلكترونيات (PCB) مع ثقوب تثبيت": [
+"PCB with mounting holes",
+"Montaj delikli PCB"
 ],
 "بيانات إعدادات التصنيع غير صالحة.": [
 "Invalid manufacturing settings data.",
@@ -4282,6 +4310,10 @@
 "بيانات هذا القسم ليست نموذجاً هندسياً متوافقاً مع محرر الهندسة الحالي.": [
 "This section's data isn't an engineering model compatible with the current engineering editor.",
 "Bu bölümün verisi mevcut mühendislik düzenleyicisiyle uyumlu bir mühendislik modeli değil."
+],
+"بيستون مع شنابر ومسمار": [
+"Piston with rings and pin",
+"Segman ve pimli piston"
 ],
 "بُعد": [
 "Dimension",
@@ -4626,6 +4658,10 @@
 "تركيز": [
 "Focus",
 "Odak"
+],
+"ترمنال توصيل (ترب) للبورد أو اللوحة": [
+"Terminal block (PCB or panel)",
+"Klemens (kart veya pano)"
 ],
 "ترموستات": [
 "Thermostat",
@@ -6431,6 +6467,10 @@
 "Cabinet side",
 "Dolap yanı"
 ],
+"جنط مع دولاب (إطار)": [
+"Rim with tyre",
+"Jant ve lastik"
+],
 "جهاز آخر.": [
 "other device(s).",
 "diğer cihaz."
@@ -6907,6 +6947,10 @@
 "Concrete",
 "Beton"
 ],
+"خرطوم (مي، زيت، وقود) مع كلبسات": [
+"Hose (water, oil, fuel) with clamps",
+"Kelepçeli hortum (su, yağ, yakıt)"
+],
 "خرطوم كهرباء (كوندويت) 20 mm": [
 "Electrical conduit 20 mm",
 "Elektrik spiral boru 20 mm"
@@ -7115,6 +7159,10 @@
 "Shaft steps",
 "Mil kademeleri"
 ],
+"دسك بريك (قرص فرامل)": [
+"Brake disc",
+"Fren diski"
+],
 "دعاك": [
 "invited you",
 "sizi davet etti"
@@ -7226,6 +7274,10 @@
 "راجع المعاينة واضغط تطبيق التعديلات لاعتمادها.": [
 "Review the preview and press Apply changes to accept them.",
 "Önizlemeyi inceleyin ve kabul etmek için Değişiklikleri uygula'ya basın."
+],
+"رادياتير (مبرّد) مع مروحة": [
+"Radiator with fan",
+"Fanlı radyatör"
 ],
 "راكب؛ توزيع المقاعد أولي": [
 "passengers; seat layout is preliminary",
@@ -7378,6 +7430,10 @@
 "رولمانات": [
 "Bearings",
 "Rulmanlar"
+],
+"ريليه سيارة 12V (4 أو 5 أرجل)": [
+"12V car relay (4 or 5 pins)",
+"12V araç rölesi (4 veya 5 bacak)"
 ],
 "زاوية": [
 "Angle",
@@ -7811,6 +7867,10 @@
 "Edge insulation strip",
 "Kenar yalıtım bandı"
 ],
+"شريط ليد (LED strip)": [
+"LED strip",
+"LED şerit"
+],
 "شطف": [
 "Chamfer",
 "Pah kır"
@@ -7858,6 +7918,10 @@
 "صب معدني ثم تشغيل": [
 "Metal casting then machining",
 "Metal döküm ve işleme"
+],
+"صبابة محرك": [
+"Engine valve",
+"Motor supabı"
 ],
 "صحن دوار": [
 "Turntable",
@@ -8098,6 +8162,10 @@
 "طبقة غير مستخدمة.": [
 "unused layer(s).",
 "kullanılmayan katman."
+],
+"طرف كبل (لُق نحاس) للتركيب على برغي": [
+"Copper cable lug",
+"Bakır kablo pabucu"
 ],
 "طرق الدخول": [
 "Sign-in methods",
@@ -8911,6 +8979,10 @@
 "Unlock part",
 "Parça kilidini aç"
 ],
+"فلتر زيت (خرطوشة ملولبة)": [
+"Oil filter (spin-on)",
+"Yağ filtresi (vidalı)"
+],
 "فلنجة": [
 "Flange",
 "Flanş"
@@ -8946,6 +9018,10 @@
 "فيش على دارة الفيش": [
 "Socket on the socket circuit",
 "Priz devresinde priz"
+],
+"فيوز سيارة (شفرة)": [
+"Car blade fuse",
+"Araç bıçak sigortası"
 ],
 "قائمة الأجزاء والمكونات": [
 "Parts and components list",
@@ -9006,6 +9082,10 @@
 "قاطع تفاضلي (RCD) 40 A / 30 mA": [
 "Residual-current device (RCD) 40 A / 30 mA",
 "Kaçak akım rölesi (RCD) 40 A / 30 mA"
+],
+"قاطع كهربا (MCB) على سكة DIN": [
+"Circuit breaker (MCB) on DIN rail",
+"DIN raylı sigorta (MCB)"
 ],
 "قاعدة": [
 "Base",
@@ -9335,6 +9415,10 @@
 "Ready parts: plate, flange, shaft, screw…",
 "Hazır parçalar: plaka, flanş, mil, vida…"
 ],
+"قطع سيارات": [
+"Car parts",
+"Otomobil parçaları"
+],
 "قطع غير موضوعة": [
 "unplaced parts",
 "yerleştirilmemiş parça"
@@ -9491,6 +9575,10 @@
 "Cable #×# mm²",
 "Kablo #×# mm²"
 ],
+"كابلات وأسلاك": [
+"Cables and wires",
+"Kablolar ve teller"
+],
 "كاسة وأكواب وأوعية": [
 "Cups, mugs and containers",
 "Bardaklar, kupalar ve kaplar"
@@ -9510,6 +9598,22 @@
 "كبس مطاط بقالب": [
 "Rubber compression moulding",
 "Kauçuk pres kalıplama"
+],
+"كبل USB (A إلى C)": [
+"USB cable (A to C)",
+"USB kablo (A'dan C'ye)"
+],
+"كبل شبكة إنترنت (Cat6) مع رأس RJ45": [
+"Network cable (Cat6) with RJ45",
+"RJ45'li ağ kablosu (Cat6)"
+],
+"كبل كهربا (عدة أسلاك معزولة)": [
+"Power cable (insulated cores)",
+"Güç kablosu (yalıtımlı damarlar)"
+],
+"كبل محوري (كواكس) مع رأس F": [
+"Coaxial cable with F connector",
+"F konnektörlü koaksiyel kablo"
 ],
 "كرة": [
 "Sphere",
@@ -9662,6 +9766,10 @@
 "كهرباء": [
 "Electrical",
 "Elektrik"
+],
+"كهرباء وإلكترونيات": [
+"Electrical and electronics",
+"Elektrik ve elektronik"
 ],
 "كهرباء ومي وصرف معاً": [
 "Electrical, water and drains together",
@@ -10610,6 +10718,10 @@
 "مساحة عامة لإنشاء منتجات غير محدودة الاسم والفكرة وإضافة مكوناتها وأبعادها.": [
 "A general space to create products of any name and idea and add their components and dimensions.",
 "Her ad ve fikirde ürün oluşturmak, bileşenlerini ve ölçülerini eklemek için genel bir alan."
+],
+"مساعد (ممتص صدمات) مع نابض": [
+"Shock absorber with spring",
+"Yaylı amortisör"
 ],
 "مساعد BLORA CAD": [
 "BLORA CAD assistant",
