@@ -60,7 +60,7 @@ test("drawing constraints merge by id and follow renumbered shapes", () => {
   const base = drawing([line(1)], []);
   const mine = drawing([line(1), line(2, 50)], [{ id: "m1", type: "horizontal", line: 2 }]);
   const theirs = drawing([line(1), line(2)], [{ id: "t1", type: "vertical", line: 1 }]);
-  const merged = mergeEngineeringModels(base, mine, theirs).model as unknown as { cadDrawing: { shapes: { id: number }[]; constraints: { id: string; line: number }[] } };
+  const merged = mergeEngineeringModels(base as never, mine as never, theirs as never).model as unknown as { cadDrawing: { shapes: { id: number }[]; constraints: { id: string; line: number }[] } };
   const myLine = merged.cadDrawing.shapes.find(shape => shape.id !== 1 && shape.id !== 2)!;
   assert.ok(merged.cadDrawing.constraints.some(constraint => constraint.id === "t1" && constraint.line === 1));
   assert.ok(merged.cadDrawing.constraints.some(constraint => constraint.id === "m1" && constraint.line === myLine.id));

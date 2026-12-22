@@ -153,7 +153,7 @@ export default function EngineeringWorkspace() {
   const [assistantPreview,setAssistantPreview]=useState<{model:Model;changes:string[];logId?:string}|null>(null);
   const [assistantUndoModel,setAssistantUndoModel]=useState<Model|null>(null);
   const [assistantConversationId,setAssistantConversationId]=useState<string|null>(null);
-  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,...(kind==="electronics"?{electronicsDesign}:{}),cadDrawing:{shapes:cadShapes,layers:cadLayers,...(Object.keys(cadLayerStyles).length?{layerStyles:cadLayerStyles}:{}),...(cadConstraints.length?{constraints:cadConstraints}:{})},notes}),[kind,dimensions,parameters,customParts,electronicsDesign,cadShapes,cadLayers,cadLayerStyles,notes]);
+  const model=useMemo<Model>(()=>({schemaVersion:1,domain:"engineering",kind,units:"mm",dimensions,parameters,customParts,...(kind==="electronics"?{electronicsDesign}:{}),cadDrawing:{shapes:cadShapes,layers:cadLayers,...(Object.keys(cadLayerStyles).length?{layerStyles:cadLayerStyles}:{}),...(cadConstraints.length?{constraints:cadConstraints}:{})},notes}),[kind,dimensions,parameters,customParts,electronicsDesign,cadShapes,cadLayers,cadLayerStyles,cadConstraints,notes]);
   const effectiveCompareFrom=compareFrom||(versions[1]?String(versions[1].version):versions[0]?String(versions[0].version):"");
   const versionDiff=useMemo(()=>{
     const from=versions.find(v=>String(v.version)===effectiveCompareFrom)?.model;
