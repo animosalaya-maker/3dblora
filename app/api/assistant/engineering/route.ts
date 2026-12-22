@@ -16,6 +16,7 @@ import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineering
 import { libraryItemToStudioPart } from "@/lib/library-to-part";
 import type { LibraryItem } from "@/lib/library";
 import { MEP_KINDS } from "@/lib/cad-mep";
+import { MAX_ASSISTANT_SOLID_COMMANDS, SOLID_COMMANDS_PROMPT, SolidCommandError, applyAssistantSolidCommands, assistantSolidCommandSchema } from "@/lib/assistant-solids";
 import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, getEffectiveAssistantCadDrawingCommands, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 import { userPlan } from "@/lib/plan-usage";
 import { planLimitMessage } from "@/lib/plans";
@@ -41,7 +42,8 @@ const outputSchema = z.object({
     }).strict().optional(),
     parameters: engineeringParameterChangesSchema.optional(),
     parts: z.array(engineeringPartCommandSchema).max(6).optional(),
-    drawing: z.array(assistantCadDrawingCommandSchema).max(MAX_ASSISTANT_DRAWING_COMMANDS).optional()
+    drawing: z.array(assistantCadDrawingCommandSchema).max(MAX_ASSISTANT_DRAWING_COMMANDS).optional(),
+    solids: z.array(assistantSolidCommandSchema).max(MAX_ASSISTANT_SOLID_COMMANDS).optional()
   }).strict()
 }).strict();
 
@@ -120,6 +122,7 @@ export async function POST(request: NextRequest) {
       "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes; transform_shape requires an exact existing shape id and supports only translate (mm), scale (positive x/y factors), or rotate (degrees). When the user refers to a first/second shape, select it by its order in current_model.cadDrawing.shapes and use its exact id. Never edit the scene, camera, references, external objects, project metadata, or unsupported shape properties. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000 after every transform. Preserve all existing geometry unless the user explicitly asks to change a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
       "Only use parameter names that belong to the current category. electronics: boardThickness, pcbLayers, connectorCount. wheelchair: wheelDiameter, seatWidth, casterDiameter. mechanical: shaftDiameter, flangeDiameter, boltHoleCount. hydraulic-seat: platformTravel, hydraulicStroke, loadCapacity. bicycle: wheelDiameter, wheelbase, frameTube. scooter: wheelDiameter, wheelbase, motorPower. cup: cupVolume, wallThickness. bus-model: passengerCapacity, doorCount, seatCount, windowCount. caravan: sleepingCapacity, doorCount, windowCount, axleCount, bedCount, solarPanelCount, waterTankCapacity. electric-heater: heaterPower, heaterLevels. microwave: microwavePower, microwaveCapacity, turntableDiameter. custom-product has no predefined parameters.",
+      SOLID_COMMANDS_PROMPT,
       "Do not invent engineering safety, load ratings, electrical compliance, material strength, manufacturing tolerances, or hidden mechanisms. If a request is conceptual or outside supported numeric fields, explain what is needed and return empty changes.",
       "For custom parts, return a parts command array using add, add_library, remove, or update. add_library requires itemId copied exactly from the provided library_candidates list and an integer quantity from 1 to 10000. Never invent a library item ID; if no candidate fits, ask the user to select an item from the library and return no command. The server resolves library items through libraryItemToStudioPart and rejects unsupported or ambiguous geometries. If the user says first/second/last part, identify that exact item by its order in current_model.customParts and use its existing code. Update requires an exact code from current_model.customParts and may include only explicitly requested fields: dimensions (width/height/depth in mm), position (x/y/z in mm), rotation (x/y/z in degrees), color (#RRGGBB), material (plain material name), or specification. A part update must change at least one supported field. Never invent a part code. Never edit scene, camera, lights, references, external objects, layers, or project metadata. For a ring, depth is the inner diameter and must remain smaller than width (outer diameter). Never change fields the user did not ask to change. If the user asks a question, return empty changes. Do not claim changes were applied; the server validates them."
     ].join("\n");
@@ -149,15 +152,23 @@ export async function POST(request: NextRequest) {
 
     const partCommands = result.data.changes.parts ?? [];
     const drawingCommands = result.data.changes.drawing ?? [];
+    const solidCommands = result.data.changes.solids ?? [];
     const hasChanges = Boolean(
       (result.data.changes.dimensions && Object.keys(result.data.changes.dimensions).length) ||
       (result.data.changes.parameters && Object.keys(result.data.changes.parameters).length) ||
-      partCommands.length || drawingCommands.length
+      partCommands.length || drawingCommands.length || solidCommands.length
     );
     if (!hasChanges) return NextResponse.json({ reply: result.data.reply, changes: [], applied: false }, { headers: noStore });
 
     let customParts: typeof current.data.customParts;
     let cadDrawing: typeof current.data.cadDrawing;
+    let solidResult: ReturnType<typeof applyAssistantSolidCommands> | null = null;
+    if (solidCommands.length) {
+      try { solidResult = applyAssistantSolidCommands(current.data.solids, solidCommands); }
+      catch (error) {
+        return NextResponse.json({ reply: "لم أطبق التعديل على المجسمات: " + (error instanceof SolidCommandError ? error.message : "أمر غير صالح."), changes: [], applied: false }, { headers: noStore });
+      }
+    }
     try {
       const resolvedPartCommands: ResolvedEngineeringPartCommand[] = [];
       for (const command of partCommands) {
@@ -195,7 +206,8 @@ export async function POST(request: NextRequest) {
       dimensions: { ...current.data.dimensions, ...result.data.changes.dimensions },
       parameters: { ...current.data.parameters, ...result.data.changes.parameters },
       customParts,
-      cadDrawing
+      cadDrawing,
+      ...(solidResult ? { solids: solidResult.solids } : {})
     };
     const updated = engineeringProjectModelSchema.safeParse(candidate);
     if (!updated.success) return NextResponse.json({
@@ -272,7 +284,9 @@ export async function POST(request: NextRequest) {
         changes.push(label + ": " + (removed?.name ?? command.code));
       }
     }
-    return NextResponse.json({ reply: result.data.reply, model: updated.data, commands: [result.data.changes], changes, applied: changes.length > 0 }, { headers: noStore });
+    if (solidResult) changes.push(...solidResult.labels);
+    const reply = solidResult?.notes.length ? result.data.reply + "\n" + solidResult.notes.join("\n") : result.data.reply;
+    return NextResponse.json({ reply, model: updated.data, commands: [result.data.changes], changes, applied: changes.length > 0 }, { headers: noStore });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") return NextResponse.json({ error: "خدمة الحماية غير مهيأة بعد." }, { status: 503 });
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
