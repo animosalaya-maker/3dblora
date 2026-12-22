@@ -93,6 +93,7 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
 
   // The new layers exist and walls extrude to full-height parts in Studio.
   await expect(board.getByRole("button", { name: /A-WALL/ }).first()).toBeVisible();
+  await board.locator(".cad-view-toggles").getByRole("button", { name: /تصغير/ }).click();
   await page.getByRole("tab", { name: /Studio/ }).click();
   await page.getByRole("button", { name: /من Draft/ }).first().click();
   await expect(page.locator(".blora-studio-tree")).toContainText("جدار من الرسم");
