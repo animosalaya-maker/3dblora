@@ -26,7 +26,7 @@ test("a STEP file from another CAD program is imported as a real solid and stays
   await designer.getByLabel("استيراد ملف STEP أو STL").setInputFiles(path.join(__dirname, "fixtures", "bracket.step"));
   // 60×40×8 plate + 60×8×40 upright − overlap − two Ø6 holes ≈ 34.1 cm³
   await expect(designer.locator(".solid-toolbar")).toContainText("34.1 cm³", { timeout: 90_000 });
-  await expect(designer.getByRole("button", { name: /bracket/ })).toBeVisible();
+  await expect(designer.getByRole("button", { name: "bracket", exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: /حفظ المشروع/ }).click();
   await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
