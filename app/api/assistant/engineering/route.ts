@@ -15,6 +15,7 @@ import { engineeringProjectModelSchema } from "@/lib/engineering";
 import { applyEngineeringPartCommands, engineeringPartCommandSchema, engineeringParameterChangesSchema, type ResolvedEngineeringPartCommand } from "@/lib/assistant-engineering-commands";
 import { libraryItemToStudioPart } from "@/lib/library-to-part";
 import type { LibraryItem } from "@/lib/library";
+import { MEP_KINDS } from "@/lib/cad-mep";
 import { applyAssistantCadDrawingCommands, assistantCadDrawingCommandSchema, getEffectiveAssistantCadDrawingCommands, MAX_ASSISTANT_DRAWING_COMMANDS } from "@/lib/assistant-cad-drawing";
 import { userPlan } from "@/lib/plan-usage";
 import { planLimitMessage } from "@/lib/plans";
@@ -113,7 +114,8 @@ export async function POST(request: NextRequest) {
       "The current product category is: " + current.data.kind + ". Current validated model: " + JSON.stringify(current.data),
       activeSectionContext,
       "Library candidates available for exact insertion (itemId must be copied exactly): " + JSON.stringify(libraryCandidates),
-      "Return JSON only: return a reply and changes with optional dimensions, parameters, parts, and drawing arrays. Drawing operations are add_shape with a supported shape and points, remove_shape with an exact id, or add_layer with a name.",
+      "Return JSON only: return a reply and changes with optional dimensions, parameters, parts, and drawing arrays. Drawing operations are add_shape with a supported shape and points, remove_shape with an exact id, add_layer with a name, add_room, place_mep, route_mep or clear_mep_runs.",
+      "Building services (rooms, electrical, water): add_room {from:{x,y},to:{x,y},thickness?,name?} draws walls around the inner rectangle in mm (y grows downwards). place_mep {kind,at:{x,y}} puts a point or an appliance centred at `at`; kinds: panel (electrical panel), light, switch, socket, inlet (water inlet), drainOut (main drain), sink, washer, dishwasher, fridge, oven, heater (water heater), toilet, shower. Put sockets, switches, the panel, the inlet and the drain outlet about 150 mm inside a wall face, and appliances against the wall they stand on. route_mep {system: electrical|plumbing|all} routes cables and pipes automatically inside the walls (replacing earlier runs) and must come after the placements; when the user asks to run/extend/connect electricity or water, place what is missing (a panel for electricity, an inlet and a drain outlet for water) and then call route_mep. Never draw cables or pipes yourself with add_shape. Current points and appliances are shapes whose text starts with mep:, routed runs have text starting with mep-run.",
       "You may update requested numeric dimensions and category parameters, add or remove custom components, and create or edit the 2D CAD drawing only when explicitly requested. Do not change category, units, notes, or hidden geometry. For new components, use a simple box/cylinder/ring shape with dimensions in mm and quantity; never invent engineering suitability.",
       "CAD drawing commands use millimeter coordinates on the existing 2D drawing plane. You may add line, rect, circle, dimension, poly, or arc shapes with explicit points; add_layer creates a named layer; remove_shape requires an exact existing shape id from current_model.cadDrawing.shapes; transform_shape requires an exact existing shape id and supports only translate (mm), scale (positive x/y factors), or rotate (degrees). When the user refers to a first/second shape, select it by its order in current_model.cadDrawing.shapes and use its exact id. Never edit the scene, camera, references, external objects, project metadata, or unsupported shape properties. Use at most " + MAX_ASSISTANT_DRAWING_COMMANDS + " drawing operations. For rectangles and circles provide exactly two points; polygons need at least three points. Keep coordinates between -10000 and 10000 after every transform. Preserve all existing geometry unless the user explicitly asks to change a specific shape. Do not claim the 2D drawing is a complete 3D model or certified manufacturing drawing.",
       "Use millimeters for width/height/depth. Convert units accurately: 1 cm = 10 mm; 1 m = 1000 mm. For relative changes, calculate from the current model.",
@@ -231,6 +233,17 @@ export async function POST(request: NextRequest) {
       } else if (command.type === "transform_shape") {
         const label = locale === "ar" ? "تعديل عنصر رسم" : locale === "tr" ? "Çizim öğesi düzenlendi" : "Transformed drawing shape";
         changes.push(label + ": #" + command.id);
+      } else if (command.type === "add_room") {
+        const label = locale === "ar" ? "إضافة غرفة" : locale === "tr" ? "Oda eklendi" : "Added room";
+        changes.push(label + ": " + (command.name ?? "") + " " + Math.abs(command.to.x - command.from.x) + " × " + Math.abs(command.to.y - command.from.y) + " mm");
+      } else if (command.type === "place_mep") {
+        const label = locale === "ar" ? "إضافة" : locale === "tr" ? "Eklendi" : "Added";
+        changes.push(label + ": " + MEP_KINDS[command.kind].label);
+      } else if (command.type === "route_mep") {
+        const label = locale === "ar" ? { electrical: "تمديد الكهرباء داخل الجدران", plumbing: "تمديد المي والصرف داخل الجدران", all: "تمديد الكهرباء والمي والصرف داخل الجدران" } : locale === "tr" ? { electrical: "Elektrik tesisatı duvar içinden çekildi", plumbing: "Su ve gider tesisatı duvar içinden çekildi", all: "Elektrik, su ve gider tesisatı çekildi" } : { electrical: "Routed electrical inside the walls", plumbing: "Routed water and drains inside the walls", all: "Routed electrical, water and drains" };
+        changes.push(label[command.system]);
+      } else if (command.type === "clear_mep_runs") {
+        changes.push(locale === "ar" ? "مسح التمديدات" : locale === "tr" ? "Tesisat silindi" : "Cleared services runs");
       } else {
         const label = locale === "ar" ? "إضافة طبقة" : locale === "tr" ? "Katman eklendi" : "Added layer";
         changes.push(label + ": " + command.name);

@@ -1,0 +1,468 @@
+// Building services on the Draft board: electrical points, plumbing points, appliances,
+// automatic routing inside the walls, and a bill of quantities.
+//
+// Points and appliances are ordinary drawing shapes tagged with `text: "mep:<kind>"`:
+//   points     → circle on M-FIXT (centre = points[0])
+//   appliances → rect on M-APPL (+ a text label on the same layer)
+// Routed runs are open polylines ("pen") on E-LIGHT / E-POWER / P-COLD / P-HOT / P-DRAIN with
+// `text: "mep-run|..."` metadata, so quantities can always be recomputed from the drawing alone.
+import { wallAxis, type ArchShape } from "./cad-architecture";
+import { CadModifyError } from "./cad-drawing-modify";
+
+type Point = { x: number; y: number };
+export type MepShape = ArchShape;
+
+export const MEP_LAYERS = {
+  fixture: "M-FIXT", appliance: "M-APPL",
+  light: "E-LIGHT", power: "E-POWER", cold: "P-COLD", hot: "P-HOT", drain: "P-DRAIN"
+} as const;
+export const MEP_LAYER_COLORS: Record<string, string> = {
+  "M-FIXT": "#f2d16b", "M-APPL": "#b8c4d6", "E-LIGHT": "#ffd54a", "E-POWER": "#ff8a3d",
+  "P-COLD": "#4aa8ff", "P-HOT": "#ff5a5a", "P-DRAIN": "#9a8f80"
+};
+export const ELECTRICAL_LAYERS: string[] = [MEP_LAYERS.light, MEP_LAYERS.power];
+export const PLUMBING_LAYERS: string[] = [MEP_LAYERS.cold, MEP_LAYERS.hot, MEP_LAYERS.drain];
+
+export type MepKind =
+  | "panel" | "light" | "switch" | "socket" | "inlet" | "drainOut"
+  | "sink" | "washer" | "dishwasher" | "fridge" | "oven" | "heater" | "toilet" | "shower";
+
+type Electric = { circuit: "lighting" | "sockets" | "dedicated"; height: number; cable?: number; amps?: number };
+type Plumb = { cold?: number; hot?: number; drain?: number; drainSize?: number };
+type KindInfo = { label: string; appliance?: { width: number; depth: number }; electric?: Electric; plumbing?: Plumb };
+
+/** What each point or appliance needs. Heights are mm above the finished floor. */
+export const MEP_KINDS: Record<MepKind, KindInfo> = {
+  panel: { label: "لوحة كهرباء" },
+  light: { label: "لمبة", electric: { circuit: "lighting", height: 2800 } },
+  switch: { label: "مفتاح", electric: { circuit: "lighting", height: 1100 } },
+  socket: { label: "فيش", electric: { circuit: "sockets", height: 300 } },
+  inlet: { label: "مدخل المي" },
+  drainOut: { label: "مصرف رئيسي" },
+  sink: { label: "مجلى", appliance: { width: 800, depth: 600 }, plumbing: { cold: 500, hot: 500, drain: 450, drainSize: 50 } },
+  washer: { label: "غسالة", appliance: { width: 600, depth: 600 }, electric: { circuit: "dedicated", height: 300, cable: 2.5, amps: 16 }, plumbing: { cold: 800, drain: 700, drainSize: 50 } },
+  dishwasher: { label: "جلاية", appliance: { width: 600, depth: 600 }, electric: { circuit: "dedicated", height: 300, cable: 2.5, amps: 16 }, plumbing: { cold: 400, drain: 400, drainSize: 50 } },
+  fridge: { label: "براد", appliance: { width: 700, depth: 700 }, electric: { circuit: "sockets", height: 300 } },
+  oven: { label: "فرن", appliance: { width: 600, depth: 600 }, electric: { circuit: "dedicated", height: 300, cable: 6, amps: 32 } },
+  heater: { label: "سخان مي", appliance: { width: 500, depth: 500 }, electric: { circuit: "dedicated", height: 1800, cable: 2.5, amps: 16 }, plumbing: { cold: 1500 } },
+  toilet: { label: "تواليت", appliance: { width: 400, depth: 700 }, plumbing: { cold: 200, drain: 0, drainSize: 100 } },
+  shower: { label: "دوش", appliance: { width: 900, depth: 900 }, plumbing: { cold: 1100, hot: 1100, drain: 0, drainSize: 50 } }
+};
+
+export const MEP_POINT_KINDS: MepKind[] = ["panel", "light", "switch", "socket", "inlet", "drainOut"];
+export const MEP_APPLIANCE_KINDS: MepKind[] = ["sink", "washer", "dishwasher", "fridge", "oven", "heater", "toilet", "shower"];
+
+/** Cables and pipes run near the ceiling (electrical) and low in the wall (water supply). */
+export const ROUTE_HEIGHT = { electrical: 2700, supply: 300, drain: 0 } as const;
+const PANEL_HEIGHT = 1600, INLET_HEIGHT = 300, HEATER_OUT_HEIGHT = 1700;
+const LIGHTING_PER_CIRCUIT = 10, SOCKETS_PER_CIRCUIT = 8;
+/** Longest jump from a point to the nearest wall before routing falls back to a direct (floor) run. */
+const WALL_REACH = 2500;
+const SYMBOL_RADIUS = 120;
+
+const round = (value: number) => Math.round(value * 10) / 10;
+const pt = (x: number, y: number): Point => ({ x: round(x), y: round(y) });
+const dist = (a: Point, b: Point) => Math.hypot(b.x - a.x, b.y - a.y);
+
+export function mepKindOf(shape: MepShape): MepKind | null {
+  if (!shape.text?.startsWith("mep:")) return null;
+  const kind = shape.text.slice(4) as MepKind;
+  return kind in MEP_KINDS ? kind : null;
+}
+
+/** Electrical or plumbing point symbol: a small circle tagged with its kind, plus a label. */
+export function mepPoint(kind: MepKind, at: Point, nextId: () => number): MepShape[] {
+  if (MEP_KINDS[kind].appliance) return mepAppliance(kind, at, nextId);
+  const r = kind === "panel" ? SYMBOL_RADIUS * 1.6 : SYMBOL_RADIUS;
+  return [
+    { id: nextId(), type: "circle", layer: MEP_LAYERS.fixture, text: "mep:" + kind, points: [pt(at.x, at.y), pt(at.x + r, at.y)] },
+    { id: nextId(), type: "text", layer: MEP_LAYERS.fixture, text: MEP_KINDS[kind].label, points: [pt(at.x + r * 1.3, at.y + 30), pt(at.x + r * 1.3, at.y - 50)] }
+  ];
+}
+
+/** Appliance footprint centred at `at`, tagged with its kind, plus a label. */
+export function mepAppliance(kind: MepKind, at: Point, nextId: () => number): MepShape[] {
+  const size = MEP_KINDS[kind].appliance;
+  if (!size) throw new CadModifyError("هذا ليس جهازاً.");
+  const a = pt(at.x - size.width / 2, at.y - size.depth / 2), b = pt(at.x + size.width / 2, at.y + size.depth / 2);
+  const label = MEP_KINDS[kind].label;
+  const h = Math.min(90, size.width / 6);
+  return [
+    { id: nextId(), type: "rect", layer: MEP_LAYERS.appliance, text: "mep:" + kind, points: [a, b] },
+    { id: nextId(), type: "text", layer: MEP_LAYERS.appliance, text: label, points: [pt(at.x - label.length * h * 0.27, at.y + h / 2), pt(at.x - label.length * h * 0.27, at.y - h / 2)] }
+  ];
+}
+
+export type MepItem = { id: number; kind: MepKind; at: Point };
+
+export function mepItems(shapes: MepShape[]): MepItem[] {
+  const items: MepItem[] = [];
+  for (const shape of shapes) {
+    const kind = mepKindOf(shape);
+    if (!kind || shape.points.length < 2) continue;
+    const [a, b] = shape.points;
+    items.push({ id: shape.id, kind, at: shape.type === "rect" ? pt((a.x + b.x) / 2, (a.y + b.y) / 2) : pt(a.x, a.y) });
+  }
+  return items;
+}
+
+// ---------- Routing graph along the wall axes ----------
+
+type Wall = { a: Point; b: Point; length: number; ux: number; uy: number; thickness: number; stations: number[] };
+type Graph = { walls: Wall[]; nodes: Point[]; edges: Map<number, { to: number; w: number }[]>; key: Map<string, number> };
+
+function projectOnWall(wall: Wall, p: Point): { along: number; across: number } {
+  const along = (p.x - wall.a.x) * wall.ux + (p.y - wall.a.y) * wall.uy;
+  const across = Math.abs((p.x - wall.a.x) * -wall.uy + (p.y - wall.a.y) * wall.ux);
+  return { along, across };
+}
+const atStation = (wall: Wall, s: number): Point => pt(wall.a.x + wall.ux * s, wall.a.y + wall.uy * s);
+
+function readWalls(shapes: MepShape[]): Wall[] {
+  const walls: Wall[] = [];
+  for (const shape of shapes) {
+    const axis = wallAxis(shape);
+    if (axis) walls.push({ a: axis.a, b: axis.b, length: axis.length, ux: axis.ux, uy: axis.uy, thickness: axis.thickness, stations: [0, axis.length] });
+  }
+  return walls;
+}
+
+function addEdge(graph: Graph, from: number, to: number, w: number) {
+  if (from === to) return;
+  if (!graph.edges.has(from)) graph.edges.set(from, []);
+  if (!graph.edges.has(to)) graph.edges.set(to, []);
+  graph.edges.get(from)!.push({ to, w });
+  graph.edges.get(to)!.push({ to: from, w });
+}
+
+function node(graph: Graph, p: Point): number {
+  const k = Math.round(p.x) + ":" + Math.round(p.y);
+  let id = graph.key.get(k);
+  if (id === undefined) { id = graph.nodes.length; graph.nodes.push(p); graph.key.set(k, id); }
+  return id;
+}
+
+/** Nearest wall attachment for a point: the point on a wall axis and the wall it is on. */
+function attach(walls: Wall[], p: Point): { wall: Wall; along: number; distance: number } | null {
+  let best: { wall: Wall; along: number; distance: number } | null = null;
+  for (const wall of walls) {
+    const { along } = projectOnWall(wall, p);
+    const s = Math.max(0, Math.min(wall.length, along));
+    const d = dist(p, atStation(wall, s));
+    if (d <= WALL_REACH && (!best || d < best.distance)) best = { wall, along: s, distance: d };
+  }
+  return best;
+}
+
+/**
+ * Builds the graph: wall axes split at every station (ends, junctions, attachment points).
+ * Wall ends that touch another wall (L and T corners) are joined to it, and crossing walls meet at their crossing.
+ */
+function buildGraph(walls: Wall[], attachments: { wall: Wall; along: number }[]): Graph {
+  const graph: Graph = { walls, nodes: [], edges: new Map(), key: new Map() };
+  const joins: [Point, Point][] = [];
+  for (const wall of walls) {
+    for (const end of [wall.a, wall.b]) {
+      for (const other of walls) {
+        if (other === wall) continue;
+        const { along, across } = projectOnWall(other, end);
+        const reach = Math.max(wall.thickness, other.thickness);
+        if (across <= reach && along >= -reach && along <= other.length + reach) {
+          const s = Math.max(0, Math.min(other.length, along));
+          other.stations.push(s);
+          joins.push([end, atStation(other, s)]);
+        }
+      }
+    }
+  }
+  for (let i = 0; i < walls.length; i++) for (let j = i + 1; j < walls.length; j++) {
+    const p = walls[i], q = walls[j];
+    const denom = p.ux * q.uy - p.uy * q.ux;
+    if (Math.abs(denom) < 1e-9) continue;
+    const dx = q.a.x - p.a.x, dy = q.a.y - p.a.y;
+    const t = (dx * q.uy - dy * q.ux) / denom, u = (dx * p.uy - dy * p.ux) / denom;
+    if (t > 1 && t < p.length - 1 && u > 1 && u < q.length - 1) { p.stations.push(t); q.stations.push(u); }
+  }
+  for (const item of attachments) item.wall.stations.push(item.along);
+  for (const wall of walls) {
+    const stations = [...new Set(wall.stations.map(s => Math.round(s * 10) / 10))].sort((x, y) => x - y);
+    for (let i = 1; i < stations.length; i++) {
+      addEdge(graph, node(graph, atStation(wall, stations[i - 1])), node(graph, atStation(wall, stations[i])), stations[i] - stations[i - 1]);
+    }
+  }
+  for (const [a, b] of joins) addEdge(graph, node(graph, a), node(graph, b), dist(a, b));
+  return graph;
+}
+
+function shortestPath(graph: Graph, from: number, to: number): number[] | null {
+  const n = graph.nodes.length;
+  const best = new Array<number>(n).fill(Infinity), prev = new Array<number>(n).fill(-1), done = new Array<boolean>(n).fill(false);
+  best[from] = 0;
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < n; i++) if (!done[i] && best[i] < Infinity && (u < 0 || best[i] < best[u])) u = i;
+    if (u < 0) return null;
+    if (u === to) break;
+    done[u] = true;
+    for (const edge of graph.edges.get(u) ?? []) {
+      const d = best[u] + edge.w;
+      if (d < best[edge.to] - 1e-9) { best[edge.to] = d; prev[edge.to] = u; }
+    }
+  }
+  const path: number[] = [];
+  for (let v = to; v !== -1; v = prev[v]) path.push(v);
+  return path.reverse();
+}
+
+/** Removes repeated and collinear points so the run has only its real bends. */
+function simplify(points: Point[]): Point[] {
+  const out: Point[] = [];
+  for (const p of points) {
+    if (out.length && dist(out[out.length - 1], p) < 0.5) continue;
+    out.push(p);
+    while (out.length >= 3) {
+      const [a, b, c] = out.slice(-3);
+      const cross = (b.x - a.x) * (c.y - b.y) - (b.y - a.y) * (c.x - b.x);
+      if (Math.abs(cross) > 1e-3 * dist(a, b) * dist(b, c) + 1e-6) break;
+      out.splice(out.length - 2, 1);
+    }
+  }
+  return out;
+}
+
+type Router = (from: Point, to: Point) => { points: Point[]; free: boolean };
+
+function makeRouter(shapes: MepShape[], ends: Point[]): Router {
+  const walls = readWalls(shapes);
+  const attached = new Map<string, { wall: Wall; along: number } | null>();
+  const keyOf = (p: Point) => p.x + ":" + p.y;
+  for (const p of ends) attached.set(keyOf(p), attach(walls, p));
+  const graph = buildGraph(walls, [...attached.values()].filter((item): item is { wall: Wall; along: number } => Boolean(item)));
+  const direct = (a: Point, b: Point) => ({ points: simplify([a, pt(b.x, a.y), b]), free: true });
+  return (from, to) => {
+    const sa = attached.get(keyOf(from)), sb = attached.get(keyOf(to));
+    if (!sa || !sb) return direct(from, to);
+    const pa = atStation(sa.wall, sa.along), pb = atStation(sb.wall, sb.along);
+    const path = shortestPath(graph, node(graph, pa), node(graph, pb));
+    if (!path) return direct(from, to);
+    return { points: simplify([from, ...path.map(i => graph.nodes[i]), to]), free: false };
+  };
+}
+
+// ---------- Routing ----------
+
+export type RunInfo = { system: "light" | "power" | "cold" | "hot" | "drain"; circuit: string; size: number; amps?: number; vertical: number; free: boolean };
+
+export function encodeRun(info: RunInfo): string {
+  return ["mep-run", "sys=" + info.system, "circuit=" + info.circuit, "size=" + info.size, ...(info.amps ? ["amps=" + info.amps] : []), "vert=" + Math.round(info.vertical), "free=" + (info.free ? 1 : 0)].join("|");
+}
+
+export function decodeRun(text: string | undefined): RunInfo | null {
+  if (!text?.startsWith("mep-run|")) return null;
+  const fields = Object.fromEntries(text.split("|").slice(1).map(part => part.split("=") as [string, string]));
+  const system = fields.sys as RunInfo["system"];
+  if (!["light", "power", "cold", "hot", "drain"].includes(system)) return null;
+  return { system, circuit: fields.circuit ?? "", size: Number(fields.size) || 0, amps: fields.amps ? Number(fields.amps) : undefined, vertical: Number(fields.vert) || 0, free: fields.free === "1" };
+}
+
+const SYSTEM_LAYER: Record<RunInfo["system"], string> = { light: MEP_LAYERS.light, power: MEP_LAYERS.power, cold: MEP_LAYERS.cold, hot: MEP_LAYERS.hot, drain: MEP_LAYERS.drain };
+
+/** Orders points by repeatedly taking the nearest one, starting from `start` (a daisy chain). */
+function chain<T extends { at: Point }>(start: Point, items: T[]): T[] {
+  const left = [...items], out: T[] = [];
+  let here = start;
+  while (left.length) {
+    let bi = 0;
+    for (let i = 1; i < left.length; i++) if (dist(here, left[i].at) < dist(here, left[bi].at)) bi = i;
+    const next = left.splice(bi, 1)[0];
+    out.push(next); here = next.at;
+  }
+  return out;
+}
+
+export type RouteResult = { add: MepShape[]; removeIds: number[]; warnings: string[]; circuits: number };
+
+function existingRunIds(shapes: MepShape[], systems: RunInfo["system"][]): number[] {
+  return shapes.filter(shape => { const info = decodeRun(shape.text); return info && systems.includes(info.system); }).map(shape => shape.id);
+}
+
+/**
+ * Electrical: lighting circuits (lights + switches, 1.5 mm², 10 A), socket circuits (2.5 mm², 16 A) and one
+ * dedicated circuit per heavy appliance, each daisy-chained from the panel along the walls at ceiling height.
+ */
+export function routeElectrical(shapes: MepShape[], nextId: () => number): RouteResult {
+  const items = mepItems(shapes);
+  const warnings: string[] = [];
+  const removeIds = existingRunIds(shapes, ["light", "power"]);
+  const panel = items.find(item => item.kind === "panel");
+  const loads = items.filter(item => MEP_KINDS[item.kind].electric);
+  if (!panel) return { add: [], removeIds: [], warnings: ["ضع «لوحة كهرباء» أولاً."], circuits: 0 };
+  if (!loads.length) return { add: [], removeIds, warnings: ["لا توجد نقاط كهرباء (لمبات، مفاتيح، فيش أو أجهزة)."], circuits: 0 };
+  const route = makeRouter(shapes, [panel.at, ...loads.map(item => item.at)]);
+  const circuits: { name: string; system: "light" | "power"; size: number; amps: number; members: MepItem[] }[] = [];
+  const groups = (list: MepItem[], per: number) => { const sorted = chain(panel.at, list); const out: MepItem[][] = []; for (let i = 0; i < sorted.length; i += per) out.push(sorted.slice(i, i + per)); return out; };
+  groups(loads.filter(item => MEP_KINDS[item.kind].electric!.circuit === "lighting"), LIGHTING_PER_CIRCUIT)
+    .forEach((members, i) => circuits.push({ name: "L" + (i + 1), system: "light", size: 1.5, amps: 10, members }));
+  groups(loads.filter(item => MEP_KINDS[item.kind].electric!.circuit === "sockets"), SOCKETS_PER_CIRCUIT)
+    .forEach((members, i) => circuits.push({ name: "S" + (i + 1), system: "power", size: 2.5, amps: 16, members }));
+  loads.filter(item => MEP_KINDS[item.kind].electric!.circuit === "dedicated").forEach((item, i) => {
+    const e = MEP_KINDS[item.kind].electric!;
+    circuits.push({ name: "D" + (i + 1), system: "power", size: e.cable ?? 2.5, amps: e.amps ?? 16, members: [item] });
+  });
+  const add: MepShape[] = [];
+  let free = 0;
+  for (const circuit of circuits) {
+    let from: Point = panel.at, fromHeight = PANEL_HEIGHT;
+    for (const member of circuit.members) {
+      const height = MEP_KINDS[member.kind].electric!.height;
+      const run = route(from, member.at);
+      if (run.free) free++;
+      const vertical = Math.abs(ROUTE_HEIGHT.electrical - fromHeight) + Math.abs(ROUTE_HEIGHT.electrical - height);
+      add.push({ id: nextId(), type: "pen", layer: SYSTEM_LAYER[circuit.system], points: run.points.length >= 2 ? run.points : [from, member.at], text: encodeRun({ system: circuit.system, circuit: circuit.name, size: circuit.size, amps: circuit.amps, vertical, free: run.free }) });
+      from = member.at; fromHeight = height;
+    }
+  }
+  if (free) warnings.push(`${free} وصلة لم تجد جداراً قريباً فمُدّت مباشرة عبر الأرضية أو السقف.`);
+  return { add, removeIds, warnings, circuits: circuits.length };
+}
+
+/** Water: cold from the inlet, hot from the water heater (or the inlet), drains to the main drain outlet. */
+export function routePlumbing(shapes: MepShape[], nextId: () => number): RouteResult {
+  const items = mepItems(shapes);
+  const warnings: string[] = [];
+  const removeIds = existingRunIds(shapes, ["cold", "hot", "drain"]);
+  const inlet = items.find(item => item.kind === "inlet");
+  const drainOut = items.find(item => item.kind === "drainOut");
+  const heater = items.find(item => item.kind === "heater");
+  const users = items.filter(item => MEP_KINDS[item.kind].plumbing);
+  if (!users.length) return { add: [], removeIds, warnings: ["لا توجد أجهزة تحتاج مي (مجلى، غسالة، جلاية، تواليت، دوش، سخان)."], circuits: 0 };
+  if (!inlet) warnings.push("ضع «مدخل المي» لتمديد المي الباردة والسخنة.");
+  if (!drainOut && users.some(item => MEP_KINDS[item.kind].plumbing!.drain !== undefined)) warnings.push("ضع «مصرف رئيسي» لتمديد الصرف.");
+  const ends = [inlet, drainOut, heater, ...users].filter((item): item is MepItem => Boolean(item)).map(item => item.at);
+  const route = makeRouter(shapes, ends);
+  const add: MepShape[] = [];
+  let free = 0;
+  const push = (system: "cold" | "hot" | "drain", circuit: string, size: number, from: Point, to: Point, vertical: number) => {
+    const run = route(from, to);
+    if (run.free) free++;
+    add.push({ id: nextId(), type: "pen", layer: SYSTEM_LAYER[system], points: run.points.length >= 2 ? run.points : [from, to], text: encodeRun({ system, circuit, size, vertical, free: run.free }) });
+  };
+  if (inlet) {
+    const cold = chain(inlet.at, users.filter(item => MEP_KINDS[item.kind].plumbing!.cold !== undefined));
+    let from = inlet.at, fromHeight = INLET_HEIGHT;
+    cold.forEach((item, i) => {
+      const h = MEP_KINDS[item.kind].plumbing!.cold!;
+      push("cold", "C1", i === 0 ? 25 : 20, from, item.at, Math.abs(ROUTE_HEIGHT.supply - fromHeight) + Math.abs(ROUTE_HEIGHT.supply - h));
+      from = item.at; fromHeight = h;
+    });
+    const hotUsers = users.filter(item => MEP_KINDS[item.kind].plumbing!.hot !== undefined);
+    if (hotUsers.length) {
+      const source = heater ?? inlet;
+      if (!heater) warnings.push("لا يوجد «سخان مي»: الخط الساخن مُدّ من مدخل المي.");
+      let hf = source.at, hh = heater ? HEATER_OUT_HEIGHT : INLET_HEIGHT;
+      for (const item of chain(source.at, hotUsers)) {
+        const h = MEP_KINDS[item.kind].plumbing!.hot!;
+        push("hot", "H1", 20, hf, item.at, Math.abs(ROUTE_HEIGHT.supply - hh) + Math.abs(ROUTE_HEIGHT.supply - h));
+        hf = item.at; hh = h;
+      }
+    }
+  }
+  if (drainOut) {
+    users.filter(item => MEP_KINDS[item.kind].plumbing!.drain !== undefined).forEach((item, i) => {
+      const p = MEP_KINDS[item.kind].plumbing!;
+      push("drain", "W" + (i + 1), p.drainSize ?? 50, item.at, drainOut.at, p.drain ?? 0);
+    });
+  }
+  if (free) warnings.push(`${free} خط لم يجد جداراً قريباً فمُدّ مباشرة عبر الأرضية.`);
+  return { add, removeIds, warnings, circuits: add.length };
+}
+
+// ---------- Quantities ----------
+
+export type BoqLine = { key: string; group: "كهرباء" | "مي" | "صرف" | "أجهزة"; item: string; unit: "m" | "pcs"; quantity: number };
+export type MepSummary = { lines: BoqLine[]; circuits: { name: string; system: string; size: number; amps?: number; length: number }[]; freeRuns: number };
+
+const WASTE = 1.1;
+
+function polylineLength(points: Point[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) total += dist(points[i - 1], points[i]);
+  return total;
+}
+
+/** Bill of quantities from the routed runs and the placed points (lengths include vertical drops and 10% waste). */
+export function mepSummary(shapes: MepShape[]): MepSummary {
+  const lengths = new Map<string, number>(), counts = new Map<string, number>();
+  const circuits = new Map<string, { name: string; system: string; size: number; amps?: number; length: number }>();
+  const addLen = (key: string, mm: number) => lengths.set(key, (lengths.get(key) ?? 0) + mm);
+  const addCount = (key: string, n = 1) => counts.set(key, (counts.get(key) ?? 0) + n);
+  let freeRuns = 0;
+  for (const shape of shapes) {
+    const info = decodeRun(shape.text);
+    if (!info) continue;
+    if (info.free) freeRuns++;
+    const length = polylineLength(shape.points) + info.vertical;
+    const bends = Math.max(0, shape.points.length - 2) + (info.vertical > 0 ? 2 : 0);
+    const id = info.system + ":" + info.circuit;
+    const circuit = circuits.get(id) ?? { name: info.circuit, system: info.system, size: info.size, amps: info.amps, length: 0 };
+    circuit.length += length; circuits.set(id, circuit);
+    if (info.system === "light" || info.system === "power") {
+      addLen("cable-" + info.size, length); addLen("conduit", length);
+    } else if (info.system === "drain") {
+      addLen("drain-" + info.size, length); addCount("drain-elbow-" + info.size, bends);
+    } else {
+      addLen("ppr-" + info.size, length); addCount("ppr-elbow", bends);
+    }
+  }
+  const items = mepItems(shapes);
+  for (const item of items) addCount("kind-" + item.kind);
+  const lines: BoqLine[] = [];
+  const m = (mm: number) => Math.round(mm * WASTE / 100) / 10;
+  for (const size of [1.5, 2.5, 4, 6]) { const v = lengths.get("cable-" + size); if (v) lines.push({ key: "cable-" + size, group: "كهرباء", item: `كابل 3×${size} mm²`, unit: "m", quantity: m(v) }); }
+  if (lengths.get("conduit")) lines.push({ key: "conduit", group: "كهرباء", item: "خرطوم كهرباء (كوندويت) 20 mm", unit: "m", quantity: m(lengths.get("conduit")!) });
+  const circuitList = [...circuits.values()];
+  const electrical = circuitList.filter(c => c.system === "light" || c.system === "power");
+  for (const amps of [10, 16, 20, 25, 32]) { const n = electrical.filter(c => c.amps === amps).length; if (n) lines.push({ key: "breaker-" + amps, group: "كهرباء", item: `قاطع ${amps} A`, unit: "pcs", quantity: n }); }
+  if (electrical.length) {
+    lines.push({ key: "rcd", group: "كهرباء", item: "قاطع تفاضلي (RCD) 40 A / 30 mA", unit: "pcs", quantity: 1 });
+    lines.push({ key: "panel-box", group: "كهرباء", item: `علبة لوحة ${electrical.length + 2} خط`, unit: "pcs", quantity: 1 });
+  }
+  const pointLines: [MepKind, string][] = [["socket", "فيش (بريز)"], ["switch", "مفتاح إنارة"], ["light", "نقطة إنارة (لمبة)"]];
+  for (const [kind, label] of pointLines) { const n = counts.get("kind-" + kind); if (n) lines.push({ key: "pt-" + kind, group: "كهرباء", item: label, unit: "pcs", quantity: n }); }
+  const appliancesWithSocket = items.filter(item => item.kind !== "socket" && item.kind !== "light" && item.kind !== "switch" && MEP_KINDS[item.kind].electric).length;
+  if (appliancesWithSocket) lines.push({ key: "pt-appliance", group: "كهرباء", item: "فيش أجهزة", unit: "pcs", quantity: appliancesWithSocket });
+  const boxes = items.filter(item => MEP_KINDS[item.kind].electric).length;
+  if (boxes) lines.push({ key: "boxes", group: "كهرباء", item: "علبة تمديد (علبة حيط)", unit: "pcs", quantity: boxes });
+  for (const size of [25, 20]) { const v = lengths.get("ppr-" + size); if (v) lines.push({ key: "ppr-" + size, group: "مي", item: `ماسورة PPR ${size} mm`, unit: "m", quantity: m(v) }); }
+  if (counts.get("ppr-elbow")) lines.push({ key: "ppr-elbow", group: "مي", item: "كوع PPR", unit: "pcs", quantity: counts.get("ppr-elbow")! });
+  const coldUsers = items.filter(item => MEP_KINDS[item.kind].plumbing?.cold !== undefined).length;
+  const hotUsers = items.filter(item => MEP_KINDS[item.kind].plumbing?.hot !== undefined).length;
+  const supplied = (lengths.get("ppr-25") ?? 0) + (lengths.get("ppr-20") ?? 0) > 0;
+  if (supplied) {
+    const tees = Math.max(0, coldUsers - 1) + Math.max(0, hotUsers - 1);
+    if (tees) lines.push({ key: "ppr-tee", group: "مي", item: "تي PPR", unit: "pcs", quantity: tees });
+    lines.push({ key: "valve", group: "مي", item: "محبس زاوية", unit: "pcs", quantity: coldUsers + hotUsers });
+    lines.push({ key: "main-valve", group: "مي", item: "محبس رئيسي", unit: "pcs", quantity: 1 });
+  }
+  for (const size of [50, 100]) { const v = lengths.get("drain-" + size); if (v) lines.push({ key: "drain-" + size, group: "صرف", item: `ماسورة صرف PVC ${size} mm`, unit: "m", quantity: m(v) }); }
+  for (const size of [50, 100]) { const n = counts.get("drain-elbow-" + size); if (n) lines.push({ key: "drain-elbow-" + size, group: "صرف", item: `كوع صرف ${size} mm`, unit: "pcs", quantity: n }); }
+  for (const kind of MEP_APPLIANCE_KINDS) { const n = counts.get("kind-" + kind); if (n) lines.push({ key: "appl-" + kind, group: "أجهزة", item: MEP_KINDS[kind].label, unit: "pcs", quantity: n }); }
+  return {
+    lines,
+    circuits: circuitList.map(c => ({ ...c, length: Math.round(c.length * WASTE / 100) / 10 })).sort((a, b) => a.system.localeCompare(b.system) || a.name.localeCompare(b.name, "en", { numeric: true })),
+    freeRuns
+  };
+}
+
+/** CSV bill of quantities with optional unit prices (UTF-8 BOM for spreadsheet apps). */
+export function mepBoqCsv(summary: MepSummary, prices: Record<string, number> = {}): string {
+  const cell = (value: string | number) => { const text = String(value); return /[",\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text; };
+  let total = 0;
+  const rows = summary.lines.map(line => {
+    const price = prices[line.key] ?? 0, sum = Math.round(price * line.quantity * 100) / 100;
+    total += sum;
+    return [line.group, line.item, line.unit, line.quantity, price || "", sum || ""];
+  });
+  const lines: (string | number)[][] = [["Group", "Item", "Unit", "Quantity", "Unit price", "Total"], ...rows, ["", "", "", "", "Total", Math.round(total * 100) / 100], [], ["Circuit", "System", "Size", "A", "Length (m)"], ...summary.circuits.map(c => [c.name, c.system, c.size, c.amps ?? "", c.length])];
+  return "\uFEFF" + lines.map(line => line.map(cell).join(",")).join("\r\n") + "\r\n";
+}

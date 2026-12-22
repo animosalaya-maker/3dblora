@@ -1,4 +1,8 @@
 import { z } from "zod";
+import { roomFromCorners, type ArchShape } from "./cad-architecture";
+import { MEP_APPLIANCE_KINDS, MEP_POINT_KINDS, decodeRun, mepPoint, routeElectrical, routePlumbing, type MepKind } from "./cad-mep";
+
+const MEP_KIND_VALUES = [...MEP_POINT_KINDS, ...MEP_APPLIANCE_KINDS] as [MepKind, ...MepKind[]];
 
 const pointSchema = z.object({
   x: z.number().finite().min(-10000).max(10000),
@@ -25,7 +29,14 @@ export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
     rotate: z.number().finite().min(-360).max(360).optional()
   }).strict().refine(value => Boolean(value.translate || value.scale || value.rotate !== undefined)),
   z.object({ type: z.literal("remove_shape"), id: z.number().int().safe().nonnegative() }).strict(),
-  z.object({ type: z.literal("add_layer"), name: z.string().trim().min(1).max(255).refine(value => !/[\\u0000-\\u001f\\u007f]/.test(value)) }).strict()
+  z.object({ type: z.literal("add_layer"), name: z.string().trim().min(1).max(255).refine(value => !/[\\u0000-\\u001f\\u007f]/.test(value)) }).strict(),
+  /** A room: inner rectangle from/to (mm) with walls around it. */
+  z.object({ type: z.literal("add_room"), from: pointSchema, to: pointSchema, thickness: z.number().finite().min(50).max(1000).optional(), name: z.string().trim().min(1).max(60).optional() }).strict(),
+  /** An electrical/plumbing point or an appliance centred at `at`. */
+  z.object({ type: z.literal("place_mep"), kind: z.enum(MEP_KIND_VALUES), at: pointSchema }).strict(),
+  /** Automatic routing inside the walls; replaces earlier runs of the same systems. */
+  z.object({ type: z.literal("route_mep"), system: z.enum(["electrical", "plumbing", "all"]) }).strict(),
+  z.object({ type: z.literal("clear_mep_runs") }).strict()
 ]).superRefine((command, ctx) => {
   if (command.type !== "add_shape") return;
   if ((command.shape === "line" || command.shape === "rect" || command.shape === "circle" || command.shape === "dimension") && command.points.length !== 2) {
@@ -45,7 +56,7 @@ export type AssistantCadShape = {
   layer: string;
 };
 
-export const MAX_ASSISTANT_DRAWING_COMMANDS = 12;
+export const MAX_ASSISTANT_DRAWING_COMMANDS = 40;
 
 /**
  * Return only drawing commands that make an observable change.
@@ -74,18 +85,51 @@ export function getEffectiveAssistantCadDrawingCommands(
 }
 
 /** Applies bounded assistant drawing operations while preserving existing layers and geometry. */
-export function applyAssistantCadDrawingCommands(
-  current: { shapes: AssistantCadShape[]; layers: string[] } | undefined,
+export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCadShape[]; layers: string[] }>(
+  current: T | undefined,
   commands: AssistantCadDrawingCommand[]
-): { shapes: AssistantCadShape[]; layers: string[] } {
+): T {
   if (commands.length > MAX_ASSISTANT_DRAWING_COMMANDS) throw new Error("Too many CAD drawing commands.");
-  const shapes = (current?.shapes ?? []).map(shape => ({ ...shape, points: shape.points.map(point => ({ ...point })) }));
+  let shapes = (current?.shapes ?? []).map(shape => ({ ...shape, points: shape.points.map(point => ({ ...point })) }));
+  const nextId = () => shapes.reduce((max, shape) => Math.max(max, shape.id), -1) + 1;
+  const ensureLayers = (added: AssistantCadShape[]) => {
+    for (const layer of new Set(added.map(shape => shape.layer))) {
+      if (layers.includes(layer)) continue;
+      if (layers.length >= 100) throw new Error("Maximum CAD layer count reached.");
+      layers.push(layer);
+    }
+  };
+  // ids handed out inside one command must not collide before the shapes are pushed
+  const idAllocator = () => { let next = nextId(); return () => next++; };
   const layers = [...new Set(current?.layers?.length ? current.layers : ["0", "Construction", "Dimensions"])];
   for (const command of commands) {
     if (command.type === "add_layer") {
       if (!layers.includes(command.name)) {
         if (layers.length >= 100) throw new Error("Maximum CAD layer count reached.");
         layers.push(command.name);
+      }
+      continue;
+    }
+    if (command.type === "add_room") {
+      const added = roomFromCorners(command.from, command.to, command.thickness ?? 200, command.name ?? "غرفة", idAllocator()) as AssistantCadShape[];
+      ensureLayers(added); shapes.push(...added);
+      continue;
+    }
+    if (command.type === "place_mep") {
+      const added = mepPoint(command.kind, command.at, idAllocator()) as AssistantCadShape[];
+      ensureLayers(added); shapes.push(...added);
+      continue;
+    }
+    if (command.type === "clear_mep_runs") {
+      shapes = shapes.filter(shape => !decodeRun(shape.text));
+      continue;
+    }
+    if (command.type === "route_mep") {
+      const allocate = idAllocator();
+      for (const route of command.system === "all" ? [routeElectrical, routePlumbing] : command.system === "electrical" ? [routeElectrical] : [routePlumbing]) {
+        const result = route(shapes as ArchShape[], allocate);
+        shapes = [...shapes.filter(shape => !result.removeIds.includes(shape.id)), ...(result.add as AssistantCadShape[])];
+        ensureLayers(result.add as AssistantCadShape[]);
       }
       continue;
     }
@@ -122,10 +166,12 @@ export function applyAssistantCadDrawingCommands(
       if (layers.length >= 100) throw new Error("Maximum CAD layer count reached.");
       layers.push(layer);
     }
-    const id = shapes.reduce((max, shape) => Math.max(max, shape.id), -1) + 1;
+    const id = nextId();
     shapes.push({ id, type: command.shape, points: command.points.map(point => ({ ...point })), layer });
   }
   const pointCount = shapes.reduce((sum, shape) => sum + shape.points.length, 0);
   if (pointCount > 20000) throw new Error("CAD drawing contains too many points.");
-  return { shapes, layers };
+  if (shapes.length > 5000) throw new Error("Maximum CAD shape count reached.");
+  // Keep everything else on the drawing (layer styles, constraints) untouched.
+  return { ...(current ?? {}), shapes, layers } as T;
 }

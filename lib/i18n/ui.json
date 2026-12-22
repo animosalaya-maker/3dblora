@@ -1,4 +1,20 @@
 {
+"# خط لم يجد جداراً قريباً فمُدّ مباشرة عبر الأرضية.": [
+"# lines found no nearby wall and were run directly through the floor.",
+"# hat yakın duvar bulamadı ve doğrudan zeminden çekildi."
+],
+"# خط مي وصرف": [
+"# water and drain lines",
+"# su ve gider hattı"
+],
+"# دارة كهرباء": [
+"# electrical circuits",
+"# elektrik devresi"
+],
+"# وصلة لم تجد جداراً قريباً فمُدّت مباشرة عبر الأرضية أو السقف.": [
+"# connections found no nearby wall and were run directly through the floor or ceiling.",
+"# bağlantı yakın duvar bulamadı ve doğrudan zemin veya tavandan çekildi."
+],
 "(كان": [
 "(was",
 "(önceki:"
@@ -187,9 +203,21 @@
 "Parametric mechanical parts and assemblies, with dimension and interference checks.",
 "Ölçü ve çakışma kontrolleriyle parametrik mekanik parçalar ve montajlar."
 ],
+"أجهزة": [
+"Appliances",
+"Cihazlar"
+],
 "أحدث نسخة من القسم غير صالحة للدمج.": [
 "The latest version of the section is not valid for merging.",
 "Bölümün en son sürümü birleştirme için geçerli değil."
+],
+"أخفِ الكهرباء": [
+"Hide electrical",
+"Elektriği gizle"
+],
+"أخفِ المي": [
+"Hide water",
+"Suyu gizle"
 ],
 "أداة سريعة": [
 "Quick tool",
@@ -354,6 +382,14 @@
 "أضف مكونات المنتج المخصص من قائمة المكونات أدناه، دون فرض مواصفات ميكانيكية مسبقة.": [
 "Add the custom product's components from the component list below, without preset mechanical specifications.",
 "Özel ürünün bileşenlerini aşağıdaki bileşen listesinden ekleyin; önceden tanımlı mekanik özellikler dayatılmaz."
+],
+"أظهر الكهرباء": [
+"Show electrical",
+"Elektriği göster"
+],
+"أظهر المي": [
+"Show water",
+"Suyu göster"
 ],
 "أعضاء المشروع": [
 "Project members",
@@ -751,6 +787,14 @@
 "Show",
 "Göster"
 ],
+"إظهار أو إخفاء طبقات الكهرباء": [
+"Show or hide the electrical layers",
+"Elektrik katmanlarını göster/gizle"
+],
+"إظهار أو إخفاء طبقات المي والصرف": [
+"Show or hide the water and drain layers",
+"Su ve gider katmanlarını göster/gizle"
+],
 "إظهار الأشرطة": [
 "Show bars",
 "Çubukları göster"
@@ -855,6 +899,10 @@
 "Close",
 "Kapat"
 ],
+"إغلاق العرض 3D": [
+"Close 3D view",
+"3D görünümü kapat"
+],
 "إغلاق المحادثة": [
 "Close chat",
 "Sohbeti kapat"
@@ -890,6 +938,10 @@
 "إلى الرسم.": [
 "to the drawing.",
 "çizime."
+],
+"إنارة": [
+"Lighting",
+"Aydınlatma"
 ],
 "إنشاء الحساب": [
 "Create account",
@@ -1463,6 +1515,10 @@
 "Doors and windows",
 "Kapılar ve pencereler"
 ],
+"الأجهزة": [
+"Appliances",
+"Cihazlar"
+],
 "الأجهزة والجلسات النشطة": [
 "Active devices and sessions",
 "Etkin cihazlar ve oturumlar"
@@ -1687,6 +1743,10 @@
 "Extend works on straight lines.",
 "Uzatma düz çizgilerde çalışır."
 ],
+"التمديدات 3D": [
+"Services 3D",
+"Tesisat 3D"
+],
 "التوجيه": [
 "Steering",
 "Direksiyon"
@@ -1702,6 +1762,14 @@
 "الثبات ومقاومة الانقلاب غير مختبرين": [
 "Stability and tipping resistance are not tested",
 "Denge ve devrilme direnci test edilmedi"
+],
+"الجدران": [
+"Walls",
+"Duvarlar"
+],
+"الجدران شفافة والتمديدات داخلها": [
+"See-through walls with the runs inside",
+"Şeffaf duvarlar ve içindeki tesisat"
 ],
 "الجدول": [
 "Table",
@@ -2014,6 +2082,10 @@
 "الصحن أكبر من الجهاز.": [
 "The turntable is larger than the appliance.",
 "Döner tabla cihazdan büyük."
+],
+"الصرف": [
+"Drains",
+"Gider"
 ],
 "الصف ينتج عناصر أكثر من الحد المسموح.": [
 "The array creates more items than allowed.",
@@ -2379,6 +2451,10 @@
 "Calculated sheet quantities are exact for the current cutting model. Hinge, screw and shelf-support counts are estimates and need the part type confirmed before purchase.",
 "Hesaplanan plaka miktarları mevcut kesim modeline göre kesindir. Menteşe, vida ve raf pimi sayıları tahminidir; satın almadan önce parça türünün onaylanması gerekir."
 ],
+"الكميات والكلفة (الأطوال مع الصعود والنزول و10% هدر)": [
+"Quantities and cost (lengths include rises, drops and 10% waste)",
+"Miktar ve maliyet (inişler, çıkışlar ve %10 fire dahil)"
+],
 "الكمية": [
 "Quantity",
 "Miktar"
@@ -2386,6 +2462,10 @@
 "الكمية غير محددة": [
 "Quantity not specified",
 "Miktar belirtilmedi"
+],
+"الكهرباء": [
+"Electrical",
+"Elektrik"
 ],
 "اللغة": [
 "Language",
@@ -2715,6 +2795,10 @@
 "Location",
 "Konum"
 ],
+"المي": [
+"Water",
+"Su"
+],
 "النتيجة تتجاوز حدود إحداثيات الرسم المسموحة (±10000000 mm).": [
 "The result exceeds the allowed drawing coordinate limits (±10000000 mm).",
 "Sonuç izin verilen çizim koordinat sınırlarını aşıyor (±10000000 mm)."
@@ -2794,6 +2878,10 @@
 "الوصول السريع": [
 "Quick access",
 "Hızlı erişim"
+],
+"امسح التمديدات": [
+"Clear runs",
+"Tesisatı sil"
 ],
 "انتهت جلسة تسجيل Google. حاول مرة ثانية.": [
 "The Google sign-in session expired. Please try again.",
@@ -2979,6 +3067,10 @@
 "Click a rectangle or polygon to chamfer its corners (CHA)",
 "Köşelerine pah kırmak için bir dikdörtgen veya çokgene tıklayın (CHA)"
 ],
+"انقر مكان #": [
+"Click where to put #",
+"# için yere tıklayın"
+],
 "انقر مكان الزاوية العلوية للجدول.": [
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
@@ -3023,6 +3115,10 @@
 "Door and viewing window",
 "Kapı ve gözetleme penceresi"
 ],
+"بارد": [
+"Cold",
+"Soğuk"
+],
 "باصات نقل، سياحية، مدرسية وميني باص": [
 "Transit, tour, school and minibuses",
 "Şehir içi, turizm, okul otobüsleri ve minibüsler"
@@ -3046,6 +3142,10 @@
 "بدون تعارض. احفظ لتثبيت الدمج.": [
 "with no conflicts. Save to keep the merge.",
 "çakışma olmadan. Birleştirmeyi korumak için kaydedin."
+],
+"براد": [
+"Fridge",
+"Buzdolabı"
 ],
 "براغي الأدراج": [
 "Drawer screws",
@@ -4431,6 +4531,10 @@
 "The assistant's last change was undone.",
 "Asistanın son değişikliği geri alındı."
 ],
+"تم التمديد داخل الجدران:": [
+"Routed inside the walls:",
+"Duvar içinden çekildi:"
+],
 "تم الدمج مع النسخة": [
 "Merged with version",
 "Şu sürümle birleştirildi:"
@@ -4683,6 +4787,10 @@
 "The selected part was trimmed.",
 "Seçili parça kırpıldı."
 ],
+"تم مسح التمديدات.": [
+"Runs cleared.",
+"Tesisat silindi."
+],
 "تم مسح العنصر. Ctrl+Z للتراجع.": [
 "Item erased. Ctrl+Z to undo.",
 "Öğe silindi. Geri almak için Ctrl+Z."
@@ -4695,6 +4803,10 @@
 "Text placed. Enter another point for a new copy, or Escape.",
 "Metin yerleştirildi. Yeni kopya için başka bir nokta girin veya Escape."
 ],
+"تم.": [
+"Done.",
+"Tamam."
+],
 "تم. أدخل نقطة جديدة أو أمراً آخر.": [
 "Done. Enter a new point or another command.",
 "Tamam. Yeni bir nokta veya başka bir komut girin."
@@ -4706,6 +4818,10 @@
 "تمت إضافة": [
 "Added",
 "Eklendi"
+],
+"تمت إضافة #. انقر لإضافة غيره أو Esc.": [
+"Added #. Click to add another or Esc.",
+"# eklendi. Bir tane daha eklemek için tıklayın veya Esc."
 ],
 "تمت إضافة باب بعرض # mm.": [
 "Door added, # mm wide.",
@@ -4763,6 +4879,18 @@
 "Extend",
 "Uzat"
 ],
+"تمديد المي الباردة والسخنة والصرف داخل الجدران": [
+"Route cold and hot water and drains inside the walls",
+"Soğuk, sıcak su ve gideri duvar içinden çek"
+],
+"تمديد كل دارات الكهرباء من اللوحة داخل الجدران": [
+"Route every electrical circuit from the panel inside the walls",
+"Tüm elektrik devrelerini panodan duvar içinden çek"
+],
+"تمديدات": [
+"Services",
+"Tesisat"
+],
 "تنبيه": [
 "Warning",
 "Uyarı"
@@ -4807,6 +4935,10 @@
 "Download codes",
 "Kodları indir"
 ],
+"تنزيل جدول الكميات والكلفة": [
+"Download the quantities and cost table",
+"Miktar ve maliyet tablosunu indir"
+],
 "تنزيل جدول المساحات والكميات CSV": [
 "Download the room schedule and quantities as CSV",
 "Alan çizelgesini ve miktarları CSV olarak indir"
@@ -4827,6 +4959,10 @@
 "Parallel",
 "Paralel"
 ],
+"تواليت": [
+"Toilet",
+"Klozet"
+],
 "توزيع الألواح DXF (بدون تدوير)": [
 "Sheet layout DXF (no rotation)",
 "Plaka yerleşimi DXF (döndürmesiz)"
@@ -4842,6 +4978,10 @@
 "توقف الطلب قبل اكتماله.": [
 "The request stopped before finishing.",
 "İstek tamamlanmadan durdu."
+],
+"تي PPR": [
+"PPR tee",
+"PPR te"
 ],
 "تيار المحرك عند": [
 "Motor current at",
@@ -4999,6 +5139,10 @@
 "Detailed dimensions table",
 "Ayrıntılı ölçü tablosu"
 ],
+"جدول الكميات والكلفة": [
+"Quantities and cost",
+"Miktar ve maliyet"
+],
 "جدول المساحات": [
 "Room schedule",
 "Alan çizelgesi"
@@ -5010,6 +5154,10 @@
 "جسم الوعاء": [
 "Container body",
 "Kap gövdesi"
+],
+"جلاية": [
+"Dishwasher",
+"Bulaşık makinesi"
 ],
 "جنب الخزينة": [
 "Cabinet side",
@@ -5231,6 +5379,10 @@
 "Delete drawing item",
 "Çizim öğesini sil"
 ],
+"حذف كل الكابلات والمواسير المرسومة": [
+"Delete all drawn cables and pipes",
+"Çizilen tüm kablo ve boruları sil"
+],
 "حذف مكوّن": [
 "Delete component",
 "Bileşeni sil"
@@ -5411,6 +5563,10 @@
 "The image analysis service isn't set up right now.",
 "Görsel analiz hizmeti şu anda yapılandırılmamış."
 ],
+"خرطوم كهرباء (كوندويت) 20 mm": [
+"Electrical conduit 20 mm",
+"Elektrik spiral boru 20 mm"
+],
 "خروج": [
 "Sign out",
 "Çıkış"
@@ -5462,6 +5618,14 @@
 "خط": [
 "Line",
 "Çizgi"
+],
+"خط 32 A بكابل 6 mm²": [
+"32 A line with 6 mm² cable",
+"6 mm² kablolu 32 A hat"
+],
+"خط كهرباء خاص، مي باردة وصرف": [
+"Own electrical line, cold water and drain",
+"Ayrı elektrik hattı, soğuk su ve gider"
 ],
 "خط مستقيم بين نقطتين (L)": [
 "Straight line between two points (L)",
@@ -5578,6 +5742,10 @@
 "دوران": [
 "Rotation",
 "Döndürme"
+],
+"دوش": [
+"Shower",
+"Duş"
 ],
 "رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.": [
 "The reset link is invalid or has expired. Request a new link.",
@@ -5755,6 +5923,10 @@
 "even for multilayer boards",
 "çok katmanlı kartlar için çift"
 ],
+"ساخن": [
+"Hot",
+"Sıcak"
+],
 "ستختفي التعديلات الحالية من مساحة العمل. النسخ المحفوظة سابقاً في سجل النسخ لا تُحذف، لكن التغييرات غير المحفوظة لن تُستعاد تلقائياً.": [
 "The current changes will disappear from the workspace. Versions saved earlier in the version history are not deleted, but unsaved changes won't be restored automatically.",
 "Mevcut değişiklikler çalışma alanından kaybolacak. Sürüm geçmişinde daha önce kaydedilen sürümler silinmez, ancak kaydedilmemiş değişiklikler otomatik olarak geri gelmez."
@@ -5786,6 +5958,10 @@
 "سجّل الدخول للمتابعة إلى مساحة تصميمك.": [
 "Sign in to continue to your design workspace.",
 "Tasarım çalışma alanınıza devam etmek için giriş yapın."
+],
+"سخان مي": [
+"Water heater",
+"Su ısıtıcı"
 ],
 "سرير": [
 "Bed",
@@ -5838,6 +6014,10 @@
 "سعة مستهدفة": [
 "Target capacity",
 "Hedef kapasite"
+],
+"سعر #": [
+"Price #",
+"# fiyatı"
 ],
 "سعر الكيلو (اختياري، بالعملة التي تعتمدها)": [
 "Price per kg (optional, in your currency)",
@@ -6023,6 +6203,10 @@
 "Chamfer",
 "Pah kır"
 ],
+"شفافية الجدران": [
+"Wall transparency",
+"Duvar şeffaflığı"
+],
 "شكل المكوّن": [
 "Component shape",
 "Bileşen şekli"
@@ -6050,6 +6234,10 @@
 "صحّح المقاسات قبل الحفظ.": [
 "Correct the sizes before saving.",
 "Kaydetmeden önce boyutları düzeltin."
+],
+"صرف": [
+"Drain",
+"Gider"
 ],
 "صفّ": [
 "Array",
@@ -6166,6 +6354,22 @@
 "صُمّم للدقة والإبداع": [
 "Designed for precision and creativity",
 "Hassasiyet ve yaratıcılık için tasarlandı"
+],
+"ضع «لوحة كهرباء» أولاً.": [
+"Place an «Electrical panel» first.",
+"Önce bir «Elektrik panosu» koyun."
+],
+"ضع «مدخل المي» لتمديد المي الباردة والسخنة.": [
+"Place a «Water inlet» to route cold and hot water.",
+"Soğuk ve sıcak su için bir «Su girişi» koyun."
+],
+"ضع «مصرف رئيسي» لتمديد الصرف.": [
+"Place a «Main drain» to route the drains.",
+"Gider için bir «Ana gider» koyun."
+],
+"ضع الأجهزة ونقاط الكهرباء والمي ثم اضغط «مدّ الكل».": [
+"Place the appliances and the electrical and water points, then press «Route all».",
+"Cihazları, elektrik ve su noktalarını koyun, sonra «Hepsini çek»e basın."
 ],
 "ضغط وتدفق يحددان بعد حساب الحمولة": [
 "Pressure and flow are set after the load calculation",
@@ -6451,6 +6655,10 @@
 "View",
 "Görünüm"
 ],
+"عرض 3D": [
+"3D view",
+"3D görünüm"
+],
 "عرض أمامي": [
 "Front view",
 "Ön görünüş"
@@ -6470,6 +6678,10 @@
 "عرض التفاصيل": [
 "View details",
 "Ayrıntıları gör"
+],
+"عرض التمديدات 3D": [
+"Services in 3D",
+"Tesisat 3D"
 ],
 "عرض السرير": [
 "Bed width",
@@ -6602,6 +6814,14 @@
 "عكس عمودي": [
 "Mirror vertically",
 "Dikey aynala"
+],
+"علبة تمديد (علبة حيط)": [
+"Wall box",
+"Duvar kutusu"
+],
+"علبة لوحة # خط": [
+"Panel box, # ways",
+"# hatlı pano kutusu"
 ],
 "علوي": [
 "Top",
@@ -6747,6 +6967,10 @@
 "Bedroom",
 "Yatak odası"
 ],
+"غسالة": [
+"Washing machine",
+"Çamaşır makinesi"
+],
 "غلاف أبعاد المشروع": [
 "Project dimension envelope",
 "Proje ölçü zarfı"
@@ -6847,6 +7071,10 @@
 "Team",
 "Ekip"
 ],
+"فرن": [
+"Oven",
+"Fırın"
+],
 "فك قفل القطعة": [
 "Unlock part",
 "Parça kilidini aç"
@@ -6862,6 +7090,26 @@
 "في منتصف الرسم": [
 "in the middle of the drawing",
 "çizimin ortasına"
+],
+"فيش": [
+"Socket",
+"Priz"
+],
+"فيش (بريز)": [
+"Socket outlet",
+"Priz"
+],
+"فيش أجهزة": [
+"Appliance sockets",
+"Cihaz prizleri"
+],
+"فيش على 30 سم": [
+"Socket at 30 cm",
+"30 cm'de priz"
+],
+"فيش على دارة الفيش": [
+"Socket on the socket circuit",
+"Priz devresinde priz"
 ],
 "قائمة الأجزاء والمكونات": [
 "Parts and components list",
@@ -6910,6 +7158,14 @@
 "قائمة قصّ تقديرية وفق افتراضات تركيب محددة، وليست مخطط تصنيع نهائي.": [
 "An estimated cut list based on specific fitting assumptions, not a final manufacturing plan.",
 "Belirli montaj varsayımlarına dayalı tahmini bir kesim listesi; nihai üretim planı değildir."
+],
+"قاطع # A": [
+"# A breaker",
+"# A sigorta"
+],
+"قاطع تفاضلي (RCD) 40 A / 30 mA": [
+"Residual-current device (RCD) 40 A / 30 mA",
+"Kaçak akım rölesi (RCD) 40 A / 30 mA"
 ],
 "قاعدة العجلات": [
 "Wheelbase",
@@ -7187,6 +7443,10 @@
 "Arc: enter the start point on the arc.",
 "Yay: yay üzerindeki başlangıç noktasını girin."
 ],
+"قوى": [
+"Power",
+"Güç"
+],
 "قوية جداً": [
 "Very strong",
 "Çok güçlü"
@@ -7226,6 +7486,10 @@
 "قيمة محسوبة من قطر القاعدة والمحور": [
 "Value calculated from the base and shaft diameters",
 "Taban ve mil çaplarından hesaplanan değer"
+],
+"كابل #×# mm²": [
+"Cable #×# mm²",
+"Kablo #×# mm²"
 ],
 "كاسة وأكواب وأوعية": [
 "Cups, mugs and containers",
@@ -7274,6 +7538,10 @@
 "كل الفريق": [
 "Whole team",
 "Tüm ekip"
+],
+"كل خطوط الصرف تنتهي هنا": [
+"All drain lines end here",
+"Tüm gider hatları burada biter"
 ],
 "كلمة المرور": [
 "Password",
@@ -7331,9 +7599,25 @@
 "Component quantity",
 "Bileşen miktarı"
 ],
+"كهرباء": [
+"Electrical",
+"Elektrik"
+],
+"كهرباء ومي وصرف معاً": [
+"Electrical, water and drains together",
+"Elektrik, su ve gider birlikte"
+],
 "كوب مخفي 35 مم · اختيار مبدئي": [
 "35 mm concealed cup · preliminary choice",
 "35 mm gizli kap · ön seçim"
+],
+"كوع PPR": [
+"PPR elbow",
+"PPR dirsek"
+],
+"كوع صرف # mm": [
+"Drain elbow # mm",
+"Gider dirseği # mm"
 ],
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
@@ -7358,6 +7642,10 @@
 "لا توجد أجهزة أخرى مسجّلة.": [
 "No other signed-in devices.",
 "Oturum açmış başka cihaz yok."
+],
+"لا توجد أجهزة تحتاج مي (مجلى، غسالة، جلاية، تواليت، دوش، سخان).": [
+"No appliance needs water (sink, washer, dishwasher, toilet, shower, heater).",
+"Su gerektiren cihaz yok (eviye, çamaşır, bulaşık, klozet, duş, ısıtıcı)."
 ],
 "لا توجد جلسات نشطة.": [
 "No active sessions.",
@@ -7406,6 +7694,14 @@
 "لا توجد نسخ محفوظة لهذا المشروع.": [
 "No saved versions for this project.",
 "Bu proje için kaydedilmiş sürüm yok."
+],
+"لا توجد نقاط كهرباء (لمبات، مفاتيح، فيش أو أجهزة).": [
+"No electrical points (lights, switches, sockets or appliances).",
+"Elektrik noktası yok (lamba, anahtar, priz veya cihaz)."
+],
+"لا شيء لتمديده.": [
+"Nothing to route.",
+"Çekilecek bir şey yok."
 ],
 "لا عناصر": [
 "No items",
@@ -7478,6 +7774,10 @@
 "لا يمكنك حذف هذه الرسالة.": [
 "You can't delete this message.",
 "Bu mesajı silemezsiniz."
+],
+"لا يوجد «سخان مي»: الخط الساخن مُدّ من مدخل المي.": [
+"No «Water heater»: the hot line was run from the water inlet.",
+"«Su ısıtıcı» yok: sıcak hat su girişinden çekildi."
 ],
 "لا يوجد اتصال بالإنترنت. حُفظ التصميم على هذا الجهاز وسيُرفع تلقائياً عند عودة الاتصال.": [
 "No internet connection. The design was saved on this device and will upload automatically when the connection returns.",
@@ -7619,6 +7919,10 @@
 "Your change wasn't saved so that someone else's change isn't lost. Load the latest version and redo your change.",
 "Başkasının değişikliği kaybolmasın diye değişikliğiniz kaydedilmedi. En son sürümü yükleyip değişikliğinizi yeniden yapın."
 ],
+"لمبة": [
+"Light",
+"Lamba"
+],
 "لوجود نص فارغ أو موضع أو ارتفاع غير صالح.": [
 "because of empty text or an invalid position or height.",
 "boş metin veya geçersiz konum ya da yükseklik nedeniyle."
@@ -7659,6 +7963,10 @@
 "Printed circuit board",
 "Baskılı devre kartı"
 ],
+"لوحة كهرباء": [
+"Electrical panel",
+"Elektrik panosu"
+],
 "لون الطبقة": [
 "Layer colour",
 "Katman rengi"
@@ -7683,6 +7991,10 @@
 "Not an approved fixing size",
 "Onaylı bir bağlantı ölçüsü değil"
 ],
+"م": [
+"m",
+"m"
+],
 "مؤرشف": [
 "Archived",
 "Arşivlendi"
@@ -7698,6 +8010,14 @@
 "مادة المكوّن": [
 "Component material",
 "Bileşen malzemesi"
+],
+"ماسورة PPR # mm": [
+"PPR pipe # mm",
+"PPR boru # mm"
+],
+"ماسورة صرف PVC # mm": [
+"PVC drain pipe # mm",
+"PVC gider borusu # mm"
 ],
 "مالك": [
 "Owner",
@@ -7763,6 +8083,10 @@
 "Free",
 "Ücretsiz"
 ],
+"مجلى": [
+"Sink",
+"Eviye"
+],
 "مجموعة فرامل": [
 "Brake set",
 "Fren seti"
@@ -7818,6 +8142,14 @@
 "محاولات كثيرة، حاول لاحقاً.": [
 "Too many attempts; try later.",
 "Çok fazla deneme; daha sonra deneyin."
+],
+"محبس رئيسي": [
+"Main valve",
+"Ana vana"
+],
+"محبس زاوية": [
+"Angle valve",
+"Ara musluk"
 ],
 "محرر": [
 "Editor",
@@ -7914,6 +8246,22 @@
 "مخططات القص DXF": [
 "DXF cutting plans",
 "DXF kesim planları"
+],
+"مدخل المي": [
+"Water inlet",
+"Su girişi"
+],
+"مدّ الكل": [
+"Route all",
+"Hepsini çek"
+],
+"مدّ الكهربا": [
+"Route electrical",
+"Elektriği çek"
+],
+"مدّ المي": [
+"Route water",
+"Suyu çek"
 ],
 "مراجع": [
 "Reviewer",
@@ -8207,6 +8555,22 @@
 "Untrusted request origin.",
 "Güvenilmeyen istek kaynağı."
 ],
+"مصدر المي الباردة": [
+"Cold water source",
+"Soğuk su kaynağı"
+],
+"مصدر المي السخنة وخط كهرباء خاص": [
+"Hot water source with its own electrical line",
+"Sıcak su kaynağı, ayrı elektrik hattı"
+],
+"مصدر كل دارات الكهرباء": [
+"Source of every electrical circuit",
+"Tüm elektrik devrelerinin kaynağı"
+],
+"مصرف رئيسي": [
+"Main drain",
+"Ana gider"
+],
 "مضخة هيدروليكية": [
 "Hydraulic pump",
 "Hidrolik pompa"
@@ -8302,6 +8666,14 @@
 "مفتاح": [
 "Switch",
 "Anahtar"
+],
+"مفتاح إنارة": [
+"Light switch",
+"Lamba anahtarı"
+],
+"مفتاح إنارة على 110 سم": [
+"Light switch at 110 cm",
+"110 cm'de lamba anahtarı"
 ],
 "مفتاح محور": [
 "Shaft key",
@@ -8699,6 +9071,22 @@
 "The cup position on the door and the hinge plate location on the cabinet side are set after choosing the opening angle, overlay type and manufacturer catalogue. Don't approve drilling holes before the model is approved.",
 "Kapıdaki kap konumu ve dolap yanındaki menteşe tabanı yeri; açılma açısı, bindirme türü ve üretici kataloğu seçildikten sonra belirlenir. Model onaylanmadan delme deliklerini onaylamayın."
 ],
+"مي": [
+"Water",
+"Su"
+],
+"مي باردة وصرف 100 mm": [
+"Cold water and 100 mm drain",
+"Soğuk su ve 100 mm gider"
+],
+"مي سخنة وباردة وصرف": [
+"Hot and cold water and drain",
+"Sıcak, soğuk su ve gider"
+],
+"مي وصرف": [
+"Water and drains",
+"Su ve gider"
+],
 "ميكانيك": [
 "Mechanical",
 "Mekanik"
@@ -8839,6 +9227,10 @@
 "Yes, reset",
 "Evet, sıfırla"
 ],
+"نقاط": [
+"Points",
+"Noktalar"
+],
 "نقاط. أدخل نقطة أخرى، أو Enter للإغلاق.": [
 "points. Enter another point, or Enter to close.",
 "nokta. Başka bir nokta girin veya kapatmak için Enter."
@@ -8846,6 +9238,14 @@
 "نقطة": [
 "Point",
 "Nokta"
+],
+"نقطة إنارة (لمبة)": [
+"Light point",
+"Aydınlatma noktası"
+],
+"نقطة إنارة بالسقف": [
+"Ceiling light point",
+"Tavan aydınlatma noktası"
 ],
 "نقطة مرجعية": [
 "Reference point",
@@ -8974,6 +9374,10 @@
 "هذا تقدير أولي وفق الأسعار التي تدخلها. تكلفة الألواح تعتمد على توزيع الصفوف الافتراضي، وليس على تخطيط MaxRects المحسّن أو عرض سعر مورد نهائي. الكميات التقديرية للقطع لا تتحول إلى تكلفة مؤكدة قبل اعتماد موديلاتها.": [
 "This is a preliminary estimate based on the prices you enter. Sheet cost relies on the default row layout, not on optimised MaxRects nesting or a final supplier quote. Estimated part quantities don't become a confirmed cost until their models are approved.",
 "Bu, girdiğiniz fiyatlara dayalı bir ön tahmindir. Plaka maliyeti optimize MaxRects yerleşimine veya nihai tedarikçi teklifine değil, varsayılan satır yerleşimine dayanır. Tahmini parça miktarları, modelleri onaylanana kadar kesin maliyete dönüşmez."
+],
+"هذا ليس جهازاً.": [
+"This is not an appliance.",
+"Bu bir cihaz değil."
 ],
 "هذا محرر تخطيطي أولي: لا ينفّذ محاكاة SPICE أو توجيهاً آلياً لمسارات النحاس أو DRC/ERC احترافياً، ولا يضمن سلامة الجهد أو التيار أو العزل. لا تعتمد اللوحة للتصنيع أو التوصيل الكهربائي قبل مراجعة مهندس إلكترونيات.": [
 "This is a preliminary schematic editor: it doesn't run SPICE simulation, automatic copper routing or professional DRC/ERC, and doesn't guarantee voltage, current or insulation safety. Don't approve the board for manufacture or electrical connection before review by an electronics engineer.",

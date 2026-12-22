@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   applyAssistantCadDrawingCommands,
   assistantCadDrawingCommandSchema,
-  getEffectiveAssistantCadDrawingCommands
+  getEffectiveAssistantCadDrawingCommands,
+  MAX_ASSISTANT_DRAWING_COMMANDS
 } from "../lib/assistant-cad-drawing";
 
 test("assistant adds multiple CAD shapes and layers with stable unique IDs", () => {
@@ -30,7 +31,7 @@ test("assistant drawing commands reject invalid geometry, coordinates and oversi
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "add_shape", shape: "rect", points: [{ x: 0, y: 0 }] }).success, false);
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "add_shape", shape: "poly", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }] }).success, false);
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "add_shape", shape: "circle", points: [{ x: 0, y: 0 }, { x: 20000, y: 0 }] }).success, false);
-  assert.throws(() => applyAssistantCadDrawingCommands(undefined, Array.from({ length: 13 }, () => ({ type: "add_layer" as const, name: "L" }))));
+  assert.throws(() => applyAssistantCadDrawingCommands(undefined, Array.from({ length: MAX_ASSISTANT_DRAWING_COMMANDS + 1 }, () => ({ type: "add_layer" as const, name: "L" }))));
 });
 
 
@@ -71,4 +72,30 @@ test("assistant rejects unknown Draft shape IDs, out-of-range transforms and sce
   assert.throws(() => applyAssistantCadDrawingCommands(source, [{ type: "transform_shape", id: 8, translate: { x: 10000, y: 0 } }]));
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "transform_shape", id: 8, translate: { x: 1, y: 0 }, scene: "main" }).success, false);
   assert.equal(assistantCadDrawingCommandSchema.safeParse({ type: "transform_scene", id: 8, camera: "front" }).success, false);
+});
+
+test("assistant can lay out a kitchen and route services inside the walls", () => {
+  const commands = [
+    { type: "add_room", from: { x: 0, y: 0 }, to: { x: 4000, y: 3000 }, name: "مطبخ" },
+    { type: "place_mep", kind: "panel", at: { x: 150, y: 1500 } },
+    { type: "place_mep", kind: "socket", at: { x: 1000, y: 150 } },
+    { type: "place_mep", kind: "washer", at: { x: 3000, y: 2650 } },
+    { type: "place_mep", kind: "inlet", at: { x: 3850, y: 2850 } },
+    { type: "place_mep", kind: "drainOut", at: { x: 3850, y: 150 } },
+    { type: "route_mep", system: "all" }
+  ].map(command => assistantCadDrawingCommandSchema.parse(command));
+  const kept = { shapes: [] as { id: number; type: "line"; points: { x: number; y: number }[]; layer: string; text?: string }[], layers: ["0"], layerStyles: { "0": { color: "#ffffff" } } };
+  const result = applyAssistantCadDrawingCommands(kept, commands);
+  assert.deepEqual(result.layerStyles, kept.layerStyles);
+  assert.equal(new Set(result.shapes.map(shape => shape.id)).size, result.shapes.length);
+  const runs = result.shapes.filter(shape => shape.text?.startsWith("mep-run|"));
+  assert.ok(runs.some(run => run.layer === "E-POWER"));
+  assert.ok(runs.some(run => run.layer === "P-COLD"));
+  assert.ok(runs.some(run => run.layer === "P-DRAIN"));
+  for (const layer of ["A-WALL", "M-FIXT", "M-APPL", "E-POWER", "P-COLD", "P-DRAIN"]) assert.ok(result.layers.includes(layer), layer);
+  // Routing again replaces the runs instead of doubling them.
+  const again = applyAssistantCadDrawingCommands(result, [assistantCadDrawingCommandSchema.parse({ type: "route_mep", system: "all" })]);
+  assert.equal(again.shapes.filter(shape => shape.text?.startsWith("mep-run|")).length, runs.length);
+  const cleared = applyAssistantCadDrawingCommands(again, [assistantCadDrawingCommandSchema.parse({ type: "clear_mep_runs" })]);
+  assert.equal(cleared.shapes.filter(shape => shape.text?.startsWith("mep-run|")).length, 0);
 });
