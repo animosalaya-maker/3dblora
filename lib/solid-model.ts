@@ -22,7 +22,7 @@ const profileSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("circle"), r: len() }).strict(),
   z.object({ kind: z.literal("ring"), ro: len(), ri: len() }).strict(),
   z.object({ kind: z.literal("polygon"), sides: z.number().int().min(3).max(64), r: len() }).strict(),
-  z.object({ kind: z.literal("points"), points: z.array(point2).min(3).max(500) }).strict()
+  z.object({ kind: z.literal("points"), points: z.array(point2).min(3).max(3000) }).strict()
 ]);
 
 export const solidFeatureSchema = z.discriminatedUnion("op", [
@@ -35,6 +35,8 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("extrude"), profile: profileSchema, h: len(), ...placement }).strict(),
   /** A half-profile in the XZ plane (x = radius ≥ 0, y = height) turned around the Z axis. */
   z.object({ op: z.literal("revolve"), points: z.array(point2).min(3).max(500), angle: z.number().finite().min(1).max(360).optional(), ...placement }).strict(),
+  /** Helical compression spring: wire diameter d, mean coil diameter D, pitch per turn, number of turns (along +Z). */
+  z.object({ op: z.literal("spring"), d: len(0.1, 200), D: len(1, 5000), pitch: len(0.1, 2000), turns: z.number().finite().min(0.5).max(200), ...placement }).strict(),
   /** Straight hole drilled down from the top of the part at (x, y). */
   z.object({ op: z.literal("hole"), x: coord, y: coord, r: len(), depth: len().optional() }).strict(),
   /** Holes on a circle (bolt pattern) drilled from the top. */
@@ -50,6 +52,7 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   if (feature.op === "tube" && feature.ri >= feature.ro) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Inner radius must be smaller." });
   if (feature.op === "extrude" && feature.profile.kind === "ring" && feature.profile.ri >= feature.profile.ro) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Inner radius must be smaller." });
   if (feature.op === "cone" && feature.r1 === 0 && feature.r2 === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A cone needs a radius." });
+  if (feature.op === "spring" && (feature.D <= feature.d || feature.pitch <= feature.d)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Coil diameter and pitch must be larger than the wire." });
   if (feature.op === "revolve" && feature.points.some(p => p.x < 0)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Revolve profile must stay at radius ≥ 0." });
 });
 
@@ -105,7 +108,7 @@ export type Solid = z.infer<typeof solidSchema>;
 export type SolidProfile = z.infer<typeof profileSchema>;
 
 export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
-  box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
+  spring: "نابض", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
   hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير"
 };
 
@@ -121,7 +124,7 @@ export function solidDensity(solid: Pick<Solid, "density" | "material">): number
 }
 
 export const isBodyFeature = (feature: SolidFeature): feature is Extract<SolidFeature, { mode?: unknown }> =>
-  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve"].includes(feature.op);
+  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring"].includes(feature.op);
 
 // ---------- Geometry (replicad) ----------
 
@@ -151,6 +154,8 @@ function bodyOf(R: Replicad, feature: SolidFeature): Shape {
     case "sphere": return R.makeSphere(feature.r);
     case "cone": return R.draw([0, 0]).lineTo([feature.r1, 0]).lineTo([feature.r2, feature.h]).lineTo([0, feature.h]).close().sketchOnPlane("XZ").revolve();
     case "extrude": return profileDrawing(R, feature.profile).sketchOnPlane("XY").extrude(feature.h);
+    case "spring": return R.sketchHelix(feature.pitch, feature.pitch * feature.turns, feature.D / 2, [0, 0, 0], [0, 0, 1])
+      .sweepSketch((plane: unknown, origin: unknown) => R.drawCircle(feature.d / 2).sketchOnPlane(plane, origin), { frenet: true });
     case "revolve": {
       let pen = R.draw([feature.points[0].x, feature.points[0].y]);
       for (const p of feature.points.slice(1)) pen = pen.lineTo([p.x, p.y]);

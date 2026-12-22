@@ -1983,6 +1983,10 @@
 "Step",
 "Adım"
 ],
+"الدرجات: القطر×الطول، مفصولة بفاصلة": [
+"Steps: diameter×length, comma separated",
+"Kademeler: çap×uzunluk, virgülle"
+],
 "الدعوة غير موجودة أو لم تعد قيد الانتظار.": [
 "The invitation doesn't exist or is no longer pending.",
 "Davet mevcut değil veya artık beklemede değil."
@@ -2066,6 +2070,10 @@
 "الرسم نظيف: لا توجد عناصر فارغة أو طبقات غير مستخدمة.": [
 "The drawing is clean: no empty items or unused layers.",
 "Çizim temiz: boş öğe veya kullanılmayan katman yok."
+],
+"الرقم": [
+"Number",
+"Numara"
 ],
 "الرقم خارج الحدود المسموحة.": [
 "The number is outside the allowed limits.",
@@ -2174,6 +2182,10 @@
 "السماكة الاسمية": [
 "Nominal thickness",
 "Nominal kalınlık"
+],
+"السن غير مرسوم؛ القطر هو القطر الاسمي.": [
+"The thread is not drawn; the diameter is the nominal one.",
+"Diş çizilmez; çap anma çapıdır."
 ],
 "الشاسيه / القاعدة": [
 "Chassis / base",
@@ -2871,6 +2883,10 @@
 "Hinges, locks and emergency exits need detailed specification",
 "Menteşeler, kilitler ve acil çıkışlar ayrıntılı tanımlama gerektirir"
 ],
+"المقاس": [
+"Size",
+"Ölçü"
+],
 "المقاس النهائي (mm)": [
 "Finished size (mm)",
 "Bitmiş ölçü (mm)"
@@ -2946,6 +2962,10 @@
 "المواصفة تغيّرت": [
 "Specification changed",
 "Özellik değişti"
+],
+"الموديول": [
+"Module",
+"Modül"
 ],
 "الموصلات": [
 "Connectors",
@@ -3378,6 +3398,10 @@
 "برغي تقديري": [
 "Estimated screw",
 "Tahmini vida"
+],
+"برغي سداسي (ISO 4017)": [
+"Hex bolt (ISO 4017)",
+"Altıgen cıvata (ISO 4017)"
 ],
 "بريدك الإلكتروني غير مؤكد": [
 "Your email is not confirmed",
@@ -3822,6 +3846,10 @@
 "ترس": [
 "Gear",
 "Dişli"
+],
+"ترس مستقيم": [
+"Spur gear",
+"Düz dişli"
 ],
 "تركيب الرفوف وحواملها وضبط مواقعها.": [
 "Fit the shelves and their supports and adjust their positions.",
@@ -6055,6 +6083,10 @@
 "Stair",
 "Merdiven"
 ],
+"درجات العمود": [
+"Shaft steps",
+"Mil kademeleri"
+],
 "دعاك": [
 "invited you",
 "sizi davet etti"
@@ -6219,6 +6251,10 @@
 "Shelves",
 "Raflar"
 ],
+"رقم الرولمان": [
+"Bearing number",
+"Rulman numarası"
+],
 "ركاب وقوف": [
 "Standing passengers",
 "Ayakta yolcu"
@@ -6254,6 +6290,10 @@
 "رموز الاسترداد — احفظها في مكان آمن. كل رمز يعمل مرة واحدة ولن تظهر مرة أخرى.": [
 "Recovery codes — keep them somewhere safe. Each works once and they will not be shown again.",
 "Kurtarma kodları — güvenli bir yerde saklayın. Her biri bir kez çalışır ve tekrar gösterilmez."
+],
+"رولمان بلي (ISO 15)": [
+"Ball bearing (ISO 15)",
+"Bilyalı rulman (ISO 15)"
 ],
 "زاوية": [
 "Angle",
@@ -6591,6 +6631,10 @@
 "Front fork",
 "Ön çatal"
 ],
+"صامولة (ISO 4032)": [
+"Nut (ISO 4032)",
+"Somun (ISO 4032)"
+],
 "صحن دوار": [
 "Turntable",
 "Döner tabla"
@@ -6919,6 +6963,10 @@
 "There aren't enough beds for the sleeping places, even with double beds.",
 "Çift yataklarla bile yatak sayısı yatak yerlerine yetmiyor."
 ],
+"عدد الأسنان": [
+"Number of teeth",
+"Diş sayısı"
+],
 "عدد الأسنان ونسب النقل بحاجة إلى اختيار": [
 "Tooth counts and gear ratios need choosing",
 "Diş sayıları ve dişli oranları seçilmeli"
@@ -6974,6 +7022,10 @@
 "عدد القطع": [
 "Number of parts",
 "Parça sayısı"
+],
+"عدد اللفات": [
+"Number of turns",
+"Sarım sayısı"
 ],
 "عدد المحاور": [
 "Number of axles",
@@ -7254,6 +7306,10 @@
 "عمود": [
 "Column",
 "Kolon"
+],
+"عمود متدرج": [
+"Stepped shaft",
+"Kademeli mil"
 ],
 "عمود من Draft": [
 "Column from Draft",
@@ -7707,9 +7763,21 @@
 "Entered nominal diameter",
 "Girilen nominal çap"
 ],
+"قطر الثقب (mm)": [
+"Bore (mm)",
+"Delik çapı (mm)"
+],
 "قطر الثقب التقديري": [
 "Estimated hole diameter",
 "Tahmini delik çapı"
+],
+"قطر الخطوة # mm · القطر الخارجي # mm": [
+"Pitch Ø # mm · outside Ø # mm",
+"Bölüm çapı # mm · dış çap # mm"
+],
+"قطر السلك": [
+"Wire diameter",
+"Tel çapı"
 ],
 "قطر الصحن الدوار": [
 "Turntable diameter",
@@ -7747,6 +7815,10 @@
 "Base diameter (mm)",
 "Taban çapı (mm)"
 ],
+"قطر اللفة": [
+"Coil diameter",
+"Sarım çapı"
+],
 "قطر المحور": [
 "Shaft diameter",
 "Mil çapı"
@@ -7766,6 +7838,10 @@
 "قطع جاهزة: لوح، فلنجة، محور، برغي…": [
 "Ready parts: plate, flange, shaft, screw…",
 "Hazır parçalar: plaka, flanş, mil, vida…"
+],
+"قطع قياسية": [
+"Standard parts",
+"Standart parçalar"
 ],
 "قطع لم توضع": [
 "Unplaced parts",
@@ -8531,6 +8607,10 @@
 "Free",
 "Ücretsiz"
 ],
+"مجرى خابور بآخر درجة": [
+"Keyway on the last step",
+"Son kademede kama yuvası"
+],
 "مجسم جديد": [
 "New solid",
 "Yeni katı"
@@ -9215,6 +9295,10 @@
 "Compare two versions",
 "İki sürümü karşılaştır"
 ],
+"مقاس البرغي": [
+"Bolt size",
+"Cıvata ölçüsü"
+],
 "مقاس العمود (mm)": [
 "Column size (mm)",
 "Kolon ölçüsü (mm)"
@@ -9234,6 +9318,10 @@
 "مقاس القص (mm)": [
 "Cutting size (mm)",
 "Kesim ölçüsü (mm)"
+],
+"مقاس الموتور": [
+"Motor frame",
+"Motor gövdesi"
 ],
 "مقاس رقمي": [
 "Numeric size",
@@ -9579,6 +9667,10 @@
 "Preliminary positions; weight distribution and axle loads are needed",
 "Ön konumlar; ağırlık dağılımı ve aks yükleri gerekiyor"
 ],
+"موتور كهربائي IEC (تقريبي)": [
+"IEC electric motor (approx.)",
+"IEC elektrik motoru (yaklaşık)"
+],
 "موديل باص": [
 "Bus model",
 "Otobüs modeli"
@@ -9638,6 +9730,10 @@
 "نابض": [
 "Spring",
 "Yay"
+],
+"نابض ضغط": [
+"Compression spring",
+"Basma yayı"
 ],
 "نافذة": [
 "Window",
@@ -9895,6 +9991,10 @@
 "The image type doesn't match the file content. Choose a valid JPG, PNG or WebP image again.",
 "Görsel türü dosya içeriğiyle eşleşmiyor. Tekrar geçerli bir JPG, PNG veya WebP görsel seçin."
 ],
+"نوع القطعة القياسية": [
+"Standard part type",
+"Standart parça türü"
+],
 "نوع المشروع": [
 "Project type",
 "Proje türü"
@@ -10086,6 +10186,10 @@
 "وردة": [
 "Washer",
 "Pul"
+],
+"وردة (ISO 7089)": [
+"Washer (ISO 7089)",
+"Pul (ISO 7089)"
 ],
 "وزن الماء عند الامتلاء": [
 "Water weight when full",
