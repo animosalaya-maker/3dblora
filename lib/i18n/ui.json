@@ -19,6 +19,14 @@
 "# connections found no nearby wall and were run directly through the floor or ceiling.",
 "# bağlantı yakın duvar bulamadı ve doğrudan zemin veya tavandan çekildi."
 ],
+"(# لكل رف)": [
+"(# per shelf)",
+"(raf başına #)"
+],
+"(# لكل مفصلة)": [
+"(# per hinge)",
+"(menteşe başına #)"
+],
 "(كان": [
 "(was",
 "(önceki:"
@@ -191,9 +199,25 @@
 "Σ quantity × envelope volume",
 "Σ miktar × zarf hacmi"
 ],
+"؛ اضغط على أطراف المكونات لربطها.": [
+"; click component pins to connect them.",
+"; bağlamak için bileşen uçlarına tıklayın."
+],
+"آخر تحديث": [
+"Last updated",
+"Son güncelleme"
+],
 "آخر تعديل محفوظ": [
 "Last saved change",
 "Son kaydedilen değişiklik"
+],
+"آخر تعديل:": [
+"Last edited:",
+"Son düzenleme:"
+],
+"آخر تغيير:": [
+"Last changed:",
+"Son değişiklik:"
 ],
 "آخر نشاط": [
 "Last activity",
@@ -243,9 +267,21 @@
 "Single",
 "Tek"
 ],
+"أحدث المستخدمين": [
+"Newest users",
+"En yeni kullanıcılar"
+],
+"أحدث المشاريع": [
+"Newest projects",
+"En yeni projeler"
+],
 "أحدث نسخة من القسم غير صالحة للدمج.": [
 "The latest version of the section is not valid for merging.",
 "Bölümün en son sürümü birleştirme için geçerli değil."
+],
+"أخطاء:": [
+"Errors:",
+"Hatalar:"
 ],
 "أخفِ التدفئة": [
 "Hide heating",
@@ -402,6 +438,10 @@
 "أزال عضواً": [
 "removed a member",
 "bir üyeyi çıkardı"
+],
+"أزواج (يمين + يسار)": [
+"pairs (right + left)",
+"çift (sağ + sol)"
 ],
 "أسطوانة": [
 "Cylinder",
@@ -607,9 +647,17 @@
 "Braking systems",
 "Fren sistemleri"
 ],
+"أنواع": [
+"types",
+"tür"
+],
 "أنواع قطع": [
 "Part types",
 "Parça türleri"
+],
+"أنواع مكونات": [
+"component types",
+"bileşen türü"
 ],
 "أهلاً بعودتك": [
 "Welcome back",
@@ -643,6 +691,10 @@
 "An image was attached to this message",
 "Bu mesaja bir görsel eklendi"
 ],
+"أُنشئ": [
+"Created",
+"Oluşturuldu"
+],
 "إجمالي البراغي": [
 "Total screws",
 "Toplam vida"
@@ -650,6 +702,10 @@
 "إجمالي القطع": [
 "Total parts",
 "Toplam parça"
+],
+"إجمالي المستخدمين": [
+"Total users",
+"Toplam kullanıcı"
 ],
 "إجمالي المشاريع": [
 "Total projects",
@@ -695,6 +751,10 @@
 "Only the project owner can manage members.",
 "Üyeleri yalnızca proje sahibi yönetebilir."
 ],
+"إدارة الحسابات": [
+"Account management",
+"Hesap yönetimi"
+],
 "إدارة الدعوات متاحة لمالك المشروع فقط.": [
 "Only the project owner can manage invitations.",
 "Davetleri yalnızca proje sahibi yönetebilir."
@@ -702,6 +762,10 @@
 "إدارة الرسم": [
 "Drawing management",
 "Çizim yönetimi"
+],
+"إدارة المشاريع": [
+"Project management",
+"Proje yönetimi"
 ],
 "إدارة ملفك الشخصي وأمان حسابك والأجهزة المسجّلة.": [
 "Manage your profile, account security and signed-in devices.",
@@ -810,6 +874,10 @@
 "إزالة الأبواب": [
 "Remove doors",
 "Kapıları kaldır"
+],
+"إزالة صلاحية الإدارة من": [
+"Remove admin rights from",
+"Yönetici yetkisini kaldır:"
 ],
 "إضاءة اللمبة (lm)": [
 "Lamp output (lm)",
@@ -1127,9 +1195,21 @@
 "Pause",
 "Duraklat"
 ],
+"ابحث باسم المشروع أو بريد المالك": [
+"Search by project name or owner email",
+"Proje adı veya sahip e-postasıyla ara"
+],
+"ابحث بالإجراء أو الهدف أو بريد المنفّذ": [
+"Search by action, target or actor email",
+"Eylem, hedef veya uygulayan e-postasıyla ara"
+],
 "ابحث بالاسم أو الرمز أو الوصف...": [
 "Search by name, code or description...",
 "Ad, kod veya açıklamaya göre ara..."
+],
+"ابحث بالبريد أو الاسم": [
+"Search by email or name",
+"E-posta veya adla ara"
 ],
 "ابحث عن أمر": [
 "Search for a command",
@@ -1142,6 +1222,10 @@
 "ابحث عن مشروع...": [
 "Search for a project...",
 "Proje ara..."
+],
+"ابحث: #، M#، motor، USB، LED، door…": [
+"Search: #, M#, motor, USB, LED, door…",
+"Ara: #, M#, motor, USB, LED, kapı…"
 ],
 "ابحث: #، M#، motor، door…": [
 "Search: #, M#, motor, door…",
@@ -1299,6 +1383,10 @@
 "Invalid wall-heating height (0 to 2700 mm, at least 300 apart).",
 "Geçersiz duvar ısıtma yüksekliği (0–2700 mm, en az 300 fark)."
 ],
+"ارتفاع السحّاب": [
+"Drawer height",
+"Çekmece yüksekliği"
+],
 "ارتفاع الطاولة": [
 "Table height",
 "Masa yüksekliği"
@@ -1378,6 +1466,10 @@
 "استعادة": [
 "Recover",
 "Kurtar"
+],
+"استعراض مشاريع المنصة والبحث فيها وتغيير حالتها مع تسجيل كل إجراء.": [
+"Browse and search platform projects and change their status, with every action logged.",
+"Platform projelerini görüntüleyin, arayın ve durumlarını değiştirin; her işlem kaydedilir."
 ],
 "استغرق المساعد وقتاً أطول من المعتاد.": [
 "The assistant took longer than usual.",
@@ -1687,6 +1779,10 @@
 "Base",
 "Taban"
 ],
+"الأعضاء": [
+"Members",
+"Üyeler"
+],
 "الأكثر": [
 "Top",
 "En çok"
@@ -1698,6 +1794,10 @@
 "الألواح وقائمة القص": [
 "Sheets and cut list",
 "Plakalar ve kesim listesi"
+],
+"الإجراء": [
+"Action",
+"Eylem"
 ],
 "الإحداثيات خارج الحدود المسموحة (±10000000 mm).": [
 "Coordinates are outside the allowed limits (±10000000 mm).",
@@ -1771,6 +1871,10 @@
 "Incorrect email or password.",
 "E-posta veya şifre hatalı."
 ],
+"البريد الإلكتروني المؤكّد": [
+"Verified email",
+"Doğrulanmış e-posta"
+],
 "البعد المرجعي الظاهر": [
 "Visible reference dimension",
 "Görünen referans ölçü"
@@ -1782,6 +1886,10 @@
 "البيانات المرسلة غير صالحة.": [
 "The data sent is invalid.",
 "Gönderilen veriler geçersiz."
+],
+"التاريخ": [
+"Date",
+"Tarih"
 ],
 "التالي": [
 "Next",
@@ -1851,6 +1959,10 @@
 "Licences and sources",
 "Lisanslar ve kaynaklar"
 ],
+"التراخيص والمصادر · BLORA CAD": [
+"Licences and sources · BLORA CAD",
+"Lisanslar ve kaynaklar · BLORA CAD"
+],
 "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة": [
 "Interlocks, seals and radiation shielding are not designed or tested",
 "Kilitler, contalar ve radyasyon koruması tasarlanmamış veya test edilmemiştir"
@@ -1870,6 +1982,10 @@
 "التصنيع والتصدير": [
 "Manufacturing and export",
 "Üretim ve dışa aktarma"
+],
+"التصنيف": [
+"Category",
+"Kategori"
 ],
 "التغييرات": [
 "Changes",
@@ -1911,6 +2027,10 @@
 "Estimated cost",
 "Tahmini maliyet"
 ],
+"التكلفة غير مكتملة: يوجد": [
+"Cost incomplete: there are",
+"Maliyet eksik:"
+],
 "التمديد يعمل على الخطوط المستقيمة.": [
 "Extend works on straight lines.",
 "Uzatma düz çizgilerde çalışır."
@@ -1926,6 +2046,10 @@
 "التوجيه والحركة": [
 "Steering and movement",
 "Direksiyon ve hareket"
+],
+"التوصيلات:": [
+"Connections:",
+"Bağlantılar:"
 ],
 "التيار": [
 "Current",
@@ -1971,6 +2095,10 @@
 "Body",
 "Gövde"
 ],
+"الجلسات النشطة حالياً": [
+"Active sessions now",
+"Şu anki etkin oturumlar"
+],
 "الجلسة غير موجودة.": [
 "Session not found.",
 "Oturum bulunamadı."
@@ -1986,6 +2114,14 @@
 "الجهد والسعة ونظام الحماية غير محدد": [
 "Voltage, capacity and protection system not specified",
 "Gerilim, kapasite ve koruma sistemi belirtilmedi"
+],
+"الحالة": [
+"Status",
+"Durum"
+],
+"الحالة والتحكم": [
+"Status and control",
+"Durum ve kontrol"
 ],
 "الحجم (cm³)": [
 "Volume (cm³)",
@@ -2022,6 +2158,18 @@
 "الحركة": [
 "Motion",
 "Hareket"
+],
+"الحساب": [
+"Account",
+"Hesap"
+],
+"الحسابات المعطّلة": [
+"Disabled accounts",
+"Devre dışı hesaplar"
+],
+"الحسابات المفعّلة": [
+"Active accounts",
+"Etkin hesaplar"
 ],
 "الحسابات الهندسية": [
 "Engineering calculations",
@@ -2095,6 +2243,10 @@
 "Pins per row",
 "Sıra başına pin"
 ],
+"الدخول": [
+"Sign-in",
+"Giriş"
+],
 "الدرجات: القطر×الطول، مفصولة بفاصلة": [
 "Steps: diameter×length, comma separated",
 "Kademeler: çap×uzunluk, virgülle"
@@ -2154,6 +2306,10 @@
 "الرئيسية": [
 "Home",
 "Giriş"
+],
+"الرابط صالح # أيام ولمرة واحدة، ويجب قبوله بالبريد نفسه.": [
+"The link is valid for # days, once, and must be accepted with the same email.",
+"Bağlantı # gün geçerlidir, tek kullanımlıktır ve aynı e-postayla kabul edilmelidir."
 ],
 "الرابط غير مكتمل. افتح الرابط من رسالة البريد مرة أخرى أو اطلب رابطاً جديداً.": [
 "The link is incomplete. Open the link from the email again or request a new one.",
@@ -2563,6 +2719,10 @@
 "Depth (empty = through)",
 "Derinlik (boş = boydan boya)"
 ],
+"العمق / الطول": [
+"Depth / length",
+"Derinlik / uzunluk"
+],
 "العمق / القطر الداخلي": [
 "Depth / inner diameter",
 "Derinlik / iç çap"
@@ -2602,6 +2762,10 @@
 "العنصر لا يحتوي على نقاط كافية.": [
 "The item doesn't have enough points.",
 "Öğede yeterli nokta yok."
+],
+"العودة إلى الرئيسية": [
+"Back to home",
+"Ana sayfaya dön"
 ],
 "العودة إلى المشاريع": [
 "Back to projects",
@@ -2867,6 +3031,10 @@
 "Active turns",
 "Aktif sarım"
 ],
+"اللوح": [
+"Sheet",
+"Levha"
+],
 "اللوحة الأساسية": [
 "Base board",
 "Ana kart"
@@ -2898,6 +3066,10 @@
 "المادة المشتركة للقطع المحسوبة": [
 "Shared material for calculated parts",
 "Hesaplanan parçalar için ortak malzeme"
+],
+"المالك": [
+"Owner",
+"Sahip"
 ],
 "المتابعة إلى مساحة العمل": [
 "Continue to the workspace",
@@ -2958,6 +3130,10 @@
 "المحاور والعجلات": [
 "Axles and wheels",
 "Akslar ve tekerlekler"
+],
+"المحدد:": [
+"Selected:",
+"Seçili:"
 ],
 "المحرك": [
 "Engine",
@@ -3075,13 +3251,25 @@
 "Dimensioned top view",
 "Ölçülü üst görünüş"
 ],
+"المسودات / المؤرشفة": [
+"Drafts / archived",
+"Taslaklar / arşivlenenler"
+],
 "المشاريع": [
 "Projects",
 "Projeler"
 ],
+"المشاريع النشطة": [
+"Active projects",
+"Etkin projeler"
+],
 "المشاريع قيد العمل": [
 "Projects in progress",
 "Devam eden projeler"
+],
+"المشروع": [
+"Project",
+"Proje"
 ],
 "المشروع على الحالة المطلوبة بالفعل.": [
 "The project is already in the requested status.",
@@ -3110,6 +3298,10 @@
 "المضلع يحتاج ثلاث نقاط على الأقل.": [
 "A polygon needs at least three points.",
 "Çokgen en az üç nokta gerektirir."
+],
+"المعطّلة": [
+"Disabled",
+"Devre dışı"
 ],
 "المعلومات المطلوبة": [
 "Required information",
@@ -3195,6 +3387,10 @@
 "Passive components",
 "Pasif bileşenler"
 ],
+"المكوّنات (": [
+"Components (",
+"Bileşenler ("
+],
 "المكوّنات الإضافية": [
 "Additional components",
 "Ek bileşenler"
@@ -3230,6 +3426,10 @@
 "المنتج الظاهر": [
 "Visible product",
 "Görünen ürün"
+],
+"المنفّذ": [
+"Actor",
+"Uygulayan"
 ],
 "المواتير فوق 3 kW تكون عادة ثلاثية الطور.": [
 "Motors above 3 kW are usually three-phase.",
@@ -3271,6 +3471,18 @@
 "Position (mm)",
 "Konum (mm)"
 ],
+"الموضع X": [
+"Position X",
+"Konum X"
+],
+"الموضع Y": [
+"Position Y",
+"Konum Y"
+],
+"الموضع Z": [
+"Position Z",
+"Konum Z"
+],
 "الموقع": [
 "Location",
 "Konum"
@@ -3287,6 +3499,14 @@
 "The result is outside the allowed drawing limits.",
 "Sonuç izin verilen çizim sınırlarının dışında."
 ],
+"النسخ": [
+"Versions",
+"Sürümler"
+],
+"النسخة": [
+"Version",
+"Sürüm"
+],
 "النسخة الأحدث للمقارنة": [
 "Newer version to compare",
 "Karşılaştırılacak yeni sürüm"
@@ -3295,6 +3515,10 @@
 "Older version to compare",
 "Karşılaştırılacak eski sürüm"
 ],
+"النشطة": [
+"Active",
+"Etkin"
+],
 "النص": [
 "Text",
 "Metin"
@@ -3302,6 +3526,10 @@
 "النص لا يمكن أن يكون فارغاً.": [
 "Text can't be empty.",
 "Metin boş olamaz."
+],
+"النظام": [
+"System",
+"Sistem"
 ],
 "النظام الهيدروليكي": [
 "Hydraulic system",
@@ -3378,6 +3606,10 @@
 "انتهى الأمر.": [
 "Command finished.",
 "Komut tamamlandı."
+],
+"انضم": [
+"Joined",
+"Katıldı"
 ],
 "انضم إلى المشروع": [
 "joined the project",
@@ -3559,6 +3791,10 @@
 "Click to add a square column",
 "Kare kolon eklemek için tıklayın"
 ],
+"انقر لإضافة غيره أو Esc.": [
+"Click to add another or press Esc.",
+"Başka eklemek için tıklayın veya Esc'ye basın."
+],
 "انقر مستطيلاً أو مضلعاً لتحويله إلى خطوط منفصلة (X)": [
 "Click a rectangle or polygon to turn it into separate lines (X)",
 "Ayrı çizgilere dönüştürmek için bir dikdörtgen veya çokgene tıklayın (X)"
@@ -3643,9 +3879,17 @@
 "Search",
 "Ara"
 ],
+"بحث في الحسابات": [
+"Search accounts",
+"Hesaplarda ara"
+],
 "بحث في المكتبة": [
 "Search the library",
 "Kütüphanede ara"
+],
+"بحث في سجل النشاط": [
+"Search activity log",
+"Etkinlik günlüğünde ara"
 ],
 "بداية التدفئة الجدارية بالملليمتر": [
 "Wall heating start in millimetres",
@@ -3726,6 +3970,10 @@
 "بعض الأبعاد أو أشكال المكونات غير صالحة. تأكد أن القطر الداخلي للحلقة أصغر من قطرها الخارجي، وأن أبعاد المكوّنات الأساسية والمخصصة بين 1 و10000 مم، مع الالتزام بحدود كل نوع من المنتجات.": [
 "Some dimensions or component shapes are invalid. Make sure a ring's inner diameter is smaller than its outer diameter, and that basic and custom component dimensions are between 1 and 10000 mm, within each product type's limits.",
 "Bazı ölçüler veya bileşen şekilleri geçersiz. Halkanın iç çapının dış çapından küçük olduğundan ve temel ve özel bileşen ölçülerinin her ürün türünün sınırları içinde 1 ile 10000 mm arasında olduğundan emin olun."
+],
+"بعض القطع مقفلة من صاحب المشروع ولا يمكن تعديلها أو حذفها أو فك قفلها:": [
+"Some parts are locked by the project owner and cannot be edited, deleted or unlocked:",
+"Bazı parçalar proje sahibi tarafından kilitlendi; düzenlenemez, silinemez veya kilidi açılamaz:"
 ],
 "بعض القيود متعارضة ولم تتحقق؛ احذف أحدها.": [
 "Some constraints conflict and could not be met; delete one of them.",
@@ -4035,6 +4283,10 @@
 "Warning: some parts didn't fit the sheet size.",
 "Uyarı: bazı parçalar plaka ölçüsüne sığmadı."
 ],
+"تحذيرات:": [
+"Warnings:",
+"Uyarılar:"
+],
 "تحريك": [
 "Move",
 "Taşı"
@@ -4163,6 +4415,10 @@
 "Spur gear",
 "Düz dişli"
 ],
+"ترقية": [
+"Promote",
+"Yükselt"
+],
 "تركيب الرفوف وحواملها وضبط مواقعها.": [
 "Fit the shelves and their supports and adjust their positions.",
 "Rafları ve destek pimlerini takın, konumlarını ayarlayın."
@@ -4243,6 +4499,10 @@
 "Export Netlist CSV",
 "Netlist CSV dışa aktar"
 ],
+"تصدير الصفحة الحالية": [
+"Export current page",
+"Geçerli sayfayı dışa aktar"
+],
 "تصدير المواصفات JSON": [
 "Export specification JSON",
 "Özellikleri JSON olarak dışa aktar"
@@ -4306,6 +4566,10 @@
 "تصفية حسب": [
 "Filter by",
 "Filtrele"
+],
+"تصفية حسب الحالة": [
+"Filter by status",
+"Duruma göre filtrele"
 ],
 "تصميم أثاث جديد": [
 "New furniture design",
@@ -4611,6 +4875,10 @@
 "Could not verify.",
 "Doğrulanamadı."
 ],
+"تعذر التحميل.": [
+"Could not load.",
+"Yüklenemedi."
+],
 "تعذر التصدير.": [
 "Export failed.",
 "Dışa aktarılamadı."
@@ -4739,6 +5007,10 @@
 "Couldn't load the admin panel right now.",
 "Yönetim paneli şu anda yüklenemedi."
 ],
+"تعذر تحميل لوحة الإدارة.": [
+"Could not load the admin panel.",
+"Yönetim paneli yüklenemedi."
+],
 "تعذر تحميل محادثة المساعد.": [
 "Couldn't load the assistant chat.",
 "Asistan sohbeti yüklenemedi."
@@ -4758,6 +5030,10 @@
 "تعذر تسجيل الدخول حالياً.": [
 "Couldn't sign in right now.",
 "Şu anda giriş yapılamadı."
+],
+"تعذر تشغيل محرك المجسمات.": [
+"Could not start the solid engine.",
+"Katı model motoru başlatılamadı."
 ],
 "تعذر تصدير DXF.": [
 "Couldn't export DXF.",
@@ -4947,6 +5223,10 @@
 "Couldn't sync the project.",
 "Proje senkronize edilemedi."
 ],
+"تعطيل": [
+"Disable",
+"Devre dışı bırak"
+],
 "تعليقات": [
 "Annotations",
 "Açıklamalar"
@@ -4958,6 +5238,10 @@
 "تعيين كلمة مرور جديدة": [
 "Set a new password",
 "Yeni şifre belirle"
+],
+"تغيير الحالة لا يحذف بيانات المشروع. لا يتوفر حذف إداري للمشاريع في هذه المرحلة، حفاظاً على بيانات المستخدمين.": [
+"Changing status does not delete project data. Admin deletion of projects is not available yet, to protect user data.",
+"Durum değiştirmek proje verilerini silmez. Kullanıcı verilerini korumak için yönetici tarafından proje silme şimdilik yok."
 ],
 "تغيير القيمة إلى القيمة المكتوبة": [
 "Set to the typed value",
@@ -5211,6 +5495,10 @@
 "Your email is confirmed. Sign in to continue.",
 "E-postanız doğrulandı. Devam etmek için giriş yapın."
 ],
+"تم تحديث المشروع.": [
+"Project updated.",
+"Proje güncellendi."
+],
 "تم تحديث حالة المشروع.": [
 "Project status updated.",
 "Proje durumu güncellendi."
@@ -5234,6 +5522,10 @@
 "تم تحميل النسخة": [
 "Loaded version",
 "Yüklenen sürüm"
+],
+"تم تحميل النسخة # في المحرر. احفظها لتثبيت التغييرات.": [
+"Version # loaded in the editor. Save it to keep the changes.",
+"Sürüm # düzenleyiciye yüklendi. Değişiklikleri korumak için kaydedin."
 ],
 "تم تحويل": [
 "Converted",
@@ -5519,6 +5811,10 @@
 "Room added with four walls.",
 "Dört duvarlı oda eklendi."
 ],
+"تمت إضافة قيد:": [
+"Constraint added:",
+"Kısıt eklendi:"
+],
 "تمت إضافة نافذة بعرض # mm.": [
 "Window added, # mm wide.",
 "# mm genişliğinde pencere eklendi."
@@ -5659,6 +5955,10 @@
 "Approximate current at rated power, ignoring efficiency.",
 "Verim hesaba katılmadan nominal güçteki yaklaşık akım."
 ],
+"ث": [
+"s",
+"sn"
+],
 "ثابت النابض": [
 "Spring rate",
 "Yay sabiti"
@@ -5727,6 +6027,10 @@
 "Verifying...",
 "Doğrulanıyor..."
 ],
+"جارٍ التحميل...": [
+"Loading...",
+"Yükleniyor..."
+],
 "جارٍ التغيير...": [
 "Changing...",
 "Değiştiriliyor..."
@@ -5779,6 +6083,10 @@
 "Loading chat...",
 "Sohbet yükleniyor..."
 ],
+"جارٍ تحميل المشاريع...": [
+"Loading projects...",
+"Projeler yükleniyor..."
+],
 "جارٍ تحميل المشروع...": [
 "Loading project...",
 "Proje yükleniyor..."
@@ -5798,6 +6106,10 @@
 "جارٍ تحميل تفاصيل العنصر...": [
 "Loading item details...",
 "Öğe ayrıntıları yükleniyor..."
+],
+"جارٍ تحميل سجل النشاط...": [
+"Loading activity log...",
+"Etkinlik günlüğü yükleniyor..."
 ],
 "جارٍ تحميل عناصر المكتبة...": [
 "Loading library items...",
@@ -5879,6 +6191,10 @@
 "Dishwasher",
 "Bulaşık makinesi"
 ],
+"جميع المشاريع": [
+"All projects",
+"Tüm projeler"
+],
 "جنب الخزينة": [
 "Cabinet side",
 "Dolap yanı"
@@ -5914,6 +6230,10 @@
 "حامل زاوية": [
 "Angle bracket",
 "Köşe braketi"
+],
+"حتى": [
+"until",
+"şu tarihe kadar:"
 ],
 "حجرة التسخين الداخلية": [
 "Inner heating chamber",
@@ -5986,6 +6306,22 @@
 "حدث خطأ أثناء الحفظ.": [
 "An error occurred while saving.",
 "Kaydedilirken bir hata oluştu."
+],
+"حدث خطأ أثناء تحديث الحساب.": [
+"An error occurred while updating the account.",
+"Hesap güncellenirken hata oluştu."
+],
+"حدث خطأ أثناء تحديث الخطة.": [
+"An error occurred while updating the plan.",
+"Plan güncellenirken hata oluştu."
+],
+"حدث خطأ أثناء تحديث الصلاحية.": [
+"An error occurred while updating the role.",
+"Yetki güncellenirken hata oluştu."
+],
+"حدث خطأ أثناء تحديث المشروع.": [
+"An error occurred while updating the project.",
+"Proje güncellenirken hata oluştu."
 ],
 "حدث خطأ أثناء تحليل الصورة.": [
 "An error occurred while analysing the image.",
@@ -6155,6 +6491,10 @@
 "Engineering calculations",
 "Mühendislik hesapları"
 ],
+"حسابك": [
+"Your account",
+"Hesabınız"
+],
 "حسابك مرتبط بـ Google بدون كلمة مرور. استخدم «نسيت كلمة المرور» لإضافة كلمة مرور عبر بريدك.": [
 "Your account is linked to Google without a password. Use \"Forgot password\" to add a password via your email.",
 "Hesabınız şifresiz olarak Google'a bağlı. E-postanız üzerinden şifre eklemek için \"Şifremi unuttum\"u kullanın."
@@ -6271,6 +6611,10 @@
 "Turn your ideas into precise furniture designs ready to build.",
 "Fikirlerinizi üretime hazır, hassas mobilya tasarımlarına dönüştürün."
 ],
+"حُفظ تلقائياً": [
+"Autosaved",
+"Otomatik kaydedildi"
+],
 "حُفظ تلقائياً #:#": [
 "Autosaved #:#",
 "Otomatik kaydedildi #:#"
@@ -6282,6 +6626,10 @@
 "خارج حدود اللوحة.": [
 "Outside the board limits.",
 "Kart sınırlarının dışında."
+],
+"خاصة": [
+"Private",
+"Özel"
 ],
 "خام القص": [
 "Cutting stock",
@@ -6391,6 +6739,10 @@
 "Straight line between two points (L)",
 "İki nokta arası düz çizgi (L)"
 ],
+"خط مي وصرف": [
+"water/drain lines",
+"su/atık hattı"
+],
 "خط: أدخل النقطة التالية، أو Enter للإنهاء.": [
 "Line: enter the next point, or Enter to finish.",
 "Çizgi: sonraki noktayı girin veya bitirmek için Enter."
@@ -6447,6 +6799,10 @@
 "Circle by centre and radius (C)",
 "Merkez ve yarıçapla daire (C)"
 ],
+"دائرة تدفئة": [
+"heating circuits",
+"ısıtma devresi"
+],
 "دائرة توزيع الثقوب PCD (تصوري)": [
 "Bolt hole circle PCD (conceptual)",
 "Delik dağılım dairesi PCD (kavramsal)"
@@ -6458,6 +6814,10 @@
 "دائرة: أدخل نقطة على المحيط أو نصف القطر بالأرقام.": [
 "Circle: enter a point on the circumference or the radius as a number.",
 "Daire: çevre üzerinde bir nokta veya yarıçapı sayı olarak girin."
+],
+"دارة كهرباء": [
+"electrical circuits",
+"elektrik devresi"
 ],
 "دايود": [
 "Diode",
@@ -6611,6 +6971,10 @@
 "Message to the project team",
 "Proje ekibine mesaj"
 ],
+"رسالة خاصة:": [
+"Private message:",
+"Özel mesaj:"
+],
 "رسالة خاصة… لا يراها غيركما": [
 "Private message… only the two of you can see it",
 "Özel mesaj… yalnızca ikiniz görebilirsiniz"
@@ -6703,6 +7067,10 @@
 "Recovery codes — keep them somewhere safe. Each works once and they will not be shown again.",
 "Kurtarma kodları — güvenli bir yerde saklayın. Her biri bir kez çalışır ve tekrar gösterilmez."
 ],
+"روابط شجرة المكونات سليمة من حيث الترابط فقط": [
+"Component tree links are consistent (linkage only)",
+"Bileşen ağacı bağlantıları tutarlı (yalnızca bağlantı)"
+],
 "رولمان أمامي #": [
 "Front bearing #",
 "Ön rulman #"
@@ -6767,6 +7135,10 @@
 "The command log doesn't exist or was already processed.",
 "Komut kaydı mevcut değil veya zaten işlendi."
 ],
+"سجل المشروع": [
+"project history",
+"proje geçmişi"
+],
 "سجل النسخ": [
 "Version history",
 "Sürüm geçmişi"
@@ -6774,6 +7146,10 @@
 "سجل النسخ وإعادة ضبط التصميم": [
 "Version history and design reset",
 "Sürüm geçmişi ve tasarım sıfırlama"
+],
+"سجل النشاط": [
+"Activity log",
+"Etkinlik günlüğü"
 ],
 "سجل نسخ التصميم": [
 "Design version history",
@@ -6983,6 +7359,10 @@
 "Back thickness",
 "Arkalık kalınlığı"
 ],
+"سماكة اللوح": [
+"Sheet thickness",
+"Levha kalınlığı"
+],
 "سماكة اللوحة": [
 "Board thickness",
 "Kart kalınlığı"
@@ -7026,6 +7406,10 @@
 "سيارة (هيكل مبسّط مع دواليب تدور)": [
 "Car (simplified, turning wheels)",
 "Araba (basitleştirilmiş, dönen tekerlekler)"
+],
+"سيتم تسجيل خروجك من الأجهزة الأخرى بعد التغيير.": [
+"You will be signed out of other devices after the change.",
+"Değişiklikten sonra diğer cihazlardan çıkış yapılacak."
 ],
 "سيتم حذف": [
 "Will be deleted",
@@ -7135,6 +7519,14 @@
 "Drain",
 "Gider"
 ],
+"صفحة": [
+"Page",
+"Sayfa"
+],
+"صفحة # من #": [
+"Page # of #",
+"Sayfa # / #"
+],
 "صفّ": [
 "Array",
 "Dizi"
@@ -7166,6 +7558,10 @@
 "صلاحيتك في هذا المشروع للقراءة فقط؛ لم يتم حفظ أي تعديل.": [
 "Your access to this project is read-only; no change was saved.",
 "Bu projedeki yetkiniz salt okunur; hiçbir değişiklik kaydedilmedi."
+],
+"صلاحيتك في هذا المشروع:": [
+"Your role in this project:",
+"Bu projedeki rolünüz:"
 ],
 "صلاحيتك لا تسمح بإضافة قسم.": [
 "Your role doesn't allow adding a section.",
@@ -7651,6 +8047,10 @@
 "Services in 3D",
 "Tesisat 3D"
 ],
+"عرض السحّاب": [
+"Drawer width",
+"Çekmece genişliği"
+],
 "عرض السرير": [
 "Bed width",
 "Yatak genişliği"
@@ -7727,6 +8127,10 @@
 "Approximate drawer box width",
 "Yaklaşık çekmece kutusu genişliği"
 ],
+"عرض كل باب تقريباً": [
+"Approx. width of each door",
+"Her kapının yaklaşık genişliği"
+],
 "عرض مدخل": [
 "Entered width",
 "Girilen genişlik"
@@ -7778,6 +8182,10 @@
 "عضواً ودعوة لكل مشروع.": [
 "members and invitations per project.",
 "proje başına üye ve davet."
+],
+"عقدة ضمن الهيكل الهرمي.": [
+"nodes in the hierarchy.",
+"hiyerarşide düğüm."
 ],
 "عكس أفقي": [
 "Mirror horizontally",
@@ -7927,6 +8335,10 @@
 "empty item(s) and",
 "boş öğe ve"
 ],
+"عنصر مرجعي": [
+"reference items",
+"referans öğe"
+],
 "عنصر، لكن توجد ملاحظات مهمة:\\n\\n": [
 "items, but there are important notes:",
 "öğe, ancak önemli notlar var:"
@@ -7982,6 +8394,10 @@
 "غلاف الصوبة": [
 "Heater casing",
 "Soba gövdesi"
+],
+"غير المؤكدة": [
+"Unverified",
+"Doğrulanmamış"
 ],
 "غير قابل للإدراج": [
 "Can't be inserted",
@@ -8375,6 +8791,10 @@
 "Estimated hole diameter",
 "Tahmini delik çapı"
 ],
+"قطر الخطوة": [
+"Pitch diameter",
+"Bölüm dairesi çapı"
+],
 "قطر الخطوة # mm · القطر الخارجي # mm": [
 "Pitch Ø # mm · outside Ø # mm",
 "Bölüm çapı # mm · dış çap # mm"
@@ -8467,6 +8887,10 @@
 "Entered diameter",
 "Girilen çap"
 ],
+"قطع الإلكترونيات:": [
+"Electronic parts:",
+"Elektronik parçalar:"
+],
 "قطع جاهزة للتقدير": [
 "Parts ready to estimate",
 "Tahmine hazır parçalar"
@@ -8475,9 +8899,17 @@
 "Ready parts: plate, flange, shaft, screw…",
 "Hazır parçalar: plaka, flanş, mil, vida…"
 ],
+"قطع غير موضوعة": [
+"unplaced parts",
+"yerleştirilmemiş parça"
+],
 "قطع قياسية": [
 "Standard parts",
 "Standart parçalar"
+],
+"قطع لم تدخل في الألواح المحددة. راجع أبعاد اللوح أو القطع قبل التصدير.": [
+"parts did not fit the selected sheets. Check sheet or part sizes before exporting.",
+"parça seçilen levhalara sığmadı. Dışa aktarmadan önce levha veya parça ölçülerini kontrol edin."
 ],
 "قطع لم توضع": [
 "Unplaced parts",
@@ -8506,6 +8938,10 @@
 "قطعة ·": [
 "piece ·",
 "adet ·"
+],
+"قطعة لم تتسع لها الألواح القياسية، ولم تُحتسب ألواح إضافية لها.": [
+"parts did not fit standard sheets; no extra sheets were counted for them.",
+"parça standart levhalara sığmadı; bunlar için ek levha hesaplanmadı."
 ],
 "قطعة لوح محسوبة": [
 "Calculated board part",
@@ -8550,6 +8986,10 @@
 "قوة المكبس التقريبية": [
 "Approximate ram force",
 "Yaklaşık piston kuvveti"
+],
+"قوة كلمة المرور:": [
+"Password strength:",
+"Şifre gücü:"
 ],
 "قوس": [
 "Arc",
@@ -8667,6 +9107,14 @@
 "every 10 s",
 "10 sn'de bir"
 ],
+"كل الحالات": [
+"All statuses",
+"Tüm durumlar"
+],
+"كل الحسابات": [
+"All accounts",
+"Tüm hesaplar"
+],
 "كل الفريق": [
 "Whole team",
 "Tüm ekip"
@@ -8723,6 +9171,10 @@
 "The password must be",
 "Şifre şu olmalıdır:"
 ],
+"كلمة مرور": [
+"Password",
+"Şifre"
+],
 "كلمتا المرور الجديدتان غير متطابقتين.": [
 "The two new passwords don't match.",
 "İki yeni şifre eşleşmiyor."
@@ -8730,6 +9182,10 @@
 "كلمتا المرور غير متطابقتين.": [
 "The passwords don't match.",
 "Şifreler eşleşmiyor."
+],
+"كميات غير محددة": [
+"unspecified quantities",
+"belirsiz miktar"
 ],
 "كمية المكوّن": [
 "Component quantity",
@@ -8807,6 +9263,10 @@
 "No appliance needs water (sink, washer, dishwasher, toilet, shower, heater).",
 "Su gerektiren cihaz yok (eviye, çamaşır, bulaşık, klozet, duş, ısıtıcı)."
 ],
+"لا توجد أحداث مطابقة.": [
+"No matching events.",
+"Eşleşen olay yok."
+],
 "لا توجد تدفئة: أضف «تدفئة أرضية» أو «تدفئة جدارية» أو «مشعاع حمام».": [
 "No heating: add «Floor heating», «Wall heating» or a «Towel radiator».",
 "Isıtma yok: «Yerden ısıtma», «Duvardan ısıtma» veya «Havlupan» ekleyin."
@@ -8814,6 +9274,10 @@
 "لا توجد جلسات نشطة.": [
 "No active sessions.",
 "Etkin oturum yok."
+],
+"لا توجد حسابات مطابقة.": [
+"No matching accounts.",
+"Eşleşen hesap yok."
 ],
 "لا توجد رسائل بعد. اكتب ملاحظة لفريق المشروع.": [
 "No messages yet. Write a note to the project team.",
@@ -8835,9 +9299,17 @@
 "There are no closed rectangles or circles in Draft to convert, or the component limit has been reached.",
 "Draft'ta dönüştürülecek kapalı dikdörtgen veya daire yok ya da bileşen sınırına ulaşıldı."
 ],
+"لا توجد مشاريع بعد.": [
+"No projects yet.",
+"Henüz proje yok."
+],
 "لا توجد مشاريع بعد. أنشئ أول مشروع لتبدأ التصميم.": [
 "No projects yet. Create your first project to start designing.",
 "Henüz proje yok. Tasarıma başlamak için ilk projenizi oluşturun."
+],
+"لا توجد مشاريع مطابقة.": [
+"No matching projects.",
+"Eşleşen proje yok."
 ],
 "لا توجد مقاسات منشورة لهذا العنصر.": [
 "No published dimensions for this item.",
@@ -8886,6 +9358,10 @@
 "لا يحتوي المشروع على أقسام هندسية. حدّث الصفحة أو تواصل مع الدعم.": [
 "The project has no engineering sections. Refresh the page or contact support.",
 "Projede mühendislik bölümü yok. Sayfayı yenileyin veya destekle iletişime geçin."
+],
+"لا يمكن إزاحة النصوص إزاحة موازية. استخدم النسخ (Ctrl+D) ثم حرّك النسخة.": [
+"Text cannot be offset. Duplicate it (Ctrl+D) and move the copy.",
+"Metin ötelenemez. Kopyalayın (Ctrl+D) ve kopyayı taşıyın."
 ],
 "لا يمكن إزاحة خطوط القياس. أزح الخط الأصلي ثم أعد القياس.": [
 "Dimension lines can't be offset. Offset the original line and re-dimension.",
@@ -8974,6 +9450,10 @@
 "لا يوجد عنصر يقطع هذا الخط، فلا يوجد جزء لقصّه.": [
 "No item crosses this line, so there's nothing to trim.",
 "Bu çizgiyi kesen öğe yok, kırpılacak parça yok."
+],
+"لا يوجد مستخدمون بعد.": [
+"No users yet.",
+"Henüz kullanıcı yok."
 ],
 "لا يوجد مكان فارغ على هذا الجدار لـ#.": [
 "No free space on this wall for #.",
@@ -9070,6 +9550,10 @@
 "لم تعد تملك صلاحية الوصول إلى هذا المشروع.": [
 "You no longer have access to this project.",
 "Artık bu projeye erişiminiz yok."
+],
+"لم تُدرج في الرسم أو DXF.": [
+"not included in the drawing or DXF.",
+"çizime veya DXF'e eklenmedi."
 ],
 "لم يتم إنشاء معرّف للمحادثة.": [
 "No chat ID was created.",
@@ -9191,6 +9675,10 @@
 "m",
 "m"
 ],
+"م أنابيب.": [
+"m of pipe.",
+"m boru."
+],
 "م²": [
 "m²",
 "m²"
@@ -9311,6 +9799,10 @@
 "Sink",
 "Eviye"
 ],
+"مجموعات فرعية": [
+"subassemblies",
+"alt montaj"
+],
 "مجموعة فرامل": [
 "Brake set",
 "Fren seti"
@@ -9386,6 +9878,10 @@
 "محرر الدوائر الإلكترونية وPCB": [
 "Electronic circuit and PCB editor",
 "Elektronik devre ve PCB düzenleyici"
+],
+"محرك المجسمات:": [
+"Solid engine:",
+"Katı model motoru:"
 ],
 "محرك كهربائي": [
 "Electric motor",
@@ -9659,6 +10155,14 @@
 "The engineering design assistant isn't available right now.",
 "Mühendislik tasarım asistanı şu anda kullanılamıyor."
 ],
+"مساعد التصميم يعالج طلبك...": [
+"The design assistant is working on your request...",
+"Tasarım asistanı isteğinizi işliyor..."
+],
+"مساعد التصميم يعالج طلبك... # ث": [
+"The design assistant is working on your request... # s",
+"Tasarım asistanı isteğinizi işliyor... # sn"
+],
 "مسافة": [
 "Distance",
 "Mesafe"
@@ -9763,6 +10267,10 @@
 "User",
 "Kullanıcı"
 ],
+"مستخدمون جدد خلال # أيام": [
+"New users in # days",
+"# günde yeni kullanıcı"
+],
 "مستطيل": [
 "Rectangle",
 "Dikdörtgen"
@@ -9783,6 +10291,10 @@
 "Clear",
 "Temizle"
 ],
+"مسكات": [
+"handles",
+"kulp"
+],
 "مسكة الأدراج": [
 "Drawer handle",
 "Çekmece kulpu"
@@ -9798,6 +10310,10 @@
 "مسودة": [
 "Draft",
 "Taslak"
+],
+"مشاريع جديدة خلال # أيام": [
+"New projects in # days",
+"# günde yeni proje"
 ],
 "مشاريع غير مؤرشفة": [
 "Unarchived projects",
@@ -9818,6 +10334,10 @@
 "مشاهد": [
 "Viewer",
 "İzleyici"
+],
+"مشترك": [
+"Shared",
+"Paylaşılan"
 ],
 "مشترك من": [
 "Shared by",
@@ -9962,6 +10482,10 @@
 "معرّف المشروع غير صالح.": [
 "Invalid project ID.",
 "Geçersiz proje kimliği."
+],
+"معرّف الهدف": [
+"Target ID",
+"Hedef kimliği"
 ],
 "معرّف سلك مكرر:": [
 "Duplicate wire ID:",
@@ -10147,6 +10671,10 @@
 "Real parts library",
 "Gerçek parça kütüphanesi"
 ],
+"مكتبة القطع:": [
+"Parts library:",
+"Parça kütüphanesi:"
+],
 "مكثف": [
 "Capacitor",
 "Kondansatör"
@@ -10166,6 +10694,10 @@
 "مكونات ومواد ومرجعيات هندسية قابلة للبحث، مع توثيق المصدر والمقاسات وحدود الدقة.": [
 "Searchable components, materials and engineering references, with documented source, dimensions and accuracy limits.",
 "Kaynağı, ölçüleri ve doğruluk sınırları belgelenmiş, aranabilir bileşenler, malzemeler ve mühendislik referansları."
+],
+"مكوّن": [
+"component",
+"bileşen"
 ],
 "مكوّن مخصص": [
 "Custom component",
@@ -10254,6 +10786,10 @@
 "مم": [
 "mm",
 "mm"
+],
+"مم تقريباً": [
+"mm approx.",
+"mm yaklaşık"
 ],
 "مم.": [
 "mm.",
@@ -10358,6 +10894,14 @@
 "منع الهبوط غير المقصود": [
 "Prevents unintended lowering",
 "İstenmeyen inişi önler"
+],
+"منفذ أنثى": [
+"Female header",
+"Dişi soket"
+],
+"منفذ دبابيس": [
+"Pin header",
+"Pin header"
 ],
 "منفذ دبابيس (Pin header)": [
 "Pin header",
@@ -10603,6 +11147,10 @@
 "Copy the selected component (Ctrl+D)",
 "Seçili bileşeni kopyala (Ctrl+D)"
 ],
+"نسخة": [
+"Version",
+"Sürüm"
+],
 "نسخة في صفّ": [
 "copies in an array of",
 "kopya, dizi:"
@@ -10694,6 +11242,10 @@
 "نطاق محادثة المساعد غير صالح.": [
 "Invalid assistant chat scope.",
 "Geçersiz asistan sohbet kapsamı."
+],
+"نظرة عامة على الحسابات والمشاريع ونشاط المنصة.": [
+"Overview of accounts, projects and platform activity.",
+"Hesaplar, projeler ve platform etkinliğine genel bakış."
 ],
 "نعم، إعادة الضبط": [
 "Yes, reset",
@@ -10815,6 +11367,10 @@
 "Hinge type",
 "Menteşe türü"
 ],
+"نوع الهدف": [
+"Target type",
+"Hedef türü"
+],
 "نوع قطعة الأثاث غير مدعوم.": [
 "Unsupported furniture type.",
 "Desteklenmeyen mobilya türü."
@@ -10891,9 +11447,17 @@
 "This invitation was sent to another email. Sign in with the account that owns the invited email.",
 "Bu davet başka bir e-postaya gönderildi. Davet edilen e-postanın sahibi olan hesapla giriş yapın."
 ],
+"هذه القطعة مقفلة من صاحب المشروع:": [
+"This part is locked by the project owner:",
+"Bu parça proje sahibi tarafından kilitlendi:"
+],
 "هذه بيانات مرجعية وليست شهادة مطابقة أو اعتماد تصنيع. تحقق من رقم المنتج وإصدار المصدر والسماحات المطلوبة قبل الاستخدام الهندسي.": [
 "This is reference data, not a certificate of conformity or manufacturing approval. Check the product number, source edition and required tolerances before engineering use.",
 "Bu referans veridir; uygunluk belgesi veya üretim onayı değildir. Mühendislik kullanımından önce ürün numarasını, kaynak baskısını ve gerekli toleransları kontrol edin."
+],
+"هناك": [
+"There are",
+"Toplam"
 ],
 "هناك توصيل مكرر بين الطرفين.": [
 "There's a duplicate connection between the pins.",
@@ -10959,6 +11523,10 @@
 "Frame, wheels, motor, battery, handlebar and brakes.",
 "Gövde, tekerlekler, motor, batarya, gidon ve frenler."
 ],
+"و": [
+"and",
+"ve"
+],
 "واجهات 2D": [
 "2D elevations",
 "2D görünüşler"
@@ -10998,6 +11566,10 @@
 "وحدة مطبخ": [
 "Kitchen unit",
 "Mutfak ünitesi"
+],
+"وحدة معروفة": [
+"known units",
+"bilinen birim"
 ],
 "وحدة نقدية": [
 "Currency",
@@ -11087,6 +11659,10 @@
 "The headboard must rise at least 250 mm above the base.",
 "Başlık tabandan en az 250 mm yükselmelidir."
 ],
+"يجب أن يكون الحساب نشطاً ومؤكداً قبل ترقيته إلى مسؤول.": [
+"The account must be active and verified before being promoted to admin.",
+"Hesap yöneticiye yükseltilmeden önce etkin ve doğrulanmış olmalıdır."
+],
 "يحفظ نسخة تلقائياً بعد دقيقة من آخر تعديل": [
 "Saves a version automatically one minute after the last change",
 "Son değişiklikten bir dakika sonra otomatik olarak bir sürüm kaydeder"
@@ -11094,6 +11670,10 @@
 "يرجى مراجعة القيم": [
 "Please review the values",
 "Lütfen değerleri gözden geçirin"
+],
+"يستخدم الموقع مكونات ومحتوى مفتوحاً وفق تراخيصها:": [
+"This site uses open components and content under their licences:",
+"Bu site açık bileşenleri ve içerikleri lisanslarına uygun olarak kullanır:"
 ],
 "يستمع...": [
 "Listening...",
@@ -11158,6 +11738,18 @@
 "يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.": [
 "You can add a furniture section to this project; the cabinet design will be kept as is.",
 "Bu projeye bir mobilya bölümü ekleyebilirsiniz; dolap tasarımı olduğu gibi korunur."
+],
+"يمكنك الاطلاع والتصدير، ولا يمكن حفظ التعديلات.": [
+"You can view and export, but cannot save changes.",
+"Görüntüleyip dışa aktarabilirsiniz, ancak değişiklikleri kaydedemezsiniz."
+],
+"يوجد تعديل غير مرفوع محفوظ على هذا الجهاز (": [
+"There is an unsynced change saved on this device (",
+"Bu cihazda kaydedilmiş, yüklenmemiş bir değişiklik var ("
+],
+"يوجد خلل في روابط التجميعة:": [
+"Assembly links have a problem:",
+"Montaj bağlantılarında sorun var:"
 ],
 "يوجد قسم بهذا الاسم داخل المشروع.": [
 "A section with this name already exists in the project.",
