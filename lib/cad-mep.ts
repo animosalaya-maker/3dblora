@@ -70,38 +70,158 @@ export function mepKindOf(shape: MepShape): MepKind | null {
   return kind in MEP_KINDS ? kind : null;
 }
 
-/** Electrical or plumbing point symbol: a small circle tagged with its kind, plus a label. */
-export function mepPoint(kind: MepKind, at: Point, nextId: () => number): MepShape[] {
-  if (MEP_KINDS[kind].appliance) return mepAppliance(kind, at, nextId);
-  const r = kind === "panel" ? SYMBOL_RADIUS * 1.6 : SYMBOL_RADIUS;
-  return [
-    { id: nextId(), type: "circle", layer: MEP_LAYERS.fixture, text: "mep:" + kind, points: [pt(at.x, at.y), pt(at.x + r, at.y)] },
-    { id: nextId(), type: "text", layer: MEP_LAYERS.fixture, text: MEP_KINDS[kind].label, points: [pt(at.x + r * 1.3, at.y + 30), pt(at.x + r * 1.3, at.y - 50)] }
-  ];
+/** Real plan symbols. Local frame: x runs along the wall, y goes from the wall face into the room (mm). */
+type Local = { type: MepShape["type"]; points: Point[]; tag?: boolean };
+
+const circle = (cx: number, cy: number, r: number, tag = false): Local => ({ type: "circle", points: [{ x: cx, y: cy }, { x: cx + r, y: cy }], tag });
+const box = (x1: number, y1: number, x2: number, y2: number, tag = false): Local => ({ type: "poly", points: [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }], tag });
+const seg = (x1: number, y1: number, x2: number, y2: number, tag = false): Local => ({ type: "line", points: [{ x: x1, y: y1 }, { x: x2, y: y2 }], tag });
+const arc = (cx: number, cy: number, r: number, from: number, to: number, type: Local["type"] = "arc"): Local => {
+  const points: Point[] = [];
+  for (let i = 0; i <= 16; i++) { const t = (from + (to - from) * i / 16) * Math.PI / 180; points.push({ x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) }); }
+  return { type, points };
+};
+const ellipse = (cx: number, cy: number, rx: number, ry: number): Local => {
+  const points: Point[] = [];
+  for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; points.push({ x: cx + rx * Math.cos(t), y: cy + ry * Math.sin(t) }); }
+  return { type: "poly", points };
+};
+
+/** Symbol parts in the local frame; exactly one part carries the kind tag. Appliances: back at y = 0, front at y = depth. */
+function symbolParts(kind: MepKind): Local[] {
+  const size = MEP_KINDS[kind].appliance;
+  const w = size?.width ?? 0, d = size?.depth ?? 0, h = w / 2;
+  switch (kind) {
+    // IEC 60617 style: socket = half circle on the wall with the plate line; switch = small circle with a lever.
+    case "socket": return [seg(-45, 0, 45, 0, true), arc(0, 0, 45, 0, 180), seg(0, 45, 0, 90), seg(-25, 0, -25, 20), seg(25, 0, 25, 20)];
+    case "switch": return [seg(-40, 0, 40, 0, true), seg(0, 0, 0, 45), circle(0, 60, 15), seg(10, 72, 55, 120)];
+    case "light": return [circle(0, 0, 150, true), seg(-106, -106, 106, 106), seg(-106, 106, 106, -106)];
+    case "panel": return [box(-200, 0, 200, 110, true), seg(-200, 110, 200, 0), seg(-170, 20, -170, 90), seg(-140, 20, -140, 90), seg(-110, 20, -110, 90)];
+    case "inlet": return [box(-60, 0, 60, 120, true), { type: "poly", points: [{ x: -45, y: 25 }, { x: 45, y: 95 }, { x: 45, y: 25 }, { x: -45, y: 95 }] }, seg(0, 120, 0, 170)];
+    case "drainOut": return [box(-75, 30, 75, 180, true), seg(-75, 80, 75, 80), seg(-75, 130, 75, 130), seg(-25, 30, -25, 180), seg(25, 30, 25, 180)];
+    case "oven": return [box(-h, 0, h, d, true), circle(-h / 2, d * 0.28, 85), circle(h / 2, d * 0.28, 70), circle(-h / 2, d * 0.68, 70), circle(h / 2, d * 0.68, 95), seg(-h + 30, d - 35, h - 30, d - 35)];
+    case "fridge": return [box(-h, 0, h, d, true), seg(-h, d - 60, h, d - 60), seg(h - 50, d - 60, h - 50, d), seg(-h + 60, d - 30, -h + 60, d - 150)];
+    case "washer": return [box(-h, 0, h, d, true), seg(-h, 90, h, 90), circle(0, (d + 90) / 2, Math.min(w, d - 90) * 0.36), circle(0, (d + 90) / 2, Math.min(w, d - 90) * 0.26), circle(h - 70, 45, 22)];
+    case "dishwasher": return [box(-h, 0, h, d, true), box(-h + 40, 40, h - 40, d - 90), seg(-h + 60, d - 45, h - 60, d - 45)];
+    case "sink": return [box(-h, 0, h, d, true), box(-h + 70, 110, h - 70, d - 70), circle(0, (d + 40) / 2 + 20, 28), seg(0, 30, 0, 110), circle(0, 30, 22), circle(-70, 30, 16), circle(70, 30, 16)];
+    case "heater": return [box(-h, 0, h, d, true), circle(0, d / 2, Math.min(w, d) / 2 - 15), circle(0, d / 2, 35), seg(-80, d / 2, 80, d / 2)];
+    case "toilet": return [box(-h, 0, h, d, true), box(-h + 10, 10, h - 10, 190), ellipse(0, 190 + (d - 200) / 2, h - 25, (d - 200) / 2 - 5), ellipse(0, 190 + (d - 200) / 2 + 15, h - 75, (d - 200) / 2 - 70)];
+    case "shower": return [box(-h, 0, h, d, true), seg(-h, 0, h, d), seg(h, 0, -h, d), circle(0, d / 2, 45), circle(-h + 120, 60, 40)];
+  }
 }
 
-/** Appliance footprint centred at `at`, tagged with its kind, plus a label. */
-export function mepAppliance(kind: MepKind, at: Point, nextId: () => number): MepShape[] {
+export type WallMount = { origin: Point; u: Point; n: Point };
+
+/** Where a symbol clicked at `at` sits: on the face of the nearest wall (facing the click), or free. */
+export function mountAt(shapes: MepShape[], at: Point, kind: MepKind): WallMount {
+  const free: WallMount = { origin: at, u: { x: 1, y: 0 }, n: { x: 0, y: -1 } };
+  if (kind === "light") return free;
   const size = MEP_KINDS[kind].appliance;
-  if (!size) throw new CadModifyError("هذا ليس جهازاً.");
-  const a = pt(at.x - size.width / 2, at.y - size.depth / 2), b = pt(at.x + size.width / 2, at.y + size.depth / 2);
-  const label = MEP_KINDS[kind].label;
-  const h = Math.min(90, size.width / 6);
-  return [
-    { id: nextId(), type: "rect", layer: MEP_LAYERS.appliance, text: "mep:" + kind, points: [a, b] },
-    { id: nextId(), type: "text", layer: MEP_LAYERS.appliance, text: label, points: [pt(at.x - label.length * h * 0.27, at.y + h / 2), pt(at.x - label.length * h * 0.27, at.y - h / 2)] }
-  ];
+  const reach = size ? Math.max(size.width, size.depth) : 700;
+  let best: { axis: NonNullable<ReturnType<typeof wallAxis>>; along: number; across: number } | null = null;
+  for (const shape of shapes) {
+    const axis = wallAxis(shape);
+    if (!axis) continue;
+    const along = (at.x - axis.a.x) * axis.ux + (at.y - axis.a.y) * axis.uy;
+    const across = (at.x - axis.a.x) * -axis.uy + (at.y - axis.a.y) * axis.ux;
+    if (along < 0 || along > axis.length || Math.abs(across) > axis.thickness / 2 + reach) continue;
+    if (!best || Math.abs(across) < Math.abs(best.across)) best = { axis, along, across };
+  }
+  if (!best) return size ? { ...free, origin: pt(at.x, at.y + size.depth / 2) } : free;
+  const { axis, across } = best;
+  const side = across >= 0 ? 1 : -1;
+  const n = { x: -axis.uy * side, y: axis.ux * side };
+  const u = { x: axis.ux * side, y: axis.uy * side };
+  // Keep the whole symbol on the wall.
+  const half = size ? size.width / 2 : 60;
+  const along = Math.min(Math.max(best.along, Math.min(half, axis.length / 2)), Math.max(axis.length - half, axis.length / 2));
+  const face = axis.thickness / 2;
+  return { origin: pt(axis.a.x + axis.ux * along + n.x * face, axis.a.y + axis.uy * along + n.y * face), u, n };
 }
+
+const place = (mount: WallMount, p: Point): Point => pt(mount.origin.x + mount.u.x * p.x + mount.n.x * p.y, mount.origin.y + mount.u.y * p.x + mount.n.y * p.y);
+
+/** World outline of an appliance footprint (the tagged shape). */
+function footprintOf(shape: MepShape): Point[] | null {
+  const kind = mepKindOf(shape);
+  if (!kind || !MEP_KINDS[kind].appliance) return null;
+  if (shape.type === "rect") { const [a, b] = shape.points; return [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }]; }
+  return shape.type === "poly" ? shape.points : null;
+}
+
+/** Separating-axis test for two convex outlines; touching edges do not count as overlap. */
+function overlaps(a: Point[], b: Point[]): boolean {
+  for (const poly of [a, b]) for (let i = 0; i < poly.length; i++) {
+    const p = poly[i], q = poly[(i + 1) % poly.length];
+    const ax = -(q.y - p.y), ay = q.x - p.x;
+    const range = (list: Point[]) => { let min = Infinity, max = -Infinity; for (const v of list) { const s = v.x * ax + v.y * ay; min = Math.min(min, s); max = Math.max(max, s); } return [min, max]; };
+    const [a1, a2] = range(a), [b1, b2] = range(b);
+    const tol = 1e-6 * Math.hypot(ax, ay) * 1000;
+    if (a2 <= b1 + tol || b2 <= a1 + tol) return false;
+  }
+  return true;
+}
+
+/**
+ * Point, switch, light, panel, inlet, drain or appliance as a real plan symbol at its real size, set on the face
+ * of the nearest wall. Appliances never overlap: they slide along the wall to the nearest free place.
+ */
+export function mepPoint(kind: MepKind, at: Point, nextId: () => number, shapes: MepShape[] = []): MepShape[] {
+  let mount = mountAt(shapes, at, kind);
+  const parts = symbolParts(kind);
+  const size = MEP_KINDS[kind].appliance;
+  if (size) {
+    const others = shapes.map(footprintOf).filter((outline): outline is Point[] => Boolean(outline));
+    const outline = (m: WallMount) => parts[0].points.map(p => place(m, p));
+    if (others.some(other => overlaps(outline(mount), other))) {
+      let found: WallMount | null = null;
+      for (let step = 1; step <= 120 && !found; step++) {
+        for (const sign of [1, -1]) {
+          const shift = sign * step * 50;
+          const moved = mountAt(shapes, { x: at.x + mount.u.x * shift, y: at.y + mount.u.y * shift }, kind);
+          if (!others.some(other => overlaps(outline(moved), other))) { found = moved; break; }
+        }
+      }
+      if (!found) throw new CadModifyError("لا يوجد مكان فارغ على هذا الجدار لـ" + MEP_KINDS[kind].label + ".");
+      mount = found;
+    }
+  }
+  const layer = size ? MEP_LAYERS.appliance : MEP_LAYERS.fixture;
+  const out: MepShape[] = parts.map(part => ({ id: nextId(), type: part.type, layer, points: part.points.map(p => place(mount, p)), ...(part.tag ? { text: "mep:" + kind } : {}) }));
+  const label = MEP_KINDS[kind].label;
+  const textHeight = size ? Math.min(70, size.width / 8) : 60;
+  const textWidth = label.length * textHeight * 0.54;
+  // Labels stay horizontal: along the front edge inside an appliance, or clear of a wall point on the room side.
+  let anchor: Point;
+  if (size) anchor = place(mount, { x: 0, y: size.depth - textHeight * 0.9 });
+  else if (kind === "light") anchor = pt(at.x, at.y + 150 + textHeight);
+  else {
+    const depth = kind === "panel" ? 110 : kind === "drainOut" ? 180 : kind === "switch" ? 125 : 120;
+    const gap = 50 + Math.abs(mount.n.x) * textWidth / 2 + Math.abs(mount.n.y) * textHeight / 2;
+    anchor = place(mount, { x: 0, y: depth + gap });
+  }
+  const x = anchor.x - textWidth / 2;
+  out.push({ id: nextId(), type: "text", layer, text: label, points: [pt(x, anchor.y + textHeight / 2), pt(x, anchor.y - textHeight / 2)] });
+  return out;
+}
+
+/** @deprecated kept for callers that place appliances directly; same as mepPoint. */
+export const mepAppliance = mepPoint;
 
 export type MepItem = { id: number; kind: MepKind; at: Point };
 
+/** Tagged points and appliances; the connection point is the centre of the tagged shape. */
 export function mepItems(shapes: MepShape[]): MepItem[] {
   const items: MepItem[] = [];
   for (const shape of shapes) {
     const kind = mepKindOf(shape);
     if (!kind || shape.points.length < 2) continue;
     const [a, b] = shape.points;
-    items.push({ id: shape.id, kind, at: shape.type === "rect" ? pt((a.x + b.x) / 2, (a.y + b.y) / 2) : pt(a.x, a.y) });
+    let at: Point;
+    if (shape.type === "circle") at = pt(a.x, a.y);
+    else if (shape.type === "rect" || shape.type === "line") at = pt((a.x + b.x) / 2, (a.y + b.y) / 2);
+    else at = pt(shape.points.reduce((s, p) => s + p.x, 0) / shape.points.length, shape.points.reduce((s, p) => s + p.y, 0) / shape.points.length);
+    items.push({ id: shape.id, kind, at });
   }
   return items;
 }

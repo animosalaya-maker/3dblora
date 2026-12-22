@@ -6,7 +6,7 @@ import { decodeRun, mepBoqCsv, mepItems, mepPoint, mepSummary, routeElectrical, 
 function kitchen() {
   let id = 1; const next = () => id++;
   const shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 4000, y: 3000 }, 200, "مطبخ", next);
-  const place = (kind: Parameters<typeof mepPoint>[0], x: number, y: number) => shapes.push(...mepPoint(kind, { x, y }, next));
+  const place = (kind: Parameters<typeof mepPoint>[0], x: number, y: number) => shapes.push(...mepPoint(kind, { x, y }, next, shapes));
   place("panel", 100, 1500); place("light", 2000, 1500); place("switch", 100, 2500);
   place("socket", 1000, 100); place("socket", 3000, 100);
   place("inlet", 3900, 2900); place("drainOut", 3900, 100); place("heater", 3600, 2600);
@@ -90,4 +90,24 @@ test("tagged points, appliances and runs pass project validation; other text on 
   assert.equal(ok.success, true, ok.success ? "" : JSON.stringify(ok.error.issues[0]));
   const bad = engineeringProjectModelSchema.safeParse(model([{ id: 1, type: "circle", layer: "0", text: "hello", points: [{ x: 0, y: 0 }, { x: 1, y: 0 }] }]));
   assert.equal(bad.success, false);
+});
+
+test("appliances sit against the wall at their real size and never overlap", () => {
+  let id = 1; const next = () => id++;
+  const shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 4000, y: 3000 }, 200, "مطبخ", next);
+  const footprint = (list: MepShape[]) => list.find(shape => shape.text?.startsWith("mep:"))!.points;
+  const oven = mepPoint("oven", { x: 1200, y: 500 }, next, shapes);
+  shapes.push(...oven);
+  const o = footprint(oven);
+  // back edge on the inner wall face (y = 0), 600 × 600
+  assert.ok(o.slice(0, 2).every(p => Math.abs(p.y) < 0.5), JSON.stringify(o));
+  assert.equal(Math.round(Math.hypot(o[1].x - o[0].x, o[1].y - o[0].y)), 600);
+  assert.equal(Math.round(Math.hypot(o[3].x - o[0].x, o[3].y - o[0].y)), 600);
+  // a dishwasher dropped on top of the oven slides along the wall next to it
+  const dish = footprint(mepPoint("dishwasher", { x: 1250, y: 400 }, next, shapes));
+  const xs = dish.map(p => p.x), ox = o.map(p => p.x);
+  assert.ok(Math.min(...xs) >= Math.max(...ox) - 0.5 || Math.max(...xs) <= Math.min(...ox) + 0.5, JSON.stringify(dish));
+  // a socket on the left wall turns to face the room
+  const socket = mepPoint("socket", { x: 120, y: 1500 }, next, shapes).find(shape => shape.text === "mep:socket")!;
+  assert.ok(socket.points.every(p => Math.abs(p.x) < 0.5));
 });
