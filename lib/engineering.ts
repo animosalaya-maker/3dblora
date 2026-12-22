@@ -3,6 +3,20 @@ import { z } from "zod";
 
 export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]);
 
+const pointRefSchema = z.object({ id: z.number().int().safe(), i: z.number().int().min(0).max(9999) }).strict();
+const constraintId = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+const constraintValue = z.number().finite().positive().max(10000000);
+/** Parametric constraints of the Draft sketch (see lib/cad-constraints.ts). */
+export const cadConstraintSchema = z.discriminatedUnion("type", [
+  z.object({ id: constraintId, type: z.enum(["horizontal", "vertical"]), line: z.number().int().safe() }).strict(),
+  z.object({ id: constraintId, type: z.literal("length"), line: z.number().int().safe(), value: constraintValue }).strict(),
+  z.object({ id: constraintId, type: z.enum(["parallel", "perpendicular", "equal"]), lines: z.tuple([z.number().int().safe(), z.number().int().safe()]) }).strict(),
+  z.object({ id: constraintId, type: z.literal("coincident"), points: z.tuple([pointRefSchema, pointRefSchema]) }).strict(),
+  z.object({ id: constraintId, type: z.literal("fixed"), point: pointRefSchema, x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000) }).strict(),
+  z.object({ id: constraintId, type: z.literal("radius"), circle: z.number().int().safe(), value: constraintValue }).strict(),
+  z.object({ id: constraintId, type: z.enum(["width", "height"]), rect: z.number().int().safe(), value: constraintValue }).strict()
+]);
+
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
   domain: z.literal("engineering"),
@@ -33,7 +47,8 @@ export const engineeringProjectModelSchema = z.object({
     layerStyles: z.record(
       z.string().trim().min(1).max(255),
       z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), locked: z.boolean().optional() }).strict()
-    ).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.").optional()
+    ).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.").optional(),
+    constraints: z.array(cadConstraintSchema).max(500).optional()
   }).strict().optional(),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {

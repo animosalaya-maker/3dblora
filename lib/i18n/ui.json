@@ -15,6 +15,10 @@
 "Interactive 3D",
 "Etkileşimli 3D"
 ],
+"= القيمة": [
+"= value",
+"= değer"
+],
 "BLORA CAD — بلورا كاد للتصميم الهندسي": [
 "BLORA CAD — engineering design platform",
 "BLORA CAD — mühendislik tasarım platformu"
@@ -226,6 +230,10 @@
 "أعمدة": [
 "Columns",
 "Kolonlar"
+],
+"أفقي": [
+"Horizontal",
+"Yatay"
 ],
 "أقسام الهندسة": [
 "Engineering sections",
@@ -779,6 +787,10 @@
 "Merge it with your changes before saving; items you didn't change are updated and your changes are kept.",
 "Kaydetmeden önce değişikliklerinizle birleştirin; sizin değiştirmediğiniz öğeler güncellenir ve değişiklikleriniz korunur."
 ],
+"ارتفاع": [
+"Height",
+"Yükseklik"
+],
 "ارتفاع الباب التقريبي": [
 "Approximate door height",
 "Yaklaşık kapı yüksekliği"
@@ -790,6 +802,10 @@
 "ارتفاع اللوح (mm)": [
 "Board height (mm)",
 "Plaka yüksekliği (mm)"
+],
+"ارتفاع المستطيل": [
+"Rectangle height",
+"Dikdörtgen yüksekliği"
 ],
 "ارتفاع المقعد": [
 "Seat height",
@@ -1559,6 +1575,10 @@
 "Detailed measurements",
 "Ayrıntılı ölçüler"
 ],
+"القيمة (mm)": [
+"Value (mm)",
+"Değer (mm)"
+],
 "القيمة / النوع": [
 "Value / type",
 "Değer / tür"
@@ -1566,6 +1586,10 @@
 "القيمة غير صالحة لهذا النوع من العناصر.": [
 "Invalid value for this type of item.",
 "Bu öğe türü için geçersiz değer."
+],
+"القيود البارامترية": [
+"Parametric constraints",
+"Parametrik kısıtlar"
 ],
 "القيود والالتقاط": [
 "Constraints and snapping",
@@ -2107,6 +2131,10 @@
 "Some dimensions or component shapes are invalid. Make sure a ring's inner diameter is smaller than its outer diameter, and that basic and custom component dimensions are between 1 and 10000 mm, within each product type's limits.",
 "Bazı ölçüler veya bileşen şekilleri geçersiz. Halkanın iç çapının dış çapından küçük olduğundan ve temel ve özel bileşen ölçülerinin her ürün türünün sınırları içinde 1 ile 10000 mm arasında olduğundan emin olun."
 ],
+"بعض القيود متعارضة ولم تتحقق؛ احذف أحدها.": [
+"Some constraints conflict and could not be met; delete one of them.",
+"Bazı kısıtlar çelişiyor ve sağlanamadı; birini silin."
+],
 "بكرة": [
 "Pulley",
 "Kasnak"
@@ -2187,6 +2215,10 @@
 "The workspace includes 2D CAD drawing, a starter component library, discipline-based linked assemblies and approximate engineering checks. Results are conceptual and are not a substitute for professional 3D CAD, finite element analysis or manufacturing approval. Caravan and bus designs are also conceptual and don't approve towing weights, chassis, electrical, gas or water systems for manufacture before engineering review and safety testing.",
 "Çalışma alanı 2D CAD çizimi, başlangıç bileşen kütüphanesi, disipline göre bağlantılı montajlar ve yaklaşık mühendislik kontrolleri içerir. Sonuçlar kavramsaldır; profesyonel 3D CAD, sonlu elemanlar analizi veya üretim onayının yerini tutmaz. Karavan ve otobüs tasarımları da kavramsaldır; mühendislik incelemesi ve güvenlik testlerinden önce çeki ağırlıklarını, şasiyi, elektrik, gaz veya su sistemlerini üretim için onaylamaz."
 ],
+"تثبيت": [
+"Fix",
+"Sabitle"
+],
 "تثبيت الزوايا": [
 "Angle lock",
 "Açı kilidi"
@@ -2194,6 +2226,10 @@
 "تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.": [
 "Fix the back in a groove or from behind once the system is chosen.",
 "Sistem seçildikten sonra arkalığı bir kanala veya arkadan sabitleyin."
+],
+"تثبيت نقطة": [
+"Fixed point",
+"Sabit nokta"
 ],
 "تجاهل": [
 "Dismiss",
@@ -2354,6 +2390,10 @@
 "تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.": [
 "Gears, shafts, couplings, brackets, parts and assemblies.",
 "Dişliler, miller, kaplinler, braketler, parçalar ve montajlar."
+],
+"تساوي الطول": [
+"Equal length",
+"Eşit uzunluk"
 ],
 "تسجيل Google لم يُفعّل بعد. جرّب البريد وكلمة المرور حالياً.": [
 "Google sign-in isn't enabled yet. Use email and password for now.",
@@ -2563,6 +2603,10 @@
 "Cabinet and furniture manufacturing",
 "Dolap ve mobilya üretimi"
 ],
+"تطابق نقطتين": [
+"Coincident points",
+"Çakışık noktalar"
+],
 "تطبيق التدوير": [
 "Apply rotation",
 "Döndürmeyi uygula"
@@ -2574,6 +2618,10 @@
 "تظهر القطع في قائمة المواد والتصدير والمعاينة ثلاثية الأبعاد بشكل تصوري. تعرض المعاينة حتى 8 نسخ لكل مكوّن، بينما تحتفظ قائمة المواد بالكمية الكاملة.": [
 "Parts appear conceptually in the bill of materials, exports and 3D preview. The preview shows up to 8 copies per component, while the bill of materials keeps the full quantity.",
 "Parçalar malzeme listesinde, dışa aktarımlarda ve 3D önizlemede kavramsal olarak görünür. Önizleme bileşen başına en fazla 8 kopya gösterir; malzeme listesi tam miktarı korur."
+],
+"تعامد": [
+"Perpendicular",
+"Dik"
 ],
 "تعامدي": [
 "Ortho",
@@ -2822,6 +2870,10 @@
 "تعيين كلمة مرور جديدة": [
 "Set a new password",
 "Yeni şifre belirle"
+],
+"تغيير القيمة إلى القيمة المكتوبة": [
+"Set to the typed value",
+"Yazılan değere ayarla"
 ],
 "تغيير كلمة المرور": [
 "Change password",
@@ -3251,6 +3303,10 @@
 "Hatch",
 "Tara"
 ],
+"توازي": [
+"Parallel",
+"Paralel"
+],
 "توزيع الألواح DXF (بدون تدوير)": [
 "Sheet layout DXF (no rotation)",
 "Plaka yerleşimi DXF (döndürmesiz)"
@@ -3450,6 +3506,10 @@
 "حدث خطأ.": [
 "An error occurred.",
 "Bir hata oluştu."
+],
+"حدد خطاً أو خطين أو دائرة أو مستطيلاً ثم اختر قيداً.": [
+"Select a line, two lines, a circle or a rectangle, then pick a constraint.",
+"Bir çizgi, iki çizgi, bir daire veya dikdörtgen seçip bir kısıt seçin."
 ],
 "حدد عنصراً أولاً ثم RO ومعه الزاوية، مثل RO 90.": [
 "Select an item first, then RO with the angle, e.g. RO 90.",
@@ -4139,6 +4199,10 @@
 "Too many assistant requests in a minute; wait a little.",
 "Bir dakikada çok fazla asistan isteği; biraz bekleyin."
 ],
+"طول": [
+"Length",
+"Uzunluk"
+],
 "طول الجدار قصير جداً.": [
 "The wall is too short.",
 "Duvar çok kısa."
@@ -4291,6 +4355,10 @@
 "Board width (mm)",
 "Plaka genişliği (mm)"
 ],
+"عرض المستطيل": [
+"Rectangle width",
+"Dikdörtgen genişliği"
+],
 "عرض المقعد (mm)": [
 "Seat width (mm)",
 "Oturak genişliği (mm)"
@@ -4402,6 +4470,10 @@
 "عمود": [
 "Column",
 "Kolon"
+],
+"عمودي": [
+"Vertical",
+"Dikey"
 ],
 "عناصر معمارية": [
 "Architectural elements",
@@ -4558,6 +4630,10 @@
 "قائمة القطع والتصنيع": [
 "Parts list and manufacturing",
 "Parça listesi ve üretim"
+],
+"قائمة القيود": [
+"Constraint list",
+"Kısıt listesi"
 ],
 "قائمة المشتريات CSV": [
 "Shopping list CSV",
@@ -4762,6 +4838,10 @@
 "قيمة": [
 "Value",
 "Değer"
+],
+"قيمة القيد بالملليمتر": [
+"Constraint value in millimetres",
+"Kısıt değeri (milimetre)"
 ],
 "قيمة محسوبة من قطر القاعدة والمحور": [
 "Value calculated from the base and shaft diameters",
@@ -5771,6 +5851,10 @@
 "The radius must be greater than zero.",
 "Yarıçap sıfırdan büyük olmalıdır."
 ],
+"نصف قطر": [
+"Radius",
+"Yarıçap"
+],
 "نصف قطر التدوير (mm)": [
 "Fillet radius (mm)",
 "Köşe yarıçapı (mm)"
@@ -5922,6 +6006,10 @@
 "وردة": [
 "Washer",
 "Pul"
+],
+"وصل الطرفين": [
+"Join ends",
+"Uçları birleştir"
 ],
 "وصلت إلى الحد اليومي لطلبات المساعد (# طلب). يتجدد الحد غداً.": [
 "You've reached the daily assistant limit (# requests). It resets tomorrow.",
