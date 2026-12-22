@@ -1,4 +1,8 @@
 {
+"# خط تدفئة لم يجد جداراً قريباً فمُدّ مباشرة عبر الأرضية.": [
+"# heating lines found no nearby wall and were run directly through the floor.",
+"# ısıtma hattı yakın duvar bulamadı ve doğrudan zeminden çekildi."
+],
 "# خط لم يجد جداراً قريباً فمُدّ مباشرة عبر الأرضية.": [
 "# lines found no nearby wall and were run directly through the floor.",
 "# hat yakın duvar bulamadı ve doğrudan zeminden çekildi."
@@ -211,6 +215,10 @@
 "The latest version of the section is not valid for merging.",
 "Bölümün en son sürümü birleştirme için geçerli değil."
 ],
+"أخفِ التدفئة": [
+"Hide heating",
+"Isıtmayı gizle"
+],
 "أخفِ الكهرباء": [
 "Hide electrical",
 "Elektriği gizle"
@@ -383,6 +391,10 @@
 "Add the custom product's components from the component list below, without preset mechanical specifications.",
 "Özel ürünün bileşenlerini aşağıdaki bileşen listesinden ekleyin; önceden tanımlı mekanik özellikler dayatılmaz."
 ],
+"أظهر التدفئة": [
+"Show heating",
+"Isıtmayı göster"
+],
 "أظهر الكهرباء": [
 "Show electrical",
 "Elektriği göster"
@@ -482,6 +494,10 @@
 "أنبوب الهيكل": [
 "Frame tube",
 "Gövde borusu"
+],
+"أنبوب تدفئة PEX-AL-PEX # mm": [
+"PEX-AL-PEX heating pipe # mm",
+"PEX-AL-PEX ısıtma borusu # mm"
 ],
 "أنت": [
 "You",
@@ -787,6 +803,10 @@
 "Show",
 "Göster"
 ],
+"إظهار أو إخفاء طبقات التدفئة": [
+"Show or hide the heating layers",
+"Isıtma katmanlarını göster/gizle"
+],
 "إظهار أو إخفاء طبقات الكهرباء": [
 "Show or hide the electrical layers",
 "Elektrik katmanlarını göster/gizle"
@@ -934,6 +954,10 @@
 "إلى": [
 "To",
 "Alıcı"
+],
+"إلى (mm)": [
+"To (mm)",
+"Bitiş (mm)"
 ],
 "إلى الرسم.": [
 "to the drawing.",
@@ -1150,6 +1174,10 @@
 "ارتفاع الباب التقريبي": [
 "Approximate door height",
 "Yaklaşık kapı yüksekliği"
+],
+"ارتفاع التدفئة الجدارية غير صالح (من # إلى # mm وبفرق # على الأقل).": [
+"Invalid wall-heating height (0 to 2700 mm, at least 300 apart).",
+"Geçersiz duvar ısıtma yüksekliği (0–2700 mm, en az 300 fark)."
 ],
 "ارتفاع الطاولة": [
 "Table height",
@@ -1679,6 +1707,10 @@
 "Discipline",
 "Disiplin"
 ],
+"التدفئة": [
+"Heating",
+"Isıtma"
+],
 "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة": [
 "Interlocks, seals and radiation shielding are not designed or tested",
 "Kilitler, contalar ve radyasyon koruması tasarlanmamış veya test edilmemiştir"
@@ -1763,6 +1795,10 @@
 "Stability and tipping resistance are not tested",
 "Denge ve devrilme direnci test edilmedi"
 ],
+"الجدارية من (mm)": [
+"Wall heating from (mm)",
+"Duvar ısıtma başlangıcı (mm)"
+],
 "الجدران": [
 "Walls",
 "Duvarlar"
@@ -1814,6 +1850,10 @@
 "الحسابات الهندسية": [
 "Engineering calculations",
 "Mühendislik hesapları"
+],
+"الحلقة # كبيرة؛ يفضّل تقسيم الغرفة.": [
+"Loop # is large; better split the room.",
+"# devresi büyük; odayı bölmek daha iyi."
 ],
 "الحماية": [
 "Protection",
@@ -2286,6 +2326,10 @@
 "العودة لمساحة العمل": [
 "Back to workspace",
 "Çalışma alanına dön"
+],
+"الغرفة أصغر من أن تُمدّ فيها حلقة تدفئة.": [
+"The room is too small for a heating loop.",
+"Oda ısıtma devresi için çok küçük."
 ],
 "الغرفة صغيرة جداً (أقل من # mm).": [
 "The room is too small (under # mm).",
@@ -2947,6 +2991,14 @@
 "Click inside a closed shape.",
 "Kapalı bir şeklin içine tıklayın."
 ],
+"انقر داخل غرفة لتمديد حلقات تدفئة تحت البلاط": [
+"Click inside a room to lay underfloor heating loops",
+"Yerden ısıtma döşemek için bir odanın içine tıklayın"
+],
+"انقر داخل غرفة محاطة بجدران.": [
+"Click inside a room enclosed by walls.",
+"Duvarlarla çevrili bir odanın içine tıklayın."
+],
 "انقر داخل مستطيل أو دائرة أو مضلع مغلق.": [
 "Click inside a rectangle, circle or closed polygon.",
 "Bir dikdörtgen, daire veya kapalı çokgenin içine tıklayın."
@@ -2979,9 +3031,17 @@
 "Click the item you want to offset.",
 "Ötelemek istediğiniz öğeye tıklayın."
 ],
+"انقر على جدار أو بجانبه.": [
+"Click on or next to a wall.",
+"Bir duvarın üstüne veya yanına tıklayın."
+],
 "انقر على جدار لإضافة باب.": [
 "Click a wall to add a door.",
 "Kapı eklemek için bir duvara tıklayın."
+],
+"انقر على جدار لإضافة تدفئة على وجهه": [
+"Click a wall to add heating on its face",
+"Yüzeyine ısıtma eklemek için bir duvara tıklayın"
 ],
 "انقر على جدار لإضافة نافذة.": [
 "Click a wall to add a window.",
@@ -3071,6 +3131,10 @@
 "Click where to put #",
 "# için yere tıklayın"
 ],
+"انقر مكان #.": [
+"Click where to put #.",
+"# için yere tıklayın."
+],
 "انقر مكان الزاوية العلوية للجدول.": [
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
@@ -3134,6 +3198,10 @@
 "بحث في المكتبة": [
 "Search the library",
 "Kütüphanede ara"
+],
+"بداية التدفئة الجدارية بالملليمتر": [
+"Wall heating start in millimetres",
+"Duvar ısıtma başlangıcı (mm)"
 ],
 "بدون اسم": [
 "Untitled",
@@ -3538,6 +3606,18 @@
 "تخصص مخصص": [
 "Custom discipline",
 "Özel disiplin"
+],
+"تدفئة": [
+"Heating",
+"Isıtma"
+],
+"تدفئة أرضية": [
+"Floor heating",
+"Yerden ısıtma"
+],
+"تدفئة جدارية": [
+"Wall heating",
+"Duvardan ısıtma"
 ],
 "تدوير": [
 "Rotate",
@@ -4535,6 +4615,26 @@
 "Routed inside the walls:",
 "Duvar içinden çekildi:"
 ],
+"تم التمديد داخل الجدران: # خط مي وصرف.": [
+"Routed inside the walls: # water and drain lines.",
+"Duvar içinden çekildi: # su ve gider hattı."
+],
+"تم التمديد داخل الجدران: # دائرة تدفئة.": [
+"Routed inside the walls: # heating circuits.",
+"Duvar içinden çekildi: # ısıtma devresi."
+],
+"تم التمديد داخل الجدران: # دارة كهرباء · # خط مي وصرف · # دائرة تدفئة.": [
+"Routed inside the walls: # electrical circuits · # water and drain lines · # heating circuits.",
+"Duvar içinden çekildi: # elektrik devresi · # su ve gider hattı · # ısıtma devresi."
+],
+"تم التمديد داخل الجدران: # دارة كهرباء · # خط مي وصرف.": [
+"Routed inside the walls: # electrical circuits · # water and drain lines.",
+"Duvar içinden çekildi: # elektrik devresi · # su ve gider hattı."
+],
+"تم التمديد داخل الجدران: # دارة كهرباء.": [
+"Routed inside the walls: # electrical circuits.",
+"Duvar içinden çekildi: # elektrik devresi."
+],
 "تم الدمج مع النسخة": [
 "Merged with version",
 "Şu sürümle birleştirildi:"
@@ -4834,6 +4934,14 @@
 "تمت إضافة بُعد زاوي.": [
 "Angular dimension added.",
 "Açı ölçüsü eklendi."
+],
+"تمت إضافة تدفئة أرضية: # حلقة، # م أنابيب.": [
+"Floor heating added: # loops, # m of pipe.",
+"Yerden ısıtma eklendi: # devre, # m boru."
+],
+"تمت إضافة تدفئة جدارية.": [
+"Wall heating added.",
+"Duvardan ısıtma eklendi."
 ],
 "تمت إضافة جدول": [
 "Table added",
@@ -6199,6 +6307,10 @@
 "Edge banding strip",
 "Kenar bandı şeridi"
 ],
+"شريط عازل حواف": [
+"Edge insulation strip",
+"Kenar yalıtım bandı"
+],
 "شطف": [
 "Chamfer",
 "Pah kır"
@@ -6367,6 +6479,10 @@
 "Place a «Main drain» to route the drains.",
 "Gider için bir «Ana gider» koyun."
 ],
+"ضع «موزع تدفئة» أولاً.": [
+"Place a «Heating manifold» first.",
+"Önce bir «Isıtma kollektörü» koyun."
+],
 "ضع الأجهزة ونقاط الكهرباء والمي ثم اضغط «مدّ الكل».": [
 "Place the appliances and the electrical and water points, then press «Route all».",
 "Cihazları, elektrik ve su noktalarını koyun, sonra «Hepsini çek»e basın."
@@ -6470,6 +6586,10 @@
 "طول اللوح (mm)": [
 "Board length (mm)",
 "Plaka uzunluğu (mm)"
+],
+"عازل حراري للأرضية (ألواح)": [
+"Floor insulation boards",
+"Zemin yalıtım levhası"
 ],
 "عجلة": [
 "Wheel",
@@ -7239,6 +7359,10 @@
 "Microwave power",
 "Mikrodalga gücü"
 ],
+"قدرة تدفئة تقديرية (# W/m² أرضي، # W/m² جداري)": [
+"Estimated heating output (# W/m² floor, # W/m² wall)",
+"Tahmini ısıtma gücü (zemin # W/m², duvar # W/m²)"
+],
 "قراءة الرد بصوت": [
 "Read the reply aloud",
 "Yanıtı sesli oku"
@@ -7539,6 +7663,10 @@
 "Whole team",
 "Tüm ekip"
 ],
+"كل حلقات التدفئة تبدأ وتنتهي هنا": [
+"Every heating loop starts and ends here",
+"Tüm ısıtma devreleri burada başlar ve biter"
+],
 "كل خطوط الصرف تنتهي هنا": [
 "All drain lines end here",
 "Tüm gider hatları burada biter"
@@ -7607,6 +7735,10 @@
 "Electrical, water and drains together",
 "Elektrik, su ve gider birlikte"
 ],
+"كهرباء ومي وصرف وتدفئة معاً": [
+"Electrical, water, drains and heating together",
+"Elektrik, su, gider ve ısıtma birlikte"
+],
 "كوب مخفي 35 مم · اختيار مبدئي": [
 "35 mm concealed cup · preliminary choice",
 "35 mm gizli kap · ön seçim"
@@ -7618,6 +7750,10 @@
 "كوع صرف # mm": [
 "Drain elbow # mm",
 "Gider dirseği # mm"
+],
+"كومبي": [
+"Combi boiler",
+"Kombi"
 ],
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
@@ -7646,6 +7782,10 @@
 "لا توجد أجهزة تحتاج مي (مجلى، غسالة، جلاية، تواليت، دوش، سخان).": [
 "No appliance needs water (sink, washer, dishwasher, toilet, shower, heater).",
 "Su gerektiren cihaz yok (eviye, çamaşır, bulaşık, klozet, duş, ısıtıcı)."
+],
+"لا توجد تدفئة: أضف «تدفئة أرضية» أو «تدفئة جدارية» أو «مشعاع حمام».": [
+"No heating: add «Floor heating», «Wall heating» or a «Towel radiator».",
+"Isıtma yok: «Yerden ısıtma», «Duvardan ısıtma» veya «Havlupan» ekleyin."
 ],
 "لا توجد جلسات نشطة.": [
 "No active sessions.",
@@ -7779,6 +7919,10 @@
 "No «Water heater»: the hot line was run from the water inlet.",
 "«Su ısıtıcı» yok: sıcak hat su girişinden çekildi."
 ],
+"لا يوجد «كومبي»: لم يُمدّ الخط الرئيسي إلى الموزع.": [
+"No «Combi boiler»: the main line to the manifold was not run.",
+"«Kombi» yok: kollektöre ana hat çekilmedi."
+],
 "لا يوجد اتصال بالإنترنت. حُفظ التصميم على هذا الجهاز وسيُرفع تلقائياً عند عودة الاتصال.": [
 "No internet connection. The design was saved on this device and will upload automatically when the connection returns.",
 "İnternet bağlantısı yok. Tasarım bu cihazda kaydedildi ve bağlantı geri geldiğinde otomatik olarak yüklenecek."
@@ -7794,6 +7938,14 @@
 "لا يوجد عنصر يقطع هذا الخط، فلا يوجد جزء لقصّه.": [
 "No item crosses this line, so there's nothing to trim.",
 "Bu çizgiyi kesen öğe yok, kırpılacak parça yok."
+],
+"لا يوجد مكان فارغ على هذا الجدار لـ#.": [
+"No free space on this wall for #.",
+"Bu duvarda # için boş yer yok."
+],
+"لا يوجد مكان كافٍ للتدفئة الأرضية بعد الأجهزة والخزائن.": [
+"Not enough room for floor heating after the units and appliances.",
+"Dolap ve cihazlardan sonra yerden ısıtma için yer yok."
 ],
 "لا يوجد نشاط بعد.": [
 "No activity yet.",
@@ -7994,6 +8146,10 @@
 "م": [
 "m",
 "m"
+],
+"م²": [
+"m²",
+"m²"
 ],
 "مؤرشف": [
 "Archived",
@@ -8247,6 +8403,10 @@
 "DXF cutting plans",
 "DXF kesim planları"
 ],
+"مد أنابيب الذهاب والرجوع من الموزع إلى كل حلقة": [
+"Run flow and return pipes from the manifold to every loop",
+"Kollektörden her devreye gidiş-dönüş boruları çek"
+],
 "مدخل المي": [
 "Water inlet",
 "Su girişi"
@@ -8262,6 +8422,10 @@
 "مدّ المي": [
 "Route water",
 "Suyu çek"
+],
+"مرابط أنابيب (تقريبي # لكل متر)": [
+"Pipe clips (about # per metre)",
+"Boru klipsleri (metre başına yaklaşık #)"
 ],
 "مراجع": [
 "Reviewer",
@@ -8378,6 +8542,18 @@
 "مسافة X/Y": [
 "X/Y spacing",
 "X/Y aralığı"
+],
+"مسافة أنابيب التدفئة بالملليمتر": [
+"Heating pipe spacing in millimetres",
+"Isıtma borusu aralığı (mm)"
+],
+"مسافة الأنابيب (mm)": [
+"Pipe spacing (mm)",
+"Boru aralığı (mm)"
+],
+"مسافة الأنابيب يجب أن تكون بين # و# mm.": [
+"Pipe spacing must be between # and # mm.",
+"Boru aralığı # ile # mm arasında olmalı."
 ],
 "مسافة الإزاحة": [
 "Offset distance",
@@ -8539,6 +8715,14 @@
 "New engineering project",
 "Yeni mühendislik projesi"
 ],
+"مشعاع حمام": [
+"Towel radiator",
+"Havlupan"
+],
+"مشعاع مناشف على خط التدفئة": [
+"Towel radiator on the heating line",
+"Isıtma hattında havlupan"
+],
 "مشوار": [
 "Stroke",
 "Strok"
@@ -8562,6 +8746,10 @@
 "مصدر المي السخنة وخط كهرباء خاص": [
 "Hot water source with its own electrical line",
 "Sıcak su kaynağı, ayrı elektrik hattı"
+],
+"مصدر حرارة التدفئة": [
+"Heat source for the heating",
+"Isıtmanın ısı kaynağı"
 ],
 "مصدر كل دارات الكهرباء": [
 "Source of every electrical circuit",
@@ -9055,6 +9243,14 @@
 "New bus model",
 "Yeni otobüs modeli"
 ],
+"موزع تدفئة": [
+"Heating manifold",
+"Isıtma kollektörü"
+],
+"موزع تدفئة # مخرج مع محابس": [
+"Heating manifold, # outlets with valves",
+"# çıkışlı vanalı ısıtma kollektörü"
+],
 "موصل": [
 "Connector",
 "Konnektör"
@@ -9295,6 +9491,10 @@
 "Interactive 3D model",
 "Etkileşimli 3D model"
 ],
+"نهاية التدفئة الجدارية بالملليمتر": [
+"Wall heating end in millimetres",
+"Duvar ısıtma bitişi (mm)"
+],
 "نوافذ": [
 "Windows",
 "Pencereler"
@@ -9471,6 +9671,10 @@
 "Conceptual interface and switches only",
 "Yalnızca kavramsal arayüz ve anahtarlar"
 ],
+"واط": [
+"W",
+"W"
+],
 "وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.": [
 "Unsupported DXF unit for conversion; values were read as mm.",
 "Dönüştürme için desteklenmeyen DXF birimi; değerler mm olarak okundu."
@@ -9502,6 +9706,10 @@
 "وزن الماء عند الامتلاء": [
 "Water weight when full",
 "Dolu haldeki su ağırlığı"
+],
+"وصل التدفئة": [
+"Connect heating",
+"Isıtmayı bağla"
 ],
 "وصل الطرفين": [
 "Join ends",

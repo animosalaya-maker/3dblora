@@ -111,3 +111,63 @@ test("appliances sit against the wall at their real size and never overlap", () 
   const socket = mepPoint("socket", { x: 120, y: 1500 }, next, shapes).find(shape => shape.text === "mep:socket")!;
   assert.ok(socket.points.every(p => Math.abs(p.x) < 0.5));
 });
+
+test("cables cross over a door; pipes go round it unless crossing under it is much shorter", async () => {
+  const { insertOpening, wallAxis } = await import("../lib/cad-architecture");
+  let id = 1; const next = () => id++;
+  let shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 4000, y: 3000 }, 200, "مطبخ", next);
+  const top = shapes[0];
+  const axis = wallAxis(top)!;
+  const doorCenter = 2200 - axis.a.x; // door centred at x = 2000 on the top wall
+  const opening = insertOpening(top, doorCenter - 200, 900, "door", next);
+  shapes = [...shapes.filter(shape => shape.id !== opening.remove), ...opening.add as MepShape[]];
+  const put = (kind: Parameters<typeof mepPoint>[0], x: number, y: number) => { shapes.push(...mepPoint(kind, { x, y }, next, shapes)); };
+  put("inlet", 3600, 120); put("sink", 900, 400); put("drainOut", 3300, 120);
+  put("panel", 3000, 120); put("socket", 1000, 120);
+  const crossesDoor = (points: { x: number; y: number }[]) => points.some((p, i) => i > 0 && Math.abs(p.y + 100) < 1 && Math.abs(points[i - 1].y + 100) < 1
+    && Math.min(p.x, points[i - 1].x) < 1600 && Math.max(p.x, points[i - 1].x) > 2400);
+  const water = routePlumbing(shapes, next).add;
+  assert.ok(water.length >= 2);
+  // Going round this room is ~10 m longer than the 0.9 m door, so the pipe goes under the door in the floor.
+  assert.ok(water.some(run => crossesDoor(run.points)));
+  const power = routeElectrical(shapes, next).add;
+  assert.ok(power.some(run => crossesDoor(run.points)), "cable should take the short way over the door");
+});
+
+test("floor and wall heating: serpentine loops, leads from the manifold, quantities", async () => {
+  const { floorHeatingAt, wallHeatingAt, routeHeating } = await import("../lib/cad-mep");
+  let id = 1; const next = () => id++;
+  const shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 5000, y: 4000 }, 200, "صالة", next);
+  shapes.push(...mepPoint("manifold", { x: 100, y: 2000 }, next, shapes), ...mepPoint("boiler", { x: 300, y: 3800 }, next, shapes));
+  const floor = floorHeatingAt(shapes, { x: 2500, y: 2000 }, next, 150);
+  assert.equal(floor.loops, 2); // 4.8 m × 3.8 m at 150 mm ≈ 125 m → two loops under 100 m
+  for (const loop of floor.add) {
+    const first = loop.points[0], last = loop.points[loop.points.length - 1];
+    // both ends on the manifold side (x = 100 margin from the inner face at x = 0)
+    assert.ok(Math.abs(first.x - 100) < 1 && Math.abs(last.x - 100) < 1, JSON.stringify([first, last]));
+    assert.ok(loop.points.every(p => p.x >= 99 && p.x <= 4901 && p.y >= 99 && p.y <= 3901));
+  }
+  assert.ok(Math.abs(floor.length - 125000) < 6000, String(floor.length));
+  shapes.push(...floor.add, ...wallHeatingAt(shapes, { x: 4900, y: 2000 }, next, 300, 1800, 150));
+  const leads = routeHeating(shapes, next);
+  assert.deepEqual(leads.warnings, []);
+  assert.equal(leads.circuits, 3); // F1, F2, W1
+  const summary = mepSummary([...shapes, ...leads.add]);
+  const line = (key: string) => summary.lines.find(item => item.key === key);
+  assert.ok(line("pex-16")!.quantity > 125);
+  assert.ok(line("pex-20")!.quantity > 0);
+  assert.match(line("manifold-outlets")!.item, /3/);
+  assert.equal(line("heat-board")!.quantity, 22); // 20 m² + 10 %
+  assert.equal(line("heat-watts")!.quantity, Math.round(20 * 80 + 3.7 * 1.5 * 100));
+});
+
+test("floor heating stays out from under a run of kitchen units", async () => {
+  const { floorHeatingAt } = await import("../lib/cad-mep");
+  let id = 1; const next = () => id++;
+  const shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 3000, y: 3000 }, 200, "مطبخ", next);
+  for (const [kind, x] of [["oven", 400], ["sink", 1200], ["dishwasher", 1900], ["fridge", 2600]] as const) shapes.push(...mepPoint(kind, { x, y: 300 }, next, shapes));
+  const loops = floorHeatingAt(shapes, { x: 1500, y: 2000 }, next).add;
+  const minY = Math.min(...loops.flatMap(loop => loop.points.map(p => p.y)));
+  assert.ok(minY >= 700 + 100 - 1, String(minY)); // 700 deep fridge + 100 margin
+});
+
