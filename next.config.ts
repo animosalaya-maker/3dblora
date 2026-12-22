@@ -11,6 +11,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Standalone output keeps the production Docker image small (only traced runtime files).
   output: "standalone",
+  // CI runs ESLint and TypeScript; the production Docker build skips them to save server memory and time.
+  eslint: { ignoreDuringBuilds: process.env.BELORA_SKIP_BUILD_CHECKS === "1" },
+  typescript: { ignoreBuildErrors: process.env.BELORA_SKIP_BUILD_CHECKS === "1" },
   webpack(config, { isServer, webpack }) {
     if (!isServer) {
       // OpenCascade's Emscripten loader imports node:module only when it runs under Node; the browser never needs it.
