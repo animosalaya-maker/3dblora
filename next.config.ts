@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   // Standalone output keeps the production Docker image small (only traced runtime files).
   output: "standalone",
+  webpack(config, { isServer, webpack }) {
+    if (!isServer) {
+      // OpenCascade's Emscripten loader imports node:module only when it runs under Node; the browser never needs it.
+      config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:module$/, (resource: { request: string }) => { resource.request = "module"; }));
+      config.resolve.fallback = { ...config.resolve.fallback, module: false };
+    }
+    return config;
+  },
   async headers() {
     const headers = [...securityHeaders];
     if (process.env.NODE_ENV === "production") {

@@ -1,5 +1,6 @@
 import { electronicsDesignSchema, validateElectronicsDesign } from "./electronics";
 import { z } from "zod";
+import { solidsSchema } from "./solid-model";
 
 export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]);
 
@@ -50,6 +51,8 @@ export const engineeringProjectModelSchema = z.object({
     ).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.").optional(),
     constraints: z.array(cadConstraintSchema).max(500).optional()
   }).strict().optional(),
+  /** Parametric B-rep solids (lib/solid-model.ts). */
+  solids: solidsSchema.optional(),
   notes: z.string().max(4000).default("")
 }).strict().superRefine((model, ctx) => {
   if (model.cadDrawing) {

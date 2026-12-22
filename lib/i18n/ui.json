@@ -27,6 +27,10 @@
 "(version)",
 "(sürüm)"
 ],
+"+ إضافة خطوة…": [
+"+ Add a step…",
+"+ Adım ekle…"
+],
 ". احفظ لتثبيت الدمج.": [
 ". Save to keep the merge.",
 ". Birleştirmeyi korumak için kaydedin."
@@ -91,9 +95,17 @@
 "SIDE",
 "YAN"
 ],
+"STEP للكل": [
+"STEP for all",
+"Hepsi için STEP"
+],
 "Shift+نقر لتحديد عدة عناصر · اسحب لتحريك المجموعة · Ctrl+D لنسخها · Escape للإلغاء.": [
 "Shift+click to select several items · drag to move the group · Ctrl+D to copy · Escape to cancel.",
 "Birden fazla öğe seçmek için Shift+tık · grubu taşımak için sürükleyin · kopyalamak için Ctrl+D · iptal için Escape."
+],
+"Solid · تصميم مجسمات حقيقية": [
+"Solid · real solid modelling",
+"Solid · gerçek katı modelleme"
 ],
 "Studio · نمذجة ثلاثية الأبعاد": [
 "Studio · 3D modeling",
@@ -114,6 +126,18 @@
 "W؛ لا توجد دائرة أو منظومة جهد عالٍ مصممة": [
 "W; no high-voltage circuit or system is designed",
 "W; yüksek gerilim devresi veya sistemi tasarlanmamıştır"
+],
+"XY (فوق/تحت)": [
+"XY (top/bottom)",
+"XY (üst/alt)"
+],
+"XZ (أمام/خلف)": [
+"XZ (front/back)",
+"XZ (ön/arka)"
+],
+"YZ (يمين/يسار)": [
+"YZ (right/left)",
+"YZ (sağ/sol)"
 ],
 "ml · سماكة": [
 "ml · thickness",
@@ -206,6 +230,10 @@
 "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات.": [
 "Parametric mechanical parts and assemblies, with dimension and interference checks.",
 "Ölçü ve çakışma kontrolleriyle parametrik mekanik parçalar ve montajlar."
+],
+"أجسام": [
+"Bodies",
+"Gövdeler"
 ],
 "أجهزة": [
 "Appliances",
@@ -455,6 +483,10 @@
 "cancelled an invitation",
 "bir daveti iptal etti"
 ],
+"ألمنيوم": [
+"Aluminium",
+"Alüminyum"
+],
 "ألواح خام حسب توزيع الصفوف": [
 "Raw sheets by row layout",
 "Satır yerleşimine göre ham plakalar"
@@ -490,6 +522,10 @@
 "أمر غير معروف: «": [
 "Unknown command: \"",
 "Bilinmeyen komut: \""
+],
+"أنبوب": [
+"Tube",
+"Boru"
 ],
 "أنبوب الهيكل": [
 "Frame tube",
@@ -711,6 +747,10 @@
 "Attach an image for analysis",
 "Analiz için görsel ekle"
 ],
+"إزاحة": [
+"Move",
+"Taşı"
+],
 "إزاحة الأرجل": [
 "Leg offset",
 "Ayak ötelemesi"
@@ -754,6 +794,10 @@
 "إضافة حلقة (قطر خارجي وداخلي)": [
 "Add ring (outer and inner diameter)",
 "Halka ekle (dış ve iç çap)"
+],
+"إضافة خطوة": [
+"Add a step",
+"Adım ekle"
 ],
 "إضافة صندوق 200 × 200 × 200 mm": [
 "Add box 200 × 200 × 200 mm",
@@ -1039,6 +1083,10 @@
 "Start the setup first.",
 "Önce kurulumu başlatın."
 ],
+"ابدأ بجسم (صندوق أو أسطوانة أو بثق…) قبل هذه الخطوة.": [
+"Start with a body (box, cylinder, extrusion…) before this step.",
+"Bu adımdan önce bir gövdeyle başlayın (kutu, silindir, ekstrüzyon…)."
+],
 "ابدأ بحفظ مشاريعك وتصاميمك في مكان واحد.": [
 "Start saving your projects and designs in one place.",
 "Projelerinizi ve tasarımlarınızı tek bir yerde kaydetmeye başlayın."
@@ -1046,6 +1094,10 @@
 "ابدأ بكتابة طلب مثل: اجعل العرض 240 سم والارتفاع 220 سم.": [
 "Start with a request like: make the width 240 cm and the height 220 cm.",
 "Şöyle bir istekle başlayın: genişliği 240 cm ve yüksekliği 220 cm yap."
+],
+"ابدأ بمجسم جديد من الأزرار فوق.": [
+"Start a new solid with the buttons above.",
+"Yukarıdaki düğmelerle yeni bir katı başlatın."
 ],
 "ابدأ تصميم الباص": [
 "Start bus design",
@@ -1531,6 +1583,10 @@
 "Dimensions, opening locations and ventilation per the plan",
 "Plana göre ölçüler, açıklık yerleri ve havalandırma"
 ],
+"الأبعاد:": [
+"Size:",
+"Boyutlar:"
+],
 "الأبعاد: غير متاحة": [
 "Dimensions: not available",
 "Ölçüler: mevcut değil"
@@ -1831,6 +1887,10 @@
 "Volume at thickness",
 "Kalınlığa göre hacim"
 ],
+"الحجم:": [
+"Volume:",
+"Hacim:"
+],
 "الحجم، الارتفاع، القطر، سماكة الجدار، القاعدة والمقبض.": [
 "Volume, height, diameter, wall thickness, base and handle.",
 "Hacim, yükseklik, çap, et kalınlığı, taban ve kulp."
@@ -1902,6 +1962,10 @@
 "الخطة أو تاريخ الانتهاء غير صالح.": [
 "Invalid plan or end date.",
 "Geçersiz plan veya bitiş tarihi."
+],
+"الخطوة": [
+"Step",
+"Adım"
 ],
 "الدعوة غير موجودة أو لم تعد قيد الانتظار.": [
 "The invitation doesn't exist or is no longer pending.",
@@ -2006,6 +2070,10 @@
 "الزاوية بين ثقوب البراغي": [
 "Angle between bolt holes",
 "Cıvata delikleri arasındaki açı"
+],
+"الزاوية°": [
+"Angle°",
+"Açı°"
 ],
 "السابق": [
 "Previous",
@@ -2271,6 +2339,10 @@
 "Depth (mm)",
 "Derinlik (mm)"
 ],
+"العمق (فارغ = نافذ)": [
+"Depth (empty = through)",
+"Derinlik (boş = boydan boya)"
+],
 "العمق / القطر الداخلي": [
 "Depth / inner diameter",
 "Derinlik / iç çap"
@@ -2286,6 +2358,10 @@
 "العمق يجب أن يكون بين 200 و1500 مم.": [
 "Depth must be between 200 and 1500 mm.",
 "Derinlik 200 ile 1500 mm arasında olmalıdır."
+],
+"العملية": [
+"Operation",
+"İşlem"
 ],
 "العناصر:": [
 "Items:",
@@ -2483,6 +2559,10 @@
 "Estimated mass with waste and kerf",
 "Fire ve testere payı dahil tahmini kütle"
 ],
+"الكتلة:": [
+"Mass:",
+"Kütle:"
+],
 "الكثافة (kg/m³)": [
 "Density (kg/m³)",
 "Yoğunluk (kg/m³)"
@@ -2563,6 +2643,10 @@
 "Online now",
 "Şu an çevrimiçi"
 ],
+"المجسمات": [
+"Solids",
+"Katılar"
+],
 "المجموع": [
 "Total",
 "Toplam"
@@ -2574,6 +2658,10 @@
 "المجموع الجزئي للأسعار المدخلة": [
 "Subtotal of entered prices",
 "Girilen fiyatların ara toplamı"
+],
+"المجموع:": [
+"Total:",
+"Toplam:"
 ],
 "المحادثة": [
 "Chat",
@@ -2598,6 +2686,10 @@
 "المحاور والعجلات": [
 "Axles and wheels",
 "Akslar ve tekerlekler"
+],
+"المحور": [
+"Axis",
+"Eksen"
 ],
 "المرجع": [
 "Reference",
@@ -2670,6 +2762,10 @@
 "المستلم ليس عضواً في هذا المشروع.": [
 "The recipient isn't a member of this project.",
 "Alıcı bu projenin üyesi değil."
+],
+"المستوى": [
+"Plane",
+"Düzlem"
 ],
 "المسقط الأمامي والجانبي للخزانة": [
 "Front and side views of the cabinet",
@@ -2770,6 +2866,10 @@
 "المقصورة والمقاعد": [
 "Cabin and seats",
 "Kabin ve koltuklar"
+],
+"المقطع": [
+"Profile",
+"Profil"
 ],
 "المقعد": [
 "Seat",
@@ -2942,6 +3042,10 @@
 "انضم إلى المشروع": [
 "joined the project",
 "projeye katıldı"
+],
+"انعكاس": [
+"Mirror",
+"Ayna"
 ],
 "انقر الرأس ثم نقطة على كل ضلع": [
 "Click the vertex, then a point on each side",
@@ -3191,6 +3295,10 @@
 "per minute",
 "dakikada"
 ],
+"بثق مقطع": [
+"Extrude profile",
+"Profil ekstrüzyonu"
+],
 "بحث": [
 "Search",
 "Ara"
@@ -3286,6 +3394,10 @@
 "بلا انتهاء": [
 "No end date",
 "Bitiş yok"
+],
+"بلاستيك ABS": [
+"ABS plastic",
+"ABS plastik"
 ],
 "بلوط": [
 "Oak",
@@ -3519,6 +3631,10 @@
 "Prepare the sides, top and base, then mark the concealed joint holes.",
 "Yanları, tavanı ve tabanı hazırlayın, ardından gizli bağlantı deliklerini işaretleyin."
 ],
+"تجويف": [
+"Shell",
+"Kabuk"
+],
 "تحتاج أبعاداً أو كميات": [
 "Needs dimensions or quantities",
 "Ölçü veya miktar gerekiyor"
@@ -3622,6 +3738,10 @@
 "تدوير": [
 "Rotate",
 "Döndür"
+],
+"تدوير الحواف": [
+"Fillet edges",
+"Kenar yuvarlatma"
 ],
 "تدوير الزوايا": [
 "Fillet",
@@ -3823,6 +3943,10 @@
 "Caravan and mobile home design",
 "Karavan ve mobil ev tasarımı"
 ],
+"تصميم المجسمات": [
+"Solid design",
+"Katı tasarım"
+],
 "تصميم المنتجات والأواني": [
 "Product and tableware design",
 "Ürün ve mutfak eşyası tasarımı"
@@ -3971,6 +4095,10 @@
 "Edit the selected item's text",
 "Seçili öğenin metnini düzenle"
 ],
+"تعديلات": [
+"Modifications",
+"Değişiklikler"
+],
 "تعذر إرسال الرابط حالياً.": [
 "Couldn't send the link right now.",
 "Bağlantı şu anda gönderilemedi."
@@ -4099,9 +4227,17 @@
 "Could not verify.",
 "Doğrulanamadı."
 ],
+"تعذر التصدير.": [
+"Export failed.",
+"Dışa aktarılamadı."
+],
 "تعذر التعرف على الصوت.": [
 "Couldn't recognise the speech.",
 "Konuşma tanınamadı."
+],
+"تعذر بناء المجسم.": [
+"Could not build the solid.",
+"Katı oluşturulamadı."
 ],
 "تعذر تأكيد البريد الإلكتروني حالياً.": [
 "Couldn't confirm the email right now.",
@@ -4219,6 +4355,10 @@
 "Couldn't load the assistant chat.",
 "Asistan sohbeti yüklenemedi."
 ],
+"تعذر تحميل محرك المجسمات في هذا المتصفح.": [
+"The solid engine could not load in this browser.",
+"Katı motoru bu tarayıcıda yüklenemedi."
+],
 "تعذر تحميل نتائج المكتبة.": [
 "Couldn't load library results.",
 "Kütüphane sonuçları yüklenemedi."
@@ -4282,6 +4422,10 @@
 "تعذر تغيير كلمة المرور حالياً.": [
 "Couldn't change the password right now.",
 "Şifre şu anda değiştirilemedi."
+],
+"تعذر تنفيذ «#»؛ جرّب قيمة أصغر أو أكبر.": [
+"Could not apply \"#\"; try a smaller or larger value.",
+"\"#\" uygulanamadı; daha küçük veya büyük bir değer deneyin."
 ],
 "تعذر تنفيذ الأداة.": [
 "Couldn't run the tool.",
@@ -4446,6 +4590,10 @@
 "تفعيل": [
 "Turn on",
 "Etkinleştir"
+],
+"تقاطع": [
+"Intersect",
+"Kesişim"
 ],
 "تقدير أولي": [
 "Preliminary estimate",
@@ -5099,6 +5247,10 @@
 "Approximate current at rated power, ignoring efficiency.",
 "Verim hesaba katılmadan nominal güçteki yaklaşık akım."
 ],
+"ثقب": [
+"Hole",
+"Delik"
+],
 "ثقوب التثبيت": [
 "Mounting holes",
 "Montaj delikleri"
@@ -5106,6 +5258,10 @@
 "ثقوب تثبيت في القاعدة": [
 "Mounting holes in the base",
 "Tabandaki montaj delikleri"
+],
+"ثقوب على دائرة": [
+"Holes on a circle",
+"Daire üzerinde delikler"
 ],
 "جارٍ إنشاء DXF...": [
 "Creating DXF...",
@@ -5158,6 +5314,10 @@
 "جارٍ الحذف...": [
 "Deleting...",
 "Siliniyor..."
+],
+"جارٍ الحساب…": [
+"Calculating…",
+"Hesaplanıyor…"
 ],
 "جارٍ الحفظ...": [
 "Saving...",
@@ -5262,6 +5422,10 @@
 "جسم الوعاء": [
 "Container body",
 "Kap gövdesi"
+],
+"جسم جديد": [
+"New body",
+"Yeni gövde"
 ],
 "جلاية": [
 "Dishwasher",
@@ -5427,6 +5591,10 @@
 "Set the start point before relative input @.",
 "Göreli girişten (@) önce başlangıç noktasını belirleyin."
 ],
+"حديد صب": [
+"Cast iron",
+"Dökme demir"
+],
 "حذف": [
 "Delete",
 "Sil"
@@ -5434,6 +5602,10 @@
 "حذف الأقسام متاح لمالك المشروع فقط.": [
 "Only the project owner can delete sections.",
 "Bölümleri yalnızca proje sahibi silebilir."
+],
+"حذف الخطوة #": [
+"Delete step #",
+"# adımını sil"
 ],
 "حذف الرسالة": [
 "Delete message",
@@ -5671,6 +5843,10 @@
 "The image analysis service isn't set up right now.",
 "Görsel analiz hizmeti şu anda yapılandırılmamış."
 ],
+"خرسانة": [
+"Concrete",
+"Beton"
+],
 "خرطوم كهرباء (كوندويت) 20 mm": [
 "Electrical conduit 20 mm",
 "Elektrik spiral boru 20 mm"
@@ -5706,6 +5882,10 @@
 "خزانة ملابس جديدة": [
 "New wardrobe",
 "Yeni gardırop"
+],
+"خشب": [
+"Wood",
+"Ahşap"
 ],
 "خشب مصمت ومقاطع": [
 "Solid wood and sections",
@@ -5754,6 +5934,10 @@
 "خطة الاشتراك": [
 "Subscription plan",
 "Abonelik planı"
+],
+"خطوات المجسم": [
+"Solid steps",
+"Katı adımları"
 ],
 "خطوة الشبكة": [
 "Grid step",
@@ -5850,6 +6034,10 @@
 "دوران": [
 "Rotation",
 "Döndürme"
+],
+"دوران مقطع": [
+"Revolve profile",
+"Profil döndürme"
 ],
 "دوش": [
 "Shower",
@@ -6019,6 +6207,10 @@
 "Three-point angle",
 "Üç noktalı açı"
 ],
+"زجاج": [
+"Glass",
+"Cam"
+],
 "زر الفأرة الأوسط للتحريك · عجلة الفأرة للتكبير": [
 "Middle mouse button to pan · mouse wheel to zoom",
 "Kaydırmak için orta fare tuşu · yakınlaştırmak için fare tekerleği"
@@ -6034,6 +6226,10 @@
 "ساخن": [
 "Hot",
 "Sıcak"
+],
+"ستانلس": [
+"Stainless steel",
+"Paslanmaz çelik"
 ],
 "ستختفي التعديلات الحالية من مساحة العمل. النسخ المحفوظة سابقاً في سجل النسخ لا تُحذف، لكن التغييرات غير المحفوظة لن تُستعاد تلقائياً.": [
 "The current changes will disappear from the workspace. Versions saved earlier in the version history are not deleted, but unsaved changes won't be restored automatically.",
@@ -6314,6 +6510,10 @@
 "شطف": [
 "Chamfer",
 "Pah kır"
+],
+"شطف الحواف": [
+"Chamfer edges",
+"Kenar pahı"
 ],
 "شفافية الجدران": [
 "Wall transparency",
@@ -6666,6 +6866,10 @@
 "عدد الأسنان ونسب النقل بحاجة إلى اختيار": [
 "Tooth counts and gear ratios need choosing",
 "Diş sayıları ve dişli oranları seçilmeli"
+],
+"عدد الأضلاع": [
+"Number of sides",
+"Kenar sayısı"
 ],
 "عدد الألواح": [
 "Number of panels",
@@ -7203,6 +7407,10 @@
 "Flange",
 "Flanş"
 ],
+"فولاذ": [
+"Steel",
+"Çelik"
+],
 "في المحرر. احفظها لتثبيت التغييرات.": [
 "in the editor. Save it to keep the changes.",
 "düzenleyicide. Değişiklikleri korumak için kaydedin."
@@ -7623,6 +7831,10 @@
 "Cups and tableware",
 "Bardak ve mutfak eşyası"
 ],
+"كرة": [
+"Sphere",
+"Küre"
+],
 "كرسي": [
 "Chair",
 "Sandalye"
@@ -7758,6 +7970,14 @@
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
 "Onaya göre konfirmat veya kavela"
+],
+"لأسفل": [
+"Down",
+"Aşağı"
+],
+"لأعلى": [
+"Up",
+"Yukarı"
 ],
 "لإيقافه يمكنك أيضاً كتابة أحد رموز الاسترداد.": [
 "To turn it off you can also type one of your recovery codes.",
@@ -7926,6 +8146,10 @@
 "لا يوجد اتصال بالإنترنت. حُفظ التصميم على هذا الجهاز وسيُرفع تلقائياً عند عودة الاتصال.": [
 "No internet connection. The design was saved on this device and will upload automatically when the connection returns.",
 "İnternet bağlantısı yok. Tasarım bu cihazda kaydedildi ve bağlantı geri geldiğinde otomatik olarak yüklenecek."
+],
+"لا يوجد جسم.": [
+"No body.",
+"Gövde yok."
 ],
 "لا يوجد شكل ثلاثي الأبعاد محدد بدقة لهذا العنصر": [
 "No precisely defined 3D shape for this item",
@@ -8239,6 +8463,10 @@
 "Free",
 "Ücretsiz"
 ],
+"مجسم جديد": [
+"New solid",
+"Yeni katı"
+],
 "مجلى": [
 "Sink",
 "Eviye"
@@ -8351,6 +8579,10 @@
 "Wheel circumference",
 "Tekerlek çevresi"
 ],
+"مخروط": [
+"Cone",
+"Koni"
+],
 "مخصص 4 براغٍ لكل مفصلة كتقدير؛ العدد والطول ونوع الرأس حسب المفصلة ولوح الباب وصفائح التثبيت": [
 "Allows 4 screws per hinge as an estimate; count, length and head type depend on the hinge, door panel and mounting plates",
 "Tahmini olarak menteşe başına 4 vida; sayı, uzunluk ve baş tipi menteşeye, kapı plakasına ve montaj tabanlarına bağlıdır"
@@ -8450,6 +8682,14 @@
 "مرحباً،": [
 "Hello,",
 "Merhaba,"
+],
+"مركز X": [
+"Centre X",
+"Merkez X"
+],
+"مركز Y": [
+"Centre Y",
+"Merkez Y"
 ],
 "مركز القطعة داخل التجميعة (mm)": [
 "Part centre within the assembly (mm)",
@@ -8767,6 +9007,10 @@
 "Polygon",
 "Çokgen"
 ],
+"مضلع منتظم": [
+"Regular polygon",
+"Düzgün çokgen"
+],
 "مضلّع": [
 "Polygon",
 "Çokgen"
@@ -8778,6 +9022,10 @@
 "مطابخ": [
 "Kitchens",
 "Mutfaklar"
+],
+"مطاط": [
+"Rubber",
+"Kauçuk"
 ],
 "مطبخ": [
 "Kitchen",
@@ -8934,6 +9182,10 @@
 "مقطع الأرجل": [
 "Leg section",
 "Ayak kesiti"
+],
+"مقطع الدوران (نصف القطر,الارتفاع بكل سطر)": [
+"Revolve profile (radius,height per line)",
+"Döndürme profili (satır başına yarıçap,yükseklik)"
 ],
 "مقعد باص أو سيارة مع رفع وخفض": [
 "Bus or car seat that raises and lowers",
@@ -9303,6 +9555,10 @@
 "Side window",
 "Yan pencere"
 ],
+"نايلون": [
+"Nylon",
+"Naylon"
+],
 "نتيجة التدوير تتجاوز حدود إحداثيات CAD المسموحة.": [
 "The rotation result exceeds the allowed CAD coordinate limits.",
 "Döndürme sonucu izin verilen CAD koordinat sınırlarını aşıyor."
@@ -9318,6 +9574,14 @@
 "نتيجة تحليل الصورة لا تطابق الصيغة المطلوبة.": [
 "The image analysis result doesn't match the required format.",
 "Görsel analizi sonucu gerekli biçime uymuyor."
+],
+"نحاس": [
+"Copper",
+"Bakır"
+],
+"نحاس أصفر": [
+"Brass",
+"Pirinç"
 ],
 "نسبة الحركة (المنصة ÷ المكبس)": [
 "Motion ratio (platform ÷ ram)",
@@ -9395,6 +9659,18 @@
 "Text: type it in the field, then enter the insertion point like 0,0 or click the drawing.",
 "Metin: alana yazın, ardından 0,0 gibi ekleme noktasını girin veya çizime tıklayın."
 ],
+"نصف القطر": [
+"Radius",
+"Yarıçap"
+],
+"نصف القطر الخارجي": [
+"Outer radius",
+"Dış yarıçap"
+],
+"نصف القطر الداخلي": [
+"Inner radius",
+"İç yarıçap"
+],
 "نصف القطر يجب أن يكون أكبر من صفر.": [
 "The radius must be greater than zero.",
 "Yarıçap sıfırdan büyük olmalıdır."
@@ -9407,9 +9683,21 @@
 "Fillet radius (mm)",
 "Köşe yarıçapı (mm)"
 ],
+"نصف قطر الدائرة": [
+"Pitch circle radius",
+"Bölüm dairesi yarıçapı"
+],
 "نصف قطر الدائرة صفر.": [
 "The circle radius is zero.",
 "Daire yarıçapı sıfır."
+],
+"نصف قطر الرأس": [
+"Top radius",
+"Üst yarıçap"
+],
+"نصف قطر القاعدة": [
+"Base radius",
+"Taban yarıçapı"
 ],
 "نصوص في المخطط:": [
 "Text in the drawing:",
@@ -9426,6 +9714,10 @@
 "نقاط": [
 "Points",
 "Noktalar"
+],
+"نقاط المقطع (x,y بكل سطر)": [
+"Profile points (x,y per line)",
+"Profil noktaları (satır başına x,y)"
 ],
 "نقاط. أدخل نقطة أخرى، أو Enter للإغلاق.": [
 "points. Enter another point, or Enter to close.",
