@@ -239,6 +239,10 @@
 "Appliances",
 "Cihazlar"
 ],
+"أحادي": [
+"Single",
+"Tek"
+],
 "أحدث نسخة من القسم غير صالحة للدمج.": [
 "The latest version of the section is not valid for merging.",
 "Bölümün en son sürümü birleştirme için geçerli değil."
@@ -335,6 +339,10 @@
 "Enter price per kg",
 "Kilogram fiyatını girin"
 ],
+"أدخل قيماً صحيحة.": [
+"Enter valid values.",
+"Geçerli değerler girin."
+],
 "أدخل كلمة المرور الحالية والجديدة.": [
 "Enter your current and new password.",
 "Mevcut ve yeni şifrenizi girin."
@@ -398,6 +406,14 @@
 "أسطوانة هيدروليكية": [
 "Hydraulic cylinder",
 "Hidrolik silindir"
+],
+"أسنان الترس الصغير": [
+"Small gear teeth",
+"Küçük dişli diş sayısı"
+],
+"أسنان الترس الكبير": [
+"Large gear teeth",
+"Büyük dişli diş sayısı"
 ],
 "أسود": [
 "Black",
@@ -466,6 +482,10 @@
 "أقفال التثبيت": [
 "Locking pins",
 "Sabitleme kilitleri"
+],
+"أقل من 17 سناً للترس الصغير قد يسبب تقويضاً (undercut) بزاوية 20°.": [
+"Fewer than 17 teeth on the pinion may cause undercut at 20°.",
+"Küçük dişlide 17'den az diş 20°'de alt kesme yapabilir."
 ],
 "أكواب وأواني": [
 "Cups and tableware",
@@ -775,6 +795,10 @@
 "Remove doors",
 "Kapıları kaldır"
 ],
+"إضاءة اللمبة (lm)": [
+"Lamp output (lm)",
+"Lamba ışığı (lm)"
+],
 "إضافة": [
 "Add",
 "Ekle"
@@ -1011,9 +1035,17 @@
 "to the drawing.",
 "çizime."
 ],
+"إلى حرارة (°C)": [
+"To temperature (°C)",
+"Bitiş sıcaklığı (°C)"
+],
 "إنارة": [
 "Lighting",
 "Aydınlatma"
+],
+"إنارة غرفة": [
+"Room lighting",
+"Oda aydınlatması"
 ],
 "إنشاء الحساب": [
 "Create account",
@@ -1639,6 +1671,10 @@
 "Voice input isn't supported in this browser. Use Chrome or type your request.",
 "Bu tarayıcı sesli girişi desteklemiyor. Chrome kullanın veya isteğinizi yazın."
 ],
+"الإضاءة المطلوبة": [
+"Light needed",
+"Gereken ışık"
+],
 "الارتفاع": [
 "Height",
 "Yükseklik"
@@ -1851,9 +1887,21 @@
 "Steering and movement",
 "Direksiyon ve hareket"
 ],
+"التيار": [
+"Current",
+"Akım"
+],
+"التيار الاسمي": [
+"Rated current",
+"Anma akımı"
+],
 "التيار عند 230 V": [
 "Current at 230 V",
 "230 V'ta akım"
+],
+"التيار فوق 16 A: يحتاج خطاً وقاطعاً خاصين.": [
+"Current above 16 A: needs its own line and breaker.",
+"16 A üstü akım: ayrı hat ve sigorta gerekir."
 ],
 "الثبات ومقاومة الانقلاب غير مختبرين": [
 "Stability and tipping resistance are not tested",
@@ -1882,6 +1930,14 @@
 "الجلسة غير موجودة.": [
 "Session not found.",
 "Oturum bulunamadı."
+],
+"الجهاز": [
+"Device",
+"Cihaz"
+],
+"الجهد (V)": [
+"Voltage (V)",
+"Gerilim (V)"
 ],
 "الجهد والسعة ونظام الحماية غير محدد": [
 "Voltage, capacity and protection system not specified",
@@ -2071,6 +2127,10 @@
 "The drawing is clean: no empty items or unused layers.",
 "Çizim temiz: boş öğe veya kullanılmayan katman yok."
 ],
+"الرفع الكلي": [
+"Total head",
+"Toplam basma yüksekliği"
+],
 "الرقم": [
 "Number",
 "Numara"
@@ -2114,6 +2174,10 @@
 "السحّابات والأدراج": [
 "Drawers",
 "Çekmeceler"
+],
+"السرعة (rpm)": [
+"Speed (rpm)",
+"Hız (rpm)"
 ],
 "السرعة (دورة/دقيقة)": [
 "Speed (rpm)",
@@ -2207,6 +2271,10 @@
 "Grid",
 "Izgara"
 ],
+"الشدة المطلوبة (lux)": [
+"Required illuminance (lux)",
+"Gereken aydınlık (lux)"
+],
 "الشطف وتدوير الزوايا يعملان على المستطيلات والمضلعات.": [
 "Chamfer and fillet work on rectangles and polygons.",
 "Pah ve köşe yuvarlatma dikdörtgen ve çokgenlerde çalışır."
@@ -2259,9 +2327,17 @@
 "Images up to 5 MB. Analysis is advisory; don't rely on measurements before checking them.",
 "En fazla 5 MB görseller. Analiz tavsiye niteliğindedir; ölçüleri doğrulamadan güvenmeyin."
 ],
+"الضغط (Pa)": [
+"Pressure (Pa)",
+"Basınç (Pa)"
+],
 "الطاقة": [
 "Power",
 "Enerji"
+],
+"الطاقة اللازمة": [
+"Energy needed",
+"Gereken enerji"
 ],
 "الطاقة والخدمات": [
 "Power and services",
@@ -2278,6 +2354,10 @@
 "الطبقة مقفلة: لا يمكن تحديد عناصرها أو تعديلها": [
 "Layer locked: its items can't be selected or edited",
 "Katman kilitli: öğeleri seçilemez veya düzenlenemez"
+],
+"الطور": [
+"Phases",
+"Faz"
 ],
 "الطول": [
 "Length",
@@ -2362,6 +2442,10 @@
 "العروق": [
 "Grain",
 "Elyaf"
+],
+"العزم الاسمي": [
+"Rated torque",
+"Anma torku"
 ],
 "العضو غير موجود في هذا المشروع.": [
 "The member isn't in this project.",
@@ -2475,13 +2559,37 @@
 "Base and stability",
 "Taban ve denge"
 ],
+"القدرة (W)": [
+"Power (W)",
+"Güç (W)"
+],
+"القدرة (kW)": [
+"Power (kW)",
+"Güç (kW)"
+],
 "القدرة الاسمية المستهدفة (W)": [
 "Target rated power (W)",
 "Hedef nominal güç (W)"
 ],
+"القدرة الداخلة": [
+"Input power",
+"Giriş gücü"
+],
+"القدرة الكلية": [
+"Total power",
+"Toplam güç"
+],
+"القدرة اللازمة": [
+"Power needed",
+"Gereken güç"
+],
 "القدرة المستهدفة، مستويات التسخين، الهيكل، عنصر التسخين وشبكة الحماية.": [
 "Target power, heat levels, body, heating element and safety grille.",
 "Hedef güç, ısı kademeleri, gövde, ısıtıcı eleman ve koruma ızgarası."
+],
+"القدرة الهيدروليكية": [
+"Hydraulic power",
+"Hidrolik güç"
 ],
 "القدرة لكل مستوى": [
 "Power per level",
@@ -2551,6 +2659,10 @@
 "Other members can't edit or delete a locked part",
 "Diğer üyeler kilitli bir parçayı düzenleyemez veya silemez"
 ],
+"القوة عند الانضغاط": [
+"Force at that compression",
+"O sıkışmadaki kuvvet"
+],
 "القياس الحقيقي (mm)": [
 "Actual measurement (mm)",
 "Gerçek ölçü (mm)"
@@ -2603,6 +2715,10 @@
 "Density (kg/m³)",
 "Yoğunluk (kg/m³)"
 ],
+"الكفاءة (0–1)": [
+"Efficiency (0–1)",
+"Verim (0–1)"
+],
 "الكل": [
 "All",
 "Tümü"
@@ -2630,6 +2746,10 @@
 "اللغة": [
 "Language",
 "Dil"
+],
+"اللفات الفعالة": [
+"Active turns",
+"Aktif sarım"
 ],
 "اللوحة الأساسية": [
 "Base board",
@@ -2783,6 +2903,10 @@
 "Distance between the wheels",
 "Tekerlekler arası mesafe"
 ],
+"المسافة بين المحورين": [
+"Centre distance",
+"Eksenler arası mesafe"
+],
 "المسافة بين المقعد والعرض الكلي": [
 "Distance between the seat and the overall width",
 "Oturak ile toplam genişlik arası mesafe"
@@ -2899,6 +3023,10 @@
 "Recorded dimensions",
 "Kayıtlı ölçüler"
 ],
+"المقاومة": [
+"Resistance",
+"Direnç"
+],
 "المقبض": [
 "Handle",
 "Kulp"
@@ -2951,6 +3079,10 @@
 "Visible product",
 "Görünen ürün"
 ],
+"المواتير فوق 3 kW تكون عادة ثلاثية الطور.": [
+"Motors above 3 kW are usually three-phase.",
+"3 kW üstü motorlar genelde trifazedir."
+],
 "المواد والإكسسوارات": [
 "Materials and accessories",
 "Malzemeler ve aksesuarlar"
@@ -2962,6 +3094,10 @@
 "المواصفة تغيّرت": [
 "Specification changed",
 "Özellik değişti"
+],
+"الموتور المقترح يشمل احتياط 15%.": [
+"The suggested motor includes a 15% margin.",
+"Önerilen motor %15 pay içerir."
 ],
 "الموديول": [
 "Module",
@@ -5315,6 +5451,10 @@
 "PPR tee",
 "PPR te"
 ],
+"تيار الإقلاع المباشر يصل إلى 6–8 أضعاف التيار الاسمي.": [
+"Direct-on-line starting current reaches 6–8× the rated current.",
+"Direkt yol vermede kalkış akımı anma akımının 6–8 katıdır."
+],
 "تيار المحرك عند": [
 "Motor current at",
 "Şu değerde motor akımı:"
@@ -5322,6 +5462,10 @@
 "تيار تقريبي عند القدرة الاسمية دون حساب الكفاءة.": [
 "Approximate current at rated power, ignoring efficiency.",
 "Verim hesaba katılmadan nominal güçteki yaklaşık akım."
+],
+"ثابت النابض": [
+"Spring rate",
+"Yay sabiti"
 ],
 "ثابتة": [
 "Fixed",
@@ -5342,6 +5486,10 @@
 "ثقوب على دائرة": [
 "Holes on a circle",
 "Daire üzerinde delikler"
+],
+"ثلاثي": [
+"Three",
+"Üç"
 ],
 "جارٍ إنشاء DXF...": [
 "Creating DXF...",
@@ -5779,9 +5927,17 @@
 "Move the mouse away from the marked point.",
 "Fareyi işaretli noktadan uzaklaştırın."
 ],
+"حسابات تقريبية بمعادلات قياسية؛ راجعها مع مهندس مختص قبل التصنيع.": [
+"Approximate figures from standard formulas; have a qualified engineer check them before manufacturing.",
+"Standart formüllerle yaklaşık değerler; üretimden önce bir mühendise kontrol ettirin."
+],
 "حسابات مرحلة التصميم المبدئي فقط؛ لا تثبت المتانة أو السلامة أو المطابقة.": [
 "Preliminary design-stage calculations only; they don't prove strength, safety or compliance.",
 "Yalnızca ön tasarım aşaması hesaplarıdır; dayanım, güvenlik veya uygunluğu kanıtlamaz."
+],
+"حسابات هندسية": [
+"Engineering calculations",
+"Mühendislik hesapları"
 ],
 "حسابك مرتبط بـ Google بدون كلمة مرور. استخدم «نسيت كلمة المرور» لإضافة كلمة مرور عبر بريدك.": [
 "Your account is linked to Google without a password. Use \"Forgot password\" to add a password via your email.",
@@ -6311,6 +6467,14 @@
 "Middle mouse button to pan · mouse wheel to zoom",
 "Kaydırmak için orta fare tuşu · yakınlaştırmak için fare tekerleği"
 ],
+"زمن التسخين": [
+"Heat-up time",
+"Isınma süresi"
+],
+"زوج تروس": [
+"Gear pair",
+"Dişli çifti"
+],
 "زوج سحّاب": [
 "Runner pair",
 "Ray çifti"
@@ -6363,6 +6527,30 @@
 "Water heater",
 "Su ısıtıcı"
 ],
+"سرعة الخرج": [
+"Output speed",
+"Çıkış hızı"
+],
+"سرعة الدخل (rpm)": [
+"Input speed (rpm)",
+"Giriş hızı (rpm)"
+],
+"سرعة المي بالماسورة": [
+"Water velocity in the pipe",
+"Borudaki su hızı"
+],
+"سرعة المي في الماسورة عالية (فوق 2.5 m/s): كبّر قطر الماسورة لتقليل الضياع والضجيج.": [
+"Water velocity is high (over 2.5 m/s): use a larger pipe to cut losses and noise.",
+"Su hızı yüksek (2,5 m/s üstü): kayıp ve gürültü için boruyu büyütün."
+],
+"سرعة المي منخفضة: يمكن تصغير قطر الماسورة.": [
+"Water velocity is low: a smaller pipe would do.",
+"Su hızı düşük: daha küçük boru yeterli."
+],
+"سرعة الهواء بمجرى 1 م²": [
+"Air speed in a 1 m² duct",
+"1 m² kanalda hava hızı"
+],
 "سرير": [
 "Bed",
 "Yatak"
@@ -6382,6 +6570,10 @@
 "سعة التحميل": [
 "Load capacity",
 "Yük kapasitesi"
+],
+"سعة الخزان (L)": [
+"Tank size (L)",
+"Depo hacmi (L)"
 ],
 "سعة الركاب": [
 "Passenger capacity",
@@ -6731,6 +6923,10 @@
 "Box / rectangular prism",
 "Kutu / dikdörtgenler prizması"
 ],
+"صوبة / سخان مقاومة": [
+"Heater / resistance element",
+"Isıtıcı / rezistans"
+],
 "صوبة كهربائية": [
 "Electric heater",
 "Elektrikli soba"
@@ -6787,9 +6983,17 @@
 "Place the appliances and the electrical and water points, then press «Route all».",
 "Cihazları, elektrik ve su noktalarını koyun, sonra «Hepsini çek»e basın."
 ],
+"ضغط مطلوب بالنهاية (bar)": [
+"Pressure needed at the outlet (bar)",
+"Çıkışta gereken basınç (bar)"
+],
 "ضغط وتدفق يحددان بعد حساب الحمولة": [
 "Pressure and flow are set after the load calculation",
 "Basınç ve debi yük hesabından sonra belirlenir"
+],
+"ضياع الاحتكاك (مع القطع)": [
+"Friction loss (with fittings)",
+"Sürtünme kaybı (bağlantılarla)"
 ],
 "طاولة": [
 "Table",
@@ -6826,6 +7030,10 @@
 "طرق الدخول": [
 "Sign-in methods",
 "Giriş yöntemleri"
+],
+"طرمبة مي (سنترفيج أو غاطسة)": [
+"Water pump (centrifugal or submersible)",
+"Su pompası (santrifüj veya dalgıç)"
 ],
 "طريقة التجميع المقترحة": [
 "Suggested assembly method",
@@ -6886,6 +7094,10 @@
 "طول اللوح (mm)": [
 "Board length (mm)",
 "Plaka uzunluğu (mm)"
+],
+"طول الماسورة (m)": [
+"Pipe length (m)",
+"Boru uzunluğu (m)"
 ],
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
@@ -7026,6 +7238,10 @@
 "عدد اللفات": [
 "Number of turns",
 "Sarım sayısı"
+],
+"عدد اللمبات": [
+"Number of lamps",
+"Lamba sayısı"
 ],
 "عدد المحاور": [
 "Number of axles",
@@ -7207,6 +7423,14 @@
 "Shelf unit width",
 "Raf ünitesi genişliği"
 ],
+"عزم الخرج": [
+"Output torque",
+"Çıkış torku"
+],
+"عزم الدخل (N·m)": [
+"Input torque (N·m)",
+"Giriş torku (N·m)"
+],
 "عضو": [
 "member",
 "üye"
@@ -7282,6 +7506,10 @@
 "عمق الدرجة يجب أن يكون بين 150 و500 mm.": [
 "Tread depth must be between 150 and 500 mm.",
 "Basamak derinliği 150 ile 500 mm arasında olmalıdır."
+],
+"عمق السحب + ارتفاع الضخ (m)": [
+"Suction depth + delivery height (m)",
+"Emme derinliği + basma yüksekliği (m)"
 ],
 "عمق الصندوق التمثيلي": [
 "Representative box depth",
@@ -7675,6 +7903,18 @@
 "Heater power",
 "Isıtıcı gücü"
 ],
+"قدرة السخان (kW)": [
+"Heater power (kW)",
+"Isıtıcı gücü (kW)"
+],
+"قدرة العمود": [
+"Shaft power",
+"Mil gücü"
+],
+"قدرة اللمبة (W)": [
+"Lamp power (W)",
+"Lamba gücü (W)"
+],
 "قدرة المحرك": [
 "Motor power",
 "Motor gücü"
@@ -7686,6 +7926,10 @@
 "قدرة الميكروويف": [
 "Microwave power",
 "Mikrodalga gücü"
+],
+"قدرة الهواء": [
+"Air power",
+"Hava gücü"
 ],
 "قدرة تدفئة تقديرية (# W/m² أرضي، # W/m² جداري)": [
 "Estimated heating output (# W/m² floor, # W/m² wall)",
@@ -7779,6 +8023,10 @@
 "Wire diameter",
 "Tel çapı"
 ],
+"قطر السلك (mm)": [
+"Wire diameter (mm)",
+"Tel çapı (mm)"
+],
 "قطر الصحن الدوار": [
 "Turntable diameter",
 "Döner tabla çapı"
@@ -7818,6 +8066,14 @@
 "قطر اللفة": [
 "Coil diameter",
 "Sarım çapı"
+],
+"قطر اللفة (mm)": [
+"Coil diameter (mm)",
+"Sarım çapı (mm)"
+],
+"قطر الماسورة الداخلي (mm)": [
+"Pipe inner diameter (mm)",
+"Boru iç çapı (mm)"
 ],
 "قطر المحور": [
 "Shaft diameter",
@@ -8007,6 +8263,10 @@
 "Crank and pedals",
 "Aynakol ve pedallar"
 ],
+"كفاءة الطرمبة (0–1)": [
+"Pump efficiency (0–1)",
+"Pompa verimi (0–1)"
+],
 "كل 10 ث": [
 "every 10 s",
 "10 sn'de bir"
@@ -8078,6 +8338,14 @@
 "كمية المكوّن": [
 "Component quantity",
 "Bileşen miktarı"
+],
+"كمية المي (m³/h)": [
+"Water flow (m³/h)",
+"Su debisi (m³/h)"
+],
+"كمية الهواء (m³/h)": [
+"Airflow (m³/h)",
+"Hava debisi (m³/h)"
 ],
 "كهرباء": [
 "Electrical",
@@ -8523,6 +8791,10 @@
 "Archived",
 "Arşivlendi"
 ],
+"مؤشر النابض D/d خارج المجال المريح (4–12).": [
+"Spring index D/d is outside the comfortable range (4–12).",
+"Yay indeksi D/d uygun aralığın (4–12) dışında."
+],
 "مؤكد": [
 "Confirmed",
 "Doğrulandı"
@@ -8574,6 +8846,10 @@
 "متوقف حتى تحفظ يدوياً": [
 "Paused until you save manually",
 "Elle kaydedene kadar duraklatıldı"
+],
+"مثال الشدة: غرف 150 lux، مطبخ 300، مكتب 500، ورشة 750.": [
+"Typical levels: rooms 150 lux, kitchen 300, office 500, workshop 750.",
+"Tipik değerler: oda 150 lux, mutfak 300, ofis 500, atölye 750."
 ],
 "مثال: غيّر عرض الكرسي إلى 480 مم، أو اجعل قطر العجلة 650 مم.": [
 "Example: change the chair width to 480 mm, or make the wheel diameter 650 mm.",
@@ -8859,6 +9135,10 @@
 "Mounted on",
 "Bağlı olduğu"
 ],
+"مروحة / سنترفيج هواء": [
+"Fan / centrifugal blower",
+"Fan / santrifüj fan"
+],
 "مسؤول": [
 "Admin",
 "Yönetici"
@@ -8882,6 +9162,10 @@
 "مساحة العمل": [
 "Workspace",
 "Çalışma alanı"
+],
+"مساحة الغرفة (m²)": [
+"Room area (m²)",
+"Oda alanı (m²)"
 ],
 "مساحة اللوحة": [
 "Board area",
@@ -9207,6 +9491,10 @@
 "The scale factor must be greater than 0 and up to 1000.",
 "Ölçek katsayısı 0'dan büyük ve en fazla 1000 olmalıdır."
 ],
+"معامل القدرة": [
+"Power factor",
+"Güç faktörü"
+],
 "معاينة التعديلات قبل التطبيق": [
 "Preview changes before applying",
 "Uygulamadan önce değişiklikleri önizle"
@@ -9346,6 +9634,10 @@
 "مقبولة — أضف أرقاماً أو رموزاً": [
 "Acceptable — add numbers or symbols",
 "Kabul edilebilir — sayı veya sembol ekleyin"
+],
+"مقدار الانضغاط (mm)": [
+"Compression (mm)",
+"Sıkışma (mm)"
 ],
 "مقطع أرجل الطاولة": [
 "Table leg section",
@@ -9539,6 +9831,10 @@
 "From the library",
 "Kütüphaneden"
 ],
+"من حرارة (°C)": [
+"From temperature (°C)",
+"Başlangıç sıcaklığı (°C)"
+],
 "منتج جديد من الصفر": [
 "New product from scratch",
 "Sıfırdan yeni ürün"
@@ -9667,9 +9963,17 @@
 "Preliminary positions; weight distribution and axle loads are needed",
 "Ön konumlar; ağırlık dağılımı ve aks yükleri gerekiyor"
 ],
+"موتور كهربائي": [
+"Electric motor",
+"Elektrik motoru"
+],
 "موتور كهربائي IEC (تقريبي)": [
 "IEC electric motor (approx.)",
 "IEC elektrik motoru (yaklaşık)"
+],
+"موتور مقترح": [
+"Suggested motor",
+"Önerilen motor"
 ],
 "موديل باص": [
 "Bus model",
@@ -9751,6 +10055,10 @@
 "The rotation result exceeds the allowed CAD coordinate limits.",
 "Döndürme sonucu izin verilen CAD koordinat sınırlarını aşıyor."
 ],
+"نتيجة الحساب": [
+"Result",
+"Sonuç"
+],
 "نتيجة المساعد لا تطابق صيغة الأوامر المعتمدة، حاول صياغة الطلب بشكل آخر.": [
 "The assistant's result doesn't match the approved command format; try rephrasing the request.",
 "Asistanın sonucu onaylı komut biçimine uymuyor; isteği farklı ifade etmeyi deneyin."
@@ -9770,6 +10078,10 @@
 "نحاس أصفر": [
 "Brass",
 "Pirinç"
+],
+"نسبة التخفيض": [
+"Reduction ratio",
+"Redüksiyon oranı"
 ],
 "نسبة الحركة (المنصة ÷ المكبس)": [
 "Motion ratio (platform ÷ ram)",
@@ -10290,6 +10602,10 @@
 "يفتح المشروع ويعدّل التصميم ويحفظ نسخاً جديدة": [
 "Opens the project, edits the design and saves new versions",
 "Projeyi açar, tasarımı düzenler ve yeni sürümler kaydeder"
+],
+"يفترض عزلاً جيداً للخزان؛ الضياع الحراري يزيد الزمن.": [
+"Assumes a well-insulated tank; heat loss lengthens the time.",
+"İyi yalıtımlı depo varsayılır; ısı kaybı süreyi uzatır."
 ],
 "يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة": [
 "Understands engineering product specifications and suggests verified numeric changes",

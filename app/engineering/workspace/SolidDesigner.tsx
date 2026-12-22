@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
+import { DeviceCalculators } from "./DeviceCalculators";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
@@ -227,6 +228,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
         <div>{BODY_OPS.map(op => <button key={op} type="button" disabled={readOnly} onClick={() => newSolid(op)}><Plus size={13}/>{SOLID_FEATURE_LABELS[op]}</button>)}</div>
       </div>
       {!readOnly && <StandardPartPicker disabled={solids.length >= 50} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
+      <DeviceCalculators/>
       <ul className="solid-list" aria-label="المجسمات">
         {solids.map(item => <li key={item.id} className={item.id === selected ? "active" : ""}>
           <button type="button" className="solid-pick" onClick={() => setSelected(item.id)}><i style={{ background: item.color ?? "#9fb3c8" }}/>{item.name}{results[item.id]?.error && <em>!</em>}</button>
