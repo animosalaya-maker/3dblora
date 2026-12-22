@@ -7,6 +7,8 @@ import { describeUserAgent } from "@/lib/client-meta";
 import { emailDeliveryMode } from "@/lib/mailer";
 import { recordAudit } from "@/lib/account-service";
 import { NO_STORE, jsonError, readJson, serviceError, untrustedOrigin } from "@/lib/api-helpers";
+import { effectivePlan, PLANS } from "@/lib/plans";
+import { ownedProjectCount } from "@/lib/plan-usage";
 
 export const runtime = "nodejs";
 
@@ -22,7 +24,7 @@ export async function GET() {
         where: { id: current.user.id },
         select: {
           id: true, email: true, displayName: true, role: true, createdAt: true,
-          emailVerifiedAt: true, passwordChangedAt: true, passwordHash: true, googleSubject: true
+          emailVerifiedAt: true, passwordChangedAt: true, passwordHash: true, googleSubject: true, plan: true, planExpiresAt: true
         }
       }),
       db.session.findMany({
@@ -33,9 +35,12 @@ export async function GET() {
       })
     ]);
     if (!profile) return jsonError("يلزم تسجيل الدخول.", 401);
-    const { passwordHash, googleSubject, ...safe } = profile;
+    const { passwordHash, googleSubject, plan: storedPlan, planExpiresAt, ...safe } = profile;
+    const planId = effectivePlan({ plan: storedPlan, planExpiresAt, role: profile.role });
+    const plan = { id: planId, label: PLANS[planId].label, limits: PLANS[planId].limits, expiresAt: planId === "FREE" ? null : planExpiresAt, usage: { projects: await ownedProjectCount(profile.id) } };
     return NextResponse.json({
       account: { ...safe, hasPassword: Boolean(passwordHash), googleLinked: Boolean(googleSubject) },
+      plan,
       sessions: sessions.map((session) => ({
         id: session.id,
         device: describeUserAgent(session.userAgent),

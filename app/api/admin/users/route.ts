@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
         take: PAGE_SIZE,
         select: {
           id: true, email: true, displayName: true, role: true, createdAt: true, disabledAt: true,
-          emailVerifiedAt: true, googleSubject: true, passwordHash: true,
+          emailVerifiedAt: true, googleSubject: true, passwordHash: true, plan: true, planExpiresAt: true,
           _count: { select: { projects: true } },
           sessions: { orderBy: { lastSeenAt: "desc" }, take: 1, select: { lastSeenAt: true } }
         }

@@ -20,3 +20,4 @@
 
 .admin-accounts-role{max-width:96px;height:30px;border:1px solid #4a4d43;border-radius:6px;background:#171915;color:#e8e5dc;padding:0 7px;font:inherit;font-size:11px}
 .admin-accounts-role:disabled{opacity:.55;cursor:not-allowed}
+.admin-accounts-plan{margin-top:4px;display:block}
