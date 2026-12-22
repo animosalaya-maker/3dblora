@@ -343,6 +343,10 @@
 "Project members",
 "Proje üyeleri"
 ],
+"أعضاء لكل مشروع": [
+"Members per project",
+"Proje başına üye"
+],
 "أعضاء متصلون": [
 "Members online",
 "Çevrimiçi üyeler"
@@ -958,6 +962,10 @@
 "اتجاه فتح الباب": [
 "Door swing",
 "Kapı açılış yönü"
+],
+"احترافي": [
+"Pro",
+"Pro"
 ],
 "احتفظ بالأصل": [
 "Keep the original",
@@ -1719,6 +1727,10 @@
 "The line doesn't have enough points to offset.",
 "Çizgide öteleme için yeterli nokta yok."
 ],
+"الخطة أو تاريخ الانتهاء غير صالح.": [
+"Invalid plan or end date.",
+"Geçersiz plan veya bitiş tarihi."
+],
 "الدعوة غير موجودة أو لم تعد قيد الانتظار.": [
 "The invitation doesn't exist or is no longer pending.",
 "Davet mevcut değil veya artık beklemede değil."
@@ -1942,6 +1954,10 @@
 "الصلاحية غير صالحة.": [
 "Invalid permission.",
 "Geçersiz yetki."
+],
+"الصلاحية والخطة": [
+"Role and plan",
+"Rol ve plan"
 ],
 "الصوت متوقف": [
 "Sound off",
@@ -3011,6 +3027,10 @@
 "Pulley",
 "Kasnak"
 ],
+"بلا انتهاء": [
+"No end date",
+"Bitiş yok"
+],
 "بلوط": [
 "Oak",
 "Meşe"
@@ -3150,6 +3170,14 @@
 "تابع أعمالك وافتح التصميم للمتابعة.": [
 "Pick up your work and open a design to continue.",
 "İşinize devam edin ve sürdürmek için bir tasarım açın."
+],
+"تاريخ الانتهاء يجب أن يكون في المستقبل.": [
+"The end date must be in the future.",
+"Bitiş tarihi gelecekte olmalı."
+],
+"تاريخ غير صالح. استخدم الصيغة YYYY-MM-DD.": [
+"Invalid date. Use YYYY-MM-DD.",
+"Geçersiz tarih. YYYY-MM-DD kullanın."
 ],
 "تباعد الرفوف التقريبي": [
 "Approximate shelf spacing",
@@ -3799,6 +3827,10 @@
 "Couldn't update the project status.",
 "Proje durumu güncellenemedi."
 ],
+"تعذر تحديث خطة الاشتراك.": [
+"Could not update the subscription plan.",
+"Abonelik planı güncellenemedi."
+],
 "تعذر تحديث سجل الأمر.": [
 "Couldn't update the command log.",
 "Komut kaydı güncellenemedi."
@@ -4286,6 +4318,10 @@
 "تم تحديث حالة المشروع.": [
 "Project status updated.",
 "Proje durumu güncellendi."
+],
+"تم تحديث خطة الاشتراك.": [
+"Subscription plan updated.",
+"Abonelik planı güncellendi."
 ],
 "تم تحديث صلاحية الحساب.": [
 "Account role updated.",
@@ -5279,6 +5315,10 @@
 "lines.",
 "çizgi."
 ],
+"خطة الاشتراك": [
+"Subscription plan",
+"Abonelik planı"
+],
 "خطوة الشبكة": [
 "Grid step",
 "Izgara aralığı"
@@ -5995,6 +6035,10 @@
 "Assistant requests in 24 hours",
 "24 saatte asistan istekleri"
 ],
+"طلبات المساعد يومياً": [
+"Assistant requests per day",
+"Günlük asistan istekleri"
+],
 "طلبات كثيرة للمساعد خلال دقيقة، انتظر قليلاً.": [
 "Too many assistant requests in a minute; wait a little.",
 "Bir dakikada çok fazla asistan isteği; biraz bekleyin."
@@ -6598,6 +6642,10 @@
 "فرامل": [
 "Brakes",
 "Frenler"
+],
+"فرق": [
+"Team",
+"Ekip"
 ],
 "فك قفل القطعة": [
 "Unlock part",
@@ -7271,6 +7319,10 @@
 "per door as a preliminary estimate from the cabinet height only; not approved before checking the manufacturer's table and the door weight/width",
 "kapı başına, yalnızca dolap yüksekliğine göre ön tahmin; üretici tablosu ve kapı ağırlığı/genişliği kontrol edilmeden onaylanmaz"
 ],
+"للترقية تواصل مع إدارة الموقع؛ الدفع الإلكتروني غير متاح بعد.": [
+"To upgrade, contact the site administration; online payment is not available yet.",
+"Yükseltmek için site yönetimiyle iletişime geçin; çevrimiçi ödeme henüz yok."
+],
 "للخارج": [
 "Outward",
 "Dışa"
@@ -7494,6 +7546,10 @@
 "مثلاً: وردة M8، ISO 7089، 2020": [
 "e.g.: M8 washer, ISO 7089, 2020",
 "örn.: M8 pul, ISO 7089, 2020"
+],
+"مجاني": [
+"Free",
+"Ücretsiz"
 ],
 "مجموعة فرامل": [
 "Brake set",
@@ -8838,6 +8894,18 @@
 "وصلت إلى الحد اليومي لطلبات المساعد (# طلب). يتجدد الحد غداً.": [
 "You've reached the daily assistant limit (# requests). It resets tomorrow.",
 "Günlük asistan sınırına ulaştınız (# istek). Sınır yarın sıfırlanır."
+],
+"وصلت إلى الحد اليومي لطلبات المساعد في خطتك (# طلب). يتجدد الحد غداً.": [
+"You reached your plan's daily assistant limit (# requests). It resets tomorrow.",
+"Planınızın günlük asistan sınırına ulaştınız (# istek). Yarın yenilenir."
+],
+"وصلت إلى حد أعضاء المشروع في خطتك (# عضو).": [
+"You reached your plan's project member limit (# members).",
+"Planınızın proje üye sınırına ulaştınız (# üye)."
+],
+"وصلت إلى حد المشاريع في خطتك (# مشروع). احذف مشروعاً أو رقِّ خطتك.": [
+"You reached your plan's project limit (# projects). Delete a project or upgrade your plan.",
+"Planınızın proje sınırına ulaştınız (# proje). Bir projeyi silin veya planınızı yükseltin."
 ],
 "وضع التحرير": [
 "Editing mode",

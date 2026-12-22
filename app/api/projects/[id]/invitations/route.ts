@@ -61,7 +61,7 @@ export async function POST(request: NextRequest, context: Context) {
       return { invitation, projectName: project.name };
     });
     if (outcome === "NOT_FOUND") return jsonError("المشروع غير موجود.", 404);
-    if (typeof outcome === "object" && "kind" in outcome) return jsonError(planLimitMessage("membersPerProject", outcome.limit), 403, { code: PLAN_LIMIT_CODE });
+    if (typeof outcome === "object" && "limit" in outcome && typeof outcome.limit === "number") return jsonError(planLimitMessage("membersPerProject", outcome.limit), 403, { code: PLAN_LIMIT_CODE });
     if (outcome === "ALREADY_MEMBER") return jsonError("هذا البريد عضو في المشروع بالفعل.", 409);
     if (outcome === "LIMIT") return jsonError(`الحد الأقصى ${PROJECT_MEMBER_LIMIT} عضواً ودعوة لكل مشروع.`, 400);
 
