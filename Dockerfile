@@ -13,7 +13,8 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
 
-# Parts library: open FreeCAD Parts Library (CC-BY 3.0) at a pinned commit, STEP files only, compressed and indexed.
+# Parts library: FreeCAD Parts Library (CC-BY 3.0) and KiCad 3D models (CC-BY-SA 4.0) at pinned commits, STEP files only,
+# compressed and indexed. Its inputs never change between deploys, so Docker reuses this layer from the build cache.
 FROM node:20-bookworm-slim AS parts
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 ARG PARTS_LIBRARY_COMMIT=abe9eaf5243196137c68b25dda740b30dae6a423
@@ -35,7 +36,11 @@ FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# Lint and type checks already run in CI; skipping them here keeps the server build light.
+ENV BELORA_SKIP_BUILD_CHECKS=1
 RUN npx prisma generate
+# Wait for the parts library stage first, so the two heavy steps never run at the same time on the server.
+COPY --from=parts /parts/index.json /tmp/parts-ready.json
 RUN npm run build
 # Bundle the first-admin script so it runs with plain Node in production (no tsx needed).
 RUN npx esbuild scripts/promote-admin.ts --bundle --platform=node --target=node20 \
