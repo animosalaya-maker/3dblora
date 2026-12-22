@@ -1,0 +1,478 @@
+// Parametric industrial machines and machine building blocks. Each machine is an assembly of real-world
+// modules (aluminium profile frames, linear rails, steppers, lead screws, hydraulic cylinders, platens,
+// heater bands, rollers…) sized from a few numbers, with moving axes so the machine runs in the viewer.
+// Bought parts end in "(جاهز)" so the production package lists them for purchase instead of manufacture.
+// These are layout models for design, quoting and handing to a machine builder, not certified designs.
+import type { Solid, SolidFeature } from "./solid-model";
+
+type Params = Record<string, number>;
+type Field = { key: string; label: string; min: number; max: number; step?: number; options?: { value: number; label: string }[] };
+export type MachineTemplate = { id: string; category: string; label: string; fields: Field[]; defaults: Params; build: (p: Params, id: (name: string) => string) => Solid[] };
+type P3 = { x: number; y: number; z: number };
+type Axis = "x" | "y" | "z";
+
+export const MACHINES = "آلات ومكائن تصنيع";
+export const MODULES = "وحدات لبناء الآلات";
+export const BOUGHT = " (جاهز)";
+
+const r1 = (n: number) => Math.round(n * 10) / 10;
+const pt = (x: number, y: number, z: number): P3 => ({ x: r1(x), y: r1(y), z: r1(z) });
+const opts = (list: [number, string][]) => list.map(([value, label]) => ({ value, label }));
+const ROT: Record<Axis, P3 | undefined> = { x: { x: 0, y: 90, z: 0 }, y: { x: -90, y: 0, z: 0 }, z: undefined };
+const ring = (count: number, fn: (i: number, a: number) => SolidFeature[]): SolidFeature[] => Array.from({ length: count }, (_, i) => fn(i, 360 * i / count)).flat();
+
+/** Box by its bottom-centre point. */
+const box = (c: P3, w: number, d: number, h: number, mode: "add" | "cut" = "add", rotate?: P3): SolidFeature =>
+  ({ op: "box", w: r1(w), d: r1(d), h: r1(h), mode, at: pt(c.x, c.y, c.z), ...(rotate ? { rotate } : {}) });
+/** Cylinder starting at `at` and running `h` along +axis. */
+const cyl = (r: number, h: number, at: P3, axis: Axis = "z", mode: "add" | "cut" = "add"): SolidFeature =>
+  ({ op: "cylinder", r: r1(r), h: r1(h), mode, at: pt(at.x, at.y, at.z), ...(ROT[axis] ? { rotate: ROT[axis] } : {}) });
+const tube = (ro: number, ri: number, h: number, at: P3, axis: Axis = "z", mode: "add" | "cut" = "add"): SolidFeature =>
+  ({ op: "tube", ro: r1(ro), ri: r1(ri), h: r1(h), mode, at: pt(at.x, at.y, at.z), ...(ROT[axis] ? { rotate: ROT[axis] } : {}) });
+const cone = (ra: number, rb: number, h: number, at: P3, axis: Axis = "z"): SolidFeature =>
+  ({ op: "cone", r1: r1(ra), r2: r1(rb), h: r1(h), mode: "add", at: pt(at.x, at.y, at.z), ...(ROT[axis] ? { rotate: ROT[axis] } : {}) });
+
+/** Aluminium T-slot profile from `p` (centre of its section) along +axis, with slots on two faces. */
+function profile(p: P3, axis: Axis, L: number, s: number): SolidFeature[] {
+  const slot = Math.max(6, s * 0.2), dep = Math.max(2, s * 0.08);
+  if (axis === "z") return [box(p, s, s, L), box(pt(p.x + s / 2, p.y, p.z), dep * 2, slot, L, "cut"), box(pt(p.x, p.y - s / 2, p.z), slot, dep * 2, L, "cut")];
+  if (axis === "x") return [box(pt(p.x + L / 2, p.y, p.z - s / 2), L, s, s), box(pt(p.x + L / 2, p.y, p.z + s / 2 - dep), L, slot, dep * 2, "cut"), box(pt(p.x + L / 2, p.y - s / 2, p.z - slot / 2), L, dep * 2, slot, "cut")];
+  return [box(pt(p.x, p.y + L / 2, p.z - s / 2), s, L, s), box(pt(p.x, p.y + L / 2, p.z + s / 2 - dep), slot, L, dep * 2, "cut"), box(pt(p.x - s / 2, p.y + L / 2, p.z - slot / 2), dep * 2, L, slot, "cut")];
+}
+
+function solid(id: string, name: string, material: string, color: string, features: SolidFeature[], extra: Partial<Solid> = {}): Solid {
+  const f = features.map((x, i) => (i === 0 && "mode" in x ? { ...x, mode: "new" } : x)) as SolidFeature[];
+  return { id, name, material, color, features: f, ...extra };
+}
+
+/** NEMA stepper (17/23/34) with its shaft pointing along +axis from `at` (face centre). */
+function stepper(id: string, size: 17 | 23 | 34, at: P3, axis: Axis, sign: 1 | -1, extra: Partial<Solid> = {}): Solid {
+  const a = size === 17 ? 42 : size === 23 ? 57 : 86, L = size === 17 ? 48 : size === 23 ? 76 : 98, sh = size === 17 ? 2.5 : size === 23 ? 3.2 : 7;
+  const body = { x: at.x, y: at.y, z: at.z };
+  const k = axis === "x" ? "x" : axis === "y" ? "y" : "z";
+  const back = { ...body, [k]: body[k] - (sign > 0 ? L : -0) } as P3;
+  const shaftStart = { ...body } as P3;
+  const shaftAt = sign > 0 ? shaftStart : ({ ...body, [k]: body[k] - 22 } as P3);
+  const bodyAt = sign > 0 ? back : ({ ...body } as P3);
+  const f: SolidFeature[] = axis === "z"
+    ? [box(bodyAt, a, a, L)]
+    : axis === "x" ? [box(pt(bodyAt.x + L / 2, bodyAt.y, bodyAt.z - a / 2), L, a, a)] : [box(pt(bodyAt.x, bodyAt.y + L / 2, bodyAt.z - a / 2), a, L, a)];
+  f.push(cyl(sh * 1.6, 22, shaftAt, axis));
+  return solid(id, `موتور ستيبر NEMA ${size}` + BOUGHT, "فولاذ", "#2b2e33", f, extra);
+}
+
+/** Double-acting hydraulic cylinder: barrel (static) and rod (slider) along +axis from `at`. */
+function hydraulic(idB: string, idR: string, bore: number, stroke: number, at: P3, axis: Axis, parent: string | undefined, rodParent?: string): Solid[] {
+  const ro = bore / 2 + bore * 0.12, rod = bore * 0.35, L = stroke + bore * 1.2;
+  const k = axis;
+  const end = { ...at, [k]: at[k] + L } as P3;
+  return [
+    solid(idB, `أسطوانة هيدروليك Ø${r1(bore)} شوط ${r1(stroke)}` + BOUGHT, "فولاذ", "#3b5f8a", [
+      cyl(ro, L, at, axis), cyl(ro * 1.25, bore * 0.25, at, axis), cyl(ro * 1.25, bore * 0.25, { ...end, [k]: end[k] - bore * 0.25 } as P3, axis),
+      cyl(bore * 0.1, bore * 0.3, { ...at, [k]: at[k] + bore * 0.4, ...(axis === "z" ? { x: at.x + ro } : { z: at.z + ro }) } as P3, axis === "z" ? "x" : "z")
+    ], parent ? { parent } : {}),
+    solid(idR, "ذراع المكبس (الكروم)" + BOUGHT, "فولاذ", "#c9ced4", [cyl(rod, stroke + bore * 0.6, { ...end, [k]: end[k] - bore * 0.3 } as P3, axis)],
+      { parent: rodParent ?? idB, joint: { type: "slider", axis, min: 0, max: r1(stroke), speed: 4 } })
+  ];
+}
+
+/** Electrical cabinet with a touch screen facing -y. */
+function controlCabinet(id: string, at: P3, w: number, d: number, h: number, parent?: string): Solid {
+  return solid(id, "خزانة الكهرباء والتحكم (PLC + شاشة لمس)", "فولاذ", "#d9dde2", [
+    box(at, w, d, h), box(pt(at.x, at.y - d / 2, at.z + h * 0.55), w * 0.62, 6, h * 0.3),
+    box(pt(at.x, at.y - d / 2 - 2, at.z + h * 0.58), w * 0.55, 4, h * 0.24, "cut"),
+    cyl(18, 14, pt(at.x - w * 0.3, at.y - d / 2 - 10, at.z + h * 0.3), "y"), cyl(14, 14, pt(at.x, at.y - d / 2 - 10, at.z + h * 0.3), "y"), cyl(14, 14, pt(at.x + w * 0.3, at.y - d / 2 - 10, at.z + h * 0.3), "y"),
+    ...ring(6, i => [box(pt(at.x + w / 2, at.y - d * 0.3 + i * d * 0.12, at.z + h * 0.15), 4, d * 0.06, h * 0.25)])
+  ], parent ? { parent } : {});
+}
+
+// ===================================================================================================
+// Machines
+// ===================================================================================================
+
+function printer3d(p: Params, id: (n: string) => string): Solid[] {
+  const X = p.x, Y = p.y, Z = p.z, s = Math.max(X, Y, Z) > 700 ? 80 : 40, big = s === 80;
+  const W = X + 2 * s + 220, D = Y + 2 * s + 220, base = big ? 320 : 220, H = Z + 480 + s + base;
+  const px = W / 2 - s / 2, py = D / 2 - s / 2;
+  const frame = id("frame"), gantry = id("gantry"), head = id("head"), bed = id("bed");
+  const frameF: SolidFeature[] = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) frameF.push(...profile(pt(sx * px, sy * py, 0), "z", H, s));
+  for (const z of [s / 2 + 60, base, H - s / 2]) {
+    for (const sy of [-1, 1]) frameF.push(...profile(pt(-px + s / 2, sy * py, z), "x", W - 2 * s, s));
+    for (const sx of [-1, 1]) frameF.push(...profile(pt(sx * px, -py + s / 2, z), "y", D - 2 * s, s));
+  }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) frameF.push(cyl(30, 60, pt(sx * px, sy * py, 0)));
+  const solids: Solid[] = [solid(frame, `هيكل ألمنيوم بروفايل ${s}×${s}`, "ألمنيوم", "#b8bec6", frameF)];
+  // base bay panels and cabinet
+  solids.push(solid(id("panels"), "ألواح القاعدة (صاج)", "فولاذ", "#30343a", [
+    box(pt(0, 0, 60), W - 2 * s, D - 2 * s, 3), box(pt(0, -D / 2 + 2, 60), W - 2 * s, 3, base - 100), box(pt(0, D / 2 - 2, 60), W - 2 * s, 3, base - 100),
+    box(pt(-W / 2 + 2, 0, 60), 3, D - 2 * s, base - 100), box(pt(W / 2 - 2, 0, 60), 3, D - 2 * s, base - 100),
+    box(pt(0, 0, base + s / 2), W - 2 * s, D - 2 * s, 4), ...ring(8, i => [box(pt(-W * 0.3 + i * 30, -D / 2, 60 + (base - 100) * 0.2), 12, 8, (base - 100) * 0.6, "cut")])
+  ], { parent: frame }));
+  solids.push(controlCabinet(id("screen"), pt(W / 2 - 220, -D / 2 - 40, base + s / 2 + 10), 260, 50, 200, frame));
+
+  // Y axis: rails on the top beams, gantry rides on them
+  const top = H, rail = big ? 25 : 15;
+  solids.push(solid(id("yrails"), `سكك خطية HGR${rail} للمحور Y (2)` + BOUGHT, "فولاذ", "#8c939c", [-1, 1].map(sx => box(pt(sx * px, 0, top), rail, D - 2 * s, rail * 0.9)), { parent: frame }));
+  const gz = top + rail * 0.9 + 22, y0 = -Y / 2;
+  solids.push(solid(gantry, "جسر المحور X (يتحرك على Y)", "ألمنيوم", "#9ea6b0", [
+    ...[-1, 1].map(sx => box(pt(sx * px, y0, top + rail * 0.9), rail * 2.6, rail * 3.4, 22)),
+    ...[-1, 1].map(sx => box(pt(sx * px, y0, gz), s + 40, s + 60, 12)),
+    ...profile(pt(-px, y0, gz + 12 + s / 2), "x", 2 * px, s)
+  ], { parent: frame, joint: { type: "slider", axis: "y", min: 0, max: r1(Y), speed: 5 } }));
+  solids.push(stepper(id("ymotor-l"), big ? 34 : 23, pt(-px, -py - s / 2, top + 40), "y", 1, { parent: frame }));
+  solids.push(stepper(id("ymotor-r"), big ? 34 : 23, pt(px, -py - s / 2, top + 40), "y", 1, { parent: frame }));
+  solids.push(solid(id("ybelts"), "سيور توقيت GT2 للمحور Y (2)" + BOUGHT, "مطاط", "#1a1a1a", [-1, 1].map(sx => box(pt(sx * (px - s / 2 - 12), 0, top + 30), 6, D - 2 * s, big ? 15 : 9)), { parent: frame }));
+
+  // X axis: rail on the gantry front, print head slides on it
+  const front = y0 - s / 2 - 6, beamZ = gz + 12;
+  solids.push(solid(id("xrail"), `سكة خطية HGR${rail} للمحور X` + BOUGHT, "فولاذ", "#8c939c", [box(pt(0, front, beamZ + s * 0.35), 2 * px - s, 12, rail)], { parent: gantry }));
+  solids.push(stepper(id("xmotor"), big ? 23 : 17, pt(-px + s, front - 10, beamZ + s + 20), "z", -1, { parent: gantry }));
+  const hx = -X / 2, plateY = front - 18, nozzleZ = beamZ - 120;
+  solids.push(solid(head, "رأس الطباعة (عربة المحور X)", "ألمنيوم", "#c48a2c", [
+    box(pt(hx, plateY, nozzleZ + 40), 110, 12, s + 160), box(pt(hx, plateY - 40, nozzleZ + 60), 70, 70, 40),
+    cyl(14, 60, pt(hx, plateY - 40, nozzleZ + 100)), ...ring(6, i => [cyl(18, 2, pt(hx, plateY - 40, nozzleZ + 104 + i * 9))]),
+    box(pt(hx + 45, plateY - 40, nozzleZ + 40), 12, 40, 40)
+  ], { parent: gantry, joint: { type: "slider", axis: "x", min: 0, max: r1(X), speed: 9 } }));
+  solids.push(solid(id("hotend"), "بلوك التسخين والنوزل", "نحاس", "#c98f3b", [box(pt(hx, plateY - 40, nozzleZ + 8), 26, 26, 14), cyl(4, 14, pt(hx, plateY - 40, nozzleZ + 22)), cone(1, 5, 8, pt(hx, plateY - 40, nozzleZ))], { parent: head }));
+  solids.push(stepper(id("extruder"), 17, pt(hx, plateY - 40, nozzleZ + 160), "z", -1, { parent: head, name: "موتور الإكسترودر NEMA 17" + BOUGHT }));
+
+  // Z axis: four lead screws lift the bed
+  const zs = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const, sxp = X / 2 + 60, syp = Y / 2 + 60, low = base + s;
+  zs.forEach(([sx, sy], i) => {
+    solids.push(solid(id("zscrew" + i), "عمود مسنن Tr16×4 للمحور Z" + BOUGHT, "فولاذ", "#a7adb5", [cyl(8, H - s - low - 30, pt(sx * sxp, sy * syp, low))], { parent: frame, joint: { type: "revolute", axis: "z", origin: pt(sx * sxp, sy * syp, 0), speed: 30 } }));
+    solids.push(stepper(id("zmotor" + i), big ? 23 : 17, pt(sx * sxp, sy * syp, low - 2), "z", -1, { parent: frame }));
+  });
+  solids.push(solid(id("zrods"), "قضبان توجيه Z Ø20 (4)" + BOUGHT, "فولاذ", "#9aa1aa", zs.map(([sx, sy]) => cyl(10, H - s - low - 30, pt(sx * (sxp - 40), sy * syp, low))), { parent: frame }));
+  const bedTop = nozzleZ - 1;
+  solids.push(solid(bed, "حامل السرير", "ألمنيوم", "#8f98a3", [
+    ...profile(pt(-sxp, -Y / 2 - 20, bedTop - 22 - s / 2), "x", 2 * sxp, s), ...profile(pt(-sxp, Y / 2 + 20, bedTop - 22 - s / 2), "x", 2 * sxp, s),
+    ...zs.map(([sx, sy]) => box(pt(sx * (sxp - 20), sy * syp, bedTop - 22 - s), 90, 60, s)),
+    box(pt(0, 0, bedTop - 22), X + 40, Y + 40, 12)
+  ], { parent: frame, joint: { type: "slider", axis: "z", min: r1(-Z), max: 0, speed: 2 } }));
+  solids.push(solid(id("heater"), "سخان السيليكون تحت السرير", "مطاط", "#b0362f", [box(pt(0, 0, bedTop - 10), X, Y, 2)], { parent: bed }));
+  solids.push(solid(id("plate"), "لوح الطباعة PEI", "ألمنيوم", "#d4a94a", [box(pt(0, 0, bedTop - 8), X + 20, Y + 20, 7)], { parent: bed }));
+
+  // filament
+  solids.push(solid(id("spoolarm"), "حامل بكرة الفلمنت", "فولاذ", "#555b63", [box(pt(W / 2 + 20, 0, H * 0.6), 40, 60, 12), cyl(15, 160, pt(W / 2 + 10, 0, H * 0.6 + 120), "x")], { parent: frame }));
+  solids.push(solid(id("spool"), "بكرة فلمنت " + (big ? "5" : "1") + " كغ", "بلاستيك ABS", "#2e7d5b", [tube(big ? 180 : 100, 26, 90, pt(W / 2 + 50, 0, H * 0.6 + 120), "x")], { parent: id("spoolarm"), joint: { type: "revolute", axis: "x", origin: pt(0, 0, H * 0.6 + 120), speed: 2 } }));
+  if (p.enclosure) solids.push(solid(id("doors"), "أبواب وغطاء (بولي كربونات)", "بولي كربونات", "#9fc6e0", [
+    box(pt(0, -D / 2 - 4, base + s), W - 2 * s, 6, H - base - 2 * s), box(pt(0, D / 2 + 4, base + s), W - 2 * s, 6, H - base - 2 * s),
+    box(pt(-W / 2 - 4, 0, base + s), 6, D - 2 * s, H - base - 2 * s), box(pt(W / 2 + 4, 0, base + s), 6, D - 2 * s, H - base - 2 * s)
+  ], { parent: frame, hidden: true }));
+  return solids;
+}
+
+function cncRouter(p: Params, id: (n: string) => string): Solid[] {
+  const X = p.x, Y = p.y, W = X + 300, D = Y + 200, T = 850, bz = T + 60, frame = id("frame"), gantry = id("gantry"), car = id("car"), spindle = id("spindle");
+  const f: SolidFeature[] = [];
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) f.push(box(pt(sx * (W / 2 - 60), sy * (D / 2 - 60), 0), 100, 100, T));
+  for (const sy of [-1, 1]) f.push(box(pt(0, sy * (D / 2 - 60), T - 160), W, 100, 160));
+  for (const sx of [-1, 1]) f.push(box(pt(sx * (W / 2 - 60), 0, T - 160), 100, D, 160));
+  f.push(box(pt(0, 0, T), W, D, 40));
+  const solids: Solid[] = [solid(frame, "طاولة ملحومة (فولاذ مربع 100)", "فولاذ", "#3e4b5c", f)];
+  solids.push(solid(id("bed"), "سطح شفط بشقوق T", "ألمنيوم", "#a9b0b8", [box(pt(0, 0, T + 40), X + 60, Y + 60, 40), ...ring(Math.min(30, Math.round(Y / 60)), i => [box(pt(0, -Y / 2 + 30 + i * 60, T + 70), X + 60, 14, 12, "cut")])], { parent: frame }));
+  solids.push(solid(id("rails"), "سكك HGR25 للمحور X (2)" + BOUGHT, "فولاذ", "#8c939c", [-1, 1].map(sy => box(pt(0, sy * (D / 2 - 60), T + 40), W - 40, 25, 24)), { parent: frame }));
+  solids.push(solid(id("rack"), "جريدة مسننة (Rack) M1.5 (2)" + BOUGHT, "فولاذ", "#6f7680", [-1, 1].map(sy => box(pt(0, sy * (D / 2 - 15), T + 20), W - 40, 20, 20)), { parent: frame }));
+  const gTop = bz + 380;
+  solids.push(solid(gantry, "الجسر (Gantry)", "ألمنيوم", "#c7ccd2", [
+    ...[-1, 1].map(sy => box(pt(-X / 2, sy * (D / 2 - 60), T + 64), 180, 120, gTop - T - 64)),
+    box(pt(-X / 2, 0, gTop - 200), 200, D, 200), box(pt(-X / 2 - 100, 0, gTop - 200), 4, D - 120, 120, "cut")
+  ], { parent: frame, joint: { type: "slider", axis: "x", min: 0, max: r1(X), speed: 3 } }));
+  for (const sy of [-1, 1]) solids.push(stepper(id("xm" + sy), 34, pt(-X / 2 + 40, sy * (D / 2 + 10), gTop - 260), "z", -1, { parent: gantry }));
+  solids.push(solid(car, "عربة المحور Y", "ألمنيوم", "#b1b8c0", [box(pt(-X / 2 - 120, -Y / 2, gTop - 260), 30, 220, 300)], { parent: gantry, joint: { type: "slider", axis: "y", min: 0, max: r1(Y), speed: 7 } }));
+  solids.push(solid(id("zplate"), "صفيحة المحور Z", "ألمنيوم", "#9aa2ab", [box(pt(-X / 2 - 160, -Y / 2, bz + 60), 30, 180, 320)], { parent: car, joint: { type: "slider", axis: "z", min: -120, max: 0, speed: 10 } }));
+  solids.push(solid(spindle, `سبندل ${p.kw} kW تبريد مائي` + BOUGHT, "فولاذ", "#e9ecef", [cyl(p.kw > 4 ? 50 : 40, 230, pt(-X / 2 - 230, -Y / 2, bz + 120)), cyl(14, 40, pt(-X / 2 - 230, -Y / 2, bz + 80)), cone(3, 6, 30, pt(-X / 2 - 230, -Y / 2, bz + 50))],
+    { parent: id("zplate"), joint: { type: "revolute", axis: "z", origin: pt(-X / 2 - 230, -Y / 2, 0), speed: 300 } }));
+  solids.push(controlCabinet(id("cab"), pt(W / 2 + 600, D / 2, 0), 600, 400, 1600));
+  return solids;
+}
+
+function chairFeatures(k: number): SolidFeature[] {
+  const f: SolidFeature[] = [
+    box(pt(0, 0, 420 * k), 440 * k, 420 * k, 22 * k), box(pt(0, 0, 424 * k), 400 * k, 380 * k, 20 * k, "cut"),
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => cone(24 * k, 18 * k, 432 * k, pt(sx * 195 * k, sy * 185 * k, 0))),
+    box(pt(0, 200 * k, 430 * k), 420 * k, 14 * k, 430 * k, "add", { x: -10, y: 0, z: 0 }),
+    ...ring(5, i => [box(pt(-120 * k + i * 60 * k, 200 * k, 600 * k), 30 * k, 60 * k, 180 * k, "cut")]),
+    ...[-1, 1].map(sx => box(pt(sx * 215 * k, 20 * k, 600 * k), 30 * k, 360 * k, 24 * k)),
+    ...[-1, 1].map(sx => box(pt(sx * 215 * k, -150 * k, 430 * k), 24 * k, 24 * k, 180 * k))
+  ];
+  return f;
+}
+
+function injection(p: Params, id: (n: string) => string): Solid[] {
+  const T = p.tons, P = r1(420 + T * 1.1), tP = r1(P * 0.22), tie = r1(22 + T * 0.055), stroke = r1(P * 0.75);
+  const product = p.product, pd = product === 0 ? 560 : product === 1 ? 360 : 420;
+  const k = Math.min(1, (P - 2.6 * tie - 120) / 860);
+  const mh = r1(pd * k * 0.5 + 140), hb = 820, zc = r1(hb + P / 2 + 40);
+  const xFix = 0, xMove = -2 * mh - tP, xRear = xMove - stroke - 260 - tP;
+  const Dscrew = r1(28 + T * 0.055), Lb = r1(Dscrew * 20), od = r1(Dscrew * 2.3), bx = tP + 120;
+  const base = id("base"), fixed = id("fixed"), moving = id("moving"), rear = id("rear"), core = id("core");
+  const solids: Solid[] = [];
+  const x0 = xRear - 400, x1 = bx + Lb + 900, L = x1 - x0;
+  solids.push(solid(base, "قاعدة الآلة الملحومة مع خزان الزيت", "فولاذ", "#2f6b8f", [
+    box(pt((x0 + x1) / 2, 0, 0), L, P + 300, hb), ...ring(5, i => [box(pt(x0 + L * (0.1 + i * 0.18), -(P + 300) / 2, 120), L * 0.12, 8, hb - 260, "cut")]),
+    box(pt(xMove / 2 + xRear / 2, 0, hb - 40), xFix - xRear + tP + 200, P * 0.6, 40, "cut")
+  ]));
+  const plat = (x: number, name: string, solidId: string, extra: Partial<Solid>, hole = true) => {
+    const f: SolidFeature[] = [box(pt(x + tP / 2, 0, zc - P / 2), tP, P, P), ...[-1, 1].flatMap(sy => [-1, 1].map(sz => cyl(tie * 1.05, tP + 2, pt(x - 1, sy * (P / 2 - tie * 1.6), zc + sz * (P / 2 - tie * 1.6)), "x", "cut")))];
+    if (hole) f.push(cyl(P * 0.08, tP + 2, pt(x - 1, 0, zc), "x", "cut"));
+    f.push(...[-1, 1].map(sy => box(pt(x + tP / 2, sy * (P / 2 + 30), hb), tP * 0.8, 60, zc - P / 2 - hb + 40)));
+    return solid(solidId, name, "حديد صب", "#3b7fa8", f, extra);
+  };
+  solids.push(plat(xFix, "اللوح الثابت", fixed, { parent: base }));
+  solids.push(plat(xRear, "اللوح الخلفي (لوح الأسطوانة)", rear, { parent: base }, false));
+  solids.push(plat(xMove, "اللوح المتحرك", moving, { parent: base, joint: { type: "slider", axis: "x", min: r1(-stroke), max: 0, speed: 3 } }));
+  solids.push(solid(id("tiebars"), `أعمدة الربط Ø${r1(tie * 2)} (4)`, "فولاذ", "#d0d5db", [-1, 1].flatMap(sy => [-1, 1].flatMap(sz => {
+    const y = sy * (P / 2 - tie * 1.6), z = zc + sz * (P / 2 - tie * 1.6);
+    return [cyl(tie, tP * 2 + (xFix - xRear) + 160, pt(xRear - 80, y, z), "x"), cyl(tie * 1.7, 70, pt(xRear - 80, y, z), "x"), cyl(tie * 1.7, 70, pt(xFix + tP + 10, y, z), "x")];
+  })), { parent: base }));
+  // clamp cylinder through the rear platen pushes the moving platen
+  const bore = r1(Math.sqrt(T * 9810 / (Math.PI / 4 * 16)) * 1.1);
+  solids.push(solid(id("clampcyl"), `أسطوانة الإغلاق الهيدروليكية Ø${r1(bore)}` + BOUGHT, "فولاذ", "#2c5878", [cyl(bore * 0.62, stroke + 200, pt(xRear - stroke - 120, 0, zc), "x"), cyl(bore * 0.72, 60, pt(xRear - stroke - 160, 0, zc), "x")], { parent: rear }));
+  solids.push(solid(id("ram"), "ذراع الإغلاق (Ram)", "فولاذ", "#c9ced4", [cyl(bore * 0.45, stroke + 260 + 40, pt(xMove - stroke - 260, 0, zc), "x")], { parent: moving }));
+  // mould
+  const mw = P - 2.6 * tie - 40;
+  solids.push(solid(id("cavity"), "نصف القالب الثابت (Cavity)", "فولاذ عدة", "#8a6e4b", [
+    box(pt(xFix - mh / 2, 0, zc - mw / 2), mh, mw, mw), box(pt(xFix - mh - 1, 0, zc - pd * k * 0.75), pd * k * 0.9, mw * 0.75, pd * k * 1.5, "cut"),
+    cyl(30, 60, pt(xFix - 30, 0, zc), "x"), ...[-1, 1].map(sz => cyl(8, mh, pt(xFix - mh, mw / 2 - 30, zc + sz * (mw / 2 - 40)), "x", "cut"))
+  ], { parent: fixed }));
+  solids.push(solid(core, "نصف القالب المتحرك (Core) مع المقاذف", "فولاذ عدة", "#a07f55", [
+    box(pt(xMove + tP + mh / 2, 0, zc - mw / 2), mh, mw, mw),
+    ...[-1, 1].flatMap(sy => [-1, 1].map(sz => cyl(18, 60, pt(xMove + tP + mh - 30, sy * (mw / 2 - 40), zc + sz * (mw / 2 - 40)), "x")))
+  ], { parent: moving }));
+  const productF: SolidFeature[] = product === 0
+    ? [...chairFeatures(k), { op: "rotate", axis: "z", angle: -90 }, { op: "move", by: pt(xFix - mh, 0, zc - 430 * k) }]
+    : product === 1
+      ? [{ op: "revolve", points: [{ x: 0, y: 0 }, { x: 150 * k, y: 0 }, { x: 180 * k, y: 360 * k }, { x: 172 * k, y: 360 * k }, { x: 143 * k, y: 6 * k }, { x: 0, y: 6 * k }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new" }, { op: "rotate", axis: "y", angle: 90 }, { op: "move", by: pt(xFix - mh - 200 * k, 0, zc) }]
+      : [box(pt(0, 0, 0), 600 * k, 400 * k, 300 * k), { op: "shell", t: r1(4 * Math.max(1, k * 1.5)) }, { op: "rotate", axis: "y", angle: -90 }, { op: "move", by: pt(xFix - mh - 150 * k, 0, zc) }];
+  solids.push(solid(id("part"), product === 0 ? "المنتج: كرسي بلاستيك (PP)" : product === 1 ? "المنتج: سطل بلاستيك (PP)" : "المنتج: صندوق خضرة (HDPE)", "بولي بروبيلين", product === 0 ? "#e8e4d8" : "#2f8f5b", productF, { parent: core }));
+  // injection unit
+  solids.push(solid(id("barrel"), `السبطانة Ø${Dscrew} L/D 20`, "فولاذ", "#7d858f", [cyl(od / 2, Lb, pt(bx, 0, zc), "x"), cone(od / 4, od / 2, 80, pt(bx - 80, 0, zc), "x"), cyl(od / 6, tP + 120, pt(xFix + 2, 0, zc), "x")], { parent: base }));
+  solids.push(solid(id("heaters"), "أطواق التسخين (6)" + BOUGHT, "فولاذ", "#b5532d", ring(6, i => [tube(od / 2 + 18, od / 2, Lb / 8, pt(bx + 40 + i * Lb / 7, 0, zc), "x")]), { parent: id("barrel") }));
+  solids.push(solid(id("screw"), "حلزون الحقن (بريمة)", "فولاذ", "#c3c9cf", [cyl(Dscrew / 2, 120, pt(bx + Lb, 0, zc), "x"), ...ring(10, i => [cyl(Dscrew * 0.62, 6, pt(bx + Lb + 10 + i * 10, 0, zc), "x")])], { parent: id("barrel"), joint: { type: "revolute", axis: "x", origin: pt(0, 0, zc), speed: 40 } }));
+  const hopX = bx + Lb * 0.82;
+  solids.push(solid(id("hopper"), "قمع المواد (Hopper) مع مجفف", "فولاذ مقاوم للصدأ", "#d7dbe0", [
+    { op: "revolve", points: [{ x: od * 0.25, y: 0 }, { x: od * 0.25, y: 60 }, { x: od * 1.6, y: 360 }, { x: od * 1.6, y: 620 }, { x: od * 1.6 - 3, y: 620 }, { x: od * 1.6 - 3, y: 362 }, { x: od * 0.25 - 3, y: 62 }, { x: od * 0.25 - 3, y: 0 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new", at: pt(hopX, 0, zc + od / 2) }
+  ], { parent: id("barrel") }));
+  solids.push(solid(id("drive"), "وحدة الحقن (أسطوانات الحقن + موتور البريمة الهيدروليكي)", "حديد صب", "#3b7fa8", [
+    box(pt(bx + Lb + 260, 0, zc - P * 0.3), 420, P * 0.6, P * 0.6), cyl(od * 0.7, 300, pt(bx + Lb + 470, 0, zc), "x"),
+    ...[-1, 1].map(sy => cyl(od * 0.35, Lb * 0.5, pt(bx + Lb * 0.4, sy * od * 1.4, zc), "x"))
+  ], { parent: base }));
+  // power pack and controls
+  solids.push(solid(id("pump"), "مضخة هيدروليك متغيرة + سيرفو موتور" + BOUGHT, "فولاذ", "#556270", [box(pt(xRear + 300, P / 2 + 60, hb), 600, 260, 360), cyl(140, 450, pt(xRear + 600, P / 2 + 190, hb + 180), "x")], { parent: base }));
+  solids.push(solid(id("guard"), "حاجز الأمان الخلفي", "فولاذ", "#f0b429", [box(pt((xRear + xFix + tP) / 2, P / 2 + 120, hb), xFix + tP - xRear, 12, P + 160), box(pt((xRear + xFix + tP) / 2, P / 2 + 120, hb + 140), (xFix + tP - xRear) * 0.85, 14, P - 120, "cut")], { parent: base }));
+  solids.push(solid(id("door"), "باب الأمان الأمامي (شفاف، ينزلق)", "بولي كربونات", "#9fc6e0", [box(pt(xMove - stroke / 2, -P / 2 - 140, hb), stroke + 200, 10, P + 160)], { parent: base, hidden: true }));
+  solids.push(controlCabinet(id("panel"), pt(bx + 200, -P / 2 - 260, 0), 520, 220, 1700, base));
+  return solids;
+}
+
+function tireBuilder(p: Params, id: (n: string) => string): Solid[] {
+  const rim = p.rim * 25.4, Dd = r1(rim + 40), w = p.width, az = 1150, base = id("base"), drum = id("drum"), shaft = id("shaft");
+  const solids: Solid[] = [];
+  solids.push(solid(base, "قاعدة الآلة", "فولاذ", "#2e4e6e", [box(pt(0, 0, 0), w * 4 + 1400, 900, 120), box(pt(-w * 2 - 450, 0, 120), 600, 700, az - 120 - 260)]));
+  solids.push(solid(id("head"), "رأس القيادة (علبة سرعة + سيرفو)", "حديد صب", "#3b6a95", [box(pt(-w * 2 - 450, 0, az - 260), 600, 600, 520), cyl(160, 300, pt(-w * 2 - 750, 0, az + 0), "x")], { parent: base }));
+  solids.push(solid(shaft, "العمود الرئيسي", "فولاذ", "#bfc5cc", [cyl(55, w * 2 + 300, pt(-w * 2 - 150, 0, az), "x")], { parent: base, joint: { type: "revolute", axis: "x", origin: pt(0, 0, az), speed: 20 } }));
+  solids.push(solid(drum, `أسطوانة البناء (Drum) ${p.rim}"`, "فولاذ", "#d0d4d9", [
+    tube(Dd / 2, Dd / 2 - 25, w * 1.6, pt(-w * 0.8, 0, az), "x"),
+    ...ring(6, (_, a) => [box(pt(-w * 0.8 + 0.01, 0, 0), w * 1.6, 12, Dd / 2 - 30, "add", { x: a, y: 0, z: 0 })]).map(f => ({ ...f, at: pt(0, 0, az), rotate: { x: (f as { rotate?: P3 }).rotate?.x ?? 0, y: 0, z: 0 } }) as SolidFeature),
+    tube(70, 55, w * 1.6, pt(-w * 0.8, 0, az), "x")
+  ], { parent: shaft }));
+  const section = w * 0.55, outR = Dd / 2 + section * 1.05;
+  solids.push(solid(id("green"), "الإطار الأخضر (قبل الطبخ)", "مطاط", "#202020", [
+    { op: "revolve", points: [{ x: Dd / 2, y: -w / 2 }, { x: Dd / 2 + section * 0.35, y: -w / 2 - 8 }, { x: outR, y: -w * 0.42 }, { x: outR, y: w * 0.42 }, { x: Dd / 2 + section * 0.35, y: w / 2 + 8 }, { x: Dd / 2, y: w / 2 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new" },
+    ...ring(36, (_, a) => [box(pt(r1(outR * Math.cos(a * Math.PI / 180)), r1(outR * Math.sin(a * Math.PI / 180)), -w * 0.42), 10, 22, w * 0.84, "cut", { x: 0, y: 0, z: a })]),
+    { op: "rotate", axis: "y", angle: 90 }, { op: "move", by: pt(0, 0, az) }
+  ], { parent: drum }));
+  for (const s of [-1, 1]) solids.push(solid(id("bead" + s), "حامل الطوق المعدني (Bead Setter)", "ألمنيوم", "#c58a2b", [tube(Dd / 2 + 60, Dd / 2 + 5, 30, pt(s * (w * 0.8 + 200), 0, az), "x"), box(pt(s * (w * 0.8 + 215), 0, 120), 60, 200, az - 120 - Dd / 2 - 60)],
+    { parent: base, joint: { type: "slider", axis: "x", min: s < 0 ? 0 : -160, max: s < 0 ? 160 : 0, speed: 3, phase: s < 0 ? 0 : 180 } }));
+  solids.push(solid(id("tail"), "الكتف الخلفي (Tailstock)", "حديد صب", "#3b6a95", [box(pt(w * 2 + 450, 0, 120), 300, 500, az - 120 + 120), cyl(70, 200, pt(w * 2 + 250, 0, az), "x")], { parent: base }));
+  // servicer with ply rolls feeding the drum
+  const sy = -Dd / 2 - 900;
+  solids.push(solid(id("server"), "مُغذّي الطبقات (Servicer)", "فولاذ", "#4d5e70", [
+    box(pt(0, sy, 0), w * 2.4, 600, 900), ...ring(3, i => [box(pt(0, sy + 260, 900 + i * 180), w * 2.4, 40, 20, "add", { x: -18, y: 0, z: 0 })])
+  ], { parent: base }));
+  ["طبقة البطانة الداخلية", "طبقة النسيج (Body ply)", "طبقة المداس (Tread)"].forEach((name, i) => {
+    solids.push(solid(id("roll" + i), "لفة " + name, "مطاط", ["#3a3a3a", "#5b4b3a", "#1e1e1e"][i], [tube(260 - i * 30, 90, w * (1.1 + i * 0.1), pt(-w * (0.55 + i * 0.05), sy - 160, 1100 + i * 260), "x")],
+      { parent: id("server"), joint: { type: "revolute", axis: "x", origin: pt(0, sy - 160, 1100 + i * 260), speed: 4 } }));
+  });
+  solids.push(solid(id("stitch"), "رولات الكبس (Stitcher)", "فولاذ", "#9aa1aa", [cyl(60, 40, pt(-30, Dd / 2 + section + 140, az + 60), "x"), cyl(60, 40, pt(-10, Dd / 2 + section + 140, az + 60), "x"), box(pt(-20, Dd / 2 + section + 400, 120), 120, 180, az - 60)],
+    { parent: base, joint: { type: "slider", axis: "y", min: -90, max: 0, speed: 4 } }));
+  solids.push(controlCabinet(id("cab"), pt(w * 2 + 1100, 600, 0), 600, 400, 1800, base));
+  return solids;
+}
+
+function tirePress(p: Params, id: (n: string) => string): Solid[] {
+  const rim = p.rim * 25.4, OD = r1(rim + 2 * p.width * 0.55 + 20), M = OD + 260, H = M * 0.22, bz = 900, open = r1(M * 0.9), base = id("base"), top = id("top");
+  const solids: Solid[] = [];
+  solids.push(solid(base, "القاعدة والصحن السفلي (بخار)", "حديد صب", "#3b4f63", [box(pt(0, 0, 0), M + 600, M + 300, bz), cyl(M / 2, 80, pt(0, 0, bz))]));
+  solids.push(solid(id("cols"), "أعمدة التوجيه (2)", "فولاذ", "#c9ced4", [-1, 1].map(s => cyl(90, open + 2 * H + 600, pt(s * (M / 2 + 160), 0, bz))), { parent: base }));
+  solids.push(solid(id("lmold"), "نصف القالب السفلي (حلقات النقش)", "فولاذ عدة", "#8a6e4b", [tube(M / 2 - 20, rim / 2 + 40, H, pt(0, 0, bz + 80)), ...ring(24, (_, a) => [box(pt(r1((OD / 2 - 6) * Math.cos(a * Math.PI / 180)), r1((OD / 2 - 6) * Math.sin(a * Math.PI / 180)), bz + 80 + H - 20), 14, 30, 21, "cut", { x: 0, y: 0, z: a })])], { parent: base }));
+  solids.push(solid(id("bladder"), "الكيس المطاطي ومركز الضغط", "مطاط", "#4a3b31", [cyl(rim / 2 + 20, H * 1.6, pt(0, 0, bz + 80)), cyl(60, H * 2.4, pt(0, 0, bz + 80))], { parent: base }));
+  solids.push(solid(top, "العارضة العلوية (تتحرك للأعلى)", "حديد صب", "#3b4f63", [box(pt(0, 0, bz + 80 + 2 * H + 40), M + 600, 400, 300), ...[-1, 1].map(s => tube(130, 92, 320, pt(s * (M / 2 + 160), 0, bz + 80 + 2 * H + 30)))],
+    { parent: base, joint: { type: "slider", axis: "z", min: 0, max: open, speed: 2 } }));
+  solids.push(solid(id("umold"), "نصف القالب العلوي", "فولاذ عدة", "#a07f55", [tube(M / 2 - 20, rim / 2 + 40, H, pt(0, 0, bz + 80 + H + 20)), cyl(M / 2 - 10, 20, pt(0, 0, bz + 80 + 2 * H + 20))], { parent: top }));
+  solids.push(...hydraulic(id("cylL"), id("rodL"), 160, open, pt(-M / 2 - 160, 260, bz - 0), "z", base).map(s => s.id === id("rodL") ? { ...s, joint: { ...s.joint!, max: open, speed: 2 } } : s));
+  solids.push(solid(id("tire"), `إطار ${p.width}/${Math.round(p.aspect)} R${p.rim}`, "مطاط", "#1b1b1b", [
+    { op: "revolve", points: [{ x: rim / 2, y: 0 }, { x: rim / 2 + 30, y: -6 }, { x: OD / 2, y: p.width * 0.08 }, { x: OD / 2, y: p.width * 0.92 }, { x: rim / 2 + 30, y: p.width + 6 }, { x: rim / 2, y: p.width }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new", at: pt(0, 0, bz + 80 + H - p.width / 2) }
+  ], { parent: base }));
+  solids.push(solid(id("loader"), "ذراع التحميل (يضع الإطار الأخضر)", "فولاذ", "#f0b429", [box(pt(-M / 2 - 500, -M / 2, 0), 220, 220, bz + 2 * H + 600), box(pt(-M / 4 - 250, -M / 2, bz + 2 * H + 500), M / 2 + 500, 160, 100), tube(OD / 2 - 30, OD / 2 - 90, 60, pt(0, -M / 2, bz + 2 * H + 440))],
+    { parent: base, joint: { type: "revolute", axis: "z", origin: pt(-M / 2 - 500, -M / 2, 0), min: 0, max: 70, speed: 2 } }));
+  solids.push(controlCabinet(id("cab"), pt(M / 2 + 1000, M / 2, 0), 600, 400, 1800, base));
+  return solids;
+}
+
+function coilWinder(p: Params, id: (n: string) => string): Solid[] {
+  const n = Math.round(p.spindles), pitch = Math.max(140, p.bobbin * 2.2), L = n * pitch + 500, tz = 900, sz = tz + 220, base = id("table"), trav = id("trav");
+  const solids: Solid[] = [];
+  solids.push(solid(base, "طاولة الآلة", "فولاذ", "#e4e7ea", [box(pt(0, 0, tz - 40), L, 700, 40), ...[-1, 1].flatMap(sx => [-1, 1].map(sy => box(pt(sx * (L / 2 - 50), sy * 300, 0), 60, 60, tz - 40))), box(pt(0, 0, 200), L - 100, 600, 20)]));
+  solids.push(solid(id("headbox"), "علبة الرؤوس (سيور ومحور مشترك)", "ألمنيوم", "#5b6b7c", [box(pt(0, 140, tz), L - 200, 160, 300)], { parent: base }));
+  solids.push(stepper(id("servo"), 34, pt(-L / 2 + 60, 140, tz + 150), "x", -1, { parent: base, name: "سيرفو موتور 750W للفّ" + BOUGHT }));
+  for (let i = 0; i < n; i++) {
+    const x = -((n - 1) / 2) * pitch + i * pitch, sp = id("sp" + i);
+    solids.push(solid(sp, "رأس لف " + (i + 1) + " مع البكرة", "فولاذ", "#b9c0c8", [cyl(10, 150, pt(x, 60, sz), "y"), tube(p.bobbin / 2, Math.min(8, p.bobbin * 0.25), p.length, pt(x, -90 - p.length, sz), "y"), ...[-1, 1].map(s => cyl(p.bobbin / 2 + 12, 3, pt(x, -90 + (s < 0 ? -p.length - 3 : 0), sz), "y"))],
+      { parent: base, joint: { type: "revolute", axis: "y", origin: pt(x, 0, sz), speed: 240 } }));
+    solids.push(solid(id("coil" + i), "لفّة النحاس", "نحاس", "#c26a2c", [tube(p.bobbin / 2 + 6, p.bobbin / 2, p.length, pt(x, -90 - p.length, sz), "y")], { parent: sp }));
+    solids.push(solid(id("tens" + i), "شدّاد السلك " + (i + 1) + BOUGHT, "ألمنيوم", "#2f6fae", [box(pt(x, -260, tz + 700), 50, 60, 140), cyl(28, 10, pt(x, -300, tz + 830), "y"), box(pt(x, -260, tz + 300), 16, 16, 400)], { parent: base }));
+    solids.push(solid(id("wire" + i), "بكرة سلك نحاس مطلي", "نحاس", "#b8642a", [tube(120, 30, 180, pt(x, -230, tz + 900))], { parent: base }));
+  }
+  solids.push(solid(trav, "مسطرة توجيه السلك (Traverse)", "ألمنيوم", "#c48a2c", [box(pt(0, -90 - p.length / 2 - 60, sz + p.bobbin / 2 + 30), L - 260, 24, 24), ...Array.from({ length: n }, (_, i) => cyl(4, 60, pt(-((n - 1) / 2) * pitch + i * pitch, -90 - p.length / 2 - 60, sz + p.bobbin / 2 - 20)))],
+    { parent: base, joint: { type: "slider", axis: "y", min: r1(-p.length / 2), max: r1(p.length / 2), speed: 30 } }));
+  solids.push(stepper(id("travm"), 23, pt(L / 2 - 80, -90 - p.length / 2 - 60, sz + p.bobbin / 2 + 40), "x", 1, { parent: base }));
+  solids.push(solid(id("rack"), "حامل بكرات السلك", "فولاذ", "#5b6b7c", [box(pt(0, -230, tz), L - 100, 60, 880), box(pt(0, -230, tz + 860), L - 100, 240, 30)], { parent: base }));
+  solids.push(controlCabinet(id("hmi"), pt(L / 2 + 500, 200, 0), 360, 300, 1500, base));
+  return solids;
+}
+
+function hydraulicPress(p: Params, id: (n: string) => string): Solid[] {
+  const T = p.tons, B = p.bed, col = r1(40 + T * 0.12), stroke = p.stroke, bz = 700, daylight = stroke + 400, cz = bz + 250 + daylight, base = id("base"), slide = id("slide");
+  const bore = r1(Math.sqrt(T * 9810 / (Math.PI / 4 * 25)) * 1.05);
+  const solids: Solid[] = [];
+  solids.push(solid(base, "القاعدة والطاولة (Bolster)", "حديد صب", "#a23b2c", [box(pt(0, 0, 0), B + 4 * col, B * 0.75 + 4 * col, bz), box(pt(0, 0, bz), B, B * 0.7, 250), ...ring(4, i => [box(pt(-B / 2 + 80 + i * (B - 160) / 3, 0, bz + 220), 30, B * 0.7, 32, "cut")])]));
+  solids.push(solid(id("cols"), `أعمدة Ø${r1(col * 2)} (4)`, "فولاذ", "#d0d5db", [-1, 1].flatMap(sx => [-1, 1].map(sy => cyl(col, cz + 350, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), 0)))), { parent: base }));
+  solids.push(solid(id("crown"), "الرأس العلوي (Crown)", "حديد صب", "#a23b2c", [box(pt(0, 0, cz), B + 4 * col, B * 0.75 + 4 * col, 350)], { parent: base }));
+  solids.push(solid(slide, "المنزلقة (Slide)", "فولاذ", "#c24a37", [box(pt(0, 0, cz - 300), B, B * 0.7, 260), ...[-1, 1].flatMap(sx => [-1, 1].map(sy => tube(col + 40, col + 1, 260, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), cz - 300))))],
+    { parent: base, joint: { type: "slider", axis: "z", min: r1(-stroke), max: 0, speed: 4 } }));
+  solids.push(solid(id("cyl"), `أسطوانة رئيسية Ø${bore}` + BOUGHT, "فولاذ", "#2c5878", [cyl(bore * 0.62, stroke + 400, pt(0, 0, cz + 350)), cyl(bore * 0.72, 60, pt(0, 0, cz + 350 + stroke + 340))], { parent: id("crown") }));
+  solids.push(solid(id("ram"), "ذراع المكبس", "فولاذ", "#c9ced4", [cyl(bore * 0.45, stroke + 320, pt(0, 0, cz - 40))], { parent: slide }));
+  solids.push(solid(id("upper"), "القالب العلوي (Punch)", "فولاذ عدة", "#8a6e4b", [box(pt(0, 0, cz - 300 - 180), B * 0.6, B * 0.45, 180), box(pt(0, 0, cz - 300 - 240), B * 0.4, B * 0.3, 60)], { parent: slide }));
+  solids.push(solid(id("lower"), "القالب السفلي (Die)", "فولاذ عدة", "#a07f55", [box(pt(0, 0, bz + 250), B * 0.6, B * 0.45, 200), box(pt(0, 0, bz + 400), B * 0.42, B * 0.32, 52, "cut")], { parent: base }));
+  solids.push(solid(id("power"), "وحدة الطاقة الهيدروليكية (خزان + مضخة + موتور)" + BOUGHT, "فولاذ", "#556270", [box(pt(B / 2 + 4 * col + 500, 0, 0), 800, 700, 700), cyl(150, 500, pt(B / 2 + 4 * col + 250, 0, 850), "x")], { parent: base }));
+  solids.push(controlCabinet(id("cab"), pt(-B / 2 - 4 * col - 400, -B * 0.4, 0), 600, 400, 1800, base));
+  solids.push(solid(id("light"), "ستارة ضوئية للأمان (2)" + BOUGHT, "ألمنيوم", "#f0b429", [-1, 1].map(sx => box(pt(sx * (B / 2 + col * 2.2), -(B * 0.35 + col * 1.6), bz + 200), 40, 40, daylight + 100)), { parent: base }));
+  return solids;
+}
+
+function conveyor(p: Params, id: (n: string) => string): Solid[] {
+  const L = p.length, W = p.width, H = p.height, Dr = 114, frame = id("frame");
+  const solids: Solid[] = [];
+  const legs = Math.max(2, Math.ceil(L / 1500) + 1);
+  solids.push(solid(frame, "هيكل السير", "ألمنيوم", "#b8bec6", [
+    ...[-1, 1].map(sy => box(pt(0, sy * (W / 2 + 25), H - 180), L, 50, 160)),
+    ...Array.from({ length: legs }, (_, i) => [-1, 1].map(sy => box(pt(-L / 2 + 60 + i * (L - 120) / (legs - 1), sy * (W / 2 + 25), 0), 50, 50, H - 180))).flat(),
+    ...Array.from({ length: legs }, (_, i) => box(pt(-L / 2 + 60 + i * (L - 120) / (legs - 1), 0, 300), 50, W + 100, 40))
+  ]));
+  for (const [i, x] of [[0, -L / 2 + 70], [1, L / 2 - 70]] as const) solids.push(solid(id("drum" + i), i ? "بكرة القيادة" : "بكرة الشد", "فولاذ", "#9aa1aa", [cyl(Dr / 2, W, pt(x, -W / 2, H - Dr / 2), "y"), cyl(15, W + 120, pt(x, -W / 2 - 60, H - Dr / 2), "y")],
+    { parent: frame, joint: { type: "revolute", axis: "y", origin: pt(x, 0, H - Dr / 2), speed: 30 } }));
+  const idlers = Math.max(1, Math.floor((L - 300) / 500));
+  for (let i = 1; i <= idlers; i++) {
+    const x = -L / 2 + 70 + i * (L - 140) / (idlers + 1);
+    solids.push(solid(id("idler" + i), "رولة حمل", "فولاذ", "#c3c9cf", [cyl(25, W, pt(x, -W / 2, H - 25 - 4), "y")], { parent: frame, joint: { type: "revolute", axis: "y", origin: pt(x, 0, H - 29), speed: 60 } }));
+  }
+  solids.push(solid(id("belt"), "سير PVC", "مطاط", "#2a5d3a", [box(pt(0, 0, H - 4), L - 140, W - 10, 4), box(pt(0, 0, H - Dr - 4), L - 140, W - 10, 4), cyl(Dr / 2 + 4, W - 10, pt(-L / 2 + 70, -W / 2 + 5, H - Dr / 2), "y"), cyl(Dr / 2 + 4, W - 10, pt(L / 2 - 70, -W / 2 + 5, H - Dr / 2), "y"), cyl(Dr / 2, W, pt(-L / 2 + 70, -W / 2, H - Dr / 2), "y", "cut"), cyl(Dr / 2, W, pt(L / 2 - 70, -W / 2, H - Dr / 2), "y", "cut")], { parent: frame }));
+  solids.push(solid(id("gearmotor"), `موتور مع علبة سرعة ${p.kw} kW` + BOUGHT, "حديد صب", "#2f5d8f", [box(pt(L / 2 - 70, W / 2 + 160, H - Dr / 2 - 110), 220, 200, 220), cyl(90, 300, pt(L / 2 - 70, W / 2 + 260, H - Dr / 2), "y")], { parent: frame }));
+  solids.push(solid(id("box"), "صندوق منتج على السير", "كرتون", "#c79a5b", [box(pt(-L / 4, 0, H), W * 0.5, W * 0.45, W * 0.35)], { parent: id("belt"), joint: { type: "slider", axis: "x", min: 0, max: r1(L / 2), speed: 3 } }));
+  return solids;
+}
+
+export const MACHINE_TEMPLATES: MachineTemplate[] = [
+  {
+    id: "machine-3d-printer", category: MACHINES, label: "طابعة 3D صناعية كبيرة (بمساحة طباعة على كيفك)",
+    fields: [{ key: "x", label: "عرض الطباعة X (mm)", min: 200, max: 2000 }, { key: "y", label: "عمق الطباعة Y (mm)", min: 200, max: 2000 }, { key: "z", label: "ارتفاع الطباعة Z (mm)", min: 200, max: 2000 },
+      { key: "enclosure", label: "الغطاء", min: 0, max: 1, options: opts([[1, "مغلقة بأبواب شفافة"], [0, "مفتوحة"]]) }],
+    defaults: { x: 1000, y: 1000, z: 1000, enclosure: 1 }, build: printer3d
+  },
+  {
+    id: "machine-cnc-router", category: MACHINES, label: "راوتر CNC (حفر وقص خشب وألمنيوم)",
+    fields: [{ key: "x", label: "طول الطاولة X (mm)", min: 600, max: 4000 }, { key: "y", label: "عرض الطاولة Y (mm)", min: 400, max: 2100 }, { key: "kw", label: "قدرة السبندل (kW)", min: 1.5, max: 9 }],
+    defaults: { x: 2500, y: 1300, kw: 5.5 }, build: cncRouter
+  },
+  {
+    id: "machine-injection", category: MACHINES, label: "آلة حقن بلاستيك مع القالب (كراسي، سطول، صناديق)",
+    fields: [{ key: "tons", label: "قوة الإغلاق (طن)", min: 80, max: 1600 }, { key: "product", label: "المنتج", min: 0, max: 2, options: opts([[0, "كرسي بلاستيك"], [1, "سطل"], [2, "صندوق خضرة"]]) }],
+    defaults: { tons: 800, product: 0 }, build: injection
+  },
+  {
+    id: "machine-tire-builder", category: MACHINES, label: "آلة بناء الإطارات (Tire Building Machine)",
+    fields: [{ key: "rim", label: "مقاس الجنط (إنش)", min: 12, max: 24 }, { key: "width", label: "عرض الإطار (mm)", min: 145, max: 335 }],
+    defaults: { rim: 16, width: 205 }, build: tireBuilder
+  },
+  {
+    id: "machine-tire-press", category: MACHINES, label: "مكبس طبخ الإطارات (Curing Press)",
+    fields: [{ key: "rim", label: "مقاس الجنط (إنش)", min: 12, max: 24 }, { key: "width", label: "عرض الإطار (mm)", min: 145, max: 335 }, { key: "aspect", label: "نسبة الارتفاع (%)", min: 30, max: 80 }],
+    defaults: { rim: 16, width: 205, aspect: 55 }, build: tirePress
+  },
+  {
+    id: "machine-coil-winder", category: MACHINES, label: "آلة لف الكويلات (كويلات السيارة والمحولات)",
+    fields: [{ key: "spindles", label: "عدد الرؤوس", min: 1, max: 8, step: 1 }, { key: "bobbin", label: "قطر البكرة (mm)", min: 10, max: 120 }, { key: "length", label: "طول البكرة (mm)", min: 20, max: 200 }],
+    defaults: { spindles: 4, bobbin: 30, length: 80 }, build: coilWinder
+  },
+  {
+    id: "machine-hydraulic-press", category: MACHINES, label: "مكبس هيدروليك 4 أعمدة (كبس وتشكيل)",
+    fields: [{ key: "tons", label: "القوة (طن)", min: 20, max: 1000 }, { key: "bed", label: "عرض الطاولة (mm)", min: 400, max: 2500 }, { key: "stroke", label: "الشوط (mm)", min: 100, max: 1000 }],
+    defaults: { tons: 200, bed: 1000, stroke: 400 }, build: hydraulicPress
+  },
+  {
+    id: "machine-conveyor", category: MACHINES, label: "سير نقل (Conveyor)",
+    fields: [{ key: "length", label: "الطول (mm)", min: 600, max: 12000 }, { key: "width", label: "عرض السير (mm)", min: 150, max: 1600 }, { key: "height", label: "الارتفاع (mm)", min: 300, max: 1500 }, { key: "kw", label: "قدرة الموتور (kW)", min: 0.18, max: 7.5 }],
+    defaults: { length: 3000, width: 600, height: 850, kw: 0.75 }, build: conveyor
+  },
+  // ------------------------------ building blocks ------------------------------
+  {
+    id: "module-profile", category: MODULES, label: "بروفايل ألمنيوم (20/30/40/80)",
+    fields: [{ key: "s", label: "المقاس", min: 20, max: 80, options: opts([[20, "2020"], [30, "3030"], [40, "4040"], [80, "8080"]]) }, { key: "l", label: "الطول (mm)", min: 50, max: 6000 }],
+    defaults: { s: 40, l: 1000 }, build: (p, id) => [solid(id("profile"), `بروفايل ${p.s}${p.s} طول ${p.l}` + BOUGHT, "ألمنيوم", "#b8bec6", profile(pt(0, 0, 0), "z", p.l, p.s))]
+  },
+  {
+    id: "module-rail", category: MODULES, label: "سكة خطية مع عربة (HGR)",
+    fields: [{ key: "size", label: "المقاس", min: 15, max: 35, options: opts([[15, "HGR15"], [20, "HGR20"], [25, "HGR25"], [30, "HGR30"], [35, "HGR35"]]) }, { key: "l", label: "الطول (mm)", min: 100, max: 4000 }],
+    defaults: { size: 20, l: 800 },
+    build: (p, id) => { const r = id("rail"); return [solid(r, `سكة HGR${p.size} طول ${p.l}` + BOUGHT, "فولاذ", "#8c939c", [box(pt(0, 0, 0), p.l, p.size, p.size * 0.9)]), solid(id("block"), `عربة HGH${p.size}CA` + BOUGHT, "فولاذ", "#5a6069", [box(pt(-p.l / 2 + p.size * 1.6, 0, p.size * 0.4), p.size * 3.2, p.size * 2.4, p.size * 1.2)], { parent: r, joint: { type: "slider", axis: "x", min: 0, max: r1(p.l - p.size * 3.2), speed: 6 } })]; }
+  },
+  {
+    id: "module-stepper", category: MODULES, label: "موتور ستيبر NEMA",
+    fields: [{ key: "size", label: "المقاس", min: 17, max: 34, options: opts([[17, "NEMA 17"], [23, "NEMA 23"], [34, "NEMA 34"]]) }],
+    defaults: { size: 23 }, build: (p, id) => [stepper(id("stepper"), (p.size === 17 ? 17 : p.size === 34 ? 34 : 23), pt(0, 0, 0), "z", 1)]
+  },
+  {
+    id: "module-leadscrew", category: MODULES, label: "عمود مسنن مع صامولة (Lead/Ball screw)",
+    fields: [{ key: "d", label: "القطر (mm)", min: 8, max: 50 }, { key: "l", label: "الطول (mm)", min: 100, max: 3000 }],
+    defaults: { d: 16, l: 600 },
+    build: (p, id) => { const s = id("screw"); return [solid(s, `عمود مسنن Ø${p.d} طول ${p.l}` + BOUGHT, "فولاذ", "#a7adb5", [cyl(p.d / 2, p.l, pt(0, 0, 0))], { joint: { type: "revolute", axis: "z", speed: 30 } }), solid(id("nut"), "صامولة العمود" + BOUGHT, "نحاس", "#c98f3b", [cyl(p.d, p.d * 1.5, pt(0, 0, p.l * 0.3)), cyl(p.d * 1.7, p.d * 0.3, pt(0, 0, p.l * 0.3)), cyl(p.d / 2 + 0.5, p.d * 2, pt(0, 0, p.l * 0.3 - 1), "z", "cut")])]; }
+  },
+  {
+    id: "module-hydraulic", category: MODULES, label: "أسطوانة هيدروليك",
+    fields: [{ key: "bore", label: "قطر الأسطوانة (mm)", min: 25, max: 400 }, { key: "stroke", label: "الشوط (mm)", min: 50, max: 3000 }],
+    defaults: { bore: 80, stroke: 300 }, build: (p, id) => hydraulic(id("barrel"), id("rod"), p.bore, p.stroke, pt(0, 0, 0), "z", undefined)
+  },
+  {
+    id: "module-roller", category: MODULES, label: "رولة / بكرة سير مع محور",
+    fields: [{ key: "d", label: "القطر (mm)", min: 20, max: 600 }, { key: "w", label: "العرض (mm)", min: 50, max: 2500 }],
+    defaults: { d: 89, w: 600 }, build: (p, id) => [solid(id("roller"), `رولة Ø${p.d}×${p.w}`, "فولاذ", "#a9b0b8", [cyl(p.d / 2, p.w, pt(-p.w / 2, 0, p.d / 2), "x"), cyl(Math.max(6, p.d * 0.12), p.w + 60, pt(-p.w / 2 - 30, 0, p.d / 2), "x")], { joint: { type: "revolute", axis: "x", origin: pt(0, 0, p.d / 2), speed: 30 } })]
+  },
+  {
+    id: "module-heater", category: MODULES, label: "طوق تسخين (Heater band)",
+    fields: [{ key: "d", label: "القطر الداخلي (mm)", min: 20, max: 400 }, { key: "w", label: "العرض (mm)", min: 20, max: 200 }],
+    defaults: { d: 80, w: 50 }, build: (p, id) => [solid(id("heater"), `طوق تسخين Ø${p.d}×${p.w}` + BOUGHT, "فولاذ", "#b5532d", [tube(p.d / 2 + 14, p.d / 2, p.w, pt(0, 0, 0)), box(pt(p.d / 2 + 14, 0, p.w / 2 - 10), 30, 20, 20)])]
+  },
+  {
+    id: "module-cabinet", category: MODULES, label: "خزانة كهرباء وتحكم مع شاشة",
+    fields: [{ key: "w", label: "العرض (mm)", min: 300, max: 1200 }, { key: "h", label: "الارتفاع (mm)", min: 400, max: 2200 }],
+    defaults: { w: 600, h: 1800 }, build: (p, id) => [controlCabinet(id("cabinet"), pt(0, 0, 0), p.w, 400, p.h)]
+  },
+  {
+    id: "module-hopper", category: MODULES, label: "قمع مواد (Hopper)",
+    fields: [{ key: "d", label: "القطر العلوي (mm)", min: 150, max: 1500 }, { key: "h", label: "الارتفاع (mm)", min: 150, max: 1500 }],
+    defaults: { d: 400, h: 500 }, build: (p, id) => [solid(id("hopper"), "قمع مواد", "فولاذ مقاوم للصدأ", "#d7dbe0", [{ op: "revolve", points: [{ x: p.d * 0.12, y: 0 }, { x: p.d / 2, y: p.h * 0.55 }, { x: p.d / 2, y: p.h }, { x: p.d / 2 - 2, y: p.h }, { x: p.d / 2 - 2, y: p.h * 0.55 + 1 }, { x: p.d * 0.12 - 2, y: 2 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new" }])]
+  }
+];

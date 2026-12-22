@@ -58,7 +58,7 @@ export function planPart(solid: Solid, size: [number, number, number], volume: n
   const ops: string[] = [], notes: string[] = [];
   let process: Process, alternatives: string[] = [];
 
-  if (bodies.length && bodies.every(b => b.op === "library" || b.op === "import")) {
+  if (/\(جاهز\)$/.test(solid.name) || (bodies.length && bodies.every(b => b.op === "library" || b.op === "import"))) {
     process = "bought";
     ops.push("اطلبها جاهزة بالمقاس والمواصفة من المورّد", "افحص المقاسات عند الاستلام");
   } else if (f.some(x => x.op === "spring")) {
