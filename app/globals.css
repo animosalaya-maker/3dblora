@@ -555,3 +555,26 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .assistant-image-box .engineering-image-reference{display:grid;gap:6px;margin-top:8px}
 .assistant-image-box .engineering-image-reference label{display:grid;gap:4px}
 .assistant-image-box select,.assistant-image-box input[type=number]{height:30px;background:#101210;color:#eee;border:1px solid #44463d;border-radius:6px;padding:0 6px}
+/* ---- Big drawing area on desktop screens, view switcher, all-in-one view, dimensions table ---- */
+.engineering-app .belora-cad-canvas{height:max(480px,calc(100vh - 330px))}
+.engineering-app .blora-studio-body,.engineering-app .blora-studio-viewport{min-height:max(480px,calc(100vh - 300px))}
+.engineering-app .solid-canvas{min-height:max(480px,calc(100vh - 300px))}
+.engineering-app .blora-mode-switch{margin-bottom:8px;flex-wrap:wrap}
+.blora-mode-sep{width:1px;background:#3a4447;margin:2px 4px}
+.view-all{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.view-all-dims{grid-column:1/-1}
+.view-all .belora-cad-canvas{height:max(360px,calc(55vh - 120px))}
+.view-all .blora-studio-body,.view-all .blora-studio-viewport{min-height:max(360px,calc(55vh - 60px))}
+.view-all .blora-studio-body{grid-template-columns:minmax(0,1fr)}
+.view-all .blora-studio-body>:not(.blora-studio-viewport){display:none}
+@media(max-width:1200px){.view-all{grid-template-columns:1fr}}
+.dimensions-view{border:1px solid #2c3536;border-radius:10px;background:#101518;padding:10px}
+.dimensions-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dimensions-head b{color:#e4c786}.dimensions-head small{color:#8e9a9f}
+.dimensions-head button{margin-inline-start:auto;display:inline-flex;gap:5px;align-items:center;height:30px;padding:0 10px;border:1px solid #806a3e;border-radius:6px;background:#302719;color:#e8d4a4;cursor:pointer;font-size:11px}
+.dimensions-scroll{max-height:calc(100vh - 260px);overflow:auto}
+.view-all .dimensions-scroll{max-height:40vh}
+.dimensions-view table{width:100%;border-collapse:collapse;font-size:12px}
+.dimensions-view th{position:sticky;top:0;background:#151c1f;color:#c9b07a;font-weight:600;text-align:start;padding:7px 8px;border-bottom:1px solid #2c3536}
+.dimensions-view td{padding:6px 8px;border-bottom:1px solid #1d2528;color:#dfe5e6;white-space:nowrap}
+.dimensions-view tr:hover td{background:#162024}
