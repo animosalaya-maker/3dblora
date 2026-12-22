@@ -2,6 +2,7 @@
 // Shapes are simplified engineering models for layout, sizing and presentation, not manufacturing drawings.
 import type { Solid, SolidFeature } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, standardPartSolid, type IecFrame } from "./standard-parts";
+import { ENGINE_PRESETS, buildEngine } from "./engine-generator";
 
 type Params = Record<string, number>;
 export type TemplateField = { key: string; label: string; min: number; max: number; step?: number; options?: { value: number; label: string }[] };
@@ -24,6 +25,29 @@ function wheel(id: string, name: string, r: number, width: number, x: number, y:
 }
 
 export const DEVICE_TEMPLATES: DeviceTemplate[] = [
+  {
+    id: "engine", label: "محرك بنزين أو ديزل كامل (دراجة، سيارة، باص، شاحنة، V6، V8، V12)",
+    fields: [
+      { key: "preset", label: "النوع", min: 0, max: ENGINE_PRESETS.length, options: [{ value: 0, label: "مخصص (حسب الأرقام تحت)" }, ...ENGINE_PRESETS.map(p => ({ value: p.value, label: p.label }))] },
+      { key: "cylinders", label: "عدد السلندرات", min: 1, max: 12, step: 1 },
+      { key: "layout", label: "الترتيب", min: 0, max: 1, options: [{ value: 0, label: "على خط واحد (Inline)" }, { value: 1, label: "على شكل V" }] },
+      { key: "bore", label: "قطر السلندر (mm)", min: 40, max: 180 },
+      { key: "stroke", label: "الشوط (mm)", min: 30, max: 220 },
+      { key: "vAngle", label: "زاوية V (درجة)", min: 15, max: 120 },
+      { key: "diesel", label: "الوقود", min: 0, max: 1, options: [{ value: 0, label: "بنزين" }, { value: 1, label: "ديزل" }] },
+      { key: "dohc", label: "الكامات", min: 0, max: 1, options: [{ value: 1, label: "كامتين بكل راس (DOHC)" }, { value: 0, label: "كامة واحدة (SOHC)" }] },
+      { key: "rpm", label: "السرعة للعرض (rpm)", min: 1, max: 600 }
+    ],
+    defaults: { preset: 4, cylinders: 4, layout: 0, bore: 80, stroke: 80, vAngle: 90, diesel: 0, dohc: 1, rpm: 40 },
+    build: (p, id) => {
+      const preset = ENGINE_PRESETS.find(item => item.value === p.preset);
+      const spec = preset
+        ? { ...preset.spec, rpm: p.rpm }
+        : { cylinders: Math.round(p.cylinders), layout: p.layout === 1 && p.cylinders % 2 === 0 && p.cylinders >= 2 ? "V" as const : "inline" as const, bore: p.bore, stroke: p.stroke, vAngle: p.vAngle, diesel: p.diesel === 1, dohc: p.dohc === 1, rpm: p.rpm, gearbox: p.cylinders <= 2, name: "محرك مخصص" };
+      if (spec.layout === "inline" && spec.cylinders > 6) spec.cylinders = 6;
+      return buildEngine(spec, id);
+    }
+  },
   {
     id: "motor", label: "موتور كهربائي مفصّل (جسم، ملفات، دوّار، رولمانات، مروحة)",
     fields: [{ key: "frame", label: "المقاس", min: 63, max: 112, options: FRAME_OPTIONS }, { key: "rpm", label: "السرعة للعرض (rpm)", min: 1, max: 3600 }],

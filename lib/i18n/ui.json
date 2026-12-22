@@ -1967,6 +1967,10 @@
 "Licences and sources · BLORA CAD",
 "Lisanslar ve kaynaklar · BLORA CAD"
 ],
+"الترتيب": [
+"Layout",
+"Dizilim"
+],
 "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة": [
 "Interlocks, seals and radiation shielding are not designed or tested",
 "Kilitler, contalar ve radyasyon koruması tasarlanmamış veya test edilmemiştir"
@@ -2547,6 +2551,10 @@
 "Shape not specified",
 "Şekil belirtilmedi"
 ],
+"الشوط (mm)": [
+"Stroke (mm)",
+"Strok (mm)"
+],
 "الصحن أكبر من الجهاز.": [
 "The turntable is larger than the appliance.",
 "Döner tabla cihazdan büyük."
@@ -2990,6 +2998,10 @@
 "الكابينة والزجاج": [
 "Cabin and glass",
 "Kabin ve cam"
+],
+"الكامات": [
+"Camshafts",
+"Eksantrik milleri"
 ],
 "الكاميرا": [
 "Camera",
@@ -3607,6 +3619,10 @@
 "Quick access",
 "Hızlı erişim"
 ],
+"الوقود": [
+"Fuel",
+"Yakıt"
+],
 "امسح التمديدات": [
 "Clear runs",
 "Tesisatı sil"
@@ -3879,6 +3895,10 @@
 "Cold",
 "Soğuk"
 ],
+"باص / ميني باص 7.0L ست سلندرات ديزل": [
+"Bus / minibus 7.0L six-cylinder diesel",
+"Otobüs / minibüs 7.0L altı silindir dizel"
+],
 "باصات نقل، سياحية، مدرسية وميني باص": [
 "Transit, tour, school and minibuses",
 "Şehir içi, turizm, okul otobüsleri ve minibüsler"
@@ -4034,6 +4054,10 @@
 "بلوط طبيعي": [
 "Natural oak",
 "Doğal meşe"
+],
+"بنزين": [
+"Petrol",
+"Benzin"
 ],
 "بنود مواد وإكسسوارات": [
 "Material and accessory items",
@@ -6871,6 +6895,14 @@
 "Motorcycle (simplified)",
 "Motosiklet (basitleştirilmiş)"
 ],
+"دراجة نارية 250cc سلندر واحد": [
+"Motorcycle 250cc single",
+"Motosiklet 250cc tek silindir"
+],
+"دراجة نارية 650cc سلندرين": [
+"Motorcycle 650cc twin",
+"Motosiklet 650cc çift silindir"
+],
 "دراجة هوائية": [
 "Bicycle",
 "Bisiklet"
@@ -6946,6 +6978,10 @@
 "دولاب خلفي يمين": [
 "Rear right wheel",
 "Arka sağ tekerlek"
+],
+"ديزل": [
+"Diesel",
+"Dizel"
 ],
 "رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.": [
 "The reset link is invalid or has expired. Request a new link.",
@@ -7130,6 +7166,10 @@
 "زاوية": [
 "Angle",
 "Açı"
+],
+"زاوية V (درجة)": [
+"V angle (degrees)",
+"V açısı (derece)"
 ],
 "زاوية بثلاث نقاط": [
 "Three-point angle",
@@ -7451,6 +7491,30 @@
 "Car (simplified, turning wheels)",
 "Araba (basitleştirilmiş, dönen tekerlekler)"
 ],
+"سيارة 1.6L أربع سلندرات بنزين": [
+"Car 1.6L four-cylinder petrol",
+"Otomobil 1.6L dört silindir benzin"
+],
+"سيارة 2.0L أربع سلندرات ديزل": [
+"Car 2.0L four-cylinder diesel",
+"Otomobil 2.0L dört silindir dizel"
+],
+"سيارة 3.0L V6": [
+"Car 3.0L V6",
+"Otomobil 3.0L V6"
+],
+"سيارة رياضية / بيك أب 5.0L V8": [
+"Sports car / pickup 5.0L V8",
+"Spor otomobil / pikap 5.0L V8"
+],
+"سيارة صغيرة 1.0L ثلاث سلندرات": [
+"Small car 1.0L three-cylinder",
+"Küçük otomobil 1.0L üç silindir"
+],
+"سيارة فخمة 6.0L V12": [
+"Luxury car 6.0L V12",
+"Lüks otomobil 6.0L V12"
+],
 "سيتم تسجيل خروجك من الأجهزة الأخرى بعد التغيير.": [
 "You will be signed out of other devices after the change.",
 "Değişiklikten sonra diğer cihazlardan çıkış yapılacak."
@@ -7470,6 +7534,10 @@
 "سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.": [
 "The furniture design will be added as a separate section, keeping the current model without replacing it.",
 "Mobilya tasarımı ayrı bir bölüm olarak eklenecek; mevcut model değiştirilmeden korunacak."
+],
+"شاحنة 12L ست سلندرات ديزل": [
+"Truck 12L six-cylinder diesel",
+"Kamyon 12L altı silindir dizel"
 ],
 "شاشة كاملة": [
 "Full screen",
@@ -7991,6 +8059,10 @@
 "Target passenger count",
 "Hedef yolcu sayısı"
 ],
+"عدد السلندرات": [
+"Cylinders",
+"Silindir sayısı"
+],
 "عدد الصفوف": [
 "Number of rows",
 "Sıra sayısı"
@@ -8282,6 +8354,14 @@
 "على": [
 "on",
 "üzerinde"
+],
+"على خط واحد (Inline)": [
+"Inline",
+"Sıralı (Inline)"
+],
+"على شكل V": [
+"V shape",
+"V tipi"
 ],
 "عمارة": [
 "Architecture",
@@ -8887,6 +8967,10 @@
 "Wire diameter (mm)",
 "Tel çapı (mm)"
 ],
+"قطر السلندر (mm)": [
+"Bore (mm)",
+"Silindir çapı (mm)"
+],
 "قطر الصحن الدوار": [
 "Turntable diameter",
 "Döner tabla çapı"
@@ -9134,6 +9218,14 @@
 "كاسة وأواني": [
 "Cups and tableware",
 "Bardak ve mutfak eşyası"
+],
+"كامة واحدة (SOHC)": [
+"One per head (SOHC)",
+"Kafa başına bir (SOHC)"
+],
+"كامتين بكل راس (DOHC)": [
+"Two per head (DOHC)",
+"Kafa başına iki (DOHC)"
 ],
 "كبس مطاط بقالب": [
 "Rubber compression moulding",
@@ -9975,6 +10067,10 @@
 "Solid engine:",
 "Katı model motoru:"
 ],
+"محرك بنزين أو ديزل كامل (دراجة، سيارة، باص، شاحنة، V6، V8، V12)": [
+"Complete petrol or diesel engine (motorcycle, car, bus, truck, V6, V8, V12)",
+"Komple benzinli veya dizel motor (motosiklet, otomobil, otobüs, kamyon, V6, V8, V12)"
+],
 "محرك كهربائي": [
 "Electric motor",
 "Elektrik motoru"
@@ -10014,6 +10110,10 @@
 "مخروط": [
 "Cone",
 "Koni"
+],
+"مخصص (حسب الأرقام تحت)": [
+"Custom (numbers below)",
+"Özel (aşağıdaki değerler)"
 ],
 "مخصص 4 براغٍ لكل مفصلة كتقدير؛ العدد والطول ونوع الرأس حسب المفصلة ولوح الباب وصفائح التثبيت": [
 "Allows 4 screws per hinge as an estimate; count, length and head type depend on the hinge, door panel and mounting plates",
