@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
+import { NewProjectModal } from "@/app/components/NewProjectModal";
 import {
-  Box, ChevronDown, Clock3, FilePlus2, FolderOpen,
+  Box, ChevronDown, Clock3, FolderOpen,
   Globe2, LayoutDashboard, Plus, Search,
-  WandSparkles, LogOut, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
+  WandSparkles, LogOut, LifeBuoy, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
 
 type Project = {
   id: string; name: string; category: string; status: string;
@@ -76,12 +77,9 @@ export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [showNew, setShowNew] = useState(false);
-  const [projectName, setProjectName] = useState("");
-  const [category, setCategory] = useState("wardrobe");
   const [projects, setProjects] = useState<Project[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Project | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
@@ -110,25 +108,6 @@ export default function Home() {
   }, [router]);
 
   useEffect(() => { void loadWorkspace(); }, [loadWorkspace]);
-
-  async function createProject(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setCreating(true);
-    setError("");
-    try {
-      const response = await fetch("/api/projects", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({ name: projectName, category })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "تعذر إنشاء المشروع.");
-      router.push("/editor?project=" + encodeURIComponent(data.project.id));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "تعذر إنشاء المشروع.");
-      setCreating(false);
-    }
-  }
 
   async function deleteProject() {
     if (!deleteTarget || deleteConfirmText.trim() !== deleteTarget.name.trim() || deletingProjectId) return;
@@ -173,6 +152,7 @@ export default function Home() {
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
           <Link className="nav-link" href="/account"><UserCog size={18}/> حسابي</Link>
+          <Link className="nav-link" href="/support"><LifeBuoy size={18}/> الدعم والتواصل</Link>
         </nav>
         <div className="sidebar-bottom">
           <div className="profile-card"><div className="avatar">{(user?.displayName || user?.email || "B").slice(0,1).toUpperCase()}</div><div><b>{user?.displayName || "مساحة العمل"}</b><small>{user?.email || "BLORA CAD"}</small></div><button className="logout-button" onClick={logout} aria-label="تسجيل الخروج"><LogOut size={15}/></button></div>
@@ -190,7 +170,7 @@ export default function Home() {
 
         <div className="content">
           <section className="welcome-row">
-            <div><div className="eyebrow"><span/> مساحة التصميم الخاصة بك</div><h1>أهلاً بك في <em>BLORA CAD</em></h1><p>حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.</p></div>
+            <div><div className="eyebrow"><span/> مساحة التصميم الخاصة بك</div><h1>أهلاً بك في <em>BLORA CAD</em></h1><p>صمّم أي شي: أثاث، قطع، أجهزة، محركات، وبيوت، وطلّع ملف الإنتاج جاهز للورشة.</p></div>
             <button className="primary-button" onClick={() => setShowNew(true)}><Plus size={18}/> مشروع جديد</button>
           </section>
 
@@ -215,7 +195,7 @@ export default function Home() {
       </section>
 
       {deleteTarget && <div className="modal-backdrop project-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingProjectId) setDeleteTarget(null); }}><section className="project-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="dashboard-delete-title" aria-describedby="dashboard-delete-description"><div className="project-delete-icon"><Trash2 size={21}/></div><h2 id="dashboard-delete-title">حذف المشروع</h2><p id="dashboard-delete-description">سيتم حذف <strong>{deleteTarget.name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={(event)=>setDeleteConfirmText(event.target.value)} placeholder={deleteTarget.name} disabled={deletingProjectId!==null}/></label><div className="project-delete-actions"><button type="button" onClick={()=>setDeleteTarget(null)} disabled={deletingProjectId!==null}>إلغاء</button><button type="button" onClick={()=>void deleteProject()} disabled={deletingProjectId!==null||deleteConfirmText.trim()!==deleteTarget.name.trim()}>{deletingProjectId===deleteTarget.id?"جارٍ الحذف...":"تأكيد الحذف"}</button></div></section></div>}
-      {showNew && <div className="modal-backdrop" onClick={() => setShowNew(false)}><form className="new-project-modal" onSubmit={createProject} onClick={(e) => e.stopPropagation()}><button type="button" className="modal-close" onClick={() => setShowNew(false)}>×</button><div className="stat-icon gold"><FilePlus2 size={21}/></div><h2>ابدأ مشروعاً جديداً</h2><p>أدخل اسم المشروع واختر نوع الأثاث.</p><label className="new-project-field">اسم المشروع<input value={projectName} onChange={e=>setProjectName(e.target.value)} required minLength={1} maxLength={120} placeholder="مثلاً: خزانة غرفة النوم"/></label><label className="new-project-field">نوع المشروع<select value={category} onChange={e=>setCategory(e.target.value)}><option value="wardrobe">خزانة ملابس</option><option value="kitchen">مطبخ</option><option value="bedroom">غرفة نوم</option><option value="desk">مكتب</option><option value="cabinet">خزانة / وحدة</option></select></label>{error && <p className="modal-error">{error}</p>}<button className="primary-button full" type="submit" disabled={creating}>{creating ? "جارٍ إنشاء المشروع..." : "إنشاء وفتح المحرر"}</button></form></div>}
+      {showNew && <NewProjectModal onClose={() => setShowNew(false)}/>}
     </main>
   );
 }
