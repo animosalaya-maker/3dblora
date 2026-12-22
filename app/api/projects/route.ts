@@ -8,6 +8,8 @@ import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isProjectModelValidForCategory, projectCategorySchema } from "@/lib/project-model";
 import { readRequestTextLimited } from "@/lib/request-body";
+import { ownedProjectCount, userPlan } from "@/lib/plan-usage";
+import { PLAN_LIMIT_CODE, planLimitMessage } from "@/lib/plans";
 
 export const runtime = "nodejs";
 
@@ -70,6 +72,10 @@ export async function POST(request: NextRequest) {
     }
 
     const discipline = defaultDiscipline(parsed.data.category);
+    const plan = await userPlan(user.id);
+    if (await ownedProjectCount(user.id) >= plan.limits.projects) {
+      return NextResponse.json({ error: planLimitMessage("projects", plan.limits.projects), code: PLAN_LIMIT_CODE, plan: plan.plan }, { status: 403 });
+    }
     const project = await db.project.create({
       data: {
         ownerId: user.id,

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-access-server";
 import { projectCan } from "@/lib/project-access";
-import { AI_LIMITS, enforceAiLimit, enforceRateLimit } from "@/lib/rate-limit";
+import { enforceAiLimit, enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
@@ -11,6 +11,8 @@ import { mapGeminiFailure } from "@/lib/assistant-errors";
 import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
 import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
+import { userPlan } from "@/lib/plan-usage";
+import { planLimitMessage } from "@/lib/plans";
 
 export const runtime = "nodejs";
 
@@ -42,8 +44,8 @@ export async function POST(request: NextRequest) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً.", kind: "rate_limit" }, { status: 429 });
-    const ai = await enforceAiLimit(user.id);
-    if (!ai.success) return NextResponse.json({ error: ai.daily ? "وصلت إلى الحد اليومي لطلبات المساعد (" + AI_LIMITS.perDay + " طلب). يتجدد الحد غداً." : "طلبات كثيرة للمساعد خلال دقيقة، انتظر قليلاً." }, { status: 429 });
+    const ai = await enforceAiLimit(user.id, (await userPlan(user.id)).limits.aiPerDay);
+    if (!ai.success) return NextResponse.json({ error: ai.daily ? planLimitMessage("aiPerDay", ai.perDay) : "طلبات كثيرة للمساعد خلال دقيقة، انتظر قليلاً." }, { status: 429 });
     const raw = await readRequestTextLimited(request, 30_000);
     if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;

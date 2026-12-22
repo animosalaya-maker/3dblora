@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BadgeCheck, CircleAlert, KeyRound, LaptopMinimal, LogOut, MailWarning, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, BadgeCheck, CircleAlert, Gem, KeyRound, LaptopMinimal, LogOut, MailWarning, ShieldCheck, UserRound } from "lucide-react";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import { PasswordStrength } from "../login/password-strength";
 import { MfaCard } from "./mfa-card";
@@ -13,6 +13,7 @@ type Account = {
   id: string; email: string; displayName: string | null; role: string; createdAt: string;
   emailVerifiedAt: string | null; passwordChangedAt: string | null; hasPassword: boolean; googleLinked: boolean;
 };
+type PlanInfo = { id: string; label: string; limits: { projects: number; aiPerDay: number; membersPerProject: number }; expiresAt: string | null; usage: { projects: number } };
 type SessionInfo = { id: string; device: string; createdAt: string; lastSeenAt: string; expiresAt: string; current: boolean };
 type Flash = { kind: "ok" | "error"; text: string } | null;
 
@@ -31,6 +32,7 @@ export default function AccountPage() {
   const router = useRouter();
   const [account, setAccount] = useState<Account | null>(null);
   const [sessions, setSessions] = useState<SessionInfo[]>([]);
+  const [plan, setPlan] = useState<PlanInfo | null>(null);
   const [emailConfigured, setEmailConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [flash, setFlash] = useState<Flash>(null);
@@ -47,7 +49,8 @@ export default function AccountPage() {
 
   const load = useCallback(async () => {
     try {
-      const data = await api<{ account: Account; sessions: SessionInfo[]; emailConfigured: boolean }>("/api/account");
+      const data = await api<{ account: Account; sessions: SessionInfo[]; emailConfigured: boolean; plan?: PlanInfo }>("/api/account");
+      setPlan(data.plan ?? null);
       setAccount(data.account);
       setSessions(data.sessions);
       setEmailConfigured(data.emailConfigured);
@@ -157,6 +160,17 @@ export default function AccountPage() {
             </div>}
           </section>
         </div>
+
+        {plan && <section className="account-card account-plan" aria-label="خطة الاشتراك">
+          <h2><Gem size={18}/> خطة الاشتراك</h2>
+          <p><span className="account-chip">{plan.label}</span> {plan.expiresAt ? <span className="account-muted">حتى {fmt(plan.expiresAt)}</span> : null}</p>
+          <dl className="account-facts">
+            <div><dt>المشاريع</dt><dd>{plan.usage.projects} / {plan.limits.projects}</dd></div>
+            <div><dt>طلبات المساعد يومياً</dt><dd>{plan.limits.aiPerDay}</dd></div>
+            <div><dt>أعضاء لكل مشروع</dt><dd>{plan.limits.membersPerProject}</dd></div>
+          </dl>
+          <p className="account-muted">للترقية تواصل مع إدارة الموقع؛ الدفع الإلكتروني غير متاح بعد.</p>
+        </section>}
 
         <MfaCard onFlash={showFlash}/>
 

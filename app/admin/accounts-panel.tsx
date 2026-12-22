@@ -2,11 +2,13 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Search, UserCheck, UserX } from "lucide-react";
+import { PLAN_IDS, PLANS, type PlanId } from "@/lib/plans";
 import "./accounts.css";
 
 type AdminUser = {
   id: string; email: string; displayName: string | null; role: string; createdAt: string;
   disabledAt: string | null; emailVerifiedAt: string | null; signInMethods: string[]; projects: number; lastSeenAt: string | null;
+  plan: PlanId; planExpiresAt: string | null;
 };
 type Status = "all" | "active" | "disabled" | "unverified";
 
@@ -93,6 +95,30 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
     } finally { setRoleBusyId(null); }
   }
 
+  async function setPlan(user: AdminUser, plan: PlanId) {
+    if (plan === user.plan) return;
+    let expiresAt: string | null = null;
+    if (plan !== "FREE") {
+      const answer = window.prompt(`خطة «${PLANS[plan].label}» للحساب ${user.email}.\nتاريخ الانتهاء (YYYY-MM-DD)، أو اتركه فارغاً بلا انتهاء:`, "");
+      if (answer === null) return;
+      if (answer.trim()) {
+        const date = new Date(answer.trim() + "T23:59:59Z");
+        if (Number.isNaN(date.getTime())) { setError("تاريخ غير صالح. استخدم الصيغة YYYY-MM-DD."); return; }
+        expiresAt = date.toISOString();
+      }
+    } else if (!window.confirm(`إرجاع ${user.email} إلى الخطة المجانية؟`)) return;
+    setRoleBusyId(user.id); setError("");
+    try {
+      const response = await fetch(`/api/admin/users/${user.id}/plan`, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan, expiresAt }) });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "تعذر تحديث خطة الاشتراك.");
+      setData((current) => current ? { ...current, users: current.users.map((item) => item.id === user.id ? { ...item, plan: body.user.plan, planExpiresAt: body.user.planExpiresAt } : item) } : current);
+      onChanged?.();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحديث الخطة.");
+    } finally { setRoleBusyId(null); }
+  }
+
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
 
   return <section className="admin-panel admin-accounts" aria-labelledby="admin-accounts-title">
@@ -112,14 +138,16 @@ export function AdminAccountsPanel({ currentUserId, onChanged }: { currentUserId
     </div>
     {error && <div className="admin-error" role="alert">{error}</div>}
     <div className="admin-accounts-table" role="table" aria-busy={loading}>
-      <div className="admin-accounts-row head" role="row"><span>الحساب</span><span>الحالة</span><span>الصلاحية</span><span>الدخول</span><span>المشاريع</span><span>آخر نشاط</span><span/></div>
+      <div className="admin-accounts-row head" role="row"><span>الحساب</span><span>الحالة</span><span>الصلاحية والخطة</span><span>الدخول</span><span>المشاريع</span><span>آخر نشاط</span><span/></div>
       {data?.users.map((user) => <div className="admin-accounts-row" role="row" key={user.id}>
         <span><b>{user.displayName || "بدون اسم"}{user.role === "ADMIN" && <em>مسؤول</em>}</b><small dir="ltr">{user.email}</small></span>
         <span>
           <i className={user.disabledAt ? "badge off" : "badge on"}>{user.disabledAt ? "معطّل" : "نشط"}</i>
           <i className={user.emailVerifiedAt ? "badge ok" : "badge warn"}>{user.emailVerifiedAt ? "مؤكد" : "غير مؤكد"}</i>
         </span>
-        <span><select className="admin-accounts-role" aria-label={`صلاحية ${user.email}`} value={user.role} disabled={user.id === currentUserId || roleBusyId === user.id} onChange={(event) => void setRole(user, event.target.value as "USER" | "ADMIN")}><option value="USER">مستخدم</option><option value="ADMIN">مسؤول</option></select></span>
+        <span><select className="admin-accounts-role" aria-label={`صلاحية ${user.email}`} value={user.role} disabled={user.id === currentUserId || roleBusyId === user.id} onChange={(event) => void setRole(user, event.target.value as "USER" | "ADMIN")}><option value="USER">مستخدم</option><option value="ADMIN">مسؤول</option></select>
+          <select className="admin-accounts-plan" aria-label={`خطة ${user.email}`} value={user.plan} disabled={roleBusyId === user.id} onChange={(event) => void setPlan(user, event.target.value as PlanId)}>{PLAN_IDS.map(id => <option key={id} value={id}>{PLANS[id].label}</option>)}</select>
+          {user.plan !== "FREE" && <small>{user.planExpiresAt ? "حتى " + fmt(user.planExpiresAt) : "بلا انتهاء"}</small>}</span>
         <span>{user.signInMethods.map((m) => m === "google" ? "Google" : "كلمة مرور").join(" · ") || "—"}</span>
         <span>{user.projects}</span>
         <span>{fmt(user.lastSeenAt)}<small>انضم {fmt(user.createdAt)}</small></span>

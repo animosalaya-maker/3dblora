@@ -10,6 +10,7 @@ import { publicOrigin } from "@/lib/account-service";
 import { projectInvitationEmail } from "@/lib/email-templates";
 import { sendEmail } from "@/lib/mailer";
 import { jsonError, NO_STORE, readJson, serviceError, untrustedOrigin } from "@/lib/api-helpers";
+import { PLAN_LIMIT_CODE, planLimitMessage, planLimits } from "@/lib/plans";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
@@ -42,12 +43,14 @@ export async function POST(request: NextRequest, context: Context) {
     const { token, tokenHash } = generateAccountToken();
     const now = new Date();
     const outcome = await db.$transaction(async (tx) => {
-      const project = await tx.project.findUnique({ where: { id }, select: { name: true, _count: { select: { members: true } } } });
+      const project = await tx.project.findUnique({ where: { id }, select: { name: true, owner: { select: { plan: true, planExpiresAt: true, role: true } }, _count: { select: { members: true } } } });
       if (!project) return "NOT_FOUND" as const;
       const existing = await tx.projectMember.findFirst({ where: { projectId: id, user: { email: { equals: email, mode: "insensitive" } } }, select: { id: true } });
       if (existing) return "ALREADY_MEMBER" as const;
       const pending = await tx.projectInvitation.count({ where: { projectId: id, acceptedAt: null, revokedAt: null, expiresAt: { gt: now } } });
       if (project._count.members + pending >= PROJECT_MEMBER_LIMIT) return "LIMIT" as const;
+      const planMembers = planLimits(project.owner).membersPerProject;
+      if (project._count.members + pending >= planMembers) return { kind: "PLAN_LIMIT" as const, limit: planMembers };
       // A new invitation for the same email replaces the previous pending one.
       await tx.projectInvitation.updateMany({ where: { projectId: id, email, acceptedAt: null, revokedAt: null }, data: { revokedAt: now } });
       const invitation = await tx.projectInvitation.create({
@@ -58,6 +61,7 @@ export async function POST(request: NextRequest, context: Context) {
       return { invitation, projectName: project.name };
     });
     if (outcome === "NOT_FOUND") return jsonError("المشروع غير موجود.", 404);
+    if (typeof outcome === "object" && "limit" in outcome && typeof outcome.limit === "number") return jsonError(planLimitMessage("membersPerProject", outcome.limit), 403, { code: PLAN_LIMIT_CODE });
     if (outcome === "ALREADY_MEMBER") return jsonError("هذا البريد عضو في المشروع بالفعل.", 409);
     if (outcome === "LIMIT") return jsonError(`الحد الأقصى ${PROJECT_MEMBER_LIMIT} عضواً ودعوة لكل مشروع.`, 400);
 
