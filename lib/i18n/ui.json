@@ -4051,6 +4051,10 @@
 "Layers",
 "Katmanlar"
 ],
+"طبقة": [
+"layers",
+"katman"
+],
 "طبقة جديدة": [
 "New layer",
 "Yeni katman"
@@ -4338,6 +4342,10 @@
 "عناصر معمارية": [
 "Architectural elements",
 "Mimari öğeler"
+],
+"عنصر": [
+"items",
+"öğe"
 ],
 "عنصر عدّله عضو آخر وعدّلته أنت أيضاً، فاعتُمدت نسخته": [
 "item(s) edited by another member and by you too, so their version was used",
