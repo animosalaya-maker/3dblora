@@ -79,6 +79,14 @@ function ConceptPreview({kind, dimensions}:{kind:Kind;dimensions:Model["dimensio
 const AUTOSAVE_NOTE="حفظ تلقائي";
 const AUTOSAVE_DELAY_MS=60_000;
 
+const ASSISTANT_SUGGESTIONS = [
+  "خلّي العرض 500 والارتفاع 800 مم",
+  "زيد 4 ثقوب تثبيت على القاعدة",
+  "حطلي محرك V8 كامل بوضع Solid",
+  "ارسم غرفة 4×3 متر ومدّد الكهربا",
+  "شو أنسب مادة لهالقطعة؟"
+];
+
 export default function EngineeringWorkspace() {
   const [projectId,setProjectId]=useState<string | null>(null);const [projectRole,setProjectRole]=useState<"OWNER"|"EDITOR"|"REVIEWER"|"VIEWER">("OWNER");const canEdit=projectRole==="OWNER"||projectRole==="EDITOR";
   const [sections,setSections]=useState<Array<{id:string;name:string;discipline:string;model:Record<string,unknown>;latestVersion:number}>>([]);
@@ -148,6 +156,8 @@ export default function EngineeringWorkspace() {
   const [error,setError]=useState("");
   const [assistantInput,setAssistantInput]=useState("");
   const [assistantBusy,setAssistantBusy]=useState(false);
+  const voiceRecognition=useRef<unknown>(null);
+  const voiceText=useRef({base:"",final:""});
   const [assistantListening,setAssistantListening]=useState(false);
   const [assistantImageBusy,setAssistantImageBusy]=useState(false);
   const [referenceDimensionAxis,setReferenceDimensionAxis]=useState<"width"|"height"|"depth"|"diameter">("width");
@@ -334,28 +344,52 @@ export default function EngineeringWorkspace() {
     finally{setAssistantImageBusy(false);}
   }
 
-  function toggleEngineeringVoiceInput() {
-    type RecognitionResult = { 0: { transcript: string } };
-    type RecognitionEvent = { results: { 0: RecognitionResult } };
-    type Recognition = { lang: string; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onend: (() => void) | null; onerror: (() => void) | null; start: () => void };
+  function startEngineeringVoiceInput() {
+    type Alternative = { transcript: string };
+    type RecognitionResult = { 0: Alternative; isFinal: boolean };
+    type RecognitionEvent = { resultIndex: number; results: ArrayLike<RecognitionResult> };
+    type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: RecognitionEvent) => void) | null; onend: (() => void) | null; onerror: ((event: { error?: string }) => void) | null; start: () => void; stop: () => void };
     type RecognitionConstructor = new () => Recognition;
     const browserWindow = window as Window & { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
     const RecognitionApi = browserWindow.SpeechRecognition || browserWindow.webkitSpeechRecognition;
     if(assistantListening)return;
     if(!RecognitionApi){setAssistantMessages(items=>[...items,{role:"assistant",text:"الإدخال الصوتي غير مدعوم في هذا المتصفح. استخدم Chrome أو اكتب طلبك."}]);return;}
+    if("speechSynthesis" in window)window.speechSynthesis.cancel();
+    // Keeps listening (restarting after pauses) until the user presses OK or Stop, like a voice conversation.
+    const base=assistantInput.trim();
+    voiceText.current={base,final:""};
     const recognition=new RecognitionApi();
-    recognition.lang=assistantLanguage==="auto"?(navigator.language||"ar-SA"):assistantLanguage==="ar"?"ar-SA":assistantLanguage==="tr"?"tr-TR":"en-US";
-    recognition.interimResults=false;
-    recognition.onresult=event=>setAssistantInput(current=>(current?current+" ":"")+event.results[0][0].transcript);
-    recognition.onend=()=>setAssistantListening(false);
-    recognition.onerror=()=>setAssistantListening(false);
+    recognition.lang=assistantLanguage==="auto"?(navigator.language?.startsWith("tr")?"tr-TR":navigator.language?.startsWith("en")?"en-US":"ar-SA"):assistantLanguage==="ar"?"ar-SA":assistantLanguage==="tr"?"tr-TR":"en-US";
+    recognition.continuous=true;
+    recognition.interimResults=true;
+    recognition.onresult=event=>{
+      let interim="";
+      for(let i=event.resultIndex;i<event.results.length;i++){const r=event.results[i];if(r.isFinal)voiceText.current.final+=(voiceText.current.final?" ":"")+r[0].transcript.trim();else interim+=r[0].transcript;}
+      setAssistantInput([voiceText.current.base,voiceText.current.final,interim.trim()].filter(Boolean).join(" "));
+    };
+    recognition.onerror=event=>{if(event.error==="not-allowed"||event.error==="service-not-allowed"){voiceRecognition.current=null;setAssistantListening(false);setAssistantMessages(items=>[...items,{role:"assistant",text:"اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح."}]);}};
+    recognition.onend=()=>{if(voiceRecognition.current===recognition){try{recognition.start();}catch{voiceRecognition.current=null;setAssistantListening(false);}}};
+    voiceRecognition.current=recognition;
     setAssistantListening(true);
     recognition.start();
   }
 
+  function stopEngineeringVoiceInput(send: boolean) {
+    const recognition=voiceRecognition.current as { stop: () => void } | null;
+    voiceRecognition.current=null;
+    recognition?.stop();
+    setAssistantListening(false);
+    if(send){const text=[voiceText.current.base,voiceText.current.final].filter(Boolean).join(" ").trim()||assistantInput.trim();setAssistantInput(text);void sendEngineeringPrompt(text);}
+  }
+
   async function sendEngineeringAssistant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const prompt=assistantInput.trim();
+    if(assistantListening){stopEngineeringVoiceInput(true);return;}
+    await sendEngineeringPrompt(assistantInput);
+  }
+
+  async function sendEngineeringPrompt(text: string) {
+    const prompt=text.trim();
     if(!prompt||assistantBusy||!modelValidation.success||!canEdit)return;
     setAssistantInput("");
     setAssistantMessages(items=>[...items,{role:"user",text:prompt}]);
@@ -633,7 +667,7 @@ export default function EngineeringWorkspace() {
       </section>
       <section className="engineering-editor-area"><div className="blora-mode-switch" role="tablist" aria-label="وضع التحرير"><button type="button" role="tab" aria-selected={editorMode==="draft"} onClick={()=>chooseEditorMode("draft")}>Draft · رسم ثنائي الأبعاد</button><button type="button" role="tab" aria-selected={editorMode==="studio"} onClick={()=>chooseEditorMode("studio")}>Studio · نمذجة ثلاثية الأبعاد</button><button type="button" role="tab" aria-selected={editorMode==="solid"} onClick={()=>chooseEditorMode("solid")}>Solid · تصميم مجسمات حقيقية</button></div>{editorMode==="solid"?<SolidDesigner solids={solids} onChange={setSolids} readOnly={!canEdit} projectId={projectId}/>:editorMode==="draft"?<>{kind==="electronics"&&<ElectronicsWorkbench value={electronicsDesign} board={{width:dimensions.width,depth:dimensions.depth,layers:parameters.pcbLayers??2,thickness:parameters.boardThickness??2}} onChange={setElectronicsDesign}/>}<CADDrawingBoard onSelectionChange={ids=>setDraftFocus(ids.length===1?"cad:"+ids[0]:null)} key={cadBoardRevision+":"+(selectedSectionId??"")} architecture={sections.find(section=>section.id===selectedSectionId)?.discipline==="ARCHITECTURE"} services={["ELECTRICAL","PLUMBING"].includes(sections.find(section=>section.id===selectedSectionId)?.discipline??"")} initialShapes={cadShapes} initialLayers={cadLayers} initialLayerStyles={cadLayerStyles} initialConstraints={cadConstraints} onDrawingChange={handleCadDrawingChange} onSave={()=>{void save();}} onOpenAssistant={()=>setAssistantOpen(true)} onSwitchToStudio={()=>chooseEditorMode("studio")}/></>:<StudioView isOwner={projectRole==="OWNER"} onSelect={code=>setStudioFocus(code?"part:"+code:null)} kind={kind} dimensions={dimensions} parameters={parameters} customParts={customParts} cadShapes={cadShapes} cadThickness={cadThickness} onPartsChange={setCustomParts}/>}</section>
     </div></>}
-    <aside className={"blora-assistant-drawer"+(assistantOpen?" open":"")} aria-label="مساعد BLORA CAD" aria-hidden={!assistantOpen}><header><b><Sparkles size={16}/> مساعد BLORA CAD</b><button type="button" onClick={()=>setAssistantOpen(false)} aria-label="إغلاق المساعد"><X size={16}/></button></header>{!loading&&<section className="engineering-assistant"><div className="engineering-assistant-head"><div><b>{assistantUiText(assistantLanguage,"engineeringAssistantName")}</b><small>يفهم مواصفات أنواع المنتجات الهندسية ويقترح تعديلات رقمية متحققة</small></div><select value={assistantLanguage} onChange={e=>setAssistantLanguage(e.target.value as "auto"|"ar"|"en"|"tr")} aria-label={assistantUiText(assistantLanguage,"language")}><option value="auto">{assistantUiText(assistantLanguage,"automatic")}</option><option value="ar">{assistantUiText(assistantLanguage,"arabic")}</option><option value="en">{assistantUiText(assistantLanguage,"english")}</option><option value="tr">{assistantUiText(assistantLanguage,"turkish")}</option></select></div>{assistantPreview&&<div className="engineering-assistant-preview" role="status" style={{margin:"12px 0",padding:14,border:"1px solid #b99b5e",borderRadius:12,background:"#28271f",color:"#f1e8d5"}}><b style={{color:"#e0c47e"}}>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change=><li key={change}>{change}</li>)}</ul><div style={{display:"flex",gap:8}}><button type="button" onClick={applyEngineeringAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={cancelEngineeringAssistantPreview}>إلغاء</button></div></div>}{assistantUndoModel&&<button type="button" onClick={undoEngineeringAssistantChange} style={{margin:"8px 0",padding:"8px 12px",border:"1px solid #8e7545",borderRadius:8,background:"#34372d",color:"#f5e5bd"}}>تراجع عن آخر تعديل للمساعد</button>}<div className="engineering-assistant-log" aria-live="polite">{assistantMessages.length===0?<p>{assistantUiText(assistantLanguage,"engineeringExample")}</p>:assistantMessages.map((item,index)=><div key={index} className={"engineering-assistant-message "+item.role}><b>{item.role==="user"?"أنت":"مساعد BLORA CAD"}</b><span>{item.text}</span></div>)}</div><label className="engineering-assistant-image"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeEngineeringImage} disabled={assistantBusy||assistantImageBusy}/><span>{assistantImageBusy?assistantUiText(assistantLanguage,"analyzingImage"):assistantUiText(assistantLanguage,"imageUpload")}</span></label><div className="engineering-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={e=>setReferenceDimensionAxis(e.target.value as "width"|"height"|"depth"|"diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>قياسه الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={e=>setReferenceDimensionMm(e.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تبقى تقريبية وتتأثر بالمنظور.</small></div><form onSubmit={sendEngineeringAssistant}><button type="button" onClick={toggleEngineeringVoiceInput} disabled={assistantBusy||assistantListening}>{assistantListening?assistantUiText(assistantLanguage,"listening"):assistantUiText(assistantLanguage,"speak")}</button><button type="button" onClick={()=>setAssistantVoice(value=>!value)} aria-pressed={assistantVoice}>{assistantVoice?assistantUiText(assistantLanguage,"voiceOff"):assistantUiText(assistantLanguage,"voiceOn")}</button><input value={assistantInput} onChange={e=>setAssistantInput(e.target.value)} maxLength={2000} placeholder={assistantUiText(assistantLanguage,"engineeringPlaceholder")} disabled={assistantBusy||!modelValidation.success||!canEdit}/><button type="submit" disabled={assistantBusy||!assistantInput.trim()||!modelValidation.success||!canEdit}>{assistantBusy?assistantUiText(assistantLanguage,"working"):assistantUiText(assistantLanguage,"send")}</button></form><small>{assistantUiText(assistantLanguage,"engineeringDisclaimer")}</small></section>}{projectId&&!loading&&<AssistantConversationPanel projectId={projectId} title="محادثة خاصة بالمشروع" onConversationReady={setAssistantConversationId}/>}</aside>
+    <aside className={"blora-assistant-drawer"+(assistantOpen?" open":"")} aria-label="مساعد BLORA CAD" aria-hidden={!assistantOpen}><header><b><Sparkles size={16}/> مساعد BLORA CAD</b><button type="button" onClick={()=>setAssistantOpen(false)} aria-label="إغلاق المساعد"><X size={16}/></button></header>{!loading&&<section className="engineering-assistant"><div className="engineering-assistant-head"><div><b>{assistantUiText(assistantLanguage,"engineeringAssistantName")}</b><small>اطلب بالكلام أو بالصوت، وبيعرض التعديلات قبل ما تنطبق</small></div><div className="assistant-head-tools"><select value={assistantLanguage} onChange={e=>setAssistantLanguage(e.target.value as "auto"|"ar"|"en"|"tr")} aria-label={assistantUiText(assistantLanguage,"language")}><option value="auto">{assistantUiText(assistantLanguage,"automatic")}</option><option value="ar">{assistantUiText(assistantLanguage,"arabic")}</option><option value="en">{assistantUiText(assistantLanguage,"english")}</option><option value="tr">{assistantUiText(assistantLanguage,"turkish")}</option></select><button type="button" className="assistant-icon" onClick={()=>setAssistantVoice(value=>!value)} aria-pressed={assistantVoice} title={assistantVoice?"إيقاف قراءة الرد بالصوت":"قراءة الرد بالصوت"}>{assistantVoice?"🔊":"🔇"}</button></div></div>{assistantPreview&&<div className="engineering-assistant-preview" role="status" style={{margin:"12px 0",padding:14,border:"1px solid #b99b5e",borderRadius:12,background:"#28271f",color:"#f1e8d5"}}><b style={{color:"#e0c47e"}}>معاينة التعديلات قبل التطبيق</b><ul>{assistantPreview.changes.map(change=><li key={change}>{change}</li>)}</ul><div style={{display:"flex",gap:8}}><button type="button" onClick={applyEngineeringAssistantPreview}>تطبيق التعديلات</button><button type="button" onClick={cancelEngineeringAssistantPreview}>إلغاء</button></div></div>}{assistantUndoModel&&<button type="button" onClick={undoEngineeringAssistantChange} style={{margin:"8px 0",padding:"8px 12px",border:"1px solid #8e7545",borderRadius:8,background:"#34372d",color:"#f5e5bd"}}>تراجع عن آخر تعديل للمساعد</button>}<div className="engineering-assistant-log" aria-live="polite">{assistantMessages.length===0?<p>{assistantUiText(assistantLanguage,"engineeringExample")}</p>:assistantMessages.map((item,index)=><div key={index} className={"engineering-assistant-message "+item.role}><b>{item.role==="user"?"أنت":"مساعد BLORA CAD"}</b><span>{item.text}</span></div>)}</div>{assistantBusy&&<p className="assistant-thinking" role="status">عم يفكّر بطلبك…</p>}{!assistantBusy&&!assistantListening&&<div className="assistant-suggestions" aria-label="اقتراحات">{ASSISTANT_SUGGESTIONS.map(text=><button key={text} type="button" onClick={()=>setAssistantInput(text)}>{text}</button>)}</div>}{assistantListening&&<div className="assistant-listening" role="status"><span className="assistant-pulse"/>عم بسمعك… احكِ براحتك<button type="button" className="assistant-ok" onClick={()=>stopEngineeringVoiceInput(true)}>تمام، أرسل ✓</button><button type="button" onClick={()=>stopEngineeringVoiceInput(false)}>إيقاف</button></div>}<form onSubmit={sendEngineeringAssistant} className="assistant-compose"><button type="button" className={"assistant-mic"+(assistantListening?" on":"")} onClick={()=>assistantListening?stopEngineeringVoiceInput(false):startEngineeringVoiceInput()} disabled={assistantBusy} aria-label={assistantListening?"إيقاف الاستماع":"تحدث"} title={assistantListening?"إيقاف الاستماع":"تحدث"}>🎤</button><textarea rows={2} value={assistantInput} onChange={e=>setAssistantInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();e.currentTarget.form?.requestSubmit();}}} maxLength={2000} placeholder={assistantUiText(assistantLanguage,"engineeringPlaceholder")} disabled={assistantBusy||!modelValidation.success||!canEdit}/><button type="submit" disabled={assistantBusy||!assistantInput.trim()||!modelValidation.success||!canEdit}>{assistantBusy?assistantUiText(assistantLanguage,"working"):assistantUiText(assistantLanguage,"send")}</button></form><details className="assistant-image-box"><summary>إرفاق صورة للتحليل</summary><label className="engineering-assistant-image"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={analyzeEngineeringImage} disabled={assistantBusy||assistantImageBusy}/><span>{assistantImageBusy?assistantUiText(assistantLanguage,"analyzingImage"):assistantUiText(assistantLanguage,"imageUpload")}</span></label><div className="engineering-image-reference"><label>البعد المرجعي الظاهر<select value={referenceDimensionAxis} onChange={e=>setReferenceDimensionAxis(e.target.value as "width"|"height"|"depth"|"diameter")}><option value="width">العرض</option><option value="height">الارتفاع</option><option value="depth">العمق</option><option value="diameter">القطر</option></select></label><label>قياسه الحقيقي (mm)<input type="number" min="1" max="10000" step="1" value={referenceDimensionMm} onChange={e=>setReferenceDimensionMm(e.target.value)} placeholder="مثلاً 600"/></label><small>اختياري: أدخل قياساً معروفاً لجزء ظاهر بوضوح في الصورة لتحسين التقدير. النتيجة تبقى تقريبية وتتأثر بالمنظور.</small></div></details><small>{assistantUiText(assistantLanguage,"engineeringDisclaimer")}</small></section>}{projectId&&!loading&&<AssistantConversationPanel projectId={projectId} title="محادثة خاصة بالمشروع" onConversationReady={setAssistantConversationId}/>}</aside>
     {showDeleteConfirm&&<div className="engineering-delete-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget&&!deleting)setShowDeleteConfirm(false);}}><section className="engineering-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-project-title" aria-describedby="delete-project-description"><h2 id="delete-project-title">تأكيد حذف المشروع</h2><p id="delete-project-description">أنت على وشك حذف المشروع <strong>{name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={event=>setDeleteConfirmText(event.target.value)} placeholder={name} disabled={deleting}/></label><div className="engineering-delete-actions"><button type="button" onClick={()=>setShowDeleteConfirm(false)} disabled={deleting}>إلغاء</button><button type="button" onClick={deleteProject} disabled={deleting||deleteConfirmText.trim()!==name.trim()}>{deleting?"جارٍ الحذف...":"تأكيد حذف المشروع"}</button></div></section></div>}
   </main>;
 }

@@ -83,7 +83,7 @@ test("assistant previews a first-part width change before apply, saves it, and r
   expect(privateHistory.status()).toBe(404);
   await secondPage.close();
 
-  const input = page.locator(".engineering-assistant form input");
+  const input = page.locator(".engineering-assistant form textarea");
   await input.fill("كبّر القطعة الأولى لعرض 600");
   const recordResponse = page.waitForResponse(response => response.url().includes("/record") && response.request().method() === "POST");
   await page.locator(".engineering-assistant form button[type=submit]").click();
@@ -135,7 +135,7 @@ test("assistant previews a first-part width change before apply, saves it, and r
   const viewerPage = await viewerContext.newPage();
   await viewerPage.goto("/engineering/workspace?project=" + projectId);
   await expect(viewerPage.getByText(/لا يمكن حفظ التعديلات/)).toBeVisible();
-  await expect(viewerPage.locator(".engineering-assistant form input")).toBeDisabled();
+  await expect(viewerPage.locator(".engineering-assistant form textarea")).toBeDisabled();
   await viewerContext.close();
 
   expect(pageErrors).toEqual([]);
