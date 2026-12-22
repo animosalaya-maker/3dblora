@@ -114,3 +114,15 @@ test("standard parts build with their table dimensions", async () => {
   const motor = check({ type: "motor", frame: "80" });
   assert.ok(motor.size[2] > 150 && motor.size[2] < 200, String(motor.size));
 });
+
+test("every device template builds without errors and validates", async () => {
+  const { DEVICE_TEMPLATES, buildDeviceTemplate } = await import("../lib/device-templates");
+  for (const template of DEVICE_TEMPLATES) {
+    const solids = solidsSchema.parse(buildDeviceTemplate(template.id, {}, "t"));
+    for (const solid of solids) {
+      const result = evaluateSolid(R, solid);
+      assert.equal(result.error, undefined, template.id + " / " + solid.name + ": " + result.error + " @" + result.featureIndex);
+      assert.ok(result.volume! > 0, template.id + " / " + solid.name);
+    }
+  }
+});

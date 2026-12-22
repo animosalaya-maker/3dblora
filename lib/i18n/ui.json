@@ -371,6 +371,10 @@
 "Quick tools",
 "Hızlı araçlar"
 ],
+"أرجل": [
+"Feet",
+"Ayaklar"
+],
 "أرسل دعوة": [
 "Send an invitation",
 "Davet gönder"
@@ -843,6 +847,10 @@
 "Add password",
 "Şifre ekle"
 ],
+"إضافة للحالي": [
+"Add to current",
+"Mevcuda ekle"
+],
 "إضافة مكوّن": [
 "Add component",
 "Bileşen ekle"
@@ -1046,6 +1054,10 @@
 "إنارة غرفة": [
 "Room lighting",
 "Oda aydınlatması"
+],
+"إنشاء (يستبدل الحالي)": [
+"Create (replaces current)",
+"Oluştur (mevcudu değiştirir)"
 ],
 "إنشاء الحساب": [
 "Create account",
@@ -1927,6 +1939,10 @@
 "Tables have 1 to 50 rows and 1 to 20 columns.",
 "Tablolar 1 ile 50 satır ve 1 ile 20 sütun içerir."
 ],
+"الجسم": [
+"Body",
+"Gövde"
+],
 "الجلسة غير موجودة.": [
 "Session not found.",
 "Oturum bulunamadı."
@@ -1983,6 +1999,10 @@
 "Engineering calculations",
 "Mühendislik hesapları"
 ],
+"الحلزون (الكيسنغ)": [
+"Volute casing",
+"Salyangoz gövde"
+],
 "الحلقة # كبيرة؛ يفضّل تقسيم الغرفة.": [
 "Loop # is large; better split the room.",
 "# devresi büyük; odayı bölmek daha iyi."
@@ -2018,6 +2038,10 @@
 "الخروج من ملء الشاشة (Ctrl+Shift+F)": [
 "Exit fullscreen (Ctrl+Shift+F)",
 "Tam ekrandan çık (Ctrl+Shift+F)"
+],
+"الخزان الداخلي المطلي": [
+"Coated inner tank",
+"Kaplamalı iç depo"
 ],
 "الخصائص": [
 "Properties",
@@ -2078,6 +2102,18 @@
 "الدوران (°)": [
 "Rotation (°)",
 "Döndürme (°)"
+],
+"الدولاب الأمامي": [
+"Front wheel",
+"Ön tekerlek"
+],
+"الدولاب الخلفي": [
+"Rear wheel",
+"Arka tekerlek"
+],
+"الدوّار والعمود": [
+"Rotor and shaft",
+"Rotor ve mil"
 ],
 "الذكاء": [
 "AI",
@@ -2147,6 +2183,10 @@
 "Wrong code. Check your device's clock and try the new code.",
 "Kod yanlış. Cihazınızın saatini kontrol edip yeni kodu deneyin."
 ],
+"الريشة (الإمبلر)": [
+"Impeller",
+"Çark"
+],
 "الزاوية": [
 "Angle",
 "Açı"
@@ -2186,6 +2226,14 @@
 "السرعة (مرة/دقيقة)": [
 "Speed (cycles/min)",
 "Hız (çevrim/dk)"
+],
+"السرعة للعرض (rpm)": [
+"Display speed (rpm)",
+"Gösterim hızı (rpm)"
+],
+"السعة (L)": [
+"Capacity (L)",
+"Kapasite (L)"
 ],
 "السعة المستهدفة": [
 "Target capacity",
@@ -2251,6 +2299,10 @@
 "The thread is not drawn; the diameter is the nominal one.",
 "Diş çizilmez; çap anma çapıdır."
 ],
+"الشاسيه": [
+"Chassis",
+"Şasi"
+],
 "الشاسيه / القاعدة": [
 "Chassis / base",
 "Şasi / taban"
@@ -2278,6 +2330,14 @@
 "الشطف وتدوير الزوايا يعملان على المستطيلات والمضلعات.": [
 "Chamfer and fillet work on rectangles and polygons.",
 "Pah ve köşe yuvarlatma dikdörtgen ve çokgenlerde çalışır."
+],
+"الشفرة الثابتة": [
+"Fixed blade",
+"Sabit bıçak"
+],
+"الشفرة المتحركة": [
+"Moving blade",
+"Hareketli bıçak"
 ],
 "الشكل": [
 "Shape",
@@ -2378,6 +2438,10 @@
 "الظهر": [
 "Back",
 "Arka"
+],
+"الظهر مع مسند الرأس": [
+"Backrest with headrest",
+"Başlıklı sırtlık"
 ],
 "العام": [
 "General",
@@ -2530,6 +2594,10 @@
 "الغرفة صغيرة جداً (أقل من # mm).": [
 "The room is too small (under # mm).",
 "Oda çok küçük (# mm'den az)."
+],
+"الغطاء الحليبي": [
+"Opal cover",
+"Opal kapak"
 ],
 "الغلاف الخارجي": [
 "Outer casing",
@@ -2699,6 +2767,10 @@
 "Constraints and snapping",
 "Kısıtlar ve yakalama"
 ],
+"الكابينة والزجاج": [
+"Cabin and glass",
+"Kabin ve cam"
+],
 "الكاميرا": [
 "Camera",
 "Kamera"
@@ -2843,6 +2915,10 @@
 "Axles and wheels",
 "Akslar ve tekerlekler"
 ],
+"المحرك": [
+"Engine",
+"Motor"
+],
 "المحور": [
 "Axis",
 "Eksen"
@@ -2875,6 +2951,10 @@
 "The assistant is thinking…",
 "Asistan düşünüyor…"
 ],
+"المساعدات الأمامية والمقود": [
+"Front forks and handlebar",
+"Ön amortisör ve gidon"
+],
 "المسافة": [
 "Distance",
 "Mesafe"
@@ -2898,6 +2978,10 @@
 "المسافة المقطوعة في دورة كاملة.": [
 "Distance travelled in one full turn.",
 "Tam bir turda alınan mesafe."
+],
+"المسافة بين الدولابين (mm)": [
+"Wheelbase (mm)",
+"Dingil mesafesi (mm)"
 ],
 "المسافة بين العجلتين": [
 "Distance between the wheels",
@@ -3094,6 +3178,10 @@
 "المواصفة تغيّرت": [
 "Specification changed",
 "Özellik değişti"
+],
+"الموتور": [
+"Motor",
+"Motor"
 ],
 "الموتور المقترح يشمل احتياط 15%.": [
 "The suggested motor includes a 15% margin.",
@@ -3911,6 +3999,10 @@
 "Custom discipline",
 "Özel disiplin"
 ],
+"تداخل بين:": [
+"Interference between:",
+"Çakışma:"
+],
 "تدفئة": [
 "Heating",
 "Isıtma"
@@ -4002,6 +4094,10 @@
 "تركيز": [
 "Focus",
 "Odak"
+],
+"ترموستات": [
+"Thermostat",
+"Termostat"
 ],
 "تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.": [
 "Gears, shafts, couplings, brackets, parts and assemblies.",
@@ -5647,9 +5743,17 @@
 "Room schedule",
 "Alan çizelgesi"
 ],
+"جسم الصوبة": [
+"Heater body",
+"Isıtıcı gövdesi"
+],
 "جسم الكاسة": [
 "Cup body",
 "Bardak gövdesi"
+],
+"جسم الموتور": [
+"Motor housing",
+"Motor gövdesi"
 ],
 "جسم الوعاء": [
 "Container body",
@@ -5658,6 +5762,10 @@
 "جسم جديد": [
 "New body",
 "Yeni gövde"
+],
+"جسم مبدد الحرارة": [
+"Heat-sink body",
+"Soğutucu gövde"
 ],
 "جلاية": [
 "Dishwasher",
@@ -6103,6 +6211,10 @@
 "Cabinets and units",
 "Dolaplar ve üniteler"
 ],
+"خزان الوقود": [
+"Fuel tank",
+"Yakıt deposu"
+],
 "خزان مياه": [
 "Water tank",
 "Su deposu"
@@ -6227,6 +6339,10 @@
 "Diode",
 "Diyot"
 ],
+"دراجة نارية (هيكل مبسّط)": [
+"Motorcycle (simplified)",
+"Motosiklet (basitleştirilmiş)"
+],
 "دراجة هوائية": [
 "Bicycle",
 "Bisiklet"
@@ -6286,6 +6402,22 @@
 "دوش": [
 "Shower",
 "Duş"
+],
+"دولاب أمامي يسار": [
+"Front left wheel",
+"Ön sol tekerlek"
+],
+"دولاب أمامي يمين": [
+"Front right wheel",
+"Ön sağ tekerlek"
+],
+"دولاب خلفي يسار": [
+"Rear left wheel",
+"Arka sol tekerlek"
+],
+"دولاب خلفي يمين": [
+"Rear right wheel",
+"Arka sağ tekerlek"
 ],
 "رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.": [
 "The reset link is invalid or has expired. Request a new link.",
@@ -6447,6 +6579,10 @@
 "Recovery codes — keep them somewhere safe. Each works once and they will not be shown again.",
 "Kurtarma kodları — güvenli bir yerde saklayın. Her biri bir kez çalışır ve tekrar gösterilmez."
 ],
+"رولمان أمامي #": [
+"Front bearing #",
+"Ön rulman #"
+],
 "رولمان بلي (ISO 15)": [
 "Ball bearing (ISO 15)",
 "Bilyalı rulman (ISO 15)"
@@ -6462,6 +6598,10 @@
 "زجاج": [
 "Glass",
 "Cam"
+],
+"زر التشغيل": [
+"Power switch",
+"Açma düğmesi"
 ],
 "زر الفأرة الأوسط للتحريك · عجلة الفأرة للتكبير": [
 "Middle mouse button to pan · mouse wheel to zoom",
@@ -6526,6 +6666,10 @@
 "سخان مي": [
 "Water heater",
 "Su ısıtıcı"
+],
+"سخان مي كهربائي (خزان)": [
+"Electric water heater (tank)",
+"Elektrikli termosifon"
 ],
 "سرعة الخرج": [
 "Output speed",
@@ -6751,6 +6895,10 @@
 "Leader arrow",
 "Açıklama oku"
 ],
+"سيارة (هيكل مبسّط مع دواليب تدور)": [
+"Car (simplified, turning wheels)",
+"Araba (basitleştirilmiş, dönen tekerlekler)"
+],
 "سيتم حذف": [
 "Will be deleted",
 "Silinecek"
@@ -6766,6 +6914,10 @@
 "شاشة كاملة": [
 "Full screen",
 "Tam ekran"
+],
+"شبك أمامي": [
+"Front grille",
+"Ön ızgara"
 ],
 "شبكة": [
 "Grid",
@@ -7031,6 +7183,14 @@
 "Sign-in methods",
 "Giriş yöntemleri"
 ],
+"طرمبة بير غاطسة (# إنش)": [
+"Submersible well pump (# inch)",
+"Dalgıç kuyu pompası (# inç)"
+],
+"طرمبة سنترفيج على قاعدة مع موتور": [
+"Centrifugal pump on a base with motor",
+"Kaideli motorlu santrifüj pompa"
+],
 "طرمبة مي (سنترفيج أو غاطسة)": [
 "Water pump (centrifugal or submersible)",
 "Su pompası (santrifüj veya dalgıç)"
@@ -7098,6 +7258,10 @@
 "طول الماسورة (m)": [
 "Pipe length (m)",
 "Boru uzunluğu (m)"
+],
+"طول الموتور (mm)": [
+"Motor length (mm)",
+"Motor uzunluğu (mm)"
 ],
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
@@ -7251,6 +7415,10 @@
 "The axle count comes from the project settings; the load distribution must be calculated",
 "Aks sayısı proje ayarlarından alınır; yük dağılımı hesaplanmalıdır"
 ],
+"عدد المراحل": [
+"Number of stages",
+"Kademe sayısı"
+],
 "عدد المقاعد": [
 "Number of seats",
 "Koltuk sayısı"
@@ -7258,6 +7426,10 @@
 "عدد المقاعد أكبر من سعة الركاب.": [
 "There are more seats than the passenger capacity.",
 "Koltuk sayısı yolcu kapasitesinden fazla."
+],
+"عدد المقاومات": [
+"Number of elements",
+"Rezistans sayısı"
 ],
 "عدد الموصلات": [
 "Number of connectors",
@@ -7334,6 +7506,10 @@
 "عرض السرير": [
 "Bed width",
 "Yatak genişliği"
+],
+"عرض الشفرة (mm)": [
+"Blade width (mm)",
+"Bıçak genişliği (mm)"
 ],
 "عرض الطاولة": [
 "Table width",
@@ -7547,6 +7723,10 @@
 "Column from drawing #",
 "Çizimden kolon #"
 ],
+"عمود هيدروليك": [
+"Hydraulic column",
+"Hidrolik kolon"
+],
 "عمودي": [
 "Vertical",
 "Dikey"
@@ -7634,6 +7814,18 @@
 "غسالة": [
 "Washing machine",
 "Çamaşır makinesi"
+],
+"غطاء أمامي": [
+"Front end cap",
+"Ön kapak"
+],
+"غطاء المروحة": [
+"Fan cover",
+"Fan kapağı"
+],
+"غطاء خلفي": [
+"Rear end cap",
+"Arka kapak"
 ],
 "غلاف أبعاد المشروع": [
 "Project dimension envelope",
@@ -7843,6 +8035,14 @@
 "Residual-current device (RCD) 40 A / 30 mA",
 "Kaçak akım rölesi (RCD) 40 A / 30 mA"
 ],
+"قاعدة": [
+"Base",
+"Kaide"
+],
+"قاعدة E#": [
+"E# base",
+"E# duy"
+],
 "قاعدة العجلات": [
 "Wheelbase",
 "Dingil mesafesi"
@@ -7867,6 +8067,10 @@
 "Round mounting base",
 "Yuvarlak montaj tabanı"
 ],
+"قاعدة دائرية": [
+"Round base",
+"Yuvarlak taban"
+],
 "قاعدة دائرية مع نصف قطر حافة": [
 "Round base with edge radius",
 "Kenar yarıçaplı yuvarlak taban"
@@ -7878,6 +8082,10 @@
 "قاعدة وأرجل": [
 "Base and legs",
 "Taban ve ayaklar"
+],
+"قالب الجهاز": [
+"Device template",
+"Cihaz şablonu"
 ],
 "قبل التصنيع الفعلي": [
 "before actual manufacturing",
@@ -8019,6 +8227,14 @@
 "Pitch Ø # mm · outside Ø # mm",
 "Bölüm çapı # mm · dış çap # mm"
 ],
+"قطر الدولاب (mm)": [
+"Wheel diameter (mm)",
+"Tekerlek çapı (mm)"
+],
+"قطر الريشة (mm)": [
+"Impeller diameter (mm)",
+"Çark çapı (mm)"
+],
 "قطر السلك": [
 "Wire diameter",
 "Tel çapı"
@@ -8071,6 +8287,14 @@
 "Coil diameter (mm)",
 "Sarım çapı (mm)"
 ],
+"قطر اللمبة (mm)": [
+"Bulb diameter (mm)",
+"Ampul çapı (mm)"
+],
+"قطر الماسورة": [
+"Pipe diameter",
+"Boru çapı"
+],
 "قطر الماسورة الداخلي (mm)": [
 "Pipe inner diameter (mm)",
 "Boru iç çapı (mm)"
@@ -8082,6 +8306,10 @@
 "قطر المحور (mm)": [
 "Shaft diameter (mm)",
 "Mil çapı (mm)"
+],
+"قطر المخرج (mm)": [
+"Outlet diameter (mm)",
+"Çıkış çapı (mm)"
 ],
 "قطر مدخل": [
 "Entered diameter",
@@ -8154,6 +8382,10 @@
 "قواعد التثبيت": [
 "Mounting bases",
 "Montaj tabanları"
+],
+"قوالب أجهزة جاهزة": [
+"Ready-made device templates",
+"Hazır cihaz şablonları"
 ],
 "قوة المكبس التقريبية": [
 "Approximate ram force",
@@ -8242,6 +8474,10 @@
 "كرسي تنقل مستقل بعجلات ومقعد ومساند وفرامل.": [
 "A self-propelled mobility chair with wheels, seat, rests and brakes.",
 "Tekerlek, oturak, destekler ve frenlerle bağımsız bir hareket sandalyesi."
+],
+"كرسي حلاقة هيدروليك": [
+"Hydraulic barber chair",
+"Hidrolik berber koltuğu"
 ],
 "كرسي متحرك": [
 "Wheelchair",
@@ -8711,6 +8947,10 @@
 "Light",
 "Lamba"
 ],
+"لمبة LED بقاعدة E#": [
+"LED bulb with E# base",
+"E# duylu LED ampul"
+],
 "لوجود نص فارغ أو موضع أو ارتفاع غير صالح.": [
 "because of empty text or an invalid position or height.",
 "boş metin veya geçersiz konum ya da yükseklik nedeniyle."
@@ -8814,6 +9054,10 @@
 "ماسورة صرف PVC # mm": [
 "PVC drain pipe # mm",
 "PVC gider borusu # mm"
+],
+"ماكينة حلاقة": [
+"Hair clipper",
+"Saç kesme makinesi"
 ],
 "مالك": [
 "Owner",
@@ -9003,6 +9247,10 @@
 "Wheel circumference",
 "Tekerlek çevresi"
 ],
+"مخرج #¼ إنش": [
+"#¼ inch outlet",
+"#¼ inç çıkış"
+],
 "مخروط": [
 "Cone",
 "Koni"
@@ -9066,6 +9314,14 @@
 "مدخل المي": [
 "Water inlet",
 "Su girişi"
+],
+"مدخل بارد ومخرج ساخن ½ إنش": [
+"½ inch cold inlet and hot outlet",
+"½ inç soğuk giriş ve sıcak çıkış"
+],
+"مدخل مع مصفاة": [
+"Intake with strainer",
+"Süzgeçli emiş"
 ],
 "مدّ الكل": [
 "Route all",
@@ -9138,6 +9394,10 @@
 "مروحة / سنترفيج هواء": [
 "Fan / centrifugal blower",
 "Fan / santrifüj fan"
+],
+"مروحة التبريد": [
+"Cooling fan",
+"Soğutma fanı"
 ],
 "مسؤول": [
 "Admin",
@@ -9315,6 +9575,10 @@
 "Footrests",
 "Ayak destekleri"
 ],
+"مساند اليدين": [
+"Armrests",
+"Kolçaklar"
+],
 "مستبعد: الكمية صفر": [
 "Excluded: quantity zero",
 "Hariç: miktar sıfır"
@@ -9346,6 +9610,10 @@
 "مسكة الأدراج": [
 "Drawer handle",
 "Çekmece kulpu"
+],
+"مسند القدمين": [
+"Footrest",
+"Ayaklık"
 ],
 "مسند قدم": [
 "Footrest",
@@ -9791,6 +10059,10 @@
 "CAD files",
 "CAD dosyaları"
 ],
+"ملفات الثابت (Stator)": [
+"Stator windings",
+"Stator sargıları"
+],
 "مم": [
 "mm",
 "mm"
@@ -9963,6 +10235,14 @@
 "Preliminary positions; weight distribution and axle loads are needed",
 "Ön konumlar; ağırlık dağılımı ve aks yükleri gerekiyor"
 ],
+"موتور صغير": [
+"Small motor",
+"Küçük motor"
+],
+"موتور غاطس": [
+"Submersible motor",
+"Dalgıç motor"
+],
 "موتور كهربائي": [
 "Electric motor",
 "Elektrik motoru"
@@ -9970,6 +10250,10 @@
 "موتور كهربائي IEC (تقريبي)": [
 "IEC electric motor (approx.)",
 "IEC elektrik motoru (yaklaşık)"
+],
+"موتور كهربائي مفصّل (جسم، ملفات، دوّار، رولمانات، مروحة)": [
+"Detailed electric motor (housing, windings, rotor, bearings, fan)",
+"Ayrıntılı elektrik motoru (gövde, sargı, rotor, rulman, fan)"
 ],
 "موتور مقترح": [
 "Suggested motor",
@@ -10259,6 +10543,10 @@
 "Conceptual models with editable dimensions, components and settings.",
 "Ölçüleri, bileşenleri ve ayarları düzenlenebilir kavramsal modeller."
 ],
+"نماذج مبسطة قابلة للتعديل بالقياسات؛ ليست رسومات تصنيع نهائية.": [
+"Simplified models you can resize; not final manufacturing drawings.",
+"Ölçüsü değiştirilebilen basitleştirilmiş modeller; nihai imalat çizimi değildir."
+],
 "نمذجة ثلاثية الأبعاد على بيانات المشروع نفسها · mm": [
 "3D modeling on the same project data · mm",
 "Aynı proje verisinde 3D modelleme · mm"
@@ -10470,6 +10758,10 @@
 "واط": [
 "W",
 "W"
+],
+"واقي الكابل": [
+"Cable guard",
+"Kablo koruyucu"
 ],
 "وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.": [
 "Unsupported DXF unit for conversion; values were read as mm.",

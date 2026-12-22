@@ -462,3 +462,6 @@
 .device-calc-result{width:100%;border-collapse:collapse;font-size:12px;margin:6px 0}
 .device-calc-result td{padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
 .device-calc-result td:last-child{text-align:end;font-weight:600;color:#f2d16b}
+.solid-template-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
+.solid-template-actions button{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:7px;border:1px solid #d4a24c;background:#2a2416;color:inherit;font-size:12px}
+.solid-template-actions button:disabled{opacity:.45}

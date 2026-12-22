@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
+import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
@@ -228,6 +229,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
         <div>{BODY_OPS.map(op => <button key={op} type="button" disabled={readOnly} onClick={() => newSolid(op)}><Plus size={13}/>{SOLID_FEATURE_LABELS[op]}</button>)}</div>
       </div>
       {!readOnly && <StandardPartPicker disabled={solids.length >= 50} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
+      {!readOnly && <TemplatePicker room={50 - solids.length} onCreate={(made, replace) => { onChange(replace ? made : [...solids, ...made]); setSelected(made[0]?.id ?? null); fitted.current = false; }}/>}
       <DeviceCalculators/>
       <ul className="solid-list" aria-label="المجسمات">
         {solids.map(item => <li key={item.id} className={item.id === selected ? "active" : ""}>
@@ -387,5 +389,32 @@ function StandardPartPicker({ onInsert, disabled }: { onInsert: (part: StandardP
     {type === "gear" && <small className="solid-hint">قطر الخطوة {gear.module * gear.teeth} mm · القطر الخارجي {gear.module * (gear.teeth + 2)} mm</small>}
     {(type === "bolt" || type === "nut") && <small className="solid-hint">السن غير مرسوم؛ القطر هو القطر الاسمي.</small>}
     <button type="button" disabled={disabled || !ready} onClick={() => ready && onInsert(ready)}><Plus size={13}/> إدراج</button>
+  </details>;
+}
+
+/** Start from a ready-made device (motor, pumps, heater, bulb, barber chair, clipper, motorcycle, car). */
+function TemplatePicker({ onCreate, room }: { onCreate: (solids: Solid[], replace: boolean) => void; room: number }) {
+  const [id, setId] = useState(DEVICE_TEMPLATES[0].id);
+  const template = DEVICE_TEMPLATES.find(item => item.id === id)!;
+  const [values, setValues] = useState<Record<string, Record<string, number>>>({});
+  const v = { ...template.defaults, ...values[id] };
+  const create = (replace: boolean) => {
+    const made = buildDeviceTemplate(id, v, id.slice(0, 6) + Date.now().toString(36).slice(-5));
+    if (!replace && made.length > room) return;
+    onCreate(made, replace);
+  };
+  return <details className="solid-standard" open>
+    <summary>قوالب أجهزة جاهزة</summary>
+    <div className="solid-fields">
+      <label className="wide">الجهاز<select aria-label="قالب الجهاز" value={id} onChange={e => setId(e.target.value)}>{DEVICE_TEMPLATES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+      {template.fields.map(field => <label key={field.key}>{field.label}{field.options
+        ? <select aria-label={field.label} value={v[field.key]} onChange={e => setValues(all => ({ ...all, [id]: { ...all[id], [field.key]: Number(e.target.value) } }))}>{field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
+        : <input type="number" aria-label={field.label} min={field.min} max={field.max} step={field.step ?? 1} value={v[field.key]} onChange={e => { const n = Number(e.target.value); if (Number.isFinite(n)) setValues(all => ({ ...all, [id]: { ...all[id], [field.key]: n } })); }}/>}</label>)}
+    </div>
+    <div className="solid-template-actions">
+      <button type="button" onClick={() => create(true)}><Plus size={13}/> إنشاء (يستبدل الحالي)</button>
+      <button type="button" disabled={room < 1} onClick={() => create(false)}><Plus size={13}/> إضافة للحالي</button>
+    </div>
+    <small className="solid-hint">نماذج مبسطة قابلة للتعديل بالقياسات؛ ليست رسومات تصنيع نهائية.</small>
   </details>;
 }
