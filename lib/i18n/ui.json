@@ -519,6 +519,10 @@
 "Horizontal",
 "Yatay"
 ],
+"أقسام اللوحة الجانبية": [
+"Side panel sections",
+"Yan panel bölümleri"
+],
 "أقسام الهندسة": [
 "Engineering sections",
 "Mühendislik bölümleri"
@@ -738,6 +742,14 @@
 "إخفاء القياسات": [
 "Hide dimensions",
 "Ölçüleri gizle"
+],
+"إخفاء اللوحة": [
+"Hide panel",
+"Paneli gizle"
+],
+"إخفاء اللوحة الجانبية": [
+"Hide side panel",
+"Yan paneli gizle"
 ],
 "إدارة": [
 "Manage",
@@ -982,6 +994,14 @@
 "إظهار القياسات": [
 "Show dimensions",
 "Ölçüleri göster"
+],
+"إظهار اللوحة": [
+"Show panel",
+"Paneli göster"
+],
+"إظهار اللوحة الجانبية": [
+"Show side panel",
+"Yan paneli göster"
 ],
 "إظهار وإخفاء طبقات الرسم": [
 "Show and hide drawing layers",
@@ -1987,6 +2007,10 @@
 "Current design (unsaved)",
 "Mevcut tasarım (kaydedilmemiş)"
 ],
+"التصنيع": [
+"Manufacturing",
+"Üretim"
+],
 "التصنيع والتصدير": [
 "Manufacturing and export",
 "Üretim ve dışa aktarma"
@@ -2170,6 +2194,10 @@
 "الحساب": [
 "Account",
 "Hesap"
+],
+"الحسابات": [
+"Calculations",
+"Hesaplar"
 ],
 "الحسابات المعطّلة": [
 "Disabled accounts",
@@ -2942,6 +2970,10 @@
 "القطر الداخلي للحلقة يجب أن يكون أصغر من قطرها الخارجي.": [
 "The ring's inner diameter must be smaller than its outer diameter.",
 "Halkanın iç çapı dış çapından küçük olmalıdır."
+],
+"القطع": [
+"Parts",
+"Parçalar"
 ],
 "القطع الميكانيكية": [
 "Mechanical parts",
@@ -4590,6 +4622,10 @@
 "تصدير ورقة PDF": [
 "Export PDF sheet",
 "PDF paftası dışa aktar"
+],
+"تصدير ▾": [
+"Export ▾",
+"Dışa aktar ▾"
 ],
 "تصغير": [
 "Zoom out",
@@ -6858,6 +6894,10 @@
 "خيارات": [
 "Options",
 "Seçenekler"
+],
+"خيارات أخرى": [
+"More options",
+"Diğer seçenekler"
 ],
 "دائرة": [
 "Circle",

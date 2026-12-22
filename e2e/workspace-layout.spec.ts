@@ -1,0 +1,29 @@
+import { test, expect } from "@playwright/test";
+
+const ORIGIN = process.env.BELORA_BASE_URL || "http://localhost:3000";
+
+test("workspace is one screen: editor near the top, no page scrolling, side tabs, Latin digits", async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const register = await page.request.post("/api/auth/register", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.1" },
+    data: { email: "layout-e2e@example.com", password: "Harbor-Willow-Lantern-62", displayName: "Layout" }
+  });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", {
+    headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.2" },
+    data: { name: "Layout", category: "mechanical", model: { schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm", productName: "Layout", dimensions: { width: 100, height: 100, depth: 100 }, customParts: [], notes: "" } }
+  });
+  expect(created.status(), await created.text()).toBe(201);
+  await page.goto("/engineering/workspace?project=" + (await created.json()).project.id);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  const editorTop = await page.locator(".engineering-editor-area").evaluate(el => el.getBoundingClientRect().top);
+  expect(editorTop).toBeLessThan(170);
+  const scroll = await page.evaluate(() => document.scrollingElement!.scrollHeight - window.innerHeight);
+  expect(scroll).toBeLessThanOrEqual(2);
+  await expect(page.getByRole("spinbutton", { name: "العرض", exact: true })).toHaveAttribute("lang", "en");
+  await page.getByRole("tab", { name: "السجل" }).click();
+  await expect(page.locator(".engineering-history")).toBeVisible();
+  await page.getByText("تصدير ▾").click();
+  await expect(page.getByRole("button", { name: /تصدير رسم DXF/ })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("workspace-1920.png") });
+});

@@ -66,7 +66,17 @@ function startTranslator(dict: Dictionary): () => void {
   return () => observer.disconnect();
 }
 
+/** Number fields show Latin digits (0-9) in every language: Chrome follows the field's lang for its digits. */
+function latinNumberInputs(): () => void {
+  const fix = (root: ParentNode) => root.querySelectorAll?.("input[type=number]:not([lang])").forEach(input => input.setAttribute("lang", "en"));
+  fix(document);
+  const observer = new MutationObserver(records => { for (const record of records) record.addedNodes.forEach(node => { if (node.nodeType === Node.ELEMENT_NODE) { const el = node as Element; if (el.matches("input[type=number]:not([lang])")) el.setAttribute("lang", "en"); fix(el); } }); });
+  observer.observe(document.body, { subtree: true, childList: true });
+  return () => observer.disconnect();
+}
+
 export function LanguageRoot({ locale }: { locale: Locale }) {
+  useEffect(() => latinNumberInputs(), []);
   useEffect(() => {
     if (locale === "ar") return;
     let stop: (() => void) | undefined;

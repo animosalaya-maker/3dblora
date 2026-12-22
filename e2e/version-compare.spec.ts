@@ -22,6 +22,7 @@ test("history compares two saved versions part by part", async ({ page }) => {
     expect(saved.status(), await saved.text()).toBe(201);
   }
   await page.goto("/engineering/workspace?project=" + projectId);
+  await page.getByRole("tab", { name: "السجل" }).click();
   const compare = page.locator(".version-compare");
   await expect(compare).toBeVisible();
   await compare.getByLabel("النسخة الأقدم للمقارنة").selectOption("1");
