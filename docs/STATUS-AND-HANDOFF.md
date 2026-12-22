@@ -350,3 +350,8 @@ These are requirements, not claims that implementation has begun:
 - `scripts/build-parts-library.mjs` يبني المكتبة من FreeCAD Parts Library (CC-BY 3.0، كاملة بما فيها الجنازير) ونماذج KiCad ثلاثية الأبعاد (CC-BY-SA 4.0 مع الاستثناء) — نحو 6600 قطعة، ≈ 490 MB مضغوطة، تُبنى في مرحلة `parts` بالـ Dockerfile.
 - منافذ الدبابيس (Pin headers/sockets، آلاف المتغيرات) تُولَّد بارامترياً من `standard-parts` (`pinHeader`) بدل تخزينها.
 - نصوص التراخيص تُنسخ إلى `public/parts/licenses/`؛ صفحة `/licenses` تذكر المصدرين. لا أسماء مصادر داخل الواجهة.
+
+### 2026-12-22/23 — owner feedback round (merged to main; deployed only up to #154, rest awaits «ارفع»)
+- #148 parts library (FreeCAD + KiCad), #149 i18n coverage, #150 production package, #151 engine generator, #152 lighter Docker build (parts stage before Next build, no lint/tsc in Docker), #153/#154 wide workspace and collapsed concept preview — deployed 2026-12-22.
+- #155 workspace as one screen (top bar menus, side tabs, Latin digits), #156 assistant continuous voice dictation + suggestions, #157 view switcher (2D / 3D / dimensions / all), #158 new-project picker + support page, #159 parts catalogue (car parts, cables, electrical), this PR: support inbox in the admin panel (tables support_tickets / support_replies, additive migration 202612230001).
+- Pending owner actions: set `SUPPORT_INBOX_EMAIL` in Coolify (owner gave the address in chat; not stored in the repo) and switch the assistant to a faster Gemini Flash model (approved, needs Coolify env change). Deploy only when the owner says «ارفع».

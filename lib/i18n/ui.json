@@ -859,6 +859,10 @@
 "Send invitation",
 "Davet gönder"
 ],
+"إرسال الرد": [
+"Send reply",
+"Yanıtı gönder"
+],
 "إرسال الطلب": [
 "Send request",
 "İsteği gönder"
@@ -1751,6 +1755,10 @@
 "Type the text, then click where to place it.",
 "Metni yazın, ardından yerleştirileceği yere tıklayın."
 ],
+"اكتب ردّك… بيوصل للزبون على إيميله وبيبيّن عنده بصفحة الدعم": [
+"Write your reply… it is emailed to the customer and shown on their support page",
+"Yanıtını yaz… müşteriye e-postayla gider ve destek sayfasında görünür"
+],
 "اكتب رسالة لا تتجاوز": [
 "Write a message of no more than",
 "Şu uzunluğu aşmayan bir mesaj yazın:"
@@ -2443,6 +2451,10 @@
 "Back to sign-in",
 "Girişe dön"
 ],
+"الرد": [
+"Reply",
+"Yanıt"
+],
 "الرد طويل جداً. قسّم طلبك إلى أسئلة أصغر.": [
 "The reply is too long. Split your request into smaller questions.",
 "Yanıt çok uzun. İsteğinizi daha küçük sorulara bölün."
@@ -2682,6 +2694,10 @@
 "الصف ينتج عناصر أكثر من الحد المسموح.": [
 "The array creates more items than allowed.",
 "Dizi izin verilenden fazla öğe oluşturuyor."
+],
+"الصفحة:": [
+"Page:",
+"Sayfa:"
 ],
 "الصفوف": [
 "Rows",
@@ -3330,6 +3346,10 @@
 "المساعدات الأمامية والمقود": [
 "Front forks and handlebar",
 "Ön amortisör ve gidon"
+],
+"المساعدة": [
+"Help desk",
+"Yardım"
 ],
 "المسافة": [
 "Distance",
@@ -4055,6 +4075,10 @@
 "Search",
 "Ara"
 ],
+"بحث بالنص أو الإيميل": [
+"Search text or email",
+"Metin veya e-posta ara"
+],
 "بحث عن نوع المشروع": [
 "Search project type",
 "Proje türü ara"
@@ -4066,6 +4090,10 @@
 "بحث في المكتبة": [
 "Search the library",
 "Kütüphanede ara"
+],
+"بحث في رسائل الدعم": [
+"Search support messages",
+"Destek mesajlarında ara"
 ],
 "بحث في سجل النشاط": [
 "Search activity log",
@@ -5119,6 +5147,10 @@
 "Couldn't recognise the speech.",
 "Konuşma tanınamadı."
 ],
+"تعذر الحفظ.": [
+"Could not save.",
+"Kaydedilemedi."
+],
 "تعذر بناء المجسم.": [
 "Could not build the solid.",
 "Katı oluşturulamadı."
@@ -5222,6 +5254,10 @@
 "تعذر تحميل تفاصيل العنصر.": [
 "Couldn't load the item details.",
 "Öğe ayrıntıları yüklenemedi."
+],
+"تعذر تحميل رسائل الدعم.": [
+"Could not load support messages.",
+"Destek mesajları yüklenemedi."
 ],
 "تعذر تحميل سجل القسم.": [
 "Couldn't load the section history.",
@@ -6431,6 +6467,10 @@
 "Dimensions table",
 "Ölçü tablosu"
 ],
+"جديدة": [
+"New",
+"Yeni"
+],
 "جسم الصوبة": [
 "Heater body",
 "Isıtıcı gövdesi"
@@ -7287,9 +7327,17 @@
 "The assistant's reply doesn't match the required format.",
 "Asistanın yanıtı gerekli biçime uymuyor."
 ],
+"رد فريق BLORA CAD:": [
+"BLORA CAD team reply:",
+"BLORA CAD ekibinin yanıtı:"
+],
 "رسائل جديدة": [
 "New messages",
 "Yeni mesajlar"
+],
+"رسائلي": [
+"My messages",
+"Mesajlarım"
 ],
 "رسالة إلى المساعد": [
 "Message to the assistant",
@@ -9559,6 +9607,10 @@
 "Its actual size (mm)",
 "Gerçek ölçüsü (mm)"
 ],
+"قيد المتابعة": [
+"In progress",
+"İşlemde"
+],
 "قيمة": [
 "Value",
 "Değer"
@@ -10270,6 +10322,10 @@
 "مؤكد": [
 "Confirmed",
 "Doğrulandı"
+],
+"ما في رسائل هون.": [
+"No messages here.",
+"Burada mesaj yok."
 ],
 "ما في نتائج. جرّب «منتج من الصفر».": [
 "No results. Try “product from scratch”.",
@@ -11126,6 +11182,10 @@
 "مغادرة المشروع؟ لن تتمكن من فتحه إلا بدعوة جديدة.": [
 "Leave the project? You won't be able to open it without a new invitation.",
 "Projeden ayrılınsın mı? Yeni bir davet olmadan açamayacaksınız."
+],
+"مغلقة": [
+"Closed",
+"Kapalı"
 ],
 "مفاتيح ومستويات التحكم": [
 "Switches and control levels",

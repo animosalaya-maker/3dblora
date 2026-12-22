@@ -1,8 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, LifeBuoy, Send, CheckCircle2 } from "lucide-react";
-import { SUPPORT_TOPICS, type SupportTopic } from "@/lib/support";
+import { SUPPORT_STATUSES, SUPPORT_TOPICS, type SupportStatus, type SupportTopic } from "@/lib/support";
+
+type Mine = { id: string; topic: SupportTopic; message: string; status: SupportStatus; createdAt: string; replies: { id: string; body: string; fromStaff: boolean; createdAt: string }[] };
 
 /** Contact support: the message reaches the site team by email. */
 export default function SupportPage() {
@@ -11,6 +13,12 @@ export default function SupportPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+  const [mine, setMine] = useState<Mine[]>([]);
+  const loadMine = useCallback(async () => {
+    const response = await fetch("/api/support", { credentials: "same-origin", cache: "no-store" }).catch(() => null);
+    if (response?.ok) setMine((await response.json()).tickets ?? []);
+  }, []);
+  useEffect(() => { void loadMine(); }, [loadMine]);
   async function send(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true); setError("");
@@ -20,7 +28,7 @@ export default function SupportPage() {
       const data = await response.json().catch(() => ({}));
       if (response.status === 401) { window.location.href = "/login"; return; }
       if (!response.ok) throw new Error(data.error || "تعذر إرسال الرسالة.");
-      setSent(true); setMessage("");
+      setSent(true); setMessage(""); void loadMine();
     } catch (e) { setError(e instanceof Error ? e.message : "تعذر إرسال الرسالة."); }
     finally { setBusy(false); }
   }
@@ -38,5 +46,13 @@ export default function SupportPage() {
         <button type="submit" disabled={busy || message.trim().length < 5}><Send size={16}/> {busy ? "جارٍ الإرسال…" : "إرسال"}</button>
       </form>}
     </section>
+    {mine.length > 0 && <section className="support-card support-history" aria-label="رسائلي">
+      <h2>رسائلي</h2>
+      {mine.map(t => <article key={t.id}>
+        <header><b>{SUPPORT_TOPICS[t.topic] ?? t.topic}</b><span className={"s-" + t.status}>{SUPPORT_STATUSES[t.status]}</span><time>{new Date(t.createdAt).toLocaleDateString("en-GB")}</time></header>
+        <p>{t.message}</p>
+        {t.replies.map(r => <p key={r.id} className={r.fromStaff ? "support-reply" : ""}>{r.fromStaff ? "رد فريق BLORA CAD: " : ""}{r.body}</p>)}
+      </article>)}
+    </section>}
   </main>;
 }

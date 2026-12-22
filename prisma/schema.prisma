@@ -53,6 +53,8 @@ model User {
   assistantMessages AssistantMessage[] @relation("AssistantMessageAuthor")
   assistantCommandLogs AssistantCommandLog[] @relation("AssistantCommandRequester")
   cadModels    CadModel[]
+  supportTickets SupportTicket[]
+  supportReplies SupportReply[]
 
   @@index([createdAt])
   @@map("users")
@@ -499,4 +501,34 @@ model CadModel {
   @@index([ownerId, createdAt])
   @@index([projectId])
   @@map("cad_models")
+}
+
+/// Customer support messages, answered from the admin panel.
+model SupportTicket {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  topic     String         @db.VarChar(20)
+  message   String         @db.VarChar(4000)
+  page      String?        @db.VarChar(300)
+  status    String         @default("NEW") @db.VarChar(12)
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  replies   SupportReply[]
+  @@index([status, updatedAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("support_tickets")
+}
+
+model SupportReply {
+  id        String        @id @default(uuid()) @db.Uuid
+  ticketId  String        @map("ticket_id") @db.Uuid
+  authorId  String?       @map("author_id") @db.Uuid
+  fromStaff Boolean       @default(false) @map("from_staff")
+  body      String        @db.VarChar(4000)
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author    User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  @@index([ticketId, createdAt])
+  @@map("support_replies")
 }

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowRight, Activity, Archive, Box, CheckCircle2, Clock3, FolderOpen, ShieldCheck, UserCheck, UserX, Users } from "lucide-react";
 import { AdminAccountsPanel } from "./accounts-panel";
 import { AdminAuditPanel } from "./audit-panel";
+import { AdminSupportPanel } from "./support-panel";
 
 type Overview = {
   metrics: { users: number; activeUsers: number; verifiedUsers: number; disabledUsers: number; newUsers7d: number; projects: number; activeProjects: number; draftProjects: number; archivedProjects: number; newProjects7d: number; activeSessions: number };
@@ -67,7 +68,7 @@ export default function AdminPage() {
   }
 
   return <main className="admin-shell">
-    <header className="admin-header"><Link href="/" className="admin-brand">BLORA CAD <span>ADMIN</span></Link><div className="admin-projects-header-links"><Link href="/admin/projects" className="admin-back">إدارة المشاريع</Link><Link href="/" className="admin-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link></div></header>
+    <header className="admin-header"><Link href="/" className="admin-brand">BLORA CAD <span>ADMIN</span></Link><div className="admin-projects-header-links"><a href="#support" className="admin-back">المساعدة</a><Link href="/admin/projects" className="admin-back">إدارة المشاريع</Link><Link href="/" className="admin-back"><ArrowRight size={16}/> العودة إلى مساحة العمل</Link></div></header>
     <section className="admin-content">
       <div className="admin-heading"><div><span>CONTROL CENTER</span><h1>لوحة الإدارة</h1><p>نظرة عامة على الحسابات والمشاريع ونشاط المنصة.</p></div><ShieldCheck size={30}/></div>
       {error && <div className="admin-error">{error}</div>}
@@ -84,6 +85,7 @@ export default function AdminPage() {
         <article><Archive/><small>المسودات / المؤرشفة</small><strong>{loading ? "—" : (data?.metrics.draftProjects ?? 0) + " / " + (data?.metrics.archivedProjects ?? 0)}</strong></article>
         <article><Activity/><small>مشاريع جديدة خلال 7 أيام</small><strong>{loading ? "—" : data?.metrics.newProjects7d ?? 0}</strong></article>
       </div>
+      {data && <AdminSupportPanel/>}
       <div className="admin-columns">
         <section className="admin-panel"><h2>أحدث المستخدمين</h2>{data?.recentUsers.map((u)=><div className="admin-row" key={u.id}><div><b>{u.displayName || u.email}</b><small>{u.email}</small></div><span className={u.disabledAt ? "disabled" : ""}>{u.disabledAt ? "معطّل" : u.role}</span><button type="button" className="admin-user-toggle" disabled={busyUserId === u.id} onClick={() => setUserEnabled(u.id, Boolean(u.disabledAt))}>{busyUserId === u.id ? "جارٍ..." : u.disabledAt ? "تفعيل" : "تعطيل"}</button></div>)}{!loading && !data?.recentUsers.length && <p className="admin-empty">لا يوجد مستخدمون بعد.</p>}</section>
         <section className="admin-panel"><h2>أحدث المشاريع</h2>{data?.recentProjects.map((p)=><div className="admin-row" key={p.id}><div><b>{p.name}</b><small>{p.owner.email}</small></div><span>{p.status}</span></div>)}{!loading && !data?.recentProjects.length && <p className="admin-empty">لا توجد مشاريع بعد.</p>}</section>
