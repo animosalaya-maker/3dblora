@@ -99,6 +99,10 @@
 "FRONT ELEVATION",
 "ÖN GÖRÜNÜŞ"
 ],
+"PCB وقطع وتوصيلات": [
+"PCB, parts and wiring",
+"PCB, parçalar ve bağlantılar"
+],
 "SIDE · الجانب": [
 "SIDE",
 "YAN"
@@ -251,6 +255,10 @@
 "Miscellaneous furniture",
 "Çeşitli mobilya"
 ],
+"أثاث وخزائن": [
+"Furniture and cabinets",
+"Mobilya ve dolaplar"
+],
 "أجزاء ميكانيكية بارامترية وتجميعها وفحص الأبعاد والتداخلات.": [
 "Parametric mechanical parts and assemblies, with dimension and interference checks.",
 "Ölçü ve çakışma kontrolleriyle parametrik mekanik parçalar ve montajlar."
@@ -262,6 +270,10 @@
 "أجهزة": [
 "Appliances",
 "Cihazlar"
+],
+"أجهزة جاهزة بقطعها": [
+"Ready-made machines with all parts",
+"Tüm parçalarıyla hazır makineler"
 ],
 "أحادي": [
 "Single",
@@ -686,6 +698,10 @@
 "أي فكرة أو جهاز أو قطعة تريد تصميمها": [
 "Any idea, device or part you want to design",
 "Tasarlamak istediğiniz herhangi bir fikir, cihaz veya parça"
+],
+"أي وحدة بالمقاس": [
+"Any unit to size",
+"Ölçüye göre ünite"
 ],
 "أُرفق ملف PDF بهذه الرسالة": [
 "A PDF file was attached to this message",
@@ -1171,6 +1187,10 @@
 "Create new layer",
 "Yeni katman oluştur"
 ],
+"إنشاء وفتح": [
+"Create and open",
+"Oluştur ve aç"
+],
 "إنشاء وفتح المحرر": [
 "Create and open editor",
 "Oluştur ve düzenleyiciyi aç"
@@ -1255,6 +1275,10 @@
 "Search: #, M#, motor, door…",
 "Ara: #, M#, motor, door…"
 ],
+"ابحث: مطبخ، محرك، دراجة…": [
+"Search: kitchen, engine, bike…",
+"Ara: mutfak, motor, bisiklet…"
+],
 "ابدأ الإعداد أولاً.": [
 "Start the setup first.",
 "Önce kurulumu başlatın."
@@ -1319,6 +1343,10 @@
 "Save the project to keep the change.",
 "Değişikliği korumak için projeyi kaydedin."
 ],
+"احكيلنا شو صار، وبأي صفحة، وإذا في صورة اشرحها…": [
+"Tell us what happened and on which page…",
+"Ne olduğunu ve hangi sayfada olduğunu anlat…"
+],
 "احمِ حسابك برمز إضافي من هاتفك عند تسجيل الدخول، حتى لو عرف أحد كلمة مرورك.": [
 "Protect your account with an extra code from your phone at sign-in, even if someone knows your password.",
 "Biri şifrenizi bilse bile, girişte telefonunuzdan ek bir kodla hesabınızı koruyun."
@@ -1338,6 +1366,10 @@
 "اختر تخصصاً جاهزاً أو ابدأ منتجاً حراً من الصفر؛ لا توجد قائمة مغلقة للأفكار التي يمكنك تصميمها.": [
 "Pick a ready discipline or start a free product from scratch; there's no closed list of ideas you can design.",
 "Hazır bir disiplin seçin veya sıfırdan serbest bir ürün başlatın; tasarlayabileceğiniz fikirler kapalı bir listeyle sınırlı değil."
+],
+"اختر شو بدك تصمم، وسمّيه، وبيفتح عالمحرر المناسب.": [
+"Choose what to design, name it, and it opens in the right editor.",
+"Ne tasarlayacağını seç, adlandır; doğru editörde açılır."
 ],
 "اختر صورة JPG أو PNG أو WebP لا يتجاوز حجمها 5 ميغابايت.": [
 "Choose a JPG, PNG or WebP image up to 5 MB.",
@@ -1362,6 +1394,10 @@
 "اختر نقطتين باتجاهين مختلفين.": [
 "Pick two points in different directions.",
 "Farklı yönlerde iki nokta seçin."
+],
+"اختر نوع المشروع أولاً": [
+"Choose a project type first",
+"Önce proje türünü seçin"
 ],
 "اختيار الآلية والتحقق من الأداء غير منفذ": [
 "Mechanism selection and performance check not done",
@@ -1478,6 +1514,10 @@
 "ارسم غرفة 4×3 متر ومدّد الكهربا": [
 "Draw a 4×3 m room and run the wiring",
 "4×3 m oda çiz ve elektrik tesisatını çek"
+],
+"ارسم وصمّم أي شي": [
+"Draw and design anything",
+"Her şeyi çiz ve tasarla"
 ],
 "استئناف": [
 "Resume",
@@ -1659,6 +1699,10 @@
 "Default",
 "Varsayılan"
 ],
+"اقتراح ميزة": [
+"Feature idea",
+"Özellik önerisi"
+],
 "اقتراحات": [
 "Suggestions",
 "Öneriler"
@@ -1726,6 +1770,10 @@
 "اكتب طلبك بالعربي، متل: «ارسم مستطيل 600 × 400» أو «كبّر الدائرة لقطر 200». بتشوف التعديل قبل ما ينطبق.": [
 "Write your request, e.g.: \"draw a 600 × 400 rectangle\" or \"make the circle 200 in diameter\". You'll see the change before it's applied.",
 "İsteğinizi yazın, örn.: \"600 × 400 dikdörtgen çiz\" veya \"daireyi 200 çapa büyüt\". Değişikliği uygulanmadan önce görürsünüz."
+],
+"اكتب لنا مشكلتك أو سؤالك، وبيوصل لفريق BLORA CAD مباشرة. منرد عليك على بريد حسابك.": [
+"Tell us your problem or question; it goes straight to the BLORA CAD team. We reply to your account email.",
+"Sorununu veya sorunu yaz; doğrudan BLORA CAD ekibine gider. Hesap e-postana yanıt veririz."
 ],
 "اكتب وصف المنتج، المواد، الأجزاء المطلوبة، وطريقة الاستخدام...": [
 "Describe the product, materials, required parts and how it's used...",
@@ -1894,6 +1942,10 @@
 "الاسم يجب أن يكون بين 2 و80 حرفاً.": [
 "The name must be 2 to 80 characters.",
 "Ad 2 ile 80 karakter arasında olmalıdır."
+],
+"الاشتراك والدفع": [
+"Plans and payment",
+"Abonelik ve ödeme"
 ],
 "الانتقال إلى النمذجة ثلاثية الأبعاد": [
 "Switch to 3D modeling",
@@ -2306,6 +2358,10 @@
 "الدرجات: القطر×الطول، مفصولة بفاصلة": [
 "Steps: diameter×length, comma separated",
 "Kademeler: çap×uzunluk, virgülle"
+],
+"الدعم والتواصل": [
+"Support and contact",
+"Destek ve iletişim"
 ],
 "الدعوة غير موجودة أو لم تعد قيد الانتظار.": [
 "The invitation doesn't exist or is no longer pending.",
@@ -3579,6 +3635,10 @@
 "Position Z",
 "Konum Z"
 ],
+"الموضوع": [
+"Topic",
+"Konu"
+],
 "الموقع": [
 "Location",
 "Konum"
@@ -3963,6 +4023,10 @@
 "Cold",
 "Soğuk"
 ],
+"باص": [
+"Bus",
+"Otobüs"
+],
 "باص / ميني باص 7.0L ست سلندرات ديزل": [
 "Bus / minibus 7.0L six-cylinder diesel",
 "Otobüs / minibüs 7.0L altı silindir dizel"
@@ -3982,6 +4046,10 @@
 "بحث": [
 "Search",
 "Ara"
+],
+"بحث عن نوع المشروع": [
+"Search project type",
+"Proje türü ara"
 ],
 "بحث في الحسابات": [
 "Search accounts",
@@ -4130,6 +4198,10 @@
 "بنود مواد وإكسسوارات": [
 "Material and accessory items",
 "Malzeme ve aksesuar kalemleri"
+],
+"بورد إلكتروني": [
+"Electronics board",
+"Elektronik kart"
 ],
 "بيانات إعدادات التصنيع غير صالحة.": [
 "Invalid manufacturing settings data.",
@@ -4442,6 +4514,10 @@
 "تحويل المستطيلات والدوائر المرسومة في Draft إلى قطع ثلاثية الأبعاد": [
 "Turn rectangles and circles drawn in Draft into 3D parts",
 "Draft'ta çizilen dikdörtgen ve daireleri 3D parçalara dönüştür"
+],
+"تخت وخزانة وكومودينو": [
+"Bed, wardrobe and nightstand",
+"Yatak, gardırop ve komodin"
 ],
 "تخصص القسم الجديد": [
 "New section discipline",
@@ -6143,6 +6219,10 @@
 "Sending...",
 "Gönderiliyor..."
 ],
+"جارٍ الإرسال…": [
+"Sending…",
+"Gönderiliyor…"
+],
 "جارٍ الإنشاء": [
 "Creating",
 "Oluşturuluyor"
@@ -6150,6 +6230,10 @@
 "جارٍ الإنشاء...": [
 "Creating...",
 "Oluşturuluyor..."
+],
+"جارٍ الإنشاء…": [
+"Creating…",
+"Oluşturuluyor…"
 ],
 "جارٍ الاستماع...": [
 "Listening...",
@@ -6270,6 +6354,10 @@
 "جانبي": [
 "Side",
 "Yan"
+],
+"جاهز وقابل للتعديل": [
+"Ready and editable",
+"Hazır ve düzenlenebilir"
 ],
 "جدار": [
 "Wall",
@@ -6831,6 +6919,10 @@
 "Cabinets",
 "Dolaplar"
 ],
+"خزائن علوية وسفلية": [
+"Upper and lower cabinets",
+"Üst ve alt dolaplar"
+],
 "خزائن ووحدات": [
 "Cabinets and units",
 "Dolaplar ve üniteler"
@@ -7155,6 +7247,10 @@
 "Message to the project team",
 "Proje ekibine mesaj"
 ],
+"رسالة جديدة": [
+"New message",
+"Yeni mesaj"
+],
 "رسالة خاصة:": [
 "Private message:",
 "Özel mesaj:"
@@ -7166,6 +7262,10 @@
 "رسالة لك": [
 "A message for you",
 "Size bir mesaj"
+],
+"رسالتك": [
+"Your message",
+"Mesajın"
 ],
 "رسم": [
 "Draw",
@@ -7203,6 +7303,10 @@
 "Inner shelf",
 "İç raf"
 ],
+"رفع للمركبات": [
+"Lift for vehicles",
+"Araçlar için kaldırma"
+],
 "رفع وخفض وإيقاف طوارئ": [
 "Raise, lower and emergency stop",
 "Kaldırma, indirme ve acil durdurma"
@@ -7211,6 +7315,10 @@
 "Shelves",
 "Raflar"
 ],
+"رفوف حائط": [
+"Wall shelves",
+"Duvar rafları"
+],
 "رقم الرولمان": [
 "Bearing number",
 "Rulman numarası"
@@ -7218,6 +7326,10 @@
 "ركاب وقوف": [
 "Standing passengers",
 "Ayakta yolcu"
+],
+"ركاب ومقاعد وأبواب": [
+"Passengers, seats and doors",
+"Yolcular, koltuklar ve kapılar"
 ],
 "رمز QR لتطبيق المصادقة": [
 "QR code for the authenticator app",
@@ -7310,6 +7422,10 @@
 "زيد 4 ثقوب تثبيت على القاعدة": [
 "Add 4 mounting holes to the base",
 "Tabana 4 montaj deliği ekle"
+],
+"سؤال عن الاستعمال": [
+"A question about using it",
+"Kullanım sorusu"
 ],
 "ساخن": [
 "Hot",
@@ -7446,6 +7562,10 @@
 "سعة مستهدفة": [
 "Target capacity",
 "Hedef kapasite"
+],
+"سعة وسماكة": [
+"Volume and wall",
+"Hacim ve et kalınlığı"
 ],
 "سعر #": [
 "Price #",
@@ -7723,6 +7843,10 @@
 "Front fork",
 "Ön çatal"
 ],
+"شي تاني": [
+"Something else",
+"Başka bir şey"
+],
 "صامولة (ISO 4032)": [
 "Nut (ISO 4032)",
 "Somun (ISO 4032)"
@@ -7827,6 +7951,10 @@
 "Valves and control unit",
 "Valfler ve kontrol ünitesi"
 ],
+"صمّم أي شي: أثاث، قطع، أجهزة، محركات، وبيوت، وطلّع ملف الإنتاج جاهز للورشة.": [
+"Design anything: furniture, parts, machines, engines and houses, with a production package ready for the workshop.",
+"Her şeyi tasarla: mobilya, parça, makine, motor ve ev; atölyeye hazır üretim dosyasıyla."
+],
 "صمّم أي شيء يخطر ببالك": [
 "Design anything you can think of",
 "Aklınıza gelen her şeyi tasarlayın"
@@ -7922,6 +8050,14 @@
 "طاولة": [
 "Table",
 "Masa"
+],
+"طاولة بالمقاس": [
+"Table to size",
+"Ölçüye göre masa"
+],
+"طاولة مكتب وأدراج": [
+"Desk and drawers",
+"Çalışma masası ve çekmeceler"
 ],
 "طباعة": [
 "Print",
@@ -8050,6 +8186,10 @@
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
 "Zemin yalıtım levhası"
+],
+"عجلات ومقعد": [
+"Wheels and seat",
+"Tekerlekler ve koltuk"
 ],
 "عجلة": [
 "Wheel",
@@ -8975,6 +9115,14 @@
 "Estimated heating output (# W/m² floor, # W/m² wall)",
 "Tahmini ısıtma gücü (zemin # W/m², duvar # W/m²)"
 ],
+"قدرة وسعة": [
+"Power and capacity",
+"Güç ve kapasite"
+],
+"قدرة ومستويات": [
+"Power and levels",
+"Güç ve kademeler"
+],
 "قراءة الرد بالصوت": [
 "Read replies aloud",
 "Yanıtları sesli oku"
@@ -9026,6 +9174,10 @@
 "قص (T): انقر الجزء المراد حذفه بين خطين متقاطعين.": [
 "Trim (T): click the part to remove between two intersecting lines.",
 "Kırp (T): kesişen iki çizgi arasındaki silinecek parçaya tıklayın."
+],
+"قص ألواح ومفصلات وأدراج": [
+"Panels, hinges and drawers",
+"Paneller, menteşeler ve çekmeceler"
 ],
 "قص الجزء بين خطين متقاطعين (TR)": [
 "Trim the part between two intersecting lines (TR)",
@@ -9379,6 +9531,10 @@
 "Hydraulic barber chair",
 "Hidrolik berber koltuğu"
 ],
+"كرسي خشب": [
+"Wooden chair",
+"Ahşap sandalye"
+],
 "كرسي متحرك": [
 "Wheelchair",
 "Tekerlekli sandalye"
@@ -9514,6 +9670,10 @@
 "كهرباء ومي وصرف وتدفئة معاً": [
 "Electrical, water, drains and heating together",
 "Elektrik, su, gider ve ısıtma birlikte"
+],
+"كهربائي أو عادي": [
+"Electric or manual",
+"Elektrikli veya normal"
 ],
 "كوب مخفي 35 مم · اختيار مبدئي": [
 "35 mm concealed cup · preliminary choice",
@@ -10003,6 +10163,10 @@
 "Confirmed",
 "Doğrulandı"
 ],
+"ما في نتائج. جرّب «منتج من الصفر».": [
+"No results. Try “product from scratch”.",
+"Sonuç yok. “Sıfırdan ürün” deneyin."
+],
 "ما معنى إعادة الضبط؟": [
 "What does reset mean?",
 "Sıfırlama ne demek?"
@@ -10162,6 +10326,10 @@
 "محاور وتروس ووصلات وتجميعات": [
 "Shafts, gears, couplings and assemblies",
 "Miller, dişliler, kaplinler ve montajlar"
+],
+"محاور وقواعد وثقوب": [
+"Shafts, flanges and holes",
+"Miller, flanşlar ve delikler"
 ],
 "محاولات كثيرة لهذا الحساب، حاول لاحقاً.": [
 "Too many attempts for this account; try later.",
@@ -10699,6 +10867,10 @@
 "Towel radiator on the heating line",
 "Isıtma hattında havlupan"
 ],
+"مشكلة أو خطأ بالموقع": [
+"A problem or bug on the site",
+"Sitede sorun veya hata"
+],
 "مشوار": [
 "Stroke",
 "Strok"
@@ -11194,6 +11366,10 @@
 "منتج مخصص جديد": [
 "New custom product",
 "Yeni özel ürün"
+],
+"منتج من الصفر": [
+"Product from scratch",
+"Sıfırdan ürün"
 ],
 "منشن لي": [
 "Mentions me",
@@ -11723,6 +11899,10 @@
 "Unsupported furniture type.",
 "Desteklenmeyen mobilya türü."
 ],
+"نوم ومي وطاقة شمسية": [
+"Beds, water and solar",
+"Yatak, su ve güneş enerjisi"
+],
 "هامش صغير للعجلات والإطار ومقابض الدفع (أقل من 100 mm).": [
 "Small margin for the wheels, frame and push handles (under 100 mm).",
 "Tekerlekler, çerçeve ve itme kolları için küçük pay (100 mm'den az)."
@@ -11811,6 +11991,10 @@
 "There's a duplicate connection between the pins.",
 "Uçlar arasında yinelenen bağlantı var."
 ],
+"هندسة ومنتجات": [
+"Engineering and products",
+"Mühendislik ve ürünler"
+],
 "هواء مضغوط": [
 "Pneumatics",
 "Pnömatik"
@@ -11850,6 +12034,10 @@
 "هيكل وسخان وشبكة حماية وتحكم": [
 "Body, heater, safety grille and controls",
 "Gövde, ısıtıcı, koruma ızgarası ve kontroller"
+],
+"هيكل وعجلات": [
+"Frame and wheels",
+"Kadro ve tekerlekler"
 ],
 "هيكل وعجلات ومحرك وبطارية": [
 "Frame, wheels, motor and battery",
@@ -11970,6 +12158,10 @@
 "وصلت إلى حد الملفات المستوردة (#).": [
 "You reached the imported files limit (#).",
 "İçe aktarılan dosya sınırına ulaştınız (#)."
+],
+"وصلت رسالتك، شكراً. منرد عليك بأقرب وقت.": [
+"Your message arrived, thank you. We will reply soon.",
+"Mesajın ulaştı, teşekkürler. En kısa sürede yanıt vereceğiz."
 ],
 "وضع التحرير": [
 "Editing mode",
