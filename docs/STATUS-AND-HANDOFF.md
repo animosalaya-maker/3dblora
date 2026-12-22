@@ -346,3 +346,7 @@ These are requirements, not claims that implementation has begun:
 - ملاحظة: بناء Docker الآن يحمّل مكتبة FreeCAD (~1.4 GB مصدر، ~63 MB ناتج) — أول بناء على Coolify أبطأ، وبعدها يُخزّن.
 - النشر: لم يُنشر. الإنتاج ما زال على `856d2bf`.
 - المتبقي: تحسين أشكال القوالب (منحنيات أدق للسيارة والدراجة)، مكتبات KiCad وPoly Haven، اختبار يدوي على الإنتاج بعد النشر.
+### مكتبة القطع الكاملة (Dec 2026)
+- `scripts/build-parts-library.mjs` يبني المكتبة من FreeCAD Parts Library (CC-BY 3.0، كاملة بما فيها الجنازير) ونماذج KiCad ثلاثية الأبعاد (CC-BY-SA 4.0 مع الاستثناء) — نحو 6600 قطعة، ≈ 490 MB مضغوطة، تُبنى في مرحلة `parts` بالـ Dockerfile.
+- منافذ الدبابيس (Pin headers/sockets، آلاف المتغيرات) تُولَّد بارامترياً من `standard-parts` (`pinHeader`) بدل تخزينها.
+- نصوص التراخيص تُنسخ إلى `public/parts/licenses/`؛ صفحة `/licenses` تذكر المصدرين. لا أسماء مصادر داخل الواجهة.

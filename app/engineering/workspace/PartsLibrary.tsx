@@ -34,7 +34,7 @@ export function PartsLibrary({ onInsert, disabled }: { onInsert: (part: LibraryP
       <div className="solid-fields">
         <label>القسم<select aria-label="قسم المكتبة" value={section} onChange={e => { setSection(e.target.value); setGroup(""); }}><option value="">الكل ({items.length})</option>{sections.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
         <label>النوع<select aria-label="نوع القطعة" value={group} disabled={!section} onChange={e => setGroup(e.target.value)}><option value="">الكل</option>{groups.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
-        <label className="wide parts-search"><Search size={13}/><input aria-label="بحث في المكتبة" placeholder="ابحث: 6204، M8، motor، door…" value={query} onChange={e => setQuery(e.target.value)}/></label>
+        <label className="wide parts-search"><Search size={13}/><input aria-label="بحث في المكتبة" placeholder="ابحث: 6204، M8، motor، USB، LED، door…" value={query} onChange={e => setQuery(e.target.value)}/></label>
       </div>
       <ul className="parts-results" aria-label="نتائج المكتبة">
         {results.map(item => <li key={item.id}>

@@ -404,6 +404,7 @@ function StandardPartPicker({ onInsert, disabled }: { onInsert: (part: StandardP
   const [keyway, setKeyway] = useState(true);
   const [spring, setSpring] = useState({ wire: 2, coil: 20, pitch: 6, turns: 8 });
   const [frame, setFrame] = useState<IecFrame>("80");
+  const [header, setHeader] = useState({ rows: 1 as 1 | 2, pins: 10, pitch: 2.54 as 2.54 | 2 | 1.27, female: false });
   const num = (value: number, set: (n: number) => void, label: string, min = 0.1) => <label>{label}<input type="number" step="any" min={min} aria-label={label} value={value} onChange={e => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min) set(n); }}/></label>;
   const steps = shaft.split(",").map(part => part.trim().split(/[x×*]/).map(Number)).filter(pair => pair.length === 2 && pair.every(n => Number.isFinite(n) && n > 0)).map(([d, l]) => ({ d, l }));
   const part = (): StandardPart | null => {
@@ -415,6 +416,7 @@ function StandardPartPicker({ onInsert, disabled }: { onInsert: (part: StandardP
       case "shaft": { if (!steps.length) return null; const top = steps[steps.length - 1]; return { type, steps, ...(keyway && top.d >= 8 ? { keyway: { b: Math.max(2, Math.round(top.d / 4)), t: Math.max(1.2, Math.round(top.d / 8 * 10) / 10), l: Math.max(5, top.l * 0.7) } } : {}) }; }
       case "spring": return spring.coil > spring.wire && spring.pitch > spring.wire ? { type, ...spring } : null;
       case "motor": return { type, frame };
+      case "pinHeader": return { type, ...header };
     }
   };
   const ready = part();
@@ -428,6 +430,12 @@ function StandardPartPicker({ onInsert, disabled }: { onInsert: (part: StandardP
       {type === "gear" && <>{num(gear.module, n => setGear(g => ({ ...g, module: n })), "الموديول")}{num(gear.teeth, n => setGear(g => ({ ...g, teeth: Math.round(n) })), "عدد الأسنان", 8)}{num(gear.width, n => setGear(g => ({ ...g, width: n })), "العرض (mm)")}{num(gear.bore, n => setGear(g => ({ ...g, bore: n })), "قطر الثقب (mm)", 0)}</>}
       {type === "shaft" && <><label className="wide">الدرجات: القطر×الطول، مفصولة بفاصلة<input aria-label="درجات العمود" value={shaft} onChange={e => setShaft(e.target.value)}/></label><label className="check"><input type="checkbox" checked={keyway} onChange={e => setKeyway(e.target.checked)}/>مجرى خابور بآخر درجة</label></>}
       {type === "spring" && <>{num(spring.wire, n => setSpring(v => ({ ...v, wire: n })), "قطر السلك")}{num(spring.coil, n => setSpring(v => ({ ...v, coil: n })), "قطر اللفة")}{num(spring.pitch, n => setSpring(v => ({ ...v, pitch: n })), "الخطوة")}{num(spring.turns, n => setSpring(v => ({ ...v, turns: n })), "عدد اللفات", 0.5)}</>}
+      {type === "pinHeader" && <>
+        <label>الصفوف<select aria-label="عدد الصفوف" value={header.rows} onChange={e => setHeader(h => ({ ...h, rows: Number(e.target.value) as 1 | 2 }))}><option value={1}>1</option><option value={2}>2</option></select></label>
+        {num(header.pins, n => setHeader(h => ({ ...h, pins: Math.round(n) })), "الدبابيس بالصف", 1)}
+        <label>الخطوة<select aria-label="خطوة الدبابيس" value={header.pitch} onChange={e => setHeader(h => ({ ...h, pitch: Number(e.target.value) as 2.54 | 2 | 1.27 }))}><option value={2.54}>2.54 mm</option><option value={2}>2.00 mm</option><option value={1.27}>1.27 mm</option></select></label>
+        <label className="check"><input type="checkbox" checked={header.female} onChange={e => setHeader(h => ({ ...h, female: e.target.checked }))}/>أنثى (Socket)</label>
+      </>}
       {type === "motor" && <label>المقاس<select aria-label="مقاس الموتور" value={frame} onChange={e => setFrame(e.target.value as IecFrame)}>{(Object.keys(IEC_FRAMES) as IecFrame[]).map(key => <option key={key} value={key}>IEC {key} — H{IEC_FRAMES[key].H}, Ø{IEC_FRAMES[key].D}×{IEC_FRAMES[key].E}</option>)}</select></label>}
     </div>
     {type === "gear" && <small className="solid-hint">قطر الخطوة {gear.module * gear.teeth} mm · القطر الخارجي {gear.module * (gear.teeth + 2)} mm</small>}

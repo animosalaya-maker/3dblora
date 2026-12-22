@@ -19,7 +19,8 @@ const standardPartSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("gear"), module: z.number().finite().min(0.5).max(20), teeth: z.number().int().min(8).max(150), width: z.number().finite().min(1).max(500), bore: z.number().finite().min(0).max(500) }).strict(),
   z.object({ type: z.literal("shaft"), steps: z.array(z.object({ d: z.number().finite().min(1).max(1000), l: z.number().finite().min(1).max(5000) }).strict()).min(1).max(20) }).strict(),
   z.object({ type: z.literal("spring"), wire: z.number().finite().min(0.1).max(100), coil: z.number().finite().min(1).max(2000), pitch: z.number().finite().min(0.1).max(1000), turns: z.number().finite().min(0.5).max(200) }).strict(),
-  z.object({ type: z.literal("motor"), frame: z.enum(frames) }).strict()
+  z.object({ type: z.literal("motor"), frame: z.enum(frames) }).strict(),
+  z.object({ type: z.literal("pinHeader"), rows: z.union([z.literal(1), z.literal(2)]), pins: z.number().int().min(1).max(50), pitch: z.union([z.literal(2.54), z.literal(2), z.literal(1.27)]), female: z.boolean().optional() }).strict()
 ]);
 
 const placementSchema = z.object({ x: z.number().finite().min(-20000).max(20000), y: z.number().finite().min(-20000).max(20000), z: z.number().finite().min(-20000).max(20000) }).strict();
