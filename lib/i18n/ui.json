@@ -87,6 +87,10 @@
 "Component dimensions (mm)",
 "Bileşen ölçüleri (mm)"
 ],
+"أبواب": [
+"Doors",
+"Kapılar"
+],
 "أثاث متنوع": [
 "Miscellaneous furniture",
 "Çeşitli mobilya"
@@ -167,6 +171,10 @@
 "Enter the discipline parameters to show the calculations.",
 "Hesaplamaları görmek için disiplin parametrelerini girin."
 ],
+"أدراج": [
+"Stairs",
+"Merdivenler"
+],
 "أدوات Studio": [
 "Studio tools",
 "Studio araçları"
@@ -214,6 +222,10 @@
 "أعضاء متصلون": [
 "Members online",
 "Çevrimiçi üyeler"
+],
+"أعمدة": [
+"Columns",
+"Kolonlar"
 ],
 "أقسام الهندسة": [
 "Engineering sections",
@@ -1619,6 +1631,10 @@
 "Online now",
 "Şu an çevrimiçi"
 ],
+"المجموع": [
+"Total",
+"Toplam"
+],
 "المجموع التقديري": [
 "Estimated total",
 "Tahmini toplam"
@@ -2358,6 +2374,10 @@
 "تصدير BOM CSV": [
 "Export BOM CSV",
 "BOM CSV dışa aktar"
+],
+"تصدير CSV": [
+"Export CSV",
+"CSV dışa aktar"
 ],
 "تصدير DXF": [
 "Export DXF",
@@ -3203,6 +3223,10 @@
 "Download the drawing as a DXF file for CAD programs",
 "Çizimi CAD programları için DXF dosyası olarak indir"
 ],
+"تنزيل جدول المساحات والكميات CSV": [
+"Download the room schedule and quantities as CSV",
+"Alan çizelgesini ve miktarları CSV olarak indir"
+],
 "تنزيل صورة المنظور 3D": [
 "Download the 3D perspective image",
 "3D perspektif görselini indir"
@@ -3339,6 +3363,10 @@
 "Wall",
 "Duvar"
 ],
+"جدران": [
+"Walls",
+"Duvarlar"
+],
 "جدول": [
 "Table",
 "Tablo"
@@ -3346,6 +3374,10 @@
 "جدول الأبعاد التفصيلية": [
 "Detailed dimensions table",
 "Ayrıntılı ölçü tablosu"
+],
+"جدول المساحات": [
+"Room schedule",
+"Alan çizelgesi"
 ],
 "جنب الخزينة": [
 "Cabinet side",
@@ -4783,6 +4815,10 @@
 "No items match the current filters.",
 "Mevcut filtrelerle eşleşen öğe yok."
 ],
+"لا توجد غرف بعد.": [
+"No rooms yet.",
+"Henüz oda yok."
+],
 "لا توجد مستطيلات أو دوائر مغلقة في Draft لتحويلها، أو تم بلوغ الحد الأقصى للمكوّنات.": [
 "There are no closed rectangles or circles in Draft to convert, or the component limit has been reached.",
 "Draft'ta dönüştürülecek kapalı dikdörtgen veya daire yok ya da bileşen sınırına ulaşıldı."
@@ -5738,6 +5774,10 @@
 "نموذج ثلاثي الأبعاد تفاعلي": [
 "Interactive 3D model",
 "Etkileşimli 3D model"
+],
+"نوافذ": [
+"Windows",
+"Pencereler"
 ],
 "نوع الحساب": [
 "Account type",

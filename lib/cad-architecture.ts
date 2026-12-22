@@ -148,3 +148,32 @@ export function stairFromCorners(a: Point, b: Point, tread: number, nextId: () =
     : [e, pt(e.x - head / 2, e.y - head), pt(e.x + head / 2, e.y - head)] });
   return { shapes, steps };
 }
+
+export type ArchSummary = { rooms: { name: string; area: number }[]; totalArea: number; wallLength: number; wallCount: number; doors: number; windows: number; columns: number; stairs: number };
+
+/** Room schedule and quantities from the drawing: rooms and areas (from room labels), wall length, openings. */
+export function archSummary(shapes: ArchShape[]): ArchSummary {
+  const rooms: { name: string; area: number }[] = [];
+  let wallLength = 0, wallCount = 0, doors = 0, windowLines = 0, columns = 0, stairs = 0;
+  for (const shape of shapes) {
+    const axis = wallAxis(shape);
+    if (axis) { wallLength += axis.length; wallCount++; continue; }
+    if (shape.layer === ARCH_LAYERS.room && shape.type === "text" && shape.text) {
+      const match = /^([\s\S]*?)\n([\d.]+) m²$/.exec(shape.text);
+      if (match) rooms.push({ name: match[1].trim(), area: Number(match[2]) });
+    } else if (shape.layer === ARCH_LAYERS.door && shape.type === "arc") doors++;
+    else if (shape.layer === ARCH_LAYERS.window && shape.type === "line") windowLines++;
+    else if (shape.layer === ARCH_LAYERS.column && shape.type === "rect") columns++;
+    else if (shape.layer === ARCH_LAYERS.stair && shape.type === "rect") stairs++;
+  }
+  const totalArea = Math.round(rooms.reduce((sum, room) => sum + room.area, 0) * 100) / 100;
+  // Each window is drawn with two jambs and four glass/frame lines.
+  return { rooms, totalArea, wallLength: Math.round(wallLength), wallCount, doors, windows: Math.floor(windowLines / 6), columns, stairs };
+}
+
+/** CSV room schedule (UTF-8 with BOM so spreadsheet apps read Arabic correctly). */
+export function archScheduleCsv(summary: ArchSummary): string {
+  const cell = (value: string | number) => { const text = String(value); return /[",\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text; };
+  const lines = [["Room", "Area (m2)"], ...summary.rooms.map(room => [room.name, room.area.toFixed(2)]), ["Total", summary.totalArea.toFixed(2)], [], ["Walls", String(summary.wallCount)], ["Wall length (mm)", String(summary.wallLength)], ["Doors", String(summary.doors)], ["Windows", String(summary.windows)], ["Columns", String(summary.columns)], ["Stairs", String(summary.stairs)]];
+  return "\uFEFF" + lines.map(line => line.map(cell).join(",")).join("\r\n") + "\r\n";
+}
