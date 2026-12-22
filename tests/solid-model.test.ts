@@ -63,7 +63,7 @@ test("STEP and STL export", async () => {
 test("schema limits", () => {
   assert.equal(solidsSchema.safeParse([{ id: "a", name: "x", features: [{ op: "tube", ro: 5, ri: 6, h: 1 }] }]).success, false);
   assert.equal(solidsSchema.safeParse([{ id: "a", name: "x", features: [{ op: "box", w: 1, d: 1, h: 1, mode: "explode" }] }]).success, false);
-  assert.equal(solidsSchema.safeParse(Array.from({ length: 51 }, (_, i) => ({ id: "a" + i, name: "x", features: [{ op: "sphere", r: 1 }] }))).success, false);
+  assert.equal(solidsSchema.safeParse(Array.from({ length: 121 }, (_, i) => ({ id: "a" + i, name: "x", features: [{ op: "sphere", r: 1 }] }))).success, false);
 });
 
 test("assembly: parents without cycles, parts list, interference check", async () => {

@@ -2,6 +2,7 @@
 import { z } from "zod";
 import { pumpCalc } from "./device-calculations";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "./device-templates";
+import { ENGINE_PRESETS } from "./engine-generator";
 import { solidFeatureSchema, solidSchema, solidsSchema, type Solid } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, standardPartSolid, type StandardPart } from "./standard-parts";
 
@@ -140,6 +141,7 @@ export function describeSolidsForPrompt(solids: Solid[] | undefined): string {
 export const SOLID_COMMANDS_PROMPT = [
   "Solid design (real 3D parts) uses changes.solids, an array of commands; units mm, Z is up.",
   "Commands: add_template {template, params?, replace?} with template one of " + DEVICE_TEMPLATES.map(t => t.id + " (" + t.fields.map(f => f.key).join(", ") + ")").join("; ") + ".",
+  "Engine presets for add_template engine (params.preset): " + ENGINE_PRESETS.map(p => p.value + " = " + p.spec.name + " (" + p.spec.cylinders + " cyl, bore " + p.spec.bore + ", stroke " + p.spec.stroke + (p.spec.diesel ? ", diesel" : "") + ")").join("; ") + ". For any other engine use preset 0 with cylinders, layout (0 inline, 1 V), bore, stroke, vAngle, diesel (0/1), dohc (0/1).",
   "add_standard_part {part, at?, parent?}: part.type bolt {size M3–M20, length}, nut {size}, washer {size}, bearing {code e.g. 6204}, gear {module, teeth, width, bore}, shaft {steps:[{d,l}]}, spring {wire, coil, pitch, turns}, motor {frame 63|71|80|90|100|112}.",
   "add_solid {name, material?, features}: features are steps applied in order — bodies box {w,d,h}, cylinder {r,h}, tube {ro,ri,h}, sphere {r}, cone {r1,r2,h}, extrude {profile:{kind:rect w h r?|circle r|ring ro ri|polygon sides r|points points}, h}, revolve {points:[{x:radius,y:height}]}, spring {d,D,pitch,turns}; each body has mode new|add|cut|intersect, at {x,y,z}, rotate {x,y,z degrees}; modifiers hole {x,y,r,depth?}, holeCircle {count,pitchR,r}, fillet {r}, chamfer {d}, shell {t}, mirror {plane YZ|XZ|XY, keep}, move {by}, rotate {axis, angle}.",
   "update_feature {solid, index, set} changes numbers of an existing step (use exact ids and indexes from current_solids); add_feature {solid, feature}; set_solid {solid, name?, material?, quantity?, hidden?, color?}; move_solid {solid, by}; remove_solid {solid}.",

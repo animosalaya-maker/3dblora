@@ -69,7 +69,11 @@ export const solidJointSchema = z.object({
   min: z.number().finite().min(-100000).max(100000).optional(),
   max: z.number().finite().min(-100000).max(100000).optional(),
   /** revolute: rpm for the animation; slider: cycles per minute. */
-  speed: z.number().finite().min(0).max(10000).optional()
+  speed: z.number().finite().min(0).max(10000).optional(),
+  /** Start angle of the cycle in degrees, so linked parts (pistons, valves) move in step with a shaft. */
+  phase: z.number().finite().min(-3600).max(3600).optional(),
+  /** Custom direction for the axis (e.g. a cylinder bank tilted in a V engine); `axis` stays as a fallback. */
+  vector: vec.optional()
 }).strict().refine(joint => joint.min === undefined || joint.max === undefined || joint.min < joint.max, "min must be below max");
 
 export const solidSchema = z.object({
@@ -88,7 +92,7 @@ export const solidSchema = z.object({
   features: z.array(solidFeatureSchema).min(1).max(100)
 }).strict();
 
-export const solidsSchema = z.array(solidSchema).max(50).superRefine((solids, ctx) => {
+export const solidsSchema = z.array(solidSchema).max(120).superRefine((solids, ctx) => {
   const ids = new Set<string>();
   solids.forEach((solid, index) => {
     if (ids.has(solid.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, "id"], message: "Duplicate solid id." });
@@ -294,12 +298,21 @@ export async function exportSolids(R: Replicad, solids: Solid[], format: "step" 
   return new Uint8Array(await blob.arrayBuffer());
 }
 
+/** Unit direction of a joint's axis. */
+export function jointAxis(joint: SolidJoint): [number, number, number] {
+  const v = joint.vector;
+  const len = v ? Math.hypot(v.x, v.y, v.z) : 0;
+  if (v && len > 1e-9) return [v.x / len, v.y / len, v.z / len];
+  return joint.axis === "x" ? [1, 0, 0] : joint.axis === "y" ? [0, 1, 0] : [0, 0, 1];
+}
+
 /** Joint position at time t (seconds): degrees for revolute, mm for slider. */
 export function jointValue(joint: SolidJoint, t: number): number {
   const speed = joint.speed ?? (joint.type === "revolute" ? 30 : 20);
-  if (joint.type === "revolute" && (joint.min === undefined || joint.max === undefined)) return (speed * 6 * t) % 360;
+  const start = joint.phase ?? 0;
+  if (joint.type === "revolute" && (joint.min === undefined || joint.max === undefined)) return ((speed * 6 * t + start) % 360 + 360) % 360;
   const lo = joint.min ?? 0, hi = joint.max ?? (joint.type === "revolute" ? 90 : 100);
-  const phase = speed / 60 * 2 * Math.PI * t;
+  const phase = speed / 60 * 2 * Math.PI * t + start * Math.PI / 180;
   return lo + (hi - lo) * (0.5 - 0.5 * Math.cos(phase));
 }
 
