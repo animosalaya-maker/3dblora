@@ -41,7 +41,7 @@ test("two-step sign-in: set up, sign in with app code and recovery code, turn of
   await expect(page.getByRole("heading", { name: "التحقق بخطوتين" })).toBeVisible();
   await page.getByLabel("رمز التحقق").fill("000000");
   await page.getByRole("button", { name: /تأكيد/ }).click();
-  await expect(page.getByRole("alert")).toContainText("غير صحيح");
+  await expect(page.locator(".auth-error")).toContainText("غير صحيح");
   await page.getByLabel("رمز التحقق").fill(totp(secret, Date.now() + 30_000));
   await page.getByRole("button", { name: /تأكيد/ }).click();
   await expect(page).not.toHaveURL(/\/login/);
