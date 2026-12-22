@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { appearanceOf } from "@/lib/solid-appearance";
 import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
@@ -57,6 +59,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
   const [showBom, setShowBom] = useState(false);
   const [clashes, setClashes] = useState<Interference[] | null>(null);
   const [checking, setChecking] = useState(false);
+  const [showEdges, setShowEdges] = useState(false);
   const motion = useRef<{ playing: boolean; explode: number; start: number; joints: { pivot: THREE.Group; origin: THREE.Vector3; joint: SolidJoint; explode: THREE.Vector3 }[] }>({ playing: false, explode: 0, start: 0, joints: [] });
   const host = useRef<HTMLDivElement>(null);
   const three = useRef<{ group: THREE.Group; fit: () => void } | null>(null);
@@ -96,16 +99,29 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
     const element = host.current;
     if (!element) return;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#12161b");
+    scene.background = new THREE.Color("#1a1e23");
     const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    // Studio look: image-based lighting, filmic tone mapping and soft shadows.
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = environment;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     element.appendChild(renderer.domElement);
     const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 100000);
     camera.position.set(220, 180, 260);
     const controls = new OrbitControls(camera, renderer.domElement);
-    scene.add(new THREE.HemisphereLight("#ffffff", "#2a2f38", 1.3));
-    const key = new THREE.DirectionalLight("#ffffff", 1.4); key.position.set(300, 500, 200); scene.add(key);
-    const grid = new THREE.GridHelper(1000, 50, "#2f3a46", "#1e252d"); scene.add(grid);
+    scene.add(new THREE.HemisphereLight("#ffffff", "#2a2f38", 0.35));
+    const key = new THREE.DirectionalLight("#ffffff", 1.6); key.position.set(300, 500, 200); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
+    scene.add(key, key.target);
+    const grid = new THREE.GridHelper(1000, 50, "#2f3a46", "#1e252d"); (grid.material as THREE.Material).transparent = true; (grid.material as THREE.Material).opacity = 0.35; scene.add(grid);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.32 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
     const group = new THREE.Group(); group.rotation.x = -Math.PI / 2; scene.add(group);
     const fit = () => {
       const box = new THREE.Box3().setFromObject(group);
@@ -116,6 +132,12 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
       camera.near = size / 200; camera.far = size * 50; camera.updateProjectionMatrix();
       grid.scale.setScalar(Math.max(0.2, size / 600));
       grid.position.y = box.min.y - size * 0.01;
+      ground.position.set(center.x, box.min.y - size * 0.002, center.z); ground.scale.setScalar(size * 6);
+      // shadow camera around the model
+      key.position.copy(center).add(new THREE.Vector3(0.6, 1.4, 0.8).multiplyScalar(size));
+      key.target.position.copy(center);
+      const cam = key.shadow.camera as THREE.OrthographicCamera;
+      cam.left = cam.bottom = -size; cam.right = cam.top = size; cam.near = size * 0.1; cam.far = size * 4; cam.updateProjectionMatrix();
     };
     three.current = { group, fit };
     let frame = 0;
@@ -140,6 +162,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
     return () => {
       cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
       scene.traverse(object => { if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) { object.geometry.dispose(); (Array.isArray(object.material) ? object.material : [object.material]).forEach(m => m.dispose()); } });
+      environment.dispose(); pmrem.dispose();
       renderer.dispose(); renderer.domElement.remove(); three.current = null;
     };
   }, []);
@@ -174,13 +197,19 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
       geometry.setAttribute("normal", new THREE.BufferAttribute(result.mesh.normals, 3));
       geometry.setIndex(new THREE.BufferAttribute(result.mesh.triangles, 1));
       const clash = clashes?.some(c => c.a === solid.id || c.b === solid.id);
-      const color = clash ? "#ff5a5a" : solid.color ?? COLORS[index % COLORS.length];
-      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, metalness: 0.25, roughness: 0.55, emissive: solid.id === selected ? "#3a2a00" : "#000000", side: THREE.DoubleSide, transparent: Boolean(clash), opacity: clash ? 0.75 : 1 }));
+      const look = appearanceOf(solid.material, solid.color ?? (solid.material ? undefined : COLORS[index % COLORS.length]));
+      const material = new THREE.MeshPhysicalMaterial({
+        color: clash ? "#ff5a5a" : look.color, metalness: look.metalness, roughness: look.roughness, clearcoat: look.clearcoat ?? 0, clearcoatRoughness: 0.15,
+        transmission: look.transmission ?? 0, transparent: Boolean(clash || look.opacity !== undefined), opacity: clash ? 0.75 : look.opacity ?? 1,
+        emissive: solid.id === selected ? "#2a1e00" : "#000000", side: THREE.DoubleSide, envMapIntensity: 1
+      });
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = true; mesh.receiveShadow = true;
       content.add(mesh);
-      if (result.edges?.length) {
+      if (result.edges?.length && (showEdges || solid.id === selected)) {
         const edges = new THREE.BufferGeometry();
         edges.setAttribute("position", new THREE.BufferAttribute(result.edges, 3));
-        content.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: solid.id === selected ? "#ffd27a" : "#20262d" })));
+        content.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: solid.id === selected ? "#ffd27a" : "#1a1f25", transparent: true, opacity: solid.id === selected ? 0.9 : 0.5 })));
       }
     });
     for (const solid of solids) {
@@ -190,7 +219,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
     }
     motion.current.joints = joints;
     if (!fitted.current && Object.keys(results).length) { view.fit(); fitted.current = true; }
-  }, [results, solids, selected, clashes]);
+  }, [results, solids, selected, clashes, showEdges]);
   useEffect(() => { motion.current.playing = playing; motion.current.start = performance.now(); }, [playing]);
   useEffect(() => { motion.current.explode = explode; }, [explode]);
   useEffect(() => { setClashes(null); }, [solids]);
@@ -286,6 +315,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
           <label className="solid-explode">تفكيك<input aria-label="تفكيك القطع" type="range" min="0" max="1" step="0.05" value={explode} onChange={e => setExplode(Number(e.target.value))}/></label>
           <button type="button" disabled={solids.length < 2 || checking} onClick={() => { setChecking(true); void call({ type: "interference", solids }).then(data => { setChecking(false); if (data.error) setEngineError(data.error); else setClashes(data.interferences ?? []); }); }}><ScanSearch size={14}/> {checking ? "جارٍ الفحص…" : "فحص التداخل"}</button>
           <button type="button" aria-pressed={showBom} disabled={!solids.length} onClick={() => setShowBom(v => !v)}><Table size={14}/> قائمة القطع</button>
+          <button type="button" aria-pressed={showEdges} onClick={() => setShowEdges(v => !v)}>حواف</button>
           <button type="button" onClick={() => three.current?.fit()}><Box size={14}/> ملاءمة</button>
           <button type="button" disabled={!solid || Boolean(exporting)} onClick={() => solid && void download("step", [solid])}><Download size={14}/> STEP</button>
           <button type="button" disabled={!solid || Boolean(exporting)} onClick={() => solid && void download("stl", [solid])}><Download size={14}/> STL</button>

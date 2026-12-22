@@ -239,9 +239,12 @@ export type SolidResult = { id: string; mesh?: SolidMesh; edges?: Float32Array; 
 export function evaluateSolid(R: Replicad, solid: Solid, quality: "draft" | "fine" = "draft"): SolidResult {
   try {
     const shape = buildSolidShape(R, solid);
-    const mesh = shape.mesh({ tolerance: quality === "fine" ? 0.05 : 0.3, angularTolerance: quality === "fine" ? 0.1 : 0.35 });
-    const edgeMesh = shape.meshEdges({ tolerance: 0.3, angularTolerance: 0.35 });
     const b = shape.boundingBox.bounds;
+    // Tessellation follows the part size: smooth curves on small parts without huge meshes on large ones.
+    const size = Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1], b[1][2] - b[0][2], 1);
+    const tolerance = Math.min(5, Math.max(0.01, size / (quality === "fine" ? 4000 : 1500)));
+    const mesh = shape.mesh({ tolerance, angularTolerance: quality === "fine" ? 0.12 : 0.2 });
+    const edgeMesh = shape.meshEdges({ tolerance: tolerance * 2, angularTolerance: 0.3 });
     let volume: number | undefined, area: number | undefined;
     try { volume = R.measureVolume(shape); } catch { /* not a closed solid */ }
     try { area = R.measureArea(shape); } catch { /* ignore */ }
