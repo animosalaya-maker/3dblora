@@ -30,3 +30,8 @@ test("syncFingerprint changes when a section gets a new version", () => {
   const base = { present: [], latestVersion: null, lastMessage: null, sections: [{ id: "s1", latestVersion: 1 }] };
   assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, sections: [{ id: "s1", latestVersion: 2 }] }));
 });
+
+test("syncFingerprint changes when a member focuses another element", () => {
+  const base = { present: [{ userId: "a", mode: "studio", focus: "part:PART-001" }], latestVersion: null, lastMessage: null };
+  assert.notEqual(syncFingerprint(base), syncFingerprint({ ...base, present: [{ userId: "a", mode: "studio", focus: "part:PART-002" }] }));
+});
