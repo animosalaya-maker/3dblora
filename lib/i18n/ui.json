@@ -1567,6 +1567,10 @@
 "Product name \"",
 "Ürün adı \""
 ],
+"اسمح بالنوافذ المنبثقة للطباعة.": [
+"Allow pop-ups to print.",
+"Yazdırmak için açılır pencerelere izin verin."
+],
 "اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.": [
 "Allow the site to use the microphone in your browser settings.",
 "Tarayıcı ayarlarından sitenin mikrofonu kullanmasına izin verin."
@@ -2351,6 +2355,10 @@
 "The drawing is clean: no empty items or unused layers.",
 "Çizim temiz: boş öğe veya kullanılmayan katman yok."
 ],
+"الرسمة": [
+"Drawing",
+"Teknik resim"
+],
 "الرفع الكلي": [
 "Total head",
 "Toplam basma yüksekliği"
@@ -2826,6 +2834,14 @@
 "القاعدة والثبات": [
 "Base and stability",
 "Taban ve denge"
+],
+"القالب STEP": [
+"Mould STEP",
+"Kalıp STEP"
+],
+"القالب · PRO": [
+"Mould · PRO",
+"Kalıp · PRO"
 ],
 "القدرة (W)": [
 "Power (W)",
@@ -3891,6 +3907,10 @@
 "Search activity log",
 "Etkinlik günlüğünde ara"
 ],
+"بدائل:": [
+"Alternatives:",
+"Alternatifler:"
+],
 "بداية التدفئة الجدارية بالملليمتر": [
 "Wall heating start in millimetres",
 "Duvar ısıtma başlangıcı (mm)"
@@ -4899,6 +4919,10 @@
 "Couldn't confirm the email.",
 "E-posta doğrulanamadı."
 ],
+"تعذر تجهيز الملف.": [
+"Could not prepare the file.",
+"Dosya hazırlanamadı."
+],
 "تعذر تحديث اسم المشروع.": [
 "Couldn't update the project name.",
 "Proje adı güncellenemedi."
@@ -5262,6 +5286,10 @@
 "تفجير": [
 "Explode",
 "Patlat"
+],
+"تفريز CNC": [
+"CNC milling",
+"CNC frezeleme"
 ],
 "تفعيل": [
 "Turn on",
@@ -6119,6 +6147,10 @@
 "Loading your projects...",
 "Projeleriniz yükleniyor..."
 ],
+"جارٍ حساب طرق التصنيع والرسومات…": [
+"Working out processes and drawings…",
+"Üretim yöntemleri ve çizimler hesaplanıyor…"
+],
 "جارٍ قراءة الدعوة...": [
 "Reading the invitation...",
 "Davet okunuyor..."
@@ -6571,6 +6603,10 @@
 "I saved them",
 "Kaydettim"
 ],
+"حقن بلاستيك بقالب": [
+"Plastic injection moulding",
+"Plastik enjeksiyon kalıplama"
+],
 "حلقة": [
 "Ring",
 "Halka"
@@ -6658,6 +6694,10 @@
 "خدمة تحليل الصور غير مهيأة حالياً.": [
 "The image analysis service isn't set up right now.",
 "Görsel analiz hizmeti şu anda yapılandırılmamış."
+],
+"خراطة (مخرطة)": [
+"Turning (lathe)",
+"Tornalama"
 ],
 "خرسانة": [
 "Concrete",
@@ -6758,6 +6798,10 @@
 "خطة الاشتراك": [
 "Subscription plan",
 "Abonelik planı"
+],
+"خطوات التركيب": [
+"Assembly steps",
+"Montaj adımları"
 ],
 "خطوات المجسم": [
 "Solid steps",
@@ -7503,6 +7547,14 @@
 "Nut (ISO 4032)",
 "Somun (ISO 4032)"
 ],
+"صب خرسانة في قالب": [
+"Concrete casting in formwork",
+"Kalıba beton dökümü"
+],
+"صب معدني ثم تشغيل": [
+"Metal casting then machining",
+"Metal döküm ve işleme"
+],
 "صحن دوار": [
 "Turntable",
 "Döner tabla"
@@ -7695,9 +7747,21 @@
 "Print",
 "Yazdır"
 ],
+"طباعة / PDF": [
+"Print / PDF",
+"Yazdır / PDF"
+],
+"طباعة PDF · TEAM": [
+"Print PDF · TEAM",
+"PDF yazdır · TEAM"
+],
 "طباعة الصفحة": [
 "Print the page",
 "Sayfayı yazdır"
+],
+"طباعة ثلاثية الأبعاد": [
+"3D printing",
+"3D baskı"
 ],
 "طبقات": [
 "Layers",
@@ -8759,6 +8823,14 @@
 "Trim the part between two intersecting lines (TR)",
 "Kesişen iki çizgi arasındaki parçayı kırp (TR)"
 ],
+"قص وتشطيب زجاج": [
+"Glass cutting and edging",
+"Cam kesim ve rodaj"
+],
+"قص وتفريز خشب (راوتر CNC)": [
+"Wood cutting and CNC routing",
+"Ahşap kesim ve CNC router"
+],
 "قص: انقر الجزء المراد حذفه.": [
 "Trim: click the part to remove.",
 "Kırp: silinecek parçaya tıklayın."
@@ -8939,6 +9011,10 @@
 "piece ·",
 "adet ·"
 ],
+"قطعة جاهزة للشراء": [
+"Bought-in part",
+"Satın alınan parça"
+],
 "قطعة لم تتسع لها الألواح القياسية، ولم تُحتسب ألواح إضافية لها.": [
 "parts did not fit standard sheets; no extra sheets were counted for them.",
 "parça standart levhalara sığmadı; bunlar için ek levha hesaplanmadı."
@@ -9058,6 +9134,10 @@
 "كاسة وأواني": [
 "Cups and tableware",
 "Bardak ve mutfak eşyası"
+],
+"كبس مطاط بقالب": [
+"Rubber compression moulding",
+"Kauçuk pres kalıplama"
 ],
 "كرة": [
 "Sphere",
@@ -9491,6 +9571,10 @@
 "Current interface language",
 "Geçerli arayüz dili"
 ],
+"لف نابض (أو شراء جاهز)": [
+"Spring coiling (or buy ready-made)",
+"Yay sarma (veya hazır alım)"
+],
 "لك": [
 "for you",
 "size"
@@ -9703,6 +9787,10 @@
 "Component material",
 "Bileşen malzemesi"
 ],
+"مادة غير محددة": [
+"Material not set",
+"Malzeme seçilmedi"
+],
 "ماسورة PPR # mm": [
 "PPR pipe # mm",
 "PPR boru # mm"
@@ -9726,6 +9814,10 @@
 "متابعة": [
 "Continue",
 "Devam"
+],
+"متاح في خطة أعلى": [
+"Available on a higher plan",
+"Daha üst planda mevcut"
 ],
 "متحكم رئيسي": [
 "Main controller",
@@ -10763,13 +10855,29 @@
 "The DXF file sets undefined units; values were read as mm.",
 "DXF dosyası tanımsız birimler belirtiyor; değerler mm olarak okundu."
 ],
+"ملف ZIP كامل · PRO": [
+"Full ZIP · PRO",
+"Tam ZIP · PRO"
+],
+"ملف الإنتاج": [
+"Production package",
+"Üretim dosyası"
+],
 "ملف التصنيع PDF": [
 "Manufacturing PDF",
 "Üretim PDF'i"
 ],
+"ملف الورشة ZIP": [
+"Workshop ZIP",
+"Atölye ZIP"
+],
 "ملف تصنيع الخزينة": [
 "Cabinet manufacturing file",
 "Dolap üretim dosyası"
+],
+"ملف مبدئي محسوب آلياً من التصميم. راجعه مع مهندس أو ورشة مختصة قبل التصنيع والاستعمال.": [
+"A preliminary package computed from the design. Have an engineer or workshop review it before making or using the parts.",
+"Tasarımdan otomatik hesaplanmış ön dosya. Üretim ve kullanımdan önce bir mühendis veya atölyeye kontrol ettirin."
 ],
 "ملف مستورد": [
 "Imported file",
