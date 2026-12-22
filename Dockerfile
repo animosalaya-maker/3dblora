@@ -17,13 +17,19 @@ RUN npm ci
 FROM node:20-bookworm-slim AS parts
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
 ARG PARTS_LIBRARY_COMMIT=abe9eaf5243196137c68b25dda740b30dae6a423
-WORKDIR /src
+ARG KICAD_3D_COMMIT=b8b3cfdfad88ba66f21002b3de51dc6f7d55ba5a
+WORKDIR /src/freecad
 RUN git init -q . && git remote add origin https://github.com/FreeCAD/FreeCAD-library.git \
     && git fetch -q --depth 1 --filter=blob:none origin "$PARTS_LIBRARY_COMMIT" \
-    && git sparse-checkout set --no-cone '/**/*.step' '/**/*.stp' '/**/*.STEP' '/**/*.STP' \
+    && git sparse-checkout set --no-cone '/**/*.step' '/**/*.stp' '/**/*.STEP' '/**/*.STP' '/LICENSE*' \
+    && git checkout -q FETCH_HEAD
+WORKDIR /src/kicad
+RUN git init -q . && git remote add origin https://github.com/KiCad/kicad-packages3D.git \
+    && git fetch -q --depth 1 --filter=blob:none origin "$KICAD_3D_COMMIT" \
+    && git sparse-checkout set --no-cone '/*.3dshapes/*.step' '/LICENSE.md' '/CREDITS.md' '!/Connector_PinHeader_*/*' '!/Connector_PinSocket_*/*' \
     && git checkout -q FETCH_HEAD
 COPY scripts/build-parts-library.mjs /build-parts-library.mjs
-RUN node /build-parts-library.mjs /src /parts
+RUN node /build-parts-library.mjs /parts --freecad /src/freecad --kicad /src/kicad
 
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules

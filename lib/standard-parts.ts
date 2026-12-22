@@ -44,11 +44,12 @@ export type StandardPart =
   | { type: "gear"; module: number; teeth: number; width: number; bore: number }
   | { type: "shaft"; steps: { d: number; l: number }[]; keyway?: { b: number; t: number; l: number } }
   | { type: "spring"; wire: number; coil: number; pitch: number; turns: number }
-  | { type: "motor"; frame: IecFrame };
+  | { type: "motor"; frame: IecFrame }
+  | { type: "pinHeader"; rows: 1 | 2; pins: number; pitch: 2.54 | 2 | 1.27; female?: boolean };
 
 export const STANDARD_PART_LABELS: Record<StandardPart["type"], string> = {
   bolt: "برغي سداسي (ISO 4017)", nut: "صامولة (ISO 4032)", washer: "وردة (ISO 7089)", bearing: "رولمان بلي (ISO 15)",
-  gear: "ترس مستقيم", shaft: "عمود متدرج", spring: "نابض ضغط", motor: "موتور كهربائي IEC (تقريبي)"
+  gear: "ترس مستقيم", pinHeader: "منفذ دبابيس (Pin header)", shaft: "عمود متدرج", spring: "نابض ضغط", motor: "موتور كهربائي IEC (تقريبي)"
 };
 
 const hexR = (s: number) => s / 2 / Math.cos(Math.PI / 6);
@@ -148,6 +149,23 @@ export function standardPartSolid(part: StandardPart, id: string): Solid {
       material = "فولاذ";
       features = [{ op: "spring", d: part.wire, D: part.coil, pitch: part.pitch, turns: part.turns, mode: "new" }];
       break;
+    }
+    case "pinHeader": {
+      const per = Math.max(1, Math.min(50, Math.round(part.pins)));
+      const p = part.pitch, w = per * p, d = part.rows * p;
+      name = `${part.female ? "منفذ أنثى" : "منفذ دبابيس"} ${part.rows}×${per} بخطوة ${p} mm`;
+      material = "بلاستيك ABS";
+      const pin = p * 0.25;
+      const pins: SolidFeature[] = [];
+      for (let r = 0; r < part.rows; r++) for (let i = 0; i < per; i++) {
+        const x = -w / 2 + p / 2 + i * p, y = -d / 2 + p / 2 + r * p;
+        pins.push(part.female
+          ? { op: "box", w: pin * 1.6, d: pin * 1.6, h: p * 3.4, mode: "cut", at: { x, y, z: 1 } }
+          : { op: "box", w: pin, d: pin, h: p * 4.4, mode: "add", at: { x, y, z: -p * 1.2 } });
+      }
+      features = [{ op: "box", w, d, h: part.female ? p * 3.4 : p, mode: "new" }, ...pins];
+      if (part.female) features.push(...pins.map(feature => ({ ...feature, mode: "add", w: pin, d: pin, h: p * 1.2, at: { ...(feature as { at: { x: number; y: number } }).at, z: -p * 1.2 } }) as SolidFeature));
+      return { id, name, material, color: "#1b1b1b", features };
     }
     case "motor": {
       const f = IEC_FRAMES[part.frame];

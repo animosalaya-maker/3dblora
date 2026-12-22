@@ -587,6 +587,10 @@
 "You're already the project owner.",
 "Zaten proje sahibisiniz."
 ],
+"أنثى (Socket)": [
+"Female (socket)",
+"Dişi (soket)"
+],
 "أنشئ حسابك": [
 "Create your account",
 "Hesabınızı oluşturun"
@@ -2087,6 +2091,10 @@
 "Step",
 "Adım"
 ],
+"الدبابيس بالصف": [
+"Pins per row",
+"Sıra başına pin"
+],
 "الدرجات: القطر×الطول، مفصولة بفاصلة": [
 "Steps: diameter×length, comma separated",
 "Kademeler: çap×uzunluk, virgülle"
@@ -2386,6 +2394,10 @@
 "الصف ينتج عناصر أكثر من الحد المسموح.": [
 "The array creates more items than allowed.",
 "Dizi izin verilenden fazla öğe oluşturuyor."
+],
+"الصفوف": [
+"Rows",
+"Sıra"
 ],
 "الصلاحية": [
 "Role",
@@ -6399,6 +6411,10 @@
 "Solid steps",
 "Katı adımları"
 ],
+"خطوة الدبابيس": [
+"Pin pitch",
+"Pin adımı"
+],
 "خطوة الشبكة": [
 "Grid step",
 "Izgara aralığı"
@@ -7514,6 +7530,10 @@
 "عدد الركاب المستهدف": [
 "Target passenger count",
 "Hedef yolcu sayısı"
+],
+"عدد الصفوف": [
+"Number of rows",
+"Sıra sayısı"
 ],
 "عدد الصفوف × الأعمدة يجب أن يكون بين 1 و 400.": [
 "Rows × columns must be between 1 and 400.",
@@ -10338,6 +10358,10 @@
 "منع الهبوط غير المقصود": [
 "Prevents unintended lowering",
 "İstenmeyen inişi önler"
+],
+"منفذ دبابيس (Pin header)": [
+"Pin header",
+"Pin header"
 ],
 "مواتير": [
 "Motors",

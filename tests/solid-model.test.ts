@@ -156,3 +156,13 @@ test("library parts are built from the loaded library file", async () => {
   assert.ok(Math.abs(result.volume! - (Math.PI * 100 * 10 - Math.PI * 4 * 10)) < 2, String(result.volume));
   assert.equal(solidSchema.safeParse({ ...part, features: [{ op: "library", part: "../../etc/passwd" }] }).success, false);
 });
+
+test("pin headers are generated parametrically", async () => {
+  const { standardPartSolid } = await import("../lib/standard-parts");
+  for (const female of [false, true]) {
+    const s = solidSchema.parse(standardPartSolid({ type: "pinHeader", rows: 2, pins: 5, pitch: 2.54, female }, "h"));
+    const r = evaluateSolid(R, s);
+    assert.equal(r.error, undefined, r.error);
+    assert.ok(Math.abs((r.bbox![3] - r.bbox![0]) - 12.7) < 0.01);
+  }
+});
