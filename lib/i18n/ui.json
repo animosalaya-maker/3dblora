@@ -1547,6 +1547,10 @@
 "Part",
 "Parça"
 ],
+"القطعة المقفلة لا يستطيع باقي الأعضاء تعديلها أو حذفها": [
+"Other members can't edit or delete a locked part",
+"Diğer üyeler kilitli bir parçayı düzenleyemez veya silemez"
+],
 "القياس الحقيقي (mm)": [
 "Actual measurement (mm)",
 "Gerçek ölçü (mm)"
@@ -4515,6 +4519,10 @@
 "Check squareness, flatness, clearances and opening of doors and drawers.",
 "Gönye, düzlük, boşluklar ile kapı ve çekmecelerin açılışını kontrol edin."
 ],
+"فك قفل القطعة": [
+"Unlock part",
+"Parça kilidini aç"
+],
 "فلنجة": [
 "Flange",
 "Flanş"
@@ -4714,6 +4722,10 @@
 "قفل الطبقة": [
 "Lock layer",
 "Katmanı kilitle"
+],
+"قفل القطعة": [
+"Lock part",
+"Parçayı kilitle"
 ],
 "قلم حر": [
 "Freehand",
@@ -5482,6 +5494,14 @@
 "مقعد هيدروليكي": [
 "Hydraulic seat",
 "Hidrolik koltuk"
+],
+"مقفلة": [
+"Locked",
+"Kilitli"
+],
+"مقفلة من صاحب المشروع؛ للقراءة فقط.": [
+"Locked by the project owner; read only.",
+"Proje sahibi tarafından kilitlendi; salt okunur."
 ],
 "مكاتب": [
 "Desks",

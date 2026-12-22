@@ -1,3 +1,4 @@
+import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
@@ -58,19 +59,21 @@ export async function POST(request: NextRequest, context: Context) {
     if (!parsed.success) return NextResponse.json({ error: "مواصفات التصميم غير صالحة." }, { status: 400 });
 
     const { id } = await context.params;
-    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" | "FORBIDDEN" | { conflict: number } = null;
+    let result: { id: string; version: number; note: string | null; createdAt: Date } | null | "INVALID_MODEL" | "FORBIDDEN" | { conflict: number } | { locked: string[] } = null;
     for (let attempt = 0; ; attempt++) {
       try {
         result = await db.$transaction(async (tx) => {
       const project = await tx.project.findUnique({
         where: { id },
-        select: { id: true, category: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true }, take: 1 } }
+        select: { id: true, category: true, model: true, ownerId: true, members: { where: { userId: user.id }, select: { role: true }, take: 1 } }
       });
       if (!project) return null;
       const role: ProjectRole | null = project.ownerId === user.id ? "OWNER" : project.members[0]?.role ?? null;
       if (!role) return null;
       if (!projectCan(role, "edit")) return "FORBIDDEN" as const;
       if (!isProjectModelValidForCategory(project.category, parsed.data.model)) return "INVALID_MODEL" as const;
+      const locked = lockViolations(project.model, parsed.data.model, role === "OWNER");
+      if (locked.length) return { locked };
 
       const latest = await tx.projectVersion.findFirst({
         where: { projectId: id },
@@ -133,6 +136,7 @@ export async function POST(request: NextRequest, context: Context) {
 
     if (!result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (result === "FORBIDDEN") return NextResponse.json({ error: "صلاحيتك في هذا المشروع للقراءة فقط؛ لا يمكنك حفظ نسخة جديدة." }, { status: 403 });
+    if (result && typeof result === "object" && "locked" in result) return NextResponse.json({ error: LOCK_ERROR + result.locked.join("، "), code: "ELEMENT_LOCKED" }, { status: 403 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم لا تطابق تخصص المشروع." }, { status: 400 });
     if ("conflict" in result) {
       return NextResponse.json(
