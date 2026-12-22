@@ -500,3 +500,33 @@
 .engineering-extras{margin-top:12px;border:1px solid #34372f;border-radius:9px;background:#141613;padding:8px 12px}
 .engineering-extras>summary{cursor:pointer;color:#d5b979;font-size:12px;padding:4px 0}
 .engineering-extras svg{max-height:420px}
+/* ---- Workspace as one screen (app layout): compact top bar, editor fills the rest, side panel with tabs ---- */
+.engineering-app{height:100vh;display:flex;flex-direction:column;overflow:hidden;padding:0 12px 10px!important}
+.engineering-app .engineering-header{height:46px;flex:none}
+.engineering-app .engineering-work-head{margin:6px 0;flex:none;gap:10px;flex-wrap:wrap}
+.engineering-work-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.engineering-work-title h1{font-size:18px;margin:0}
+.engineering-app .engineering-work-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.engineering-app .engineering-work-head button,.engineering-menu>summary{height:34px;padding:0 12px;font-size:11px}
+.engineering-menu{position:relative}
+.engineering-menu>summary{list-style:none;display:flex;align-items:center;gap:6px;cursor:pointer;border:1px solid #806a3e;border-radius:6px;background:#302719;color:#e8d4a4}
+.engineering-menu>summary::-webkit-details-marker{display:none}
+.engineering-menu-list{position:absolute;top:38px;inset-inline-end:0;z-index:50;min-width:240px;display:grid;gap:6px;padding:8px;background:#171916;border:1px solid #4a3f2a;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.engineering-menu-list button{width:100%;justify-content:flex-start}
+.engineering-more .engineering-menu-list{min-width:300px}
+.engineering-more .engineering-section-create{display:grid;gap:6px}
+.engineering-more .engineering-section-create input,.engineering-more .engineering-section-create select{height:32px;background:#101210;color:#eeeae0;border:1px solid #44463d;border-radius:6px;padding:0 8px}
+.engineering-side-toggle{background:#22241f!important;color:#d8c08a!important;border:1px solid #4a4434!important}
+.engineering-app .engineering-work-grid{flex:1;min-height:0;margin:0;grid-template-columns:minmax(250px,300px) minmax(0,1fr)}
+.engineering-app .engineering-work-grid.side-closed{grid-template-columns:minmax(0,1fr)}
+.engineering-app .engineering-work-grid.side-closed>.engineering-settings{display:none}
+.engineering-app .engineering-settings{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:10px}
+.engineering-side-tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;flex:none}
+.engineering-side-tabs button{flex:1;min-width:52px;height:30px;font-size:11px;border:1px solid #3c3f35;border-radius:6px;background:#101210;color:#b9b6aa;cursor:pointer}
+.engineering-side-tabs button[aria-selected="true"]{background:#c5a66b;color:#17140e;border-color:#c5a66b}
+.engineering-side-body{flex:1;min-height:0;overflow:auto;padding-inline-end:2px}
+.engineering-app .engineering-editor-area{min-height:0;overflow:auto}
+.engineering-app .engineering-preview svg{max-height:360px}
+@media(max-width:800px){.engineering-app{height:auto;overflow:visible}.engineering-app .engineering-work-grid{grid-template-columns:1fr}.engineering-side-body{max-height:60vh}}
+/* Latin digits in number fields and figures everywhere */
+input[type=number]{font-variant-numeric:lining-nums tabular-nums}

@@ -18,7 +18,7 @@ test("engineering workspace shows discipline calculations and flags an impossibl
   expect(created.status(), await created.text()).toBe(201);
   const projectId = (await created.json()).project.id as string;
   await page.goto("/engineering/workspace?project=" + projectId);
-  await page.getByText("معاينة المفهوم والحسابات الهندسية").click();
+  await page.getByRole("tab", { name: "الحسابات" }).click();
   const panel = page.getByRole("region", { name: "الحسابات الهندسية" });
   await expect(panel).toContainText("445 ml");
   await expect(panel.locator("li.calc-error")).toContainText("السعة المطلوبة أكبر مما تسمح به الأبعاد");
