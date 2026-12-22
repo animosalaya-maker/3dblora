@@ -117,7 +117,9 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const cleanUp=()=>{const result=cleanDrawing(shapes);const empty=layers.filter(name=>!["0","Construction","Dimensions"].includes(name)&&!result.shapes.some(shape=>shape.layer===name));if(!result.removed&&!empty.length){setModifyNotice("الرسم نظيف: لا توجد عناصر فارغة أو طبقات غير مستخدمة.");return;}replaceShapes(result.shapes as Shape[],"تم حذف "+result.removed+" عنصر فارغ و"+empty.length+" طبقة غير مستخدمة.");setLayers(v=>v.filter(name=>!empty.includes(name)));if(empty.includes(layer))setLayer("0");};
  const placeText=(p:{x:number;y:number}):boolean=>{const value=sanitizeCadText(textValue);if(!value){setModifyNotice("اكتب النص أولاً في حقل «النص».");return false;}const height=Number.isFinite(textHeight)&&textHeight>0?Math.min(textHeight,100000):CAD_TEXT_DEFAULT_HEIGHT;commit({id:nextShapeId(),type:"text",points:cadTextPoints(p,height),layer,text:value});setModifyNotice("");return true;};
  const applySelectedText=(raw:string)=>{if(selectedIds.length!==1)return;const target=shapes.find(shape=>shape.id===selectedIds[0]);if(!target||target.type!=="text")return;const value=sanitizeCadText(raw);if(!value){window.alert("النص لا يمكن أن يكون فارغاً.");return;}if(value===target.text)return;setPast(v=>[...v,shapes]);setFuture([]);setShapes(v=>v.map(shape=>shape.id===target.id?{...shape,text:value}:shape));};
- const nextShapeId=()=>Math.max(Date.now(),...shapes.map(shape=>shape.id+1));
+ // Ids must stay unique when one action creates several shapes in the same millisecond (hatch, array, room…).
+ const lastShapeId=useRef(0);
+ const nextShapeId=()=>{const id=Math.max(Date.now(),lastShapeId.current+1,...shapes.map(shape=>shape.id+1));lastShapeId.current=id;return id;};
  const hitTolerance=()=>{const rect=svg.current?.getBoundingClientRect();return rect?.width?8*viewBox.width/rect.width:8;};
  const modifyFailed=(error:unknown)=>setModifyNotice(error instanceof CadModifyError?error.message:"تعذر تنفيذ الأمر على هذا العنصر.");
  const handleOffsetClick=(p:{x:number;y:number})=>{
