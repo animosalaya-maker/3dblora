@@ -36,7 +36,8 @@ test("secrets are encrypted and authenticated", () => {
   assert.notEqual(stored.includes("JBSWY3DPEHPK3PXP"), true);
   assert.equal(decryptSecret(stored), "JBSWY3DPEHPK3PXP");
   const parts = stored.split(".");
-  parts[3] = parts[3].slice(0, -2) + (parts[3].endsWith("A") ? "BB" : "AA");
+  // flip the first character: every bit of it is significant (the last base64 character may only carry padding bits)
+  parts[3] = (parts[3][0] === "A" ? "B" : "A") + parts[3].slice(1);
   assert.throws(() => decryptSecret(parts.join(".")));
 });
 

@@ -465,3 +465,8 @@
 .solid-template-actions{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .solid-template-actions button{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:7px;border:1px solid #d4a24c;background:#2a2416;color:inherit;font-size:12px}
 .solid-template-actions button:disabled{opacity:.45}
+.solid-import{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.solid-import-button{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:8px;border:1px solid #d4a24c;background:#2a2416;font-size:12px;cursor:pointer}
+.solid-import-button.disabled{opacity:.5;cursor:default}
+.solid-import .check{display:flex;gap:5px;align-items:center;font-size:12px;color:#94a3b8}
+.solid-import-error{color:#fca5a5;width:100%}

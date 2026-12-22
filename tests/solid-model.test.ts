@@ -126,3 +126,23 @@ test("every device template builds without errors and validates", async () => {
     }
   }
 });
+
+test("imported STEP and STL files become solids", async () => {
+  const { importModelShape } = await import("../lib/solid-model");
+  const { detectCadFormat } = await import("../lib/cad-model-files");
+  const block = solid([{ op: "box", w: 40, d: 20, h: 10 }, { op: "hole", x: 0, y: 0, r: 4 }]);
+  const step = await exportSolids(R, [block], "step");
+  const stl = await exportSolids(R, [block], "stl");
+  assert.equal(detectCadFormat(step), "step");
+  assert.equal(detectCadFormat(stl), "stl");
+  assert.equal(detectCadFormat(new TextEncoder().encode("hello world")), null);
+  const id = "11111111-1111-4111-8111-111111111111";
+  const imported = new Map([[id, await importModelShape(R, step, "step")]]);
+  const part = solidSchema.parse({ id: "i", name: "Imported", features: [{ op: "import", model: id, format: "step", mode: "new", scale: 2 }, { op: "hole", x: 15, y: 0, r: 2 }] });
+  const result = evaluateSolid(R, part, "draft", { imported });
+  assert.equal(result.error, undefined, result.error);
+  const expected = 8 * (40 * 20 * 10 - Math.PI * 16 * 10) - Math.PI * 4 * 20;
+  assert.ok(Math.abs(result.volume! - expected) / expected < 0.002, String(result.volume));
+  const missing = evaluateSolid(R, part, "draft", {});
+  assert.match(missing.error ?? "", /الملف المستورد غير متاح/);
+});
