@@ -25,6 +25,8 @@
     "qrcode": "^1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "replicad": "^1.2.2",
+    "replicad-opencascadejs": "^1.2.1",
     "three": "^0.172.0",
     "zod": "^4.6.7"
   },
