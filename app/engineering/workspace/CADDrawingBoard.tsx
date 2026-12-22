@@ -119,7 +119,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    const added=result.add as Shape[];withArchLayers(added);
    replaceShapes([...shapes.filter(shape=>shape.id!==result.remove),...added],tool==="door"?"تمت إضافة باب بعرض "+doorWidth+" mm.":"تمت إضافة نافذة بعرض "+windowWidth+" mm.");return;
   }
-  if(tool==="mep"){const added=mepPoint(mepKind,p,nextShapeId) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة "+MEP_KINDS[mepKind].label+". انقر لإضافة غيره أو Esc.");return;}
+  if(tool==="mep"){const added=mepPoint(mepKind,p,nextShapeId,visibleShapes() as Parameters<typeof mepPoint>[3]) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة "+MEP_KINDS[mepKind].label+". انقر لإضافة غيره أو Esc.");return;}
   if(tool==="column"){const added=columnAt(p,columnSize,nextShapeId) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة عمود "+columnSize+" × "+columnSize+" mm.");return;}
   if(tool==="point"){commit({id:nextShapeId(),type:"circle",points:pointMarker(p),layer});setModifyNotice("تمت إضافة نقطة مرجعية.");return;}
   if(tool==="hatch"){const target=closed();const lines=hatchLines(closedOutline(target)!,hatchSpacing,45);if(!lines.length)throw new CadModifyError("الشكل أصغر من مسافة التهشير.");const added=lines.map(([a,b])=>({id:nextShapeId(),type:"line" as const,points:[a,b],layer}));replaceShapes([...shapes,...added],"تم تهشير الشكل بـ "+added.length+" خطاً.");return;}

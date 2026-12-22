@@ -116,7 +116,7 @@ export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCa
       continue;
     }
     if (command.type === "place_mep") {
-      const added = mepPoint(command.kind, command.at, idAllocator()) as AssistantCadShape[];
+      const added = mepPoint(command.kind, command.at, idAllocator(), shapes as ArchShape[]) as AssistantCadShape[];
       ensureLayers(added); shapes.push(...added);
       continue;
     }

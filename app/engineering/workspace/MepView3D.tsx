@@ -96,17 +96,23 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
       const kind = shape.text?.startsWith("mep:") ? shape.text.slice(4) as keyof typeof MEP_KINDS : null;
       if (!kind || !(kind in MEP_KINDS)) continue;
       const [a, b] = shape.points;
-      if (shape.type === "rect") {
-        const w = Math.abs(b.x - a.x), d = Math.abs(b.y - a.y), height = kind === "fridge" ? 1800 : kind === "heater" ? 800 : kind === "shower" ? 50 : 850;
+      if (MEP_KINDS[kind].appliance && (shape.type === "rect" || shape.type === "poly")) {
+        const corners = shape.type === "rect" ? [a, { x: b.x, y: a.y }, b, { x: a.x, y: b.y }] : shape.points;
+        const [p0, p1, , p3] = corners;
+        const w = Math.hypot(p1.x - p0.x, p1.y - p0.y), d = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+        const cx = corners.reduce((s, p) => s + p.x, 0) / 4, cz = corners.reduce((s, p) => s + p.y, 0) / 4;
+        const height = kind === "fridge" ? 1800 : kind === "heater" ? 800 : kind === "shower" ? 50 : kind === "toilet" ? 780 : 850;
         const y = kind === "heater" ? 1500 + height / 2 : height / 2;
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, height, d), new THREE.MeshStandardMaterial({ color: "#b8c4d6", transparent: true, opacity: 0.85 }));
-        mesh.position.set((a.x + b.x) / 2, y, (a.y + b.y) / 2);
+        mesh.position.set(cx, y, cz);
+        mesh.rotation.y = -Math.atan2(p1.y - p0.y, p1.x - p0.x);
         appliances.add(mesh); floorBox.expandByObject(mesh);
       } else {
         const h = kind === "panel" ? 1600 : MEP_KINDS[kind].electric?.height ?? 300;
-        const size = kind === "panel" ? 400 : 110;
-        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, size * (kind === "panel" ? 1.4 : 1), size), new THREE.MeshStandardMaterial({ color: shape.layer === MEP_LAYERS.fixture ? "#f2d16b" : "#ffffff", emissive: "#f2d16b", emissiveIntensity: kind === "light" ? 0.8 : 0.1 }));
-        mesh.position.set(a.x, h, a.y);
+        const size = kind === "panel" ? 400 : kind === "light" ? 300 : 90;
+        const c = shape.type === "circle" ? a : { x: shape.points.reduce((s, p) => s + p.x, 0) / shape.points.length, y: shape.points.reduce((s, p) => s + p.y, 0) / shape.points.length };
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, kind === "panel" ? 560 : kind === "light" ? 60 : size, kind === "panel" ? 110 : kind === "light" ? 300 : 30), new THREE.MeshStandardMaterial({ color: shape.layer === MEP_LAYERS.fixture ? "#f2d16b" : "#ffffff", emissive: "#f2d16b", emissiveIntensity: kind === "light" ? 0.8 : 0.1 }));
+        mesh.position.set(c.x, h, c.y);
         (MEP_KINDS[kind].electric || kind === "panel" ? electrical : kind === "drainOut" ? drain : water).add(mesh);
       }
     }

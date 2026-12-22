@@ -14,7 +14,7 @@ test("services: route electrical and water inside the walls, quantities, 3D view
   expect(register.status(), await register.text()).toBe(201);
   let id = 1; const next = () => id++;
   const shapes: MepShape[] = roomFromCorners({ x: 0, y: 0 }, { x: 4000, y: 3000 }, 200, "مطبخ", next);
-  const put = (kind: Parameters<typeof mepPoint>[0], x: number, y: number) => shapes.push(...mepPoint(kind, { x, y }, next));
+  const put = (kind: Parameters<typeof mepPoint>[0], x: number, y: number) => shapes.push(...mepPoint(kind, { x, y }, next, shapes));
   put("panel", 150, 1500); put("light", 2000, 1500); put("switch", 150, 2600); put("socket", 1000, 150);
   put("inlet", 3850, 2850); put("drainOut", 3850, 150); put("heater", 3600, 2600);
   put("sink", 2000, 400); put("washer", 3000, 2650); put("oven", 1200, 400);
