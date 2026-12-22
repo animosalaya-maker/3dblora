@@ -86,3 +86,31 @@ test("assembly: parents without cycles, parts list, interference check", async (
   assert.equal(jointValue({ type: "revolute", axis: "z", speed: 60 }, 0.5), 180);
   assert.equal(jointValue({ type: "slider", axis: "x", min: 0, max: 100, speed: 60 }, 0.5), 100);
 });
+
+test("standard parts build with their table dimensions", async () => {
+  const { standardPartSolid, gearOutline, BEARINGS } = await import("../lib/standard-parts");
+  const check = (part: Parameters<typeof standardPartSolid>[0]) => {
+    const solid = solidSchema.parse(standardPartSolid(part, "x"));
+    const result = evaluateSolid(R, solid);
+    assert.equal(result.error, undefined, solid.name + ": " + result.error);
+    return { solid, result, size: [0, 1, 2].map(i => Math.round((result.bbox![i + 3] - result.bbox![i]) * 10) / 10) };
+  };
+  const bolt = check({ type: "bolt", size: "M8", length: 30 });
+  assert.deepEqual(bolt.size.slice(2), [35.3]); // 30 + head k 5.3
+  assert.equal(bolt.size[1], 13); // across flats
+  const nut = check({ type: "nut", size: "M10" });
+  assert.equal(nut.size[2], 8.4);
+  const washer = check({ type: "washer", size: "M12" });
+  assert.ok(Math.abs(washer.result.volume! - Math.PI * (144 - 42.25) * 2.5) < 1);
+  const bearing = check({ type: "bearing", code: "6204" });
+  assert.deepEqual(bearing.size, [BEARINGS["6204"].D, BEARINGS["6204"].D, BEARINGS["6204"].B]);
+  const gear = check({ type: "gear", module: 2, teeth: 20, width: 15, bore: 10 });
+  assert.ok(Math.abs(gear.size[0] - 44) < 0.6, String(gear.size)); // outside Ø = m(z+2)
+  assert.equal(gearOutline(2, 20).length > 20 * 8, true);
+  const shaft = check({ type: "shaft", steps: [{ d: 20, l: 30 }, { d: 25, l: 60 }], keyway: { b: 6, t: 3, l: 40 } });
+  assert.deepEqual(shaft.size, [25, 25, 90]);
+  const spring = check({ type: "spring", wire: 2, coil: 20, pitch: 6, turns: 5 });
+  assert.ok(Math.abs(spring.result.volume! - Math.PI * Math.hypot(Math.PI * 20, 6) * 5) < 5);
+  const motor = check({ type: "motor", frame: "80" });
+  assert.ok(motor.size[2] > 150 && motor.size[2] < 200, String(motor.size));
+});

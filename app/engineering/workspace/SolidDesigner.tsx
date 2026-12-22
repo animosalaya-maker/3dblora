@@ -4,10 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
+import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
 type Op = SolidFeature["op"];
-const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve"];
+const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring"];
 const MODIFIER_OPS: Op[] = ["hole", "holeCircle", "fillet", "chamfer", "shell", "mirror", "move", "rotate"];
 
 /** Starting values for a new feature (mm). */
@@ -18,6 +19,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
   sphere: { op: "sphere", r: 25, mode: "add" },
   cone: { op: "cone", r1: 30, r2: 10, h: 40, mode: "add" },
   extrude: { op: "extrude", profile: { kind: "polygon", sides: 6, r: 20 }, h: 15, mode: "add" },
+  spring: { op: "spring", d: 2, D: 20, pitch: 6, turns: 6, mode: "add" },
   revolve: { op: "revolve", points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 40 }, { x: 10, y: 40 }, { x: 10, y: 70 }, { x: 0, y: 70 }], mode: "add" },
   hole: { op: "hole", x: 0, y: 0, r: 5 },
   holeCircle: { op: "holeCircle", count: 6, pitchR: 30, r: 3 },
@@ -31,7 +33,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
 
 const FIELD_LABELS: Record<string, string> = {
   w: "العرض", d: "العمق", h: "الارتفاع", r: "نصف القطر", ro: "نصف القطر الخارجي", ri: "نصف القطر الداخلي", r1: "نصف قطر القاعدة", r2: "نصف قطر الرأس",
-  x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
+  D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
 };
 
 const MODE_LABELS = { new: "جسم جديد", add: "إضافة", cut: "قص", intersect: "تقاطع" } as const;
@@ -224,6 +226,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
         <b>مجسم جديد</b>
         <div>{BODY_OPS.map(op => <button key={op} type="button" disabled={readOnly} onClick={() => newSolid(op)}><Plus size={13}/>{SOLID_FEATURE_LABELS[op]}</button>)}</div>
       </div>
+      {!readOnly && <StandardPartPicker disabled={solids.length >= 50} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
       <ul className="solid-list" aria-label="المجسمات">
         {solids.map(item => <li key={item.id} className={item.id === selected ? "active" : ""}>
           <button type="button" className="solid-pick" onClick={() => setSelected(item.id)}><i style={{ background: item.color ?? "#9fb3c8" }}/>{item.name}{results[item.id]?.error && <em>!</em>}</button>
@@ -296,10 +299,11 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
   </section>;
 }
 
-function NumberField({ name, value, onChange, disabled, optional }: { name: string; value: number | undefined; onChange: (value: number | undefined) => void; disabled?: boolean; optional?: boolean }) {
+function NumberField({ name, label, value, onChange, disabled, optional }: { name: string; label?: string; value: number | undefined; onChange: (value: number | undefined) => void; disabled?: boolean; optional?: boolean }) {
   const [text, setText] = useState(value === undefined ? "" : String(value));
   useEffect(() => { setText(value === undefined ? "" : String(value)); }, [value]);
-  return <label>{FIELD_LABELS[name] ?? name}<input type="number" step="any" aria-label={FIELD_LABELS[name] ?? name} value={text} disabled={disabled}
+  const text_ = label ?? FIELD_LABELS[name] ?? name;
+  return <label>{text_}<input type="number" step="any" aria-label={text_} value={text} disabled={disabled}
     onChange={e => { setText(e.target.value); const n = Number(e.target.value); if (e.target.value === "" && optional) onChange(undefined); else if (e.target.value !== "" && Number.isFinite(n)) onChange(n); }}/></label>;
 }
 
@@ -311,7 +315,7 @@ function FeatureFields({ feature, onChange, disabled }: { feature: SolidFeature;
   const pointsText = (points: { x: number; y: number }[]) => points.map(p => p.x + "," + p.y).join("\n");
   const parsePoints = (text: string) => text.split(/\n+/).map(line => line.split(/[,\s]+/).map(Number)).filter(pair => pair.length >= 2 && pair.every(Number.isFinite)).map(([x, y]) => ({ x, y }));
   return <div className="solid-fields">
-    {[...numbers, ...optionalNumbers].map(name => <NumberField key={name} name={name} value={record[name] as number | undefined} disabled={disabled} optional={optionalNumbers.includes(name)} onChange={value => set({ [name]: value })}/>)}
+    {[...numbers, ...optionalNumbers].map(name => <NumberField key={name} name={name} label={feature.op === "spring" && name === "d" ? "قطر السلك" : undefined} value={record[name] as number | undefined} disabled={disabled} optional={optionalNumbers.includes(name)} onChange={value => set({ [name]: value })}/>)}
     {isBodyFeature(feature) && <>
       <label>العملية<select value={(feature as { mode?: string }).mode ?? "add"} disabled={disabled} onChange={e => set({ mode: e.target.value })}>{(Object.keys(MODE_LABELS) as (keyof typeof MODE_LABELS)[]).map(mode => <option key={mode} value={mode}>{MODE_LABELS[mode]}</option>)}</select></label>
       {(["x", "y", "z"] as const).map(axis => <NumberField key={"at" + axis} name={"الموضع " + axis.toUpperCase()} value={(feature as { at?: Record<string, number> }).at?.[axis] ?? 0} disabled={disabled} onChange={value => set({ at: { x: 0, y: 0, z: 0, ...(feature as { at?: object }).at, [axis]: value ?? 0 } })}/>)}
@@ -339,4 +343,47 @@ function descends(solids: Solid[], id: string, ancestor: string): boolean {
   const byId = new Map(solids.map(solid => [solid.id, solid]));
   for (let current: string | undefined = id, guard = 0; current && guard < 60; current = byId.get(current)?.parent, guard++) if (current === ancestor) return true;
   return false;
+}
+
+/** Insert a standard part (bolt, nut, washer, bearing, gear, shaft, spring, IEC motor) from dimension tables. */
+function StandardPartPicker({ onInsert, disabled }: { onInsert: (part: StandardPart) => void; disabled?: boolean }) {
+  const [type, setType] = useState<StandardPart["type"]>("bolt");
+  const [size, setSize] = useState<MetricSize>("M8");
+  const [length, setLength] = useState(30);
+  const [bearing, setBearing] = useState<BearingCode>("6204");
+  const [gear, setGear] = useState({ module: 2, teeth: 20, width: 15, bore: 10 });
+  const [shaft, setShaft] = useState("20x30, 25x60, 20x40");
+  const [keyway, setKeyway] = useState(true);
+  const [spring, setSpring] = useState({ wire: 2, coil: 20, pitch: 6, turns: 8 });
+  const [frame, setFrame] = useState<IecFrame>("80");
+  const num = (value: number, set: (n: number) => void, label: string, min = 0.1) => <label>{label}<input type="number" step="any" min={min} aria-label={label} value={value} onChange={e => { const n = Number(e.target.value); if (Number.isFinite(n) && n >= min) set(n); }}/></label>;
+  const steps = shaft.split(",").map(part => part.trim().split(/[x×*]/).map(Number)).filter(pair => pair.length === 2 && pair.every(n => Number.isFinite(n) && n > 0)).map(([d, l]) => ({ d, l }));
+  const part = (): StandardPart | null => {
+    switch (type) {
+      case "bolt": return { type, size, length };
+      case "nut": case "washer": return { type, size };
+      case "bearing": return { type, code: bearing };
+      case "gear": return gear.teeth >= 8 && gear.teeth <= 150 && gear.bore < gear.module * (gear.teeth - 2.5) ? { type, ...gear } : null;
+      case "shaft": { if (!steps.length) return null; const top = steps[steps.length - 1]; return { type, steps, ...(keyway && top.d >= 8 ? { keyway: { b: Math.max(2, Math.round(top.d / 4)), t: Math.max(1.2, Math.round(top.d / 8 * 10) / 10), l: Math.max(5, top.l * 0.7) } } : {}) }; }
+      case "spring": return spring.coil > spring.wire && spring.pitch > spring.wire ? { type, ...spring } : null;
+      case "motor": return { type, frame };
+    }
+  };
+  const ready = part();
+  return <details className="solid-standard">
+    <summary>قطع قياسية</summary>
+    <div className="solid-fields">
+      <label className="wide">النوع<select aria-label="نوع القطعة القياسية" value={type} onChange={e => setType(e.target.value as StandardPart["type"])}>{(Object.keys(STANDARD_PART_LABELS) as StandardPart["type"][]).map(key => <option key={key} value={key}>{STANDARD_PART_LABELS[key]}</option>)}</select></label>
+      {(type === "bolt" || type === "nut" || type === "washer") && <label>المقاس<select aria-label="مقاس البرغي" value={size} onChange={e => setSize(e.target.value as MetricSize)}>{(Object.keys(METRIC_SIZES) as MetricSize[]).map(key => <option key={key} value={key}>{key}</option>)}</select></label>}
+      {type === "bolt" && num(length, setLength, "الطول (mm)", 4)}
+      {type === "bearing" && <label>الرقم<select aria-label="رقم الرولمان" value={bearing} onChange={e => setBearing(e.target.value as BearingCode)}>{(Object.keys(BEARINGS) as BearingCode[]).map(key => <option key={key} value={key}>{key} — {BEARINGS[key].d}×{BEARINGS[key].D}×{BEARINGS[key].B}</option>)}</select></label>}
+      {type === "gear" && <>{num(gear.module, n => setGear(g => ({ ...g, module: n })), "الموديول")}{num(gear.teeth, n => setGear(g => ({ ...g, teeth: Math.round(n) })), "عدد الأسنان", 8)}{num(gear.width, n => setGear(g => ({ ...g, width: n })), "العرض (mm)")}{num(gear.bore, n => setGear(g => ({ ...g, bore: n })), "قطر الثقب (mm)", 0)}</>}
+      {type === "shaft" && <><label className="wide">الدرجات: القطر×الطول، مفصولة بفاصلة<input aria-label="درجات العمود" value={shaft} onChange={e => setShaft(e.target.value)}/></label><label className="check"><input type="checkbox" checked={keyway} onChange={e => setKeyway(e.target.checked)}/>مجرى خابور بآخر درجة</label></>}
+      {type === "spring" && <>{num(spring.wire, n => setSpring(v => ({ ...v, wire: n })), "قطر السلك")}{num(spring.coil, n => setSpring(v => ({ ...v, coil: n })), "قطر اللفة")}{num(spring.pitch, n => setSpring(v => ({ ...v, pitch: n })), "الخطوة")}{num(spring.turns, n => setSpring(v => ({ ...v, turns: n })), "عدد اللفات", 0.5)}</>}
+      {type === "motor" && <label>المقاس<select aria-label="مقاس الموتور" value={frame} onChange={e => setFrame(e.target.value as IecFrame)}>{(Object.keys(IEC_FRAMES) as IecFrame[]).map(key => <option key={key} value={key}>IEC {key} — H{IEC_FRAMES[key].H}, Ø{IEC_FRAMES[key].D}×{IEC_FRAMES[key].E}</option>)}</select></label>}
+    </div>
+    {type === "gear" && <small className="solid-hint">قطر الخطوة {gear.module * gear.teeth} mm · القطر الخارجي {gear.module * (gear.teeth + 2)} mm</small>}
+    {(type === "bolt" || type === "nut") && <small className="solid-hint">السن غير مرسوم؛ القطر هو القطر الاسمي.</small>}
+    <button type="button" disabled={disabled || !ready} onClick={() => ready && onInsert(ready)}><Plus size={13}/> إدراج</button>
+  </details>;
 }

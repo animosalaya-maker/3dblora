@@ -10,6 +10,7 @@ type Request =
   | { id: number; type: "interference"; solids: Solid[] };
 
 let ready: Promise<void> | null = null;
+const cache = new Map<string, SolidResult>();
 function load() {
   ready ??= (async () => {
     const oc = await (opencascade as unknown as (options?: object) => Promise<unknown>)();
@@ -24,7 +25,17 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
   try {
     await load();
     if (request.type === "evaluate") {
-      const results: SolidResult[] = request.solids.map(solid => evaluateSolid(replicad, solid, request.quality));
+      // Unchanged parts are not rebuilt: results are cached by their definition (copies are sent, the cache keeps its own).
+      const results: SolidResult[] = request.solids.map(solid => {
+        const key = (request.quality ?? "draft") + JSON.stringify({ ...solid, id: "", name: "", color: "", material: "", hidden: false, quantity: 1, parent: "", joint: null });
+        let cached = cache.get(key);
+        if (!cached) {
+          cached = evaluateSolid(replicad, solid, request.quality);
+          cache.set(key, cached);
+          if (cache.size > 200) cache.delete(cache.keys().next().value as string);
+        }
+        return { ...cached, id: solid.id, mesh: cached.mesh && { vertices: cached.mesh.vertices.slice(), normals: cached.mesh.normals.slice(), triangles: cached.mesh.triangles.slice() }, edges: cached.edges?.slice() };
+      });
       const transfer = results.flatMap(result => result.mesh ? [result.mesh.vertices.buffer, result.mesh.normals.buffer, result.mesh.triangles.buffer, ...(result.edges ? [result.edges.buffer] : [])] : []);
       scope.postMessage({ id: request.id, results }, transfer as Transferable[]);
     } else if (request.type === "interference") {
