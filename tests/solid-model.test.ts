@@ -65,3 +65,24 @@ test("schema limits", () => {
   assert.equal(solidsSchema.safeParse([{ id: "a", name: "x", features: [{ op: "box", w: 1, d: 1, h: 1, mode: "explode" }] }]).success, false);
   assert.equal(solidsSchema.safeParse(Array.from({ length: 51 }, (_, i) => ({ id: "a" + i, name: "x", features: [{ op: "sphere", r: 1 }] }))).success, false);
 });
+
+test("assembly: parents without cycles, parts list, interference check", async () => {
+  const { findInterferences, solidsBom, solidsBomCsv, jointValue } = await import("../lib/solid-model");
+  const base = { id: "base", name: "Base", material: "فولاذ", features: [{ op: "box", w: 100, d: 100, h: 10 }] };
+  const shaft = { id: "shaft", name: "Shaft", material: "فولاذ", parent: "base", quantity: 2, joint: { type: "revolute", axis: "z" }, features: [{ op: "cylinder", r: 5, h: 50, at: { x: 0, y: 0, z: 5 } }] };
+  const solids = solidsSchema.parse([base, shaft]);
+  assert.equal(solidsSchema.safeParse([{ ...base, parent: "shaft" }, shaft]).success, false); // cycle
+  assert.equal(solidsSchema.safeParse([base, { ...shaft, parent: "nope" }]).success, false);
+  const clashes = findInterferences(R, solids);
+  assert.equal(clashes.length, 1);
+  assert.ok(Math.abs(clashes[0].volume - Math.PI * 25 * 5) < 1, String(clashes[0].volume));
+  const fixed = solidsSchema.parse([base, { ...shaft, features: [{ op: "cylinder", r: 5, h: 50, at: { x: 0, y: 0, z: 10 } }] }]);
+  assert.deepEqual(findInterferences(R, fixed), []); // touching only
+  const results = Object.fromEntries(fixed.map(s => [s.id, evaluateSolid(R, s)]));
+  const bom = solidsBom(fixed, results);
+  assert.equal(bom[1].quantity, 2);
+  assert.ok(Math.abs(bom[1].mass! - Math.PI * 25 * 50 * 1e-9 * 7850 * 2) < 1e-6);
+  assert.match(solidsBomCsv(bom), /Shaft,فولاذ,2,10.0 × 10.0 × 50.0/);
+  assert.equal(jointValue({ type: "revolute", axis: "z", speed: 60 }, 0.5), 180);
+  assert.equal(jointValue({ type: "slider", axis: "x", min: 0, max: 100, speed: 60 }, 0.5), 100);
+});

@@ -53,6 +53,18 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   if (feature.op === "revolve" && feature.points.some(p => p.x < 0)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Revolve profile must stay at radius ≥ 0." });
 });
 
+/** How a part moves relative to its parent (or the ground): turning about an axis, or sliding along it. */
+export const solidJointSchema = z.object({
+  type: z.enum(["revolute", "slider"]),
+  axis: z.enum(["x", "y", "z"]),
+  origin: vec.optional(),
+  /** revolute: degrees; slider: mm. Without both limits a revolute joint turns continuously. */
+  min: z.number().finite().min(-100000).max(100000).optional(),
+  max: z.number().finite().min(-100000).max(100000).optional(),
+  /** revolute: rpm for the animation; slider: cycles per minute. */
+  speed: z.number().finite().min(0).max(10000).optional()
+}).strict().refine(joint => joint.min === undefined || joint.max === undefined || joint.min < joint.max, "min must be below max");
+
 export const solidSchema = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
   name: z.string().trim().min(1).max(100),
@@ -61,10 +73,33 @@ export const solidSchema = z.object({
   /** kg/m³, for mass; defaults from the material name when missing. */
   density: z.number().finite().min(1).max(30000).optional(),
   hidden: z.boolean().optional(),
+  /** Number of identical parts (for the parts list). */
+  quantity: z.number().int().min(1).max(100000).optional(),
+  /** Assembly: the part this one is attached to (moves with it), and how it moves. */
+  parent: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).optional(),
+  joint: solidJointSchema.optional(),
   features: z.array(solidFeatureSchema).min(1).max(100)
 }).strict();
 
-export const solidsSchema = z.array(solidSchema).max(50);
+export const solidsSchema = z.array(solidSchema).max(50).superRefine((solids, ctx) => {
+  const ids = new Set<string>();
+  solids.forEach((solid, index) => {
+    if (ids.has(solid.id)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, "id"], message: "Duplicate solid id." });
+    ids.add(solid.id);
+  });
+  const byId = new Map(solids.map(solid => [solid.id, solid]));
+  solids.forEach((solid, index) => {
+    if (!solid.parent) return;
+    if (!byId.has(solid.parent) || solid.parent === solid.id) { ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, "parent"], message: "Unknown parent." }); return; }
+    // no cycles
+    const seen = new Set([solid.id]);
+    for (let p: string | undefined = solid.parent; p; p = byId.get(p)?.parent) {
+      if (seen.has(p)) { ctx.addIssue({ code: z.ZodIssueCode.custom, path: [index, "parent"], message: "Parent cycle." }); break; }
+      seen.add(p);
+    }
+  });
+});
+export type SolidJoint = z.infer<typeof solidJointSchema>;
 export type SolidFeature = z.infer<typeof solidFeatureSchema>;
 export type Solid = z.infer<typeof solidSchema>;
 export type SolidProfile = z.infer<typeof profileSchema>;
@@ -228,4 +263,56 @@ export async function exportSolids(R: Replicad, solids: Solid[], format: "step" 
   for (const { shape } of shapes.slice(1)) all = R.makeCompound([all, shape]);
   const blob: Blob = all.blobSTL({ tolerance: 0.05, angularTolerance: 0.1, binary: true });
   return new Uint8Array(await blob.arrayBuffer());
+}
+
+/** Joint position at time t (seconds): degrees for revolute, mm for slider. */
+export function jointValue(joint: SolidJoint, t: number): number {
+  const speed = joint.speed ?? (joint.type === "revolute" ? 30 : 20);
+  if (joint.type === "revolute" && (joint.min === undefined || joint.max === undefined)) return (speed * 6 * t) % 360;
+  const lo = joint.min ?? 0, hi = joint.max ?? (joint.type === "revolute" ? 90 : 100);
+  const phase = speed / 60 * 2 * Math.PI * t;
+  return lo + (hi - lo) * (0.5 - 0.5 * Math.cos(phase));
+}
+
+export type BomLine = { id: string; name: string; material: string; quantity: number; volume: number | null; mass: number | null; size: string };
+
+/** Parts list from the solids and their evaluated results (volumes in mm³, masses in kg per line). */
+export function solidsBom(solids: Solid[], results: Record<string, Pick<SolidResult, "volume" | "bbox">>): BomLine[] {
+  return solids.map(solid => {
+    const result = results[solid.id];
+    const density = solidDensity(solid);
+    const quantity = solid.quantity ?? 1;
+    const volume = result?.volume ?? null;
+    const size = result?.bbox ? [0, 1, 2].map(i => (result.bbox![i + 3] - result.bbox![i]).toFixed(1)).join(" × ") : "";
+    return { id: solid.id, name: solid.name, material: solid.material ?? "", quantity, volume, mass: volume !== null && density ? volume * 1e-9 * density * quantity : null, size };
+  });
+}
+
+export function solidsBomCsv(lines: BomLine[]): string {
+  const cell = (value: string | number) => { const text = String(value); return /[",\n]/.test(text) ? "\"" + text.replace(/"/g, "\"\"") + "\"" : text; };
+  const rows: (string | number)[][] = [["#", "Part", "Material", "Qty", "Size (mm)", "Volume each (cm3)", "Mass total (kg)"],
+    ...lines.map((line, i) => [i + 1, line.name, line.material, line.quantity, line.size, line.volume === null ? "" : (line.volume / 1000).toFixed(2), line.mass === null ? "" : line.mass.toFixed(3)])];
+  const total = lines.reduce((sum, line) => sum + (line.mass ?? 0), 0);
+  rows.push(["", "Total", "", lines.reduce((sum, line) => sum + line.quantity, 0), "", "", total.toFixed(3)]);
+  return "\uFEFF" + rows.map(row => row.map(cell).join(",")).join("\r\n") + "\r\n";
+}
+
+export type Interference = { a: string; b: string; volume: number };
+
+/** Pairs of parts whose material overlaps (common volume above `minVolume` mm³), in the assembled rest position. */
+export function findInterferences(R: Replicad, solids: Solid[], minVolume = 1): Interference[] {
+  const built = solids.filter(solid => !solid.hidden).map(solid => { try { return { solid, shape: buildSolidShape(R, solid) }; } catch { return null; } }).filter((item): item is { solid: Solid; shape: Shape } => Boolean(item));
+  const out: Interference[] = [];
+  for (let i = 0; i < built.length; i++) for (let j = i + 1; j < built.length; j++) {
+    const a = built[i], b = built[j];
+    const ba = a.shape.boundingBox, bb = b.shape.boundingBox;
+    const [amin, amax] = ba.bounds, [bmin, bmax] = bb.bounds;
+    if ([0, 1, 2].some(k => amax[k] <= bmin[k] || bmax[k] <= amin[k])) continue;
+    try {
+      const common = a.shape.clone().intersect(b.shape.clone());
+      const volume = R.measureVolume(common);
+      if (volume > minVolume) out.push({ a: a.solid.id, b: b.solid.id, volume });
+    } catch { /* touching faces only */ }
+  }
+  return out;
 }

@@ -1003,6 +1003,10 @@
 "To (mm)",
 "Bitiş (mm)"
 ],
+"إلى (°)": [
+"To (°)",
+"Bitiş (°)"
+],
 "إلى الرسم.": [
 "to the drawing.",
 "çizime."
@@ -1054,6 +1058,10 @@
 "إيقاف التحقق بخطوتين": [
 "Turn off two-step sign-in",
 "İki adımlı girişi kapat"
+],
+"إيقاف الحركة": [
+"Stop motion",
+"Hareketi durdur"
 ],
 "إيقاف القراءة": [
 "Stop reading",
@@ -1879,6 +1887,10 @@
 "Voltage, capacity and protection system not specified",
 "Gerilim, kapasite ve koruma sistemi belirtilmedi"
 ],
+"الحجم (cm³)": [
+"Volume (cm³)",
+"Hacim (cm³)"
+],
 "الحجم الإجمالي": [
 "Total volume",
 "Toplam hacim"
@@ -1906,6 +1918,10 @@
 "الحد لكل حساب": [
 "Limit per account",
 "Hesap başına sınır"
+],
+"الحركة": [
+"Motion",
+"Hareket"
 ],
 "الحسابات الهندسية": [
 "Engineering calculations",
@@ -2090,6 +2106,14 @@
 "السحّابات والأدراج": [
 "Drawers",
 "Çekmeceler"
+],
+"السرعة (دورة/دقيقة)": [
+"Speed (rpm)",
+"Hız (dev/dk)"
+],
+"السرعة (مرة/دقيقة)": [
+"Speed (cycles/min)",
+"Hız (çevrim/dk)"
 ],
 "السعة المستهدفة": [
 "Target capacity",
@@ -3019,6 +3043,10 @@
 "Unit",
 "Birim"
 ],
+"الوزن الكلي (kg)": [
+"Total mass (kg)",
+"Toplam kütle (kg)"
+],
 "الوصول السريع": [
 "Quick access",
 "Hızlı erişim"
@@ -3735,6 +3763,10 @@
 "Wall heating",
 "Duvardan ısıtma"
 ],
+"تدور حول محور": [
+"Turns about an axis",
+"Eksen etrafında döner"
+],
 "تدوير": [
 "Rotate",
 "Döndür"
@@ -3830,6 +3862,10 @@
 "تسجيل الدخول": [
 "Sign in",
 "Giriş yap"
+],
+"تشغيل الحركة": [
+"Play motion",
+"Hareketi oynat"
 ],
 "تشغيل الضوء": [
 "Lights on",
@@ -4591,6 +4627,14 @@
 "Turn on",
 "Etkinleştir"
 ],
+"تفكيك": [
+"Explode",
+"Patlat"
+],
+"تفكيك القطع": [
+"Explode parts",
+"Parçaları ayır"
+],
 "تقاطع": [
 "Intersect",
 "Kesişim"
@@ -5159,6 +5203,10 @@
 "Manufacturing warnings",
 "Üretim uyarıları"
 ],
+"تنزلق على محور": [
+"Slides along an axis",
+"Eksen boyunca kayar"
+],
 "تنزيل CAD JSON": [
 "Download CAD JSON",
 "CAD JSON indir"
@@ -5247,6 +5295,10 @@
 "Approximate current at rated power, ignoring efficiency.",
 "Verim hesaba katılmadan nominal güçteki yaklaşık akım."
 ],
+"ثابتة": [
+"Fixed",
+"Sabit"
+],
 "ثقب": [
 "Hole",
 "Delik"
@@ -5330,6 +5382,10 @@
 "جارٍ العمل...": [
 "Working...",
 "Çalışıyor..."
+],
+"جارٍ الفحص…": [
+"Checking…",
+"Kontrol ediliyor…"
 ],
 "جارٍ القبول...": [
 "Accepting...",
@@ -7383,6 +7439,10 @@
 "Openings and protection distances need thermal and mechanical verification",
 "Açıklıklar ve koruma mesafeleri termal ve mekanik doğrulama gerektirir"
 ],
+"فحص التداخل": [
+"Check interference",
+"Çakışma kontrolü"
+],
 "فحص التربيع والاستواء والخلوص وفتح الأبواب والأدراج.": [
 "Check squareness, flatness, clearances and opening of doors and drawers.",
 "Gönye, düzlük, boşluklar ile kapı ve çekmecelerin açılışını kontrol edin."
@@ -7462,6 +7522,10 @@
 "قائمة القص والتوزيع تقديرية وفق نموذج خزانة أولي. يجب مراجعة الوصلات، الخلوص، اتجاه العروق، نوع المفصلات، سماكة المنشار والتفاوتات قبل اعتماد التصنيع. DXF يصدّر حدوداً اسمية ولا يحتوي مسارات CNC أو تعويض أداة.": [
 "The cut list and layout are estimates based on a preliminary cabinet model. Review joints, clearances, grain direction, hinge type, saw kerf and tolerances before approving manufacture. DXF exports nominal outlines and contains no CNC paths or tool compensation.",
 "Kesim listesi ve yerleşim, ön dolap modeline göre tahminidir. Üretimi onaylamadan önce bağlantıları, boşlukları, elyaf yönünü, menteşe türünü, testere payını ve toleransları gözden geçirin. DXF nominal sınırları dışa aktarır; CNC yolu veya takım telafisi içermez."
+],
+"قائمة القطع": [
+"Parts list",
+"Parça listesi"
 ],
 "قائمة القطع والإكسسوارات وطريقة التجميع": [
 "Parts, accessories and assembly method",
@@ -8147,6 +8211,10 @@
 "No internet connection. The design was saved on this device and will upload automatically when the connection returns.",
 "İnternet bağlantısı yok. Tasarım bu cihazda kaydedildi ve bağlantı geri geldiğinde otomatik olarak yüklenecek."
 ],
+"لا يوجد تداخل بين القطع.": [
+"No parts interfere.",
+"Parçalar arasında çakışma yok."
+],
 "لا يوجد جسم.": [
 "No body.",
 "Gövde yok."
@@ -8691,9 +8759,25 @@
 "Centre Y",
 "Merkez Y"
 ],
+"مركز الحركة X": [
+"Motion centre X",
+"Hareket merkezi X"
+],
+"مركز الحركة Y": [
+"Motion centre Y",
+"Hareket merkezi Y"
+],
+"مركز الحركة Z": [
+"Motion centre Z",
+"Hareket merkezi Z"
+],
 "مركز القطعة داخل التجميعة (mm)": [
 "Part centre within the assembly (mm)",
 "Parçanın montaj içindeki merkezi (mm)"
+],
+"مركّبة على": [
+"Mounted on",
+"Bağlı olduğu"
 ],
 "مسؤول": [
 "Admin",
@@ -9342,6 +9426,14 @@
 "من": [
 "from",
 "kaynak"
+],
+"من (mm)": [
+"From (mm)",
+"Başlangıç (mm)"
+],
+"من (°)، فارغ = دوران كامل": [
+"From (°), empty = full turn",
+"Başlangıç (°), boş = tam tur"
 ],
 "من Draft": [
 "From Draft",
@@ -10142,6 +10234,10 @@
 "يُطلب رمز من تطبيق المصادقة عند كل تسجيل دخول. رموز الاسترداد المتبقية:": [
 "A code from your authenticator app is asked at every sign-in. Recovery codes left:",
 "Her girişte doğrulama uygulamasından bir kod istenir. Kalan kurtarma kodları:"
+],
+"— الأرض —": [
+"— ground —",
+"— zemin —"
 ],
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",
