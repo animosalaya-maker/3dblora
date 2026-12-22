@@ -37,6 +37,8 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("revolve"), points: z.array(point2).min(3).max(500), angle: z.number().finite().min(1).max(360).optional(), ...placement }).strict(),
   /** Helical compression spring: wire diameter d, mean coil diameter D, pitch per turn, number of turns (along +Z). */
   z.object({ op: z.literal("spring"), d: len(0.1, 200), D: len(1, 5000), pitch: len(0.1, 2000), turns: z.number().finite().min(0.5).max(200), ...placement }).strict(),
+  /** An imported STEP/STL file (see /api/cad-models), scaled (e.g. 25.4 for inch files). */
+  z.object({ op: z.literal("import"), model: z.string().uuid(), format: z.enum(["step", "stl"]), scale: z.number().finite().min(0.001).max(1000).optional(), ...placement }).strict(),
   /** Straight hole drilled down from the top of the part at (x, y). */
   z.object({ op: z.literal("hole"), x: coord, y: coord, r: len(), depth: len().optional() }).strict(),
   /** Holes on a circle (bolt pattern) drilled from the top. */
@@ -108,7 +110,7 @@ export type Solid = z.infer<typeof solidSchema>;
 export type SolidProfile = z.infer<typeof profileSchema>;
 
 export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
-  spring: "نابض", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
+  spring: "نابض", import: "ملف مستورد", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
   hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير"
 };
 
@@ -124,7 +126,7 @@ export function solidDensity(solid: Pick<Solid, "density" | "material">): number
 }
 
 export const isBodyFeature = (feature: SolidFeature): feature is Extract<SolidFeature, { mode?: unknown }> =>
-  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring"].includes(feature.op);
+  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "import"].includes(feature.op);
 
 // ---------- Geometry (replicad) ----------
 
@@ -146,8 +148,24 @@ function profileDrawing(R: Replicad, profile: SolidProfile) {
   }
 }
 
-function bodyOf(R: Replicad, feature: SolidFeature): Shape {
+const IMPORT_MISSING = "الملف المستورد غير متاح.";
+
+/** Shapes of imported files, loaded before building (the kernel import is asynchronous). */
+export type SolidContext = { imported?: Map<string, Shape> };
+
+/** Model ids of imported files used by these solids. */
+export function importedModelIds(solids: Solid[]): string[] {
+  return [...new Set(solids.flatMap(solid => solid.features.filter(feature => feature.op === "import").map(feature => (feature as { model: string }).model)))];
+}
+
+function bodyOf(R: Replicad, feature: SolidFeature, ctx: SolidContext): Shape {
   switch (feature.op) {
+    case "import": {
+      const shape = ctx.imported?.get(feature.model);
+      if (!shape) throw new Error(IMPORT_MISSING);
+      const copy = shape.clone();
+      return feature.scale && feature.scale !== 1 ? copy.scale(feature.scale) : copy;
+    }
     case "box": return R.makeBox([-feature.w / 2, -feature.d / 2, 0], [feature.w / 2, feature.d / 2, feature.h]);
     case "cylinder": return R.makeCylinder(feature.r, feature.h);
     case "tube": return R.makeCylinder(feature.ro, feature.h).cut(R.makeCylinder(feature.ri, feature.h + 2, [0, 0, -1]));
@@ -181,13 +199,13 @@ export class SolidBuildError extends Error {
 }
 
 /** Builds the B-rep shape of a solid. Throws SolidBuildError naming the feature that failed. */
-export function buildSolidShape(R: Replicad, solid: Solid): Shape {
+export function buildSolidShape(R: Replicad, solid: Solid, ctx: SolidContext = {}): Shape {
   let shape: Shape | null = null;
   solid.features.forEach((feature, index) => {
     const fail = (message: string): never => { throw new SolidBuildError(index, message); };
     try {
       if (isBodyFeature(feature)) {
-        const body = place(bodyOf(R, feature), feature);
+        const body = place(bodyOf(R, feature, ctx), feature);
         const mode = (feature as { mode?: string }).mode ?? "add";
         if (!shape || mode === "new") shape = body;
         else if (mode === "add") shape = shape.fuse(body);
@@ -225,6 +243,7 @@ export function buildSolidShape(R: Replicad, solid: Solid): Shape {
       }
     } catch (error) {
       if (error instanceof SolidBuildError) throw error;
+      if (error instanceof Error && error.message === IMPORT_MISSING) fail(IMPORT_MISSING);
       fail("تعذر تنفيذ «" + SOLID_FEATURE_LABELS[feature.op] + "»؛ جرّب قيمة أصغر أو أكبر.");
     }
   });
@@ -236,9 +255,9 @@ export type SolidMesh = { vertices: Float32Array; normals: Float32Array; triangl
 export type SolidResult = { id: string; mesh?: SolidMesh; edges?: Float32Array; volume?: number; area?: number; bbox?: [number, number, number, number, number, number]; error?: string; featureIndex?: number };
 
 /** Mesh + measurements for one solid. */
-export function evaluateSolid(R: Replicad, solid: Solid, quality: "draft" | "fine" = "draft"): SolidResult {
+export function evaluateSolid(R: Replicad, solid: Solid, quality: "draft" | "fine" = "draft", ctx: SolidContext = {}): SolidResult {
   try {
-    const shape = buildSolidShape(R, solid);
+    const shape = buildSolidShape(R, solid, ctx);
     const b = shape.boundingBox.bounds;
     // Tessellation follows the part size: smooth curves on small parts without huge meshes on large ones.
     const size = Math.max(b[1][0] - b[0][0], b[1][1] - b[0][1], b[1][2] - b[0][2], 1);
@@ -261,8 +280,8 @@ export function evaluateSolid(R: Replicad, solid: Solid, quality: "draft" | "fin
 }
 
 /** STEP (for CAD/CNC) or STL (for 3D printing) of the given solids, as bytes. */
-export async function exportSolids(R: Replicad, solids: Solid[], format: "step" | "stl"): Promise<Uint8Array> {
-  const shapes = solids.map(solid => ({ solid, shape: buildSolidShape(R, solid) }));
+export async function exportSolids(R: Replicad, solids: Solid[], format: "step" | "stl", ctx: SolidContext = {}): Promise<Uint8Array> {
+  const shapes = solids.map(solid => ({ solid, shape: buildSolidShape(R, solid, ctx) }));
   if (format === "step") {
     const blob: Blob = R.exportSTEP(shapes.map(({ solid, shape }) => ({ shape, name: solid.name.replace(/[^\w\- ]/g, "_") || solid.id, color: solid.color })));
     return new Uint8Array(await blob.arrayBuffer());
@@ -308,8 +327,8 @@ export function solidsBomCsv(lines: BomLine[]): string {
 export type Interference = { a: string; b: string; volume: number };
 
 /** Pairs of parts whose material overlaps (common volume above `minVolume` mm³), in the assembled rest position. */
-export function findInterferences(R: Replicad, solids: Solid[], minVolume = 1): Interference[] {
-  const built = solids.filter(solid => !solid.hidden).map(solid => { try { return { solid, shape: buildSolidShape(R, solid) }; } catch { return null; } }).filter((item): item is { solid: Solid; shape: Shape } => Boolean(item));
+export function findInterferences(R: Replicad, solids: Solid[], minVolume = 1, ctx: SolidContext = {}): Interference[] {
+  const built = solids.filter(solid => !solid.hidden).map(solid => { try { return { solid, shape: buildSolidShape(R, solid, ctx) }; } catch { return null; } }).filter((item): item is { solid: Solid; shape: Shape } => Boolean(item));
   const out: Interference[] = [];
   for (let i = 0; i < built.length; i++) for (let j = i + 1; j < built.length; j++) {
     const a = built[i], b = built[j];
@@ -323,4 +342,10 @@ export function findInterferences(R: Replicad, solids: Solid[], minVolume = 1): 
     } catch { /* touching faces only */ }
   }
   return out;
+}
+
+/** Reads a STEP or STL file into a kernel shape. */
+export async function importModelShape(R: Replicad, bytes: Uint8Array, format: "step" | "stl"): Promise<Shape> {
+  const blob = new Blob([bytes as BlobPart]);
+  return format === "step" ? await R.importSTEP(blob) : await R.importSTL(blob);
 }

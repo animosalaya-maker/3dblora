@@ -24,6 +24,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
   cone: { op: "cone", r1: 30, r2: 10, h: 40, mode: "add" },
   extrude: { op: "extrude", profile: { kind: "polygon", sides: 6, r: 20 }, h: 15, mode: "add" },
   spring: { op: "spring", d: 2, D: 20, pitch: 6, turns: 6, mode: "add" },
+  import: { op: "import", model: "00000000-0000-4000-8000-000000000000", format: "step", scale: 1, mode: "add" },
   revolve: { op: "revolve", points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 40 }, { x: 10, y: 40 }, { x: 10, y: 70 }, { x: 0, y: 70 }], mode: "add" },
   hole: { op: "hole", x: 0, y: 0, r: 5 },
   holeCircle: { op: "holeCircle", count: 6, pitchR: 30, r: 3 },
@@ -37,7 +38,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
 
 const FIELD_LABELS: Record<string, string> = {
   w: "العرض", d: "العمق", h: "الارتفاع", r: "نصف القطر", ro: "نصف القطر الخارجي", ri: "نصف القطر الداخلي", r1: "نصف قطر القاعدة", r2: "نصف قطر الرأس",
-  D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
+  scale: "مقياس (25.4 لملف بالإنش)", D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
 };
 
 const MODE_LABELS = { new: "جسم جديد", add: "إضافة", cut: "قص", intersect: "تقاطع" } as const;
@@ -46,7 +47,7 @@ const COLORS = ["#9fb3c8", "#d4a373", "#8fbc8f", "#c9a0dc", "#e9c46a", "#e76f51"
 let nextRequest = 1;
 
 /** Parametric solid modelling (feature tree on the left, OpenCascade geometry rendered on the right). */
-export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: Solid[]; onChange: (next: Solid[]) => void; readOnly?: boolean }) {
+export function SolidDesigner({ solids, onChange, readOnly = false, projectId = null }: { solids: Solid[]; onChange: (next: Solid[]) => void; readOnly?: boolean; projectId?: string | null }) {
   const [selected, setSelected] = useState<string | null>(solids[0]?.id ?? null);
   const [results, setResults] = useState<Record<string, SolidResult>>({});
   const [loading, setLoading] = useState(false);
@@ -257,6 +258,11 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
         <b>مجسم جديد</b>
         <div>{BODY_OPS.map(op => <button key={op} type="button" disabled={readOnly} onClick={() => newSolid(op)}><Plus size={13}/>{SOLID_FEATURE_LABELS[op]}</button>)}</div>
       </div>
+      {!readOnly && <ImportFile projectId={projectId} disabled={solids.length >= 50} onImported={(name, model, format, scale) => {
+        const id = "S" + Date.now().toString(36);
+        onChange([...solids, { id, name, color: "#a9b4c2", features: [{ op: "import", model, format, mode: "new", ...(scale !== 1 ? { scale } : {}) }] }]);
+        setSelected(id); fitted.current = false;
+      }}/>}
       {!readOnly && <StandardPartPicker disabled={solids.length >= 50} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <TemplatePicker room={50 - solids.length} onCreate={(made, replace) => { onChange(replace ? made : [...solids, ...made]); setSelected(made[0]?.id ?? null); fitted.current = false; }}/>}
       <DeviceCalculators/>
@@ -447,4 +453,32 @@ function TemplatePicker({ onCreate, room }: { onCreate: (solids: Solid[], replac
     </div>
     <small className="solid-hint">نماذج مبسطة قابلة للتعديل بالقياسات؛ ليست رسومات تصنيع نهائية.</small>
   </details>;
+}
+
+/** Upload a STEP or STL file from any CAD program or manufacturer site and use it as a solid. */
+function ImportFile({ projectId, onImported, disabled }: { projectId: string | null; onImported: (name: string, model: string, format: "step" | "stl", scale: number) => void; disabled?: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [inches, setInches] = useState(false);
+  const upload = async (file: File) => {
+    setError("");
+    if (file.size > 25 * 1024 * 1024) { setError("الملف أكبر من 25 MB."); return; }
+    setBusy(true);
+    try {
+      const name = file.name.replace(/\.(step|stp|stl)$/i, "").slice(0, 100) || "قطعة مستوردة";
+      const response = await fetch("/api/cad-models?" + new URLSearchParams({ name, ...(projectId ? { projectId } : {}) }), { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/octet-stream" }, body: file });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "تعذر رفع الملف.");
+      onImported(name, data.model.id, data.model.format, inches ? 25.4 : 1);
+    } catch (e) { setError(e instanceof Error ? e.message : "تعذر رفع الملف."); }
+    finally { setBusy(false); }
+  };
+  return <div className="solid-import">
+    <label className={"solid-import-button" + (busy || disabled ? " disabled" : "")}>
+      {busy ? <Loader2 size={13} className="spin"/> : <Download size={13} style={{ transform: "rotate(180deg)" }}/>} {busy ? "جارٍ الرفع…" : "استيراد STEP / STL"}
+      <input type="file" accept=".step,.stp,.stl,application/step,model/stl" aria-label="استيراد ملف STEP أو STL" disabled={busy || disabled} hidden onChange={e => { const file = e.target.files?.[0]; e.target.value = ""; if (file) void upload(file); }}/>
+    </label>
+    <label className="check"><input type="checkbox" checked={inches} onChange={e => setInches(e.target.checked)}/>الملف بالإنش</label>
+    {error && <small className="solid-import-error" role="alert">{error}</small>}
+  </div>;
 }

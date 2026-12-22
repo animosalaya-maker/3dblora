@@ -1375,9 +1375,17 @@
 "The design assistant took longer than usual. Try again with a shorter request.",
 "Tasarım asistanı normalden uzun sürdü. Daha kısa bir istekle tekrar deneyin."
 ],
+"استيراد STEP / STL": [
+"Import STEP / STL",
+"STEP / STL içe aktar"
+],
 "استيراد مخطط DXF أو CAD JSON": [
 "Import a DXF drawing or CAD JSON",
 "DXF çizimi veya CAD JSON içe aktar"
+],
+"استيراد ملف STEP أو STL": [
+"Import a STEP or STL file",
+"STEP veya STL dosyası içe aktar"
 ],
 "اسحب بزر الفأرة الأوسط لتحريك العرض": [
 "Drag with the middle mouse button to pan the view",
@@ -3155,9 +3163,29 @@
 "Notes changed",
 "Notlar değişti"
 ],
+"الملف أكبر من # MB.": [
+"The file is larger than # MB.",
+"Dosya # MB'tan büyük."
+],
 "الملف الشخصي": [
 "Profile",
 "Profil"
+],
+"الملف المستورد غير متاح.": [
+"The imported file is not available.",
+"İçe aktarılan dosya kullanılamıyor."
+],
+"الملف بالإنش": [
+"File is in inches",
+"Dosya inç cinsinden"
+],
+"الملف غير موجود.": [
+"File not found.",
+"Dosya bulunamadı."
+],
+"الملف ليس STEP أو STL صالحاً.": [
+"The file is not a valid STEP or STL.",
+"Dosya geçerli bir STEP veya STL değil."
 ],
 "المنتج الظاهر": [
 "Visible product",
@@ -4619,6 +4647,10 @@
 "Couldn't load the engineering library.",
 "Mühendislik kütüphanesi yüklenemedi."
 ],
+"تعذر تحميل الملف.": [
+"Could not load the file.",
+"Dosya yüklenemedi."
+],
 "تعذر تحميل بيانات الحساب.": [
 "Couldn't load the account data.",
 "Hesap bilgileri yüklenemedi."
@@ -4790,6 +4822,10 @@
 "تعذر دمج التعديلات تلقائياً لأن الناتج غير صالح؛ احفظ نسخة من عملك ثم حمّل أحدث نسخة.": [
 "Couldn't merge the changes automatically because the result is invalid; save a copy of your work and then load the latest version.",
 "Sonuç geçersiz olduğu için değişiklikler otomatik birleştirilemedi; çalışmanızın bir kopyasını kaydedin, ardından en son sürümü yükleyin."
+],
+"تعذر رفع الملف.": [
+"Could not upload the file.",
+"Dosya yüklenemedi."
 ],
 "تعذر على مساعد التصميم معالجة الطلب حالياً، حاول مرة أخرى.": [
 "The design assistant couldn't process the request right now; try again.",
@@ -5650,6 +5686,10 @@
 "جارٍ الدمج...": [
 "Merging...",
 "Birleştiriliyor..."
+],
+"جارٍ الرفع…": [
+"Uploading…",
+"Yükleniyor…"
 ],
 "جارٍ العمل...": [
 "Working...",
@@ -8363,6 +8403,10 @@
 "Calculated board part",
 "Hesaplanan plaka parçası"
 ],
+"قطعة مستوردة": [
+"Imported part",
+"İçe aktarılan parça"
+],
 "قطعة ميكانيكية": [
 "Mechanical part",
 "Mekanik parça"
@@ -9010,6 +9054,10 @@
 "ليس لديك حساب؟": [
 "Don't have an account?",
 "Hesabınız yok mu?"
+],
+"ليس لديك صلاحية التعديل على هذا المشروع.": [
+"You cannot edit this project.",
+"Bu projeyi düzenleyemezsiniz."
 ],
 "ليس لديك صلاحية الوصول.": [
 "You don't have access.",
@@ -9951,6 +9999,10 @@
 "Locked by the project owner; read only.",
 "Proje sahibi tarafından kilitlendi; salt okunur."
 ],
+"مقياس (# لملف بالإنش)": [
+"Scale (# for inch files)",
+"Ölçek (inç dosyası için #)"
+],
 "مكاتب": [
 "Desks",
 "Çalışma masaları"
@@ -10058,6 +10110,10 @@
 "ملف تصنيع الخزينة": [
 "Cabinet manufacturing file",
 "Dolap üretim dosyası"
+],
+"ملف مستورد": [
+"Imported file",
+"İçe aktarılan dosya"
 ],
 "ملفات CAD": [
 "CAD files",
@@ -10830,6 +10886,10 @@
 "وصلت إلى حد المشاريع في خطتك (# مشروع). احذف مشروعاً أو رقِّ خطتك.": [
 "You reached your plan's project limit (# projects). Delete a project or upgrade your plan.",
 "Planınızın proje sınırına ulaştınız (# proje). Bir projeyi silin veya planınızı yükseltin."
+],
+"وصلت إلى حد الملفات المستوردة (#).": [
+"You reached the imported files limit (#).",
+"İçe aktarılan dosya sınırına ulaştınız (#)."
 ],
 "وضع التحرير": [
 "Editing mode",
