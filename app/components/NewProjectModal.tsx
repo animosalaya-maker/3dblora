@@ -1,8 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Armchair, Bike, Box, Bus, Cog, Cpu, CupSoda, Flame, Gauge, Microwave, Search, Sofa, Sparkles, Wrench, X } from "lucide-react";
+import { Armchair, Bike, Box, Bus, Cog, Cpu, CupSoda, Factory, Flame, Gauge, Microwave, Search, Sofa, Sparkles, Wrench, X } from "lucide-react";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
+import { MACHINE_TEMPLATES } from "@/lib/machine-generator";
 
 type Tile = { id: string; group: string; label: string; hint: string; icon: React.ReactNode; create: (name: string) => { body: Record<string, unknown>; open: (id: string) => string } };
 
@@ -36,6 +37,11 @@ const TILES: Tile[] = [
   engineering("microwave", "ميكروويف", "قدرة وسعة", <Microwave size={22}/>, { width: 500, height: 300, depth: 400 }),
   engineering("cup", "كاسة وأواني", "سعة وسماكة", <CupSoda size={22}/>, { width: 85, height: 110, depth: 85 }),
   engineering("hydraulic-seat", "مقعد هيدروليكي", "رفع للمركبات", <Gauge size={22}/>, { width: 650, height: 1100, depth: 900 }),
+  // industrial machines: designed here, then handed to a machine builder with the production package
+  ...MACHINE_TEMPLATES.filter(t => t.id.startsWith("machine-")).map((t): Tile => ({
+    id: "m-" + t.id, group: "آلات ومكائن تصنيع", label: t.label.split("(")[0].trim(), hint: t.label.includes("(") ? t.label.slice(t.label.indexOf("(") + 1).replace(/\)$/, "") : "كل القطع والحركة وملف التصنيع", icon: <Factory size={22}/>,
+    create: name => ({ body: { name, category: "custom-product", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: name, dimensions: { width: 300, height: 300, depth: 300 }, customParts: [], notes: "", solids: buildDeviceTemplate(t.id, {}, "m") } }, open: id => "/engineering/workspace?mode=solid&project=" + encodeURIComponent(id) })
+  })),
   // ready-made machines open straight in Solid mode with all their parts
   ...DEVICE_TEMPLATES.map((t): Tile => ({
     id: "d-" + t.id, group: "أجهزة جاهزة بقطعها", label: t.label.split("(")[0].trim(), hint: t.label.includes("(") ? t.label.slice(t.label.indexOf("(") + 1).replace(/\)$/, "") : "جاهز وقابل للتعديل", icon: <Wrench size={22}/>,

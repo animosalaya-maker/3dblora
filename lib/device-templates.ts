@@ -3,6 +3,7 @@
 import type { Solid, SolidFeature } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, standardPartSolid, type IecFrame } from "./standard-parts";
 import { ENGINE_PRESETS, buildEngine } from "./engine-generator";
+import { MACHINE_TEMPLATES } from "./machine-generator";
 import { PART_CATALOG } from "./part-catalog";
 
 type Params = Record<string, number>;
@@ -296,7 +297,7 @@ export const DEVICE_TEMPLATES: DeviceTemplate[] = [
 ];
 
 /** Machines and assemblies first, then the parts catalogue (car parts, cables, electrical). */
-export const ALL_TEMPLATES: DeviceTemplate[] = [...DEVICE_TEMPLATES.map(t => ({ ...t, category: "أجهزة ومحركات" })), ...PART_CATALOG];
+export const ALL_TEMPLATES: DeviceTemplate[] = [...DEVICE_TEMPLATES.map(t => ({ ...t, category: "أجهزة ومحركات" })), ...MACHINE_TEMPLATES, ...PART_CATALOG];
 
 
 /** Builds a template with unique ids (prefix + part key). */
