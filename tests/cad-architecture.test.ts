@@ -47,3 +47,20 @@ test("column and stair", () => {
   assert.equal(steps, 10);
   assert.equal(shapes.filter(shape => shape.type === "line").length, 10);
 });
+import { archScheduleCsv, archSummary } from "../lib/cad-architecture";
+
+test("architecture summary counts rooms, walls and openings", () => {
+  const next = ids();
+  const room = roomFromCorners({ x: 0, y: 0 }, { x: 4000, y: 3000 }, 200, "Salon", next);
+  const bottom = room.find(shape => (wallAxis(shape)?.a.y ?? 0) > 3000)!;
+  const door = insertOpening(bottom, 2000, 900, "door", next);
+  const shapes = [...room.filter(shape => shape.id !== door.remove), ...door.add, ...columnAt({ x: 0, y: 0 }, 300, next)];
+  const summary = archSummary(shapes);
+  assert.deepEqual(summary.rooms, [{ name: "Salon", area: 12 }]);
+  assert.equal(summary.totalArea, 12);
+  assert.equal(summary.wallCount, 5);
+  assert.equal(summary.doors, 1);
+  assert.equal(summary.columns, 1);
+  assert.equal(summary.wallLength, 4400 + 3000 + 4400 + 3000 - 900);
+  assert.match(archScheduleCsv(summary), /Salon,12\.00\r\nTotal,12\.00/);
+});

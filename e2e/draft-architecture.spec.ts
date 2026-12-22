@@ -91,6 +91,13 @@ test("architecture tools draw rooms, walls, doors, windows, columns and stairs",
   await drag([X(2000), Y(1100)], [X(3200), Y(1700)]);
   await expect(notice).toContainText("تمت إضافة درج من");
 
+  const schedule = board.locator(".cad-arch-schedule");
+  await expect(schedule).toContainText("المجموع");
+  await expect(schedule).toContainText("أبواب: 1");
+  await expect(schedule).toContainText("نوافذ: 1");
+  const [csv] = await Promise.all([page.waitForEvent("download"), schedule.getByRole("button", { name: /تصدير CSV/ }).click()]);
+  expect(csv.suggestedFilename()).toBe("room-schedule.csv");
+
   // The new layers exist and walls extrude to full-height parts in Studio.
   await expect(board.getByRole("button", { name: /A-WALL/ }).first()).toBeVisible();
   await board.locator(".cad-view-toggles").getByRole("button", { name: /تصغير/ }).click();

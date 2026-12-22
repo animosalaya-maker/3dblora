@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy, Eye, EyeOff, Scissors, CopyPlus, FlipHorizontal2, FlipVertical2, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Focus, Lock, LockOpen, TerminalSquare, Type, Eraser, Maximize, Hand, Settings2, Library, FolderOpen, Save, RotateCw, Spline, Grid3x3, Magnet, Crosshair, MoveHorizontal, Egg, Grid2x2, Dot, Scaling, CornerDownLeft, CornerUpRight, Bomb, Triangle, CircleDot, MoveUpRight, Table, SquareDashed, Box, Expand, Printer, Search, Sparkle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrickWall, DoorOpen, AppWindow, LayoutGrid, Columns3, Footprints } from "lucide-react";
-import { ARCH_LAYER_COLORS, columnAt, insertOpening, roomFromCorners, stairFromCorners, wallAt, wallFromAxis } from "@/lib/cad-architecture";
+import { ARCH_LAYER_COLORS, archScheduleCsv, archSummary, columnAt, insertOpening, roomFromCorners, stairFromCorners, wallAt, wallFromAxis } from "@/lib/cad-architecture";
 import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
 import { createCadLibraryShapes, type CadLibraryKind } from "@/lib/cad-library";
 import { CAD_TEXT_DEFAULT_HEIGHT, cadTextFrame, cadTextPoints, sanitizeCadText } from "@/lib/cad-text";
@@ -299,6 +299,11 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
     <label>عمق الدرجة (mm)<input aria-label="عمق الدرجة بالملليمتر" type="number" min="150" max="500" step="10" value={stairTread} onChange={e=>setStairTread(Number(e.target.value))}/></label>
     <label>اسم الغرفة<input aria-label="اسم الغرفة" type="text" maxLength={60} value={roomName} onChange={e=>setRoomName(e.target.value)}/></label>
    </div></div><footer>قياسات معمارية</footer></section>
+   {(()=>{const summary=archSummary(shapes);return <section className="cad-rb-panel cad-arch-schedule" aria-label="جدول المساحات"><div className="cad-rb-row"><div className="cad-rb-stats">
+    {summary.rooms.length?summary.rooms.map((room,index)=><div key={index}><b data-no-translate>{room.name}</b> · {room.area.toFixed(2)} m²</div>):<div>لا توجد غرف بعد.</div>}
+    <div><b>المجموع</b> · {summary.totalArea.toFixed(2)} m²</div>
+    <div>جدران: {summary.wallCount} · {(summary.wallLength/1000).toFixed(2)} m · أبواب: {summary.doors} · نوافذ: {summary.windows} · أعمدة: {summary.columns} · أدراج: {summary.stairs}</div>
+   </div>{rbAction("تصدير CSV",Download,()=>{const url=URL.createObjectURL(new Blob([archScheduleCsv(summary)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="room-schedule.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);},"تنزيل جدول المساحات والكميات CSV",!summary.rooms.length&&!summary.wallCount,true)}</div><footer>جدول المساحات</footer></section>;})()}
   </>}{ribbonTab==="annotate"&&<>
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbTool("text","نص",Type,"إضافة نص (T)",true)}{rbTool("dimension","قياس",Ruler,"بُعد خطي (DIM)",true)}{rbTool("angdim","بُعد زاوي",Triangle,"انقر رأس الزاوية ثم نقطة على كل ضلع",true)}{rbTool("diadim","قطر",CircleDot,"انقر دائرة لإضافة بُعد قطرها",true)}{rbTool("leader","سهم توضيحي",MoveUpRight,"انقر المكان المشار إليه ثم مكان النص",true)}{rbTool("table","جدول",Table,"انقر لإدراج جدول",true)}</div><footer>تعليقات وأبعاد</footer></section>
   </>}{ribbonTab==="params"&&<>
