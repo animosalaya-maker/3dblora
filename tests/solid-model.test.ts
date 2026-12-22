@@ -146,3 +146,13 @@ test("imported STEP and STL files become solids", async () => {
   const missing = evaluateSolid(R, part, "draft", {});
   assert.match(missing.error ?? "", /الملف المستورد غير متاح/);
 });
+
+test("library parts are built from the loaded library file", async () => {
+  const { importModelShape } = await import("../lib/solid-model");
+  const step = await exportSolids(R, [solid([{ op: "cylinder", r: 10, h: 10 }])], "step");
+  const imported = new Map([["lib:0123456789abcdef", await importModelShape(R, step, "step")]]);
+  const part = solidSchema.parse({ id: "l", name: "Lib", features: [{ op: "library", part: "0123456789abcdef", mode: "new" }, { op: "hole", x: 0, y: 0, r: 2 }] });
+  const result = evaluateSolid(R, part, "draft", { imported });
+  assert.ok(Math.abs(result.volume! - (Math.PI * 100 * 10 - Math.PI * 4 * 10)) < 2, String(result.volume));
+  assert.equal(solidSchema.safeParse({ ...part, features: [{ op: "library", part: "../../etc/passwd" }] }).success, false);
+});

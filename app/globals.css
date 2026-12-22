@@ -470,3 +470,10 @@
 .solid-import-button.disabled{opacity:.5;cursor:default}
 .solid-import .check{display:flex;gap:5px;align-items:center;font-size:12px;color:#94a3b8}
 .solid-import-error{color:#fca5a5;width:100%}
+.parts-search{display:flex !important;align-items:center;gap:6px;grid-template-columns:none !important}
+.parts-results{list-style:none;margin:6px 0 0;padding:0;max-height:260px;overflow:auto;display:grid;gap:3px}
+.parts-results li{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;border-radius:7px;background:#151b21}
+.parts-results li span{display:grid;min-width:0}
+.parts-results li b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.parts-results li small{font-size:10.5px;color:#94a3b8}
+.parts-results li button{display:inline-flex;padding:4px 6px;border-radius:6px;border:1px solid #d4a24c;background:#2a2416;color:inherit}

@@ -210,7 +210,7 @@ export default function Home() {
           </section>
 
           <section id="assistant" className="dashboard-assistant"><AssistantConversationPanel title="مساعد التصميم الذكي"/></section>
-          <footer>© 2026 BLORA CAD <span>صُمّم للدقة والإبداع</span></footer>
+          <footer>© 2026 BLORA CAD <span>صُمّم للدقة والإبداع</span> <a href="/licenses">التراخيص والمصادر</a></footer>
         </div>
       </section>
 

@@ -42,3 +42,22 @@ test("a STEP file from another CAD program is imported as a real solid and stays
   expect((await other.request.get("/api/cad-models/" + feature.model)).status()).toBe(404);
   await other.close();
 });
+
+test("parts library: browse, insert a real part, licences page", async ({ page }) => {
+  test.setTimeout(120_000);
+  const index = await page.request.get("/parts/index.json");
+  test.skip(!index.ok(), "parts library not built into this server");
+  const items = (await index.json()).items as { id: string; name: string }[];
+  expect(items.length).toBeGreaterThan(1000);
+  const headers = { Origin: ORIGIN, "X-Forwarded-For": "10.89.14.1" };
+  expect((await page.request.post("/api/auth/register", { headers, data: { email: "library@example.com", password: "Granite-Harbor-Window-69", displayName: "Lib" } })).status()).toBe(201);
+  await page.goto("/engineering/workspace?mode=solid");
+  const designer = page.locator(".solid-designer");
+  await designer.locator(".parts-library summary").click();
+  await designer.getByLabel("بحث في المكتبة").fill("608ZZ");
+  await designer.locator(".parts-results li").first().getByRole("button").click();
+  await expect(designer.locator(".solid-toolbar")).toContainText("cm³", { timeout: 90_000 });
+  await expect(designer.locator(".solid-view .solid-error")).toHaveCount(0);
+  await page.goto("/licenses");
+  await expect(page.getByRole("heading", { name: "التراخيص والمصادر" })).toBeVisible();
+});

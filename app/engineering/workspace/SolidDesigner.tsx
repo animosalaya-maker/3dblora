@@ -7,6 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { appearanceOf } from "@/lib/solid-appearance";
 import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
+import { PartsLibrary } from "./PartsLibrary";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
@@ -24,6 +25,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
   cone: { op: "cone", r1: 30, r2: 10, h: 40, mode: "add" },
   extrude: { op: "extrude", profile: { kind: "polygon", sides: 6, r: 20 }, h: 15, mode: "add" },
   spring: { op: "spring", d: 2, D: 20, pitch: 6, turns: 6, mode: "add" },
+  library: { op: "library", part: "0000000000000000", mode: "add" },
   import: { op: "import", model: "00000000-0000-4000-8000-000000000000", format: "step", scale: 1, mode: "add" },
   revolve: { op: "revolve", points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 40 }, { x: 10, y: 40 }, { x: 10, y: 70 }, { x: 0, y: 70 }], mode: "add" },
   hole: { op: "hole", x: 0, y: 0, r: 5 },
@@ -261,6 +263,12 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       {!readOnly && <ImportFile projectId={projectId} disabled={solids.length >= 50} onImported={(name, model, format, scale) => {
         const id = "S" + Date.now().toString(36);
         onChange([...solids, { id, name, color: "#a9b4c2", features: [{ op: "import", model, format, mode: "new", ...(scale !== 1 ? { scale } : {}) }] }]);
+        setSelected(id); fitted.current = false;
+      }}/>}
+      {!readOnly && <PartsLibrary disabled={solids.length >= 50} onInsert={part => {
+        const id = "S" + Date.now().toString(36);
+        const material = part.category[0] === "ميكانيك" ? "فولاذ" : part.category[0] === "إلكترونيات" || part.category[0] === "كهرباء" ? "بلاستيك ABS" : undefined;
+        onChange([...solids, { id, name: part.name.slice(0, 100), ...(material ? { material } : {}), features: [{ op: "library", part: part.id, mode: "new" }] }]);
         setSelected(id); fitted.current = false;
       }}/>}
       {!readOnly && <StandardPartPicker disabled={solids.length >= 50} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
