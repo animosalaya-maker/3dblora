@@ -623,6 +623,10 @@
 "Create and open editor",
 "Oluştur ve düzenleyiciyi aç"
 ],
+"إنشائي": [
+"Structural",
+"Yapısal"
+],
 "إنهاء": [
 "Finish",
 "Bitir"
@@ -698,6 +702,10 @@
 "ابدأ مشروعاً جديداً": [
 "Start a new project",
 "Yeni proje başlat"
+],
+"اتجاه فتح الباب": [
+"Door swing",
+"Kapı açılış yönü"
 ],
 "احتفظ بالأصل": [
 "Keep the original",
@@ -839,6 +847,22 @@
 "Drag to rotate · scroll to zoom · CAD lines show the drawing on the scene floor · preview up to 8 copies per component",
 "Döndürmek için sürükleyin · yakınlaştırmak için kaydırın · CAD çizgileri çizimi sahne zemininde gösterir · bileşen başına en fazla 8 kopya önizlenir"
 ],
+"اسحب مستطيل الدرج.": [
+"Drag the stair rectangle.",
+"Merdiven dikdörtgenini sürükleyin."
+],
+"اسحب مستطيل الدرج؛ تُرسم الدرجات على الضلع الأطول": [
+"Drag the stair rectangle; treads are drawn along the longer side",
+"Merdiven dikdörtgenini sürükleyin; basamaklar uzun kenar boyunca çizilir"
+],
+"اسحب مستطيل المساحة الداخلية لإنشاء غرفة بأربعة جدران ومساحتها": [
+"Drag the inner area rectangle to create a room with four walls and its area",
+"Dört duvarlı ve alanı yazılı bir oda için iç alan dikdörtgenini sürükleyin"
+],
+"اسحب مستطيل المساحة الداخلية للغرفة.": [
+"Drag the room's inner area rectangle.",
+"Odanın iç alan dikdörtgenini sürükleyin."
+],
 "اسحب مستطيلاً ليُرسم القطع الناقص داخله.": [
 "Drag a rectangle; the ellipse is drawn inside it.",
 "Bir dikdörtgen sürükleyin; elips içine çizilir."
@@ -850,6 +874,10 @@
 "اسم الطبقة الجديدة": [
 "Name of the new layer",
 "Yeni katmanın adı"
+],
+"اسم الغرفة": [
+"Room name",
+"Oda adı"
 ],
 "اسم القسم الجديد": [
 "New section name",
@@ -1435,9 +1463,17 @@
 "Back to workspace",
 "Çalışma alanına dön"
 ],
+"الغرفة صغيرة جداً (أقل من # mm).": [
+"The room is too small (under # mm).",
+"Oda çok küçük (# mm'den az)."
+],
 "الفاصل بين القطع (mm)": [
 "Gap between parts (mm)",
 "Parçalar arası boşluk (mm)"
+],
+"الفتحة أعرض من الجدار.": [
+"The opening is wider than the wall.",
+"Açıklık duvardan geniş."
 ],
 "الفروق بين النسختين": [
 "Differences between the two versions",
@@ -1815,6 +1851,14 @@
 "Click the second point.",
 "İkinci noktaya tıklayın."
 ],
+"انقر بداية الجدار ثم نهايته؛ تابع النقر لجدران متصلة (W)": [
+"Click the wall start, then its end; keep clicking for connected walls (W)",
+"Duvarın başlangıcına, sonra bitişine tıklayın; bağlı duvarlar için tıklamaya devam edin (W)"
+],
+"انقر بداية الجدار.": [
+"Click the start of the wall.",
+"Duvarın başlangıcına tıklayın."
+],
 "انقر دائرة لإضافة بُعد قطرها": [
 "Click a circle to add its diameter dimension",
 "Çap ölçüsü eklemek için bir daireye tıklayın"
@@ -1862,6 +1906,26 @@
 "انقر على العنصر الذي تريد إزاحته.": [
 "Click the item you want to offset.",
 "Ötelemek istediğiniz öğeye tıklayın."
+],
+"انقر على جدار لإضافة باب.": [
+"Click a wall to add a door.",
+"Kapı eklemek için bir duvara tıklayın."
+],
+"انقر على جدار لإضافة نافذة.": [
+"Click a wall to add a window.",
+"Pencere eklemek için bir duvara tıklayın."
+],
+"انقر على جدار لفتح باب فيه": [
+"Click a wall to open a door in it",
+"Kapı açmak için bir duvara tıklayın"
+],
+"انقر على جدار لفتح نافذة فيه": [
+"Click a wall to open a window in it",
+"Pencere açmak için bir duvara tıklayın"
+],
+"انقر على جدار.": [
+"Click a wall.",
+"Bir duvara tıklayın."
 ],
 "انقر على دائرة.": [
 "Click a circle.",
@@ -1915,6 +1979,10 @@
 "Click to add polygon vertices, double-click to finish.",
 "Çokgen köşeleri eklemek için tıklayın, bitirmek için çift tıklayın."
 ],
+"انقر لإضافة عمود مربع": [
+"Click to add a square column",
+"Kare kolon eklemek için tıklayın"
+],
 "انقر مستطيلاً أو مضلعاً لتحويله إلى خطوط منفصلة (X)": [
 "Click a rectangle or polygon to turn it into separate lines (X)",
 "Ayrı çizgilere dönüştürmek için bir dikdörtgen veya çokgene tıklayın (X)"
@@ -1931,6 +1999,10 @@
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
 ],
+"انقر مكان العمود.": [
+"Click where the column goes.",
+"Kolonun yerine tıklayın."
+],
 "انقر مكان النقطة.": [
 "Click where the point goes.",
 "Noktanın yerine tıklayın."
@@ -1946,6 +2018,10 @@
 "انقر نقطتين لقياس المسافة بينهما (DI)": [
 "Click two points to measure the distance between them (DI)",
 "Aralarındaki mesafeyi ölçmek için iki noktaya tıklayın (DI)"
+],
+"انقر نهاية الجدار. تابع النقر لرسم جدران متصلة، وEsc للإنهاء.": [
+"Click the end of the wall. Keep clicking to draw connected walls, Esc to finish.",
+"Duvarın bitişine tıklayın. Bağlı duvarlar için tıklamaya devam edin, bitirmek için Esc."
 ],
 "باب": [
 "Door",
@@ -2983,6 +3059,10 @@
 "Your changes were merged with version",
 "Değişiklikleriniz şu sürümle birleştirildi:"
 ],
+"تم رسم جدار بطول # mm. انقر النقطة التالية أو Esc.": [
+"Wall drawn, # mm long. Click the next point or Esc.",
+"# mm uzunluğunda duvar çizildi. Sonraki noktaya tıklayın veya Esc."
+],
 "تم رسم خط. أدخل النقطة التالية، أو Enter للإنهاء.": [
 "Line drawn. Enter the next point, or Enter to finish.",
 "Çizgi çizildi. Sonraki noktayı girin veya bitirmek için Enter."
@@ -3027,6 +3107,10 @@
 "Added",
 "Eklendi"
 ],
+"تمت إضافة باب بعرض # mm.": [
+"Door added, # mm wide.",
+"# mm genişliğinde kapı eklendi."
+],
 "تمت إضافة بُعد القطر.": [
 "Diameter dimension added.",
 "Çap ölçüsü eklendi."
@@ -3039,13 +3123,29 @@
 "Table added",
 "Tablo eklendi"
 ],
+"تمت إضافة درج من # درجة.": [
+"Stair added with # steps.",
+"# basamaklı merdiven eklendi."
+],
 "تمت إضافة سهم توضيحي.": [
 "Leader arrow added.",
 "Açıklama oku eklendi."
 ],
+"تمت إضافة عمود # × # mm.": [
+"Column added, # × # mm.",
+"# × # mm kolon eklendi."
+],
 "تمت إضافة عنصر": [
 "Item added",
 "Öğe eklendi"
+],
+"تمت إضافة غرفة بأربعة جدران.": [
+"Room added with four walls.",
+"Dört duvarlı oda eklendi."
+],
+"تمت إضافة نافذة بعرض # mm.": [
+"Window added, # mm wide.",
+"# mm genişliğinde pencere eklendi."
 ],
 "تمت إضافة نقطة مرجعية.": [
 "Reference point added.",
@@ -3234,6 +3334,10 @@
 "جانبي": [
 "Side",
 "Yan"
+],
+"جدار": [
+"Wall",
+"Duvar"
 ],
 "جدول": [
 "Table",
@@ -3555,6 +3659,10 @@
 "Bicycle",
 "Bisiklet"
 ],
+"درج": [
+"Stair",
+"Merdiven"
+],
 "دعاك إلى مشروع": [
 "invited you to a project",
 "sizi bir projeye davet etti"
@@ -3783,6 +3891,14 @@
 "Wall thickness (mm)",
 "Et kalınlığı (mm)"
 ],
+"سماكة الجدار بالملليمتر": [
+"Wall thickness in millimetres",
+"Milimetre cinsinden duvar kalınlığı"
+],
+"سماكة الجدار يجب أن تكون بين # و# mm.": [
+"Wall thickness must be between # and # mm.",
+"Duvar kalınlığı # ile # mm arasında olmalıdır."
+],
 "سماكة الجوانب": [
 "Side thickness",
 "Yan kalınlığı"
@@ -3959,6 +4075,10 @@
 "Request a new link",
 "Yeni bağlantı iste"
 ],
+"طول الجدار قصير جداً.": [
+"The wall is too short.",
+"Duvar çok kısa."
+],
 "طول السرير": [
 "Bed length",
 "Yatak uzunluğu"
@@ -4071,9 +4191,17 @@
 "Front view",
 "Ön görünüş"
 ],
+"عرض الباب (mm)": [
+"Door width (mm)",
+"Kapı genişliği (mm)"
+],
 "عرض الباب التقريبي": [
 "Approximate door width",
 "Yaklaşık kapı genişliği"
+],
+"عرض الباب بالملليمتر": [
+"Door width in millimetres",
+"Milimetre cinsinden kapı genişliği"
 ],
 "عرض التفاصيل": [
 "View details",
@@ -4082,6 +4210,10 @@
 "عرض السرير": [
 "Bed width",
 "Yatak genişliği"
+],
+"عرض الفتحة يجب أن يكون بين # و# mm.": [
+"Opening width must be between # and # mm.",
+"Açıklık genişliği # ile # mm arasında olmalıdır."
 ],
 "عرض القطع المفقود من المنشار Kerf (mm)": [
 "Saw kerf width (mm)",
@@ -4102,6 +4234,14 @@
 "عرض المكوّن": [
 "Component width",
 "Bileşen genişliği"
+],
+"عرض النافذة (mm)": [
+"Window width (mm)",
+"Pencere genişliği (mm)"
+],
+"عرض النافذة بالملليمتر": [
+"Window width in millimetres",
+"Milimetre cinsinden pencere genişliği"
 ],
 "عرض الهيكل السلكي": [
 "Wireframe view",
@@ -4163,6 +4303,22 @@
 "Top",
 "Üst"
 ],
+"عمارة": [
+"Architecture",
+"Mimari"
+],
+"عمق الدرجة (mm)": [
+"Tread depth (mm)",
+"Basamak derinliği (mm)"
+],
+"عمق الدرجة بالملليمتر": [
+"Tread depth in millimetres",
+"Milimetre cinsinden basamak derinliği"
+],
+"عمق الدرجة يجب أن يكون بين # و# mm.": [
+"Tread depth must be between # and # mm.",
+"Basamak derinliği # ile # mm arasında olmalıdır."
+],
 "عمق الصندوق التمثيلي": [
 "Representative box depth",
 "Temsili kutu derinliği"
@@ -4178,6 +4334,14 @@
 "عمق وحدة الرفوف": [
 "Shelf unit depth",
 "Raf ünitesi derinliği"
+],
+"عمود": [
+"Column",
+"Kolon"
+],
+"عناصر معمارية": [
+"Architectural elements",
+"Mimari öğeler"
 ],
 "عنصر": [
 "items",
@@ -4202,6 +4366,10 @@
 "غرف نوم": [
 "Bedrooms",
 "Yatak odaları"
+],
+"غرفة": [
+"Room",
+"Oda"
 ],
 "غرفة نوم": [
 "Bedroom",
@@ -4515,6 +4683,10 @@
 "Model dimensions",
 "Model ölçüleri"
 ],
+"قياسات معمارية": [
+"Architectural sizes",
+"Mimari ölçüler"
+],
 "قياسه الحقيقي (mm)": [
 "Its actual size (mm)",
 "Gerçek ölçüsü (mm)"
@@ -4690,6 +4862,14 @@
 "لك": [
 "for you",
 "size"
+],
+"للخارج": [
+"Outward",
+"Dışa"
+],
+"للداخل": [
+"Inward",
+"İçe"
 ],
 "للمكوّن": [
 "for the component",
@@ -4943,6 +5123,10 @@
 "Your design space",
 "Tasarım alanınız"
 ],
+"مساحة الدرج صغيرة جداً.": [
+"The stair area is too small.",
+"Merdiven alanı çok küçük."
+],
 "مساحة الرسم Draft": [
 "Draft drawing area",
 "Draft çizim alanı"
@@ -5179,6 +5363,18 @@
 "Compare two versions",
 "İki sürümü karşılaştır"
 ],
+"مقاس العمود (mm)": [
+"Column size (mm)",
+"Kolon ölçüsü (mm)"
+],
+"مقاس العمود بالملليمتر": [
+"Column size in millimetres",
+"Milimetre cinsinden kolon ölçüsü"
+],
+"مقاس العمود يجب أن يكون بين # و# mm.": [
+"Column size must be between # and # mm.",
+"Kolon ölçüsü # ile # mm arasında olmalıdır."
+],
 "مقاس القص (mm)": [
 "Cutting size (mm)",
 "Kesim ölçüsü (mm)"
@@ -5414,6 +5610,10 @@
 "نابض": [
 "Spring",
 "Yay"
+],
+"نافذة": [
+"Window",
+"Pencere"
 ],
 "نتيجة التدوير تتجاوز حدود إحداثيات CAD المسموحة.": [
 "The rotation result exceeds the allowed CAD coordinate limits.",

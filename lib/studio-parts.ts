@@ -1,4 +1,8 @@
 /** Pure helpers for BLORA CAD Studio (kept free of Three.js so they can be unit-tested). */
+import { ARCH_LAYERS, wallAxis } from "./cad-architecture";
+
+/** Storey height used when architectural walls and columns are turned into 3D parts. */
+export const WALL_HEIGHT_MM = 2800;
 export type StudioPart = {
   code: string;
   name: string;
@@ -47,7 +51,19 @@ export function partsFromDraftShapes(
     const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
     if (!a || !b) continue;
     let part: Omit<CustomPart, "code"> | null = null;
-    if (shape.type === "rect") {
+    const axis = shape.type === "poly" ? wallAxis(shape as Parameters<typeof wallAxis>[0]) : null;
+    if (axis) {
+      if (axis.length > 10000 || axis.thickness > 2000) continue;
+      const angle = Math.atan2(axis.uy, axis.ux) * 180 / Math.PI;
+      part = { name: "جدار من الرسم #" + shape.id, quantity: 1, shape: "box", dimensions: { width: round(axis.length), height: WALL_HEIGHT_MM, depth: round(axis.thickness) },
+        position: { x: round((axis.a.x + axis.b.x) / 2 - 500), y: WALL_HEIGHT_MM / 2, z: round((axis.a.y + axis.b.y) / 2 - 310) },
+        rotation: { x: 0, y: round(-angle), z: 0 }, color: "#d9d4c7", specification: "جدار من Draft · سماكة " + round(axis.thickness) + " mm" };
+    } else if (shape.type === "rect" && shape.layer === ARCH_LAYERS.column) {
+      const width = Math.abs(b.x - a.x), depth = Math.abs(b.y - a.y);
+      if (width < 1 || depth < 1 || width > 10000 || depth > 10000) continue;
+      part = { name: "عمود من الرسم #" + shape.id, quantity: 1, shape: "box", dimensions: { width: round(width), height: WALL_HEIGHT_MM, depth: round(depth) },
+        position: { x: round((a.x + b.x) / 2 - 500), y: WALL_HEIGHT_MM / 2, z: round((a.y + b.y) / 2 - 310) }, color: "#c9b79a", specification: "عمود من Draft" };
+    } else if (shape.type === "rect" && shape.layer !== ARCH_LAYERS.stair) {
       const width = Math.abs(b.x - a.x), depth = Math.abs(b.y - a.y);
       if (width < 1 || depth < 1 || width > 10000 || depth > 10000) continue;
       part = { name: "لوح من الرسم #" + shape.id, quantity: 1, shape: "box", dimensions: { width: round(width), height, depth: round(depth) },
