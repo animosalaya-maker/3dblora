@@ -58,6 +58,7 @@ export function normalizeEngineeringCustomParts(value: unknown): EngineeringProj
         ...(hasRotation ? { rotation } : {}),
         ...(color ? { color } : {}),
         ...(material ? { material } : {}),
+        ...(item.locked === true ? { locked: true } : {}),
         specification: typeof item.specification === "string" ? item.specification.slice(0, 300) : ""
       };
     });

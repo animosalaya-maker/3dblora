@@ -1,3 +1,4 @@
+import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
@@ -68,6 +69,10 @@ export async function PATCH(request: NextRequest, context: Context) {
       if ((fields.category !== undefined || fields.status !== undefined) && !projectCan(role, "manage")) return "FORBIDDEN" as const;
       if ((fields.name !== undefined || model !== undefined) && !projectCan(role, "edit")) return "FORBIDDEN" as const;
 
+      if (model !== undefined) {
+        const locked = lockViolations(current.model, model, role === "OWNER");
+        if (locked.length) return { locked } as const;
+      }
       const targetCategory = parsed.data.category ?? current.category;
       if ((parsed.data.category !== undefined || model !== undefined) &&
           !isProjectModelValidForCategory(targetCategory, model ?? current.model)) {
@@ -86,6 +91,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     });
     if (result === "NOT_FOUND" || !result) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (result === "FORBIDDEN") return NextResponse.json({ error: "صلاحيتك في هذا المشروع لا تسمح بهذا التعديل." }, { status: 403 });
+    if (result && typeof result === "object" && "locked" in result) return NextResponse.json({ error: LOCK_ERROR + result.locked.join("، "), code: "ELEMENT_LOCKED" }, { status: 403 });
     if (result === "INVALID_MODEL") return NextResponse.json({ error: "لا يمكن تغيير تخصص المشروع لأن النموذج الحالي لا يطابق التخصص الجديد. حدّث النموذج والتخصص معاً." }, { status: 400 });
     return NextResponse.json({ project: result }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
