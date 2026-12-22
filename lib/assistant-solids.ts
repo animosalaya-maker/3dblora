@@ -1,0 +1,147 @@
+// Assistant commands for the solid designer: validated, bounded, applied on the server before preview.
+import { z } from "zod";
+import { pumpCalc } from "./device-calculations";
+import { DEVICE_TEMPLATES, buildDeviceTemplate } from "./device-templates";
+import { solidFeatureSchema, solidSchema, solidsSchema, type Solid } from "./solid-model";
+import { BEARINGS, IEC_FRAMES, METRIC_SIZES, standardPartSolid, type StandardPart } from "./standard-parts";
+
+const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+const templateIds = DEVICE_TEMPLATES.map(template => template.id) as [string, ...string[]];
+const sizes = Object.keys(METRIC_SIZES) as [keyof typeof METRIC_SIZES, ...(keyof typeof METRIC_SIZES)[]];
+const bearings = Object.keys(BEARINGS) as [keyof typeof BEARINGS, ...(keyof typeof BEARINGS)[]];
+const frames = Object.keys(IEC_FRAMES) as [keyof typeof IEC_FRAMES, ...(keyof typeof IEC_FRAMES)[]];
+
+const standardPartSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("bolt"), size: z.enum(sizes), length: z.number().finite().min(4).max(300) }).strict(),
+  z.object({ type: z.literal("nut"), size: z.enum(sizes) }).strict(),
+  z.object({ type: z.literal("washer"), size: z.enum(sizes) }).strict(),
+  z.object({ type: z.literal("bearing"), code: z.enum(bearings) }).strict(),
+  z.object({ type: z.literal("gear"), module: z.number().finite().min(0.5).max(20), teeth: z.number().int().min(8).max(150), width: z.number().finite().min(1).max(500), bore: z.number().finite().min(0).max(500) }).strict(),
+  z.object({ type: z.literal("shaft"), steps: z.array(z.object({ d: z.number().finite().min(1).max(1000), l: z.number().finite().min(1).max(5000) }).strict()).min(1).max(20) }).strict(),
+  z.object({ type: z.literal("spring"), wire: z.number().finite().min(0.1).max(100), coil: z.number().finite().min(1).max(2000), pitch: z.number().finite().min(0.1).max(1000), turns: z.number().finite().min(0.5).max(200) }).strict(),
+  z.object({ type: z.literal("motor"), frame: z.enum(frames) }).strict()
+]);
+
+const placementSchema = z.object({ x: z.number().finite().min(-20000).max(20000), y: z.number().finite().min(-20000).max(20000), z: z.number().finite().min(-20000).max(20000) }).strict();
+
+export const assistantSolidCommandSchema = z.discriminatedUnion("type", [
+  /** Start from a device template (replace: start over; otherwise add). */
+  z.object({ type: z.literal("add_template"), template: z.enum(templateIds), params: z.record(z.string(), z.number().finite()).optional(), replace: z.boolean().optional() }).strict(),
+  z.object({ type: z.literal("add_standard_part"), part: standardPartSchema, at: placementSchema.optional(), parent: idSchema.optional() }).strict(),
+  /** A new solid from explicit features. */
+  z.object({ type: z.literal("add_solid"), name: z.string().trim().min(1).max(100), material: z.string().trim().max(80).optional(), features: z.array(solidFeatureSchema).min(1).max(40), parent: idSchema.optional() }).strict(),
+  /** Change named numbers of one feature of an existing solid (by id and step index). */
+  z.object({ type: z.literal("update_feature"), solid: idSchema, index: z.number().int().min(0).max(99), set: z.record(z.string(), z.unknown()) }).strict(),
+  z.object({ type: z.literal("add_feature"), solid: idSchema, feature: solidFeatureSchema }).strict(),
+  z.object({ type: z.literal("set_solid"), solid: idSchema, name: z.string().trim().min(1).max(100).optional(), material: z.string().trim().max(80).optional(), quantity: z.number().int().min(1).max(100000).optional(), hidden: z.boolean().optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional() }).strict(),
+  z.object({ type: z.literal("move_solid"), solid: idSchema, by: placementSchema }).strict(),
+  z.object({ type: z.literal("remove_solid"), solid: idSchema }).strict(),
+  /** Size a well pump from the duty (the server does the hydraulics) and build it. */
+  z.object({ type: z.literal("size_well_pump"), flowM3h: z.number().finite().min(0.1).max(200), liftM: z.number().finite().min(1).max(500), pressureBar: z.number().finite().min(0).max(10).optional(), pipeDiameterMm: z.number().finite().min(10).max(300).optional(), pipeLengthM: z.number().finite().min(1).max(2000).optional(), replace: z.boolean().optional() }).strict()
+]);
+
+export type AssistantSolidCommand = z.infer<typeof assistantSolidCommandSchema>;
+export const MAX_ASSISTANT_SOLID_COMMANDS = 20;
+
+export class SolidCommandError extends Error {}
+
+/** Applies commands to the solids list; throws SolidCommandError with a short Arabic reason when one is invalid. Returns notes for the reply. */
+export function applyAssistantSolidCommands(current: Solid[] | undefined, commands: AssistantSolidCommand[], seed = Date.now().toString(36)): { solids: Solid[]; notes: string[]; labels: string[] } {
+  if (commands.length > MAX_ASSISTANT_SOLID_COMMANDS) throw new SolidCommandError("أوامر كثيرة.");
+  let solids: Solid[] = (current ?? []).map(solid => structuredClone(solid));
+  const notes: string[] = [], labels: string[] = [];
+  let n = 0;
+  const newId = (base: string) => (base.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20) || "S") + "-" + seed + "-" + (n++);
+  const find = (id: string) => { const solid = solids.find(item => item.id === id); if (!solid) throw new SolidCommandError("القطعة " + id + " غير موجودة."); return solid; };
+  for (const command of commands) {
+    switch (command.type) {
+      case "add_template": {
+        const made = buildDeviceTemplate(command.template, command.params ?? {}, newId(command.template));
+        solids = command.replace ? made : [...solids, ...made];
+        labels.push("قالب: " + DEVICE_TEMPLATES.find(t => t.id === command.template)!.label);
+        break;
+      }
+      case "add_standard_part": {
+        const solid = standardPartSolid(command.part as StandardPart, newId(command.part.type));
+        if (command.at) solid.features.push({ op: "move", by: command.at });
+        if (command.parent) { find(command.parent); solid.parent = command.parent; }
+        solids.push(solid);
+        labels.push("قطعة قياسية: " + solid.name);
+        break;
+      }
+      case "add_solid": {
+        if (command.parent) find(command.parent);
+        solids.push(solidSchema.parse({ id: newId("part"), name: command.name, ...(command.material ? { material: command.material } : {}), ...(command.parent ? { parent: command.parent } : {}), features: command.features }));
+        labels.push("مجسم: " + command.name);
+        break;
+      }
+      case "update_feature": {
+        const solid = find(command.solid);
+        const feature = solid.features[command.index];
+        if (!feature) throw new SolidCommandError("الخطوة غير موجودة.");
+        if ("op" in command.set && command.set.op !== feature.op) throw new SolidCommandError("لا يمكن تغيير نوع الخطوة.");
+        const next = solidFeatureSchema.safeParse({ ...feature, ...command.set });
+        if (!next.success) throw new SolidCommandError("قيمة غير صالحة للخطوة.");
+        solid.features[command.index] = next.data;
+        labels.push("تعديل: " + solid.name + " / خطوة " + (command.index + 1));
+        break;
+      }
+      case "add_feature": {
+        const solid = find(command.solid);
+        if (solid.features.length >= 100) throw new SolidCommandError("خطوات كثيرة.");
+        solid.features.push(command.feature);
+        labels.push("إضافة خطوة: " + solid.name);
+        break;
+      }
+      case "set_solid": {
+        const solid = find(command.solid);
+        Object.assign(solid, Object.fromEntries(Object.entries({ name: command.name, material: command.material, quantity: command.quantity, hidden: command.hidden, color: command.color }).filter(([, v]) => v !== undefined)));
+        labels.push("تعديل: " + solid.name);
+        break;
+      }
+      case "move_solid": {
+        const solid = find(command.solid);
+        solid.features.push({ op: "move", by: command.by });
+        labels.push("تحريك: " + solid.name);
+        break;
+      }
+      case "remove_solid": {
+        const solid = find(command.solid);
+        solids = solids.filter(item => item.id !== solid.id).map(item => item.parent === solid.id ? { ...item, parent: solid.parent } : item);
+        labels.push("حذف: " + solid.name);
+        break;
+      }
+      case "size_well_pump": {
+        const calc = pumpCalc({ flowM3h: command.flowM3h, liftM: command.liftM, pressureBar: command.pressureBar ?? 2, pipeDiameterMm: command.pipeDiameterMm ?? 32, pipeLengthM: command.pipeLengthM ?? command.liftM + 10, efficiency: 0.5 });
+        const head = calc.lines.find(line => line.label === "الرفع الكلي")!.value;
+        const motorKw = calc.lines.find(line => line.label === "موتور مقترح")!.value;
+        // typical 4" multistage pumps give roughly 5–6 m of head per stage at their duty point
+        const stages = Math.min(40, Math.max(2, Math.ceil(head / 5.5)));
+        const motorLength = Math.min(1200, Math.round(380 + motorKw * 120));
+        const made = buildDeviceTemplate("wellPump", { stages, diameter: 98, motorLength }, newId("well"));
+        solids = command.replace === false ? [...solids, ...made] : made;
+        notes.push(`الرفع الكلي ${head} m، موتور ${motorKw} kW، ${stages} مرحلة (تقديري، راجعه مع منحنى المصنّع).`);
+        labels.push("طرمبة بير: " + stages + " مرحلة، " + motorKw + " kW");
+        break;
+      }
+    }
+  }
+  const parsed = solidsSchema.safeParse(solids);
+  if (!parsed.success) throw new SolidCommandError("النتيجة تتجاوز حدود المجسمات (50 مجسماً كحد أقصى).");
+  return { solids: parsed.data, notes, labels };
+}
+
+/** Compact description of the current solids for the model prompt (ids, names, steps). */
+export function describeSolidsForPrompt(solids: Solid[] | undefined): string {
+  return JSON.stringify((solids ?? []).slice(0, 50).map(solid => ({ id: solid.id, name: solid.name, material: solid.material, parent: solid.parent, steps: solid.features.map((feature, index) => ({ index, ...feature })) })));
+}
+
+export const SOLID_COMMANDS_PROMPT = [
+  "Solid design (real 3D parts) uses changes.solids, an array of commands; units mm, Z is up.",
+  "Commands: add_template {template, params?, replace?} with template one of " + DEVICE_TEMPLATES.map(t => t.id + " (" + t.fields.map(f => f.key).join(", ") + ")").join("; ") + ".",
+  "add_standard_part {part, at?, parent?}: part.type bolt {size M3–M20, length}, nut {size}, washer {size}, bearing {code e.g. 6204}, gear {module, teeth, width, bore}, shaft {steps:[{d,l}]}, spring {wire, coil, pitch, turns}, motor {frame 63|71|80|90|100|112}.",
+  "add_solid {name, material?, features}: features are steps applied in order — bodies box {w,d,h}, cylinder {r,h}, tube {ro,ri,h}, sphere {r}, cone {r1,r2,h}, extrude {profile:{kind:rect w h r?|circle r|ring ro ri|polygon sides r|points points}, h}, revolve {points:[{x:radius,y:height}]}, spring {d,D,pitch,turns}; each body has mode new|add|cut|intersect, at {x,y,z}, rotate {x,y,z degrees}; modifiers hole {x,y,r,depth?}, holeCircle {count,pitchR,r}, fillet {r}, chamfer {d}, shell {t}, mirror {plane YZ|XZ|XY, keep}, move {by}, rotate {axis, angle}.",
+  "update_feature {solid, index, set} changes numbers of an existing step (use exact ids and indexes from current_solids); add_feature {solid, feature}; set_solid {solid, name?, material?, quantity?, hidden?, color?}; move_solid {solid, by}; remove_solid {solid}.",
+  "size_well_pump {flowM3h, liftM, pressureBar?, pipeDiameterMm?, pipeLengthM?} when the user asks for a well/borehole pump for a depth and flow: the server computes the head and motor and builds the pump; do not do the hydraulics yourself.",
+  "Materials: فولاذ، ستانلس، حديد صب، ألمنيوم، نحاس، نحاس أصفر، بلاستيك ABS، نايلون، PLA، مطاط، خشب، MDF، زجاج، خرسانة. Use at most " + MAX_ASSISTANT_SOLID_COMMANDS + " solid commands. Prefer templates and standard parts over raw features; only touch the solids the user asked about."
+].join(" ");
