@@ -8,17 +8,17 @@ import { wallAxis } from "@/lib/cad-architecture";
 import { decodeRun, MEP_KINDS, MEP_LAYER_COLORS, MEP_LAYERS, mepItems, ROUTE_HEIGHT, type MepShape, type RunInfo } from "@/lib/cad-mep";
 
 const WALL_HEIGHT = 2800;
-type Layer = "walls" | "electrical" | "water" | "drain" | "appliances";
-const LAYER_LABELS: Record<Layer, string> = { walls: "الجدران", electrical: "الكهرباء", water: "المي", drain: "الصرف", appliances: "الأجهزة" };
-const RUN_LAYER: Record<RunInfo["system"], Layer> = { light: "electrical", power: "electrical", cold: "water", hot: "water", drain: "drain" };
-const RUN_HEIGHT: Record<RunInfo["system"], number> = { light: ROUTE_HEIGHT.electrical, power: ROUTE_HEIGHT.electrical, cold: ROUTE_HEIGHT.supply, hot: ROUTE_HEIGHT.supply, drain: ROUTE_HEIGHT.drain + 60 };
-const RUN_RADIUS: Record<RunInfo["system"], number> = { light: 14, power: 18, cold: 16, hot: 16, drain: 32 };
+type Layer = "walls" | "electrical" | "water" | "drain" | "heating" | "appliances";
+const LAYER_LABELS: Record<Layer, string> = { walls: "الجدران", electrical: "الكهرباء", water: "المي", drain: "الصرف", heating: "التدفئة", appliances: "الأجهزة" };
+const RUN_LAYER: Record<RunInfo["system"], Layer> = { light: "electrical", power: "electrical", cold: "water", hot: "water", drain: "drain", heat: "heating", heatwall: "heating", heatlead: "heating" };
+const RUN_HEIGHT: Record<RunInfo["system"], number> = { light: ROUTE_HEIGHT.electrical, power: ROUTE_HEIGHT.electrical, cold: ROUTE_HEIGHT.supply, hot: ROUTE_HEIGHT.supply, drain: ROUTE_HEIGHT.drain + 60, heat: 40, heatwall: 300, heatlead: 40 };
+const RUN_RADIUS: Record<RunInfo["system"], number> = { light: 14, power: 18, cold: 16, hot: 16, drain: 32, heat: 9, heatwall: 9, heatlead: 10 };
 
 /** 3D view of the building services: see-through walls with cables and pipes inside, each system switchable. */
 export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   const groups = useRef<Partial<Record<Layer, THREE.Group>>>({});
-  const [visible, setVisible] = useState<Record<Layer, boolean>>({ walls: true, electrical: true, water: true, drain: true, appliances: true });
+  const [visible, setVisible] = useState<Record<Layer, boolean>>({ walls: true, electrical: true, water: true, drain: true, heating: true, appliances: true });
   const [wallOpacity, setWallOpacity] = useState(0.25);
 
   useEffect(() => {
@@ -35,8 +35,8 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
     const sun = new THREE.DirectionalLight("#ffffff", 1.2); sun.position.set(5000, 9000, 4000); scene.add(sun);
 
     const layer = (name: Layer) => { const group = new THREE.Group(); group.name = name; scene.add(group); groups.current[name] = group; return group; };
-    const walls = layer("walls"), electrical = layer("electrical"), water = layer("water"), drain = layer("drain"), appliances = layer("appliances");
-    const target = { electrical, water, drain };
+    const walls = layer("walls"), electrical = layer("electrical"), water = layer("water"), drain = layer("drain"), heating = layer("heating"), appliances = layer("appliances");
+    const target = { electrical, water, drain, heating };
     const bounds = new THREE.Box3();
     // Drawing y grows downwards on screen; in 3D the plan lies on x/z.
     const v = (x: number, h: number, y: number) => new THREE.Vector3(x, h, y);
@@ -69,6 +69,7 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
 
     const heightOf = (kind: keyof typeof MEP_KINDS, system: RunInfo["system"]) => {
       const info = MEP_KINDS[kind];
+      if (system === "heat" || system === "heatwall" || system === "heatlead") return kind === "manifold" ? 600 : kind === "boiler" ? 1300 : kind === "towelRail" ? 400 : 40;
       if (system === "light" || system === "power") return kind === "panel" ? 1600 : info.electric?.height ?? 300;
       const p = info.plumbing;
       if (system === "cold") return kind === "inlet" ? 300 : p?.cold ?? 300;
@@ -81,6 +82,16 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
     for (const shape of shapes) {
       const info = decodeRun(shape.text);
       if (!info || shape.points.length < 2) continue;
+      if (info.system === "heatwall") {
+        // Serpentine on the wall face between h0 and h1.
+        const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
+        const h0 = info.h0 ?? 300, h1 = info.h1 ?? 1800, sp = info.sp ?? 150;
+        const path: THREE.Vector3[] = [];
+        let i = 0;
+        for (let h = h0; h <= h1 + 0.5; h += sp, i++) { const [p, q] = i % 2 ? [b, a] : [a, b]; path.push(v(p.x, h, p.y), v(q.x, h, q.y)); }
+        heating.add(tube(path, RUN_RADIUS.heatwall, MEP_LAYER_COLORS[shape.layer] ?? "#ffffff"));
+        continue;
+      }
       const h = RUN_HEIGHT[info.system];
       const first = shape.points[0], last = shape.points[shape.points.length - 1];
       const startKind = kindAt(first), endKind = kindAt(last);
@@ -89,7 +100,7 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
         ...shape.points.map(p => v(p.x, h, p.y)),
         v(last.x, endKind ? heightOf(endKind, info.system) : h, last.y)
       ];
-      target[RUN_LAYER[info.system] as "electrical" | "water" | "drain"].add(tube(path, RUN_RADIUS[info.system], MEP_LAYER_COLORS[shape.layer] ?? "#ffffff"));
+      target[RUN_LAYER[info.system] as "electrical" | "water" | "drain" | "heating"].add(tube(path, RUN_RADIUS[info.system], MEP_LAYER_COLORS[shape.layer] ?? "#ffffff"));
     }
 
     for (const shape of shapes) {
@@ -101,19 +112,19 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
         const [p0, p1, , p3] = corners;
         const w = Math.hypot(p1.x - p0.x, p1.y - p0.y), d = Math.hypot(p3.x - p0.x, p3.y - p0.y);
         const cx = corners.reduce((s, p) => s + p.x, 0) / 4, cz = corners.reduce((s, p) => s + p.y, 0) / 4;
-        const height = kind === "fridge" ? 1800 : kind === "heater" ? 800 : kind === "shower" ? 50 : kind === "toilet" ? 780 : 850;
-        const y = kind === "heater" ? 1500 + height / 2 : height / 2;
+        const height = kind === "fridge" ? 1800 : kind === "heater" ? 800 : kind === "shower" ? 50 : kind === "toilet" ? 780 : kind === "boiler" ? 700 : kind === "towelRail" ? 800 : 850;
+        const y = kind === "heater" ? 1500 + height / 2 : kind === "boiler" ? 1000 + height / 2 : kind === "towelRail" ? 300 + height / 2 : height / 2;
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, height, d), new THREE.MeshStandardMaterial({ color: "#b8c4d6", transparent: true, opacity: 0.85 }));
         mesh.position.set(cx, y, cz);
         mesh.rotation.y = -Math.atan2(p1.y - p0.y, p1.x - p0.x);
         appliances.add(mesh); floorBox.expandByObject(mesh);
       } else {
-        const h = kind === "panel" ? 1600 : MEP_KINDS[kind].electric?.height ?? 300;
+        const h = kind === "panel" ? 1600 : kind === "manifold" ? 600 : MEP_KINDS[kind].electric?.height ?? 300;
         const size = kind === "panel" ? 400 : kind === "light" ? 300 : 90;
         const c = shape.type === "circle" ? a : { x: shape.points.reduce((s, p) => s + p.x, 0) / shape.points.length, y: shape.points.reduce((s, p) => s + p.y, 0) / shape.points.length };
         const mesh = new THREE.Mesh(new THREE.BoxGeometry(size, kind === "panel" ? 560 : kind === "light" ? 60 : size, kind === "panel" ? 110 : kind === "light" ? 300 : 30), new THREE.MeshStandardMaterial({ color: shape.layer === MEP_LAYERS.fixture ? "#f2d16b" : "#ffffff", emissive: "#f2d16b", emissiveIntensity: kind === "light" ? 0.8 : 0.1 }));
         mesh.position.set(c.x, h, c.y);
-        (MEP_KINDS[kind].electric || kind === "panel" ? electrical : kind === "drainOut" ? drain : water).add(mesh);
+        (kind === "manifold" ? heating : MEP_KINDS[kind].electric || kind === "panel" ? electrical : kind === "drainOut" ? drain : water).add(mesh);
       }
     }
 
@@ -148,7 +159,7 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
       <b>التمديدات 3D</b>
       {(Object.keys(LAYER_LABELS) as Layer[]).map(name => <label key={name}><input type="checkbox" checked={visible[name]} onChange={e => setVisible(v => ({ ...v, [name]: e.target.checked }))}/>{LAYER_LABELS[name]}</label>)}
       <label>شفافية الجدران<input aria-label="شفافية الجدران" type="range" min="0" max="1" step="0.05" value={wallOpacity} onChange={e => setWallOpacity(Number(e.target.value))}/></label>
-      <span className="mep-3d-legend"><i style={{ background: "#ffd54a" }}/>إنارة <i style={{ background: "#ff8a3d" }}/>قوى <i style={{ background: "#4aa8ff" }}/>بارد <i style={{ background: "#ff5a5a" }}/>ساخن <i style={{ background: "#9a8f80" }}/>صرف</span>
+      <span className="mep-3d-legend"><i style={{ background: "#ffd54a" }}/>إنارة <i style={{ background: "#ff8a3d" }}/>قوى <i style={{ background: "#4aa8ff" }}/>بارد <i style={{ background: "#ff5a5a" }}/>ساخن <i style={{ background: "#9a8f80" }}/>صرف <i style={{ background: "#ff4fa3" }}/>تدفئة</span>
       <button type="button" aria-label="إغلاق العرض 3D" onClick={onClose}><X size={16}/></button>
     </div>
     <div ref={host} className="mep-3d-canvas"/>

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { roomFromCorners, type ArchShape } from "./cad-architecture";
-import { MEP_APPLIANCE_KINDS, MEP_POINT_KINDS, decodeRun, mepPoint, routeElectrical, routePlumbing, type MepKind } from "./cad-mep";
+import { MEP_APPLIANCE_KINDS, MEP_POINT_KINDS, decodeRun, floorHeatingAt, mepPoint, routeElectrical, routeHeating, routePlumbing, wallHeatingAt, type MepKind } from "./cad-mep";
 
 const MEP_KIND_VALUES = [...MEP_POINT_KINDS, ...MEP_APPLIANCE_KINDS] as [MepKind, ...MepKind[]];
 
@@ -35,7 +35,11 @@ export const assistantCadDrawingCommandSchema = z.discriminatedUnion("type", [
   /** An electrical/plumbing point or an appliance centred at `at`. */
   z.object({ type: z.literal("place_mep"), kind: z.enum(MEP_KIND_VALUES), at: pointSchema }).strict(),
   /** Automatic routing inside the walls; replaces earlier runs of the same systems. */
-  z.object({ type: z.literal("route_mep"), system: z.enum(["electrical", "plumbing", "all"]) }).strict(),
+  z.object({ type: z.literal("route_mep"), system: z.enum(["electrical", "plumbing", "heating", "all"]) }).strict(),
+  /** Floor heating loops in the room around `at`. */
+  z.object({ type: z.literal("add_floor_heating"), at: pointSchema, spacing: z.number().finite().min(100).max(300).optional() }).strict(),
+  /** Wall heating on the face of the wall nearest `at`, between from and to mm above the floor. */
+  z.object({ type: z.literal("add_wall_heating"), at: pointSchema, from: z.number().finite().min(0).max(2400).optional(), to: z.number().finite().min(300).max(2700).optional(), spacing: z.number().finite().min(75).max(300).optional() }).strict(),
   z.object({ type: z.literal("clear_mep_runs") }).strict()
 ]).superRefine((command, ctx) => {
   if (command.type !== "add_shape") return;
@@ -120,13 +124,25 @@ export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCa
       ensureLayers(added); shapes.push(...added);
       continue;
     }
+    if (command.type === "add_floor_heating") {
+      const added = floorHeatingAt(shapes as ArchShape[], command.at, idAllocator(), command.spacing).add as AssistantCadShape[];
+      ensureLayers(added); shapes.push(...added);
+      continue;
+    }
+    if (command.type === "add_wall_heating") {
+      const added = wallHeatingAt(shapes as ArchShape[], command.at, idAllocator(), command.from, command.to, command.spacing) as AssistantCadShape[];
+      ensureLayers(added); shapes.push(...added);
+      continue;
+    }
     if (command.type === "clear_mep_runs") {
-      shapes = shapes.filter(shape => !decodeRun(shape.text));
+      shapes = shapes.filter(shape => { const info = decodeRun(shape.text); return !info || info.system === "heat" || info.system === "heatwall"; });
       continue;
     }
     if (command.type === "route_mep") {
       const allocate = idAllocator();
-      for (const route of command.system === "all" ? [routeElectrical, routePlumbing] : command.system === "electrical" ? [routeElectrical] : [routePlumbing]) {
+      const hasHeating = shapes.some(shape => { const info = decodeRun(shape.text); return info?.system === "heat" || info?.system === "heatwall"; });
+      const routes = command.system === "all" ? [routeElectrical, routePlumbing, ...(hasHeating ? [routeHeating] : [])] : command.system === "electrical" ? [routeElectrical] : command.system === "plumbing" ? [routePlumbing] : [routeHeating];
+      for (const route of routes) {
         const result = route(shapes as ArchShape[], allocate);
         shapes = [...shapes.filter(shape => !result.removeIds.includes(shape.id)), ...(result.add as AssistantCadShape[])];
         ensureLayers(result.add as AssistantCadShape[]);

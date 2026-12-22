@@ -6,7 +6,7 @@
 //   appliances → rect on M-APPL (+ a text label on the same layer)
 // Routed runs are open polylines ("pen") on E-LIGHT / E-POWER / P-COLD / P-HOT / P-DRAIN with
 // `text: "mep-run|..."` metadata, so quantities can always be recomputed from the drawing alone.
-import { wallAxis, type ArchShape } from "./cad-architecture";
+import { ARCH_LAYERS, wallAxis, type ArchShape } from "./cad-architecture";
 import { CadModifyError } from "./cad-drawing-modify";
 
 type Point = { x: number; y: number };
@@ -14,18 +14,22 @@ export type MepShape = ArchShape;
 
 export const MEP_LAYERS = {
   fixture: "M-FIXT", appliance: "M-APPL",
-  light: "E-LIGHT", power: "E-POWER", cold: "P-COLD", hot: "P-HOT", drain: "P-DRAIN"
+  light: "E-LIGHT", power: "E-POWER", cold: "P-COLD", hot: "P-HOT", drain: "P-DRAIN",
+  heatFloor: "H-FLOOR", heatWall: "H-WALL", heatLead: "H-LEAD"
 } as const;
 export const MEP_LAYER_COLORS: Record<string, string> = {
   "M-FIXT": "#f2d16b", "M-APPL": "#b8c4d6", "E-LIGHT": "#ffd54a", "E-POWER": "#ff8a3d",
-  "P-COLD": "#4aa8ff", "P-HOT": "#ff5a5a", "P-DRAIN": "#9a8f80"
+  "P-COLD": "#4aa8ff", "P-HOT": "#ff5a5a", "P-DRAIN": "#9a8f80",
+  "H-FLOOR": "#ff4fa3", "H-WALL": "#c77dff", "H-LEAD": "#e0448a"
 };
 export const ELECTRICAL_LAYERS: string[] = [MEP_LAYERS.light, MEP_LAYERS.power];
 export const PLUMBING_LAYERS: string[] = [MEP_LAYERS.cold, MEP_LAYERS.hot, MEP_LAYERS.drain];
+export const HEATING_LAYERS: string[] = [MEP_LAYERS.heatFloor, MEP_LAYERS.heatWall, MEP_LAYERS.heatLead];
 
 export type MepKind =
   | "panel" | "light" | "switch" | "socket" | "inlet" | "drainOut"
-  | "sink" | "washer" | "dishwasher" | "fridge" | "oven" | "heater" | "toilet" | "shower";
+  | "sink" | "washer" | "dishwasher" | "fridge" | "oven" | "heater" | "toilet" | "shower"
+  | "manifold" | "boiler" | "towelRail";
 
 type Electric = { circuit: "lighting" | "sockets" | "dedicated"; height: number; cable?: number; amps?: number };
 type Plumb = { cold?: number; hot?: number; drain?: number; drainSize?: number };
@@ -46,11 +50,14 @@ export const MEP_KINDS: Record<MepKind, KindInfo> = {
   oven: { label: "فرن", appliance: { width: 600, depth: 600 }, electric: { circuit: "dedicated", height: 300, cable: 6, amps: 32 } },
   heater: { label: "سخان مي", appliance: { width: 500, depth: 500 }, electric: { circuit: "dedicated", height: 1800, cable: 2.5, amps: 16 }, plumbing: { cold: 1500 } },
   toilet: { label: "تواليت", appliance: { width: 400, depth: 700 }, plumbing: { cold: 200, drain: 0, drainSize: 100 } },
-  shower: { label: "دوش", appliance: { width: 900, depth: 900 }, plumbing: { cold: 1100, hot: 1100, drain: 0, drainSize: 50 } }
+  shower: { label: "دوش", appliance: { width: 900, depth: 900 }, plumbing: { cold: 1100, hot: 1100, drain: 0, drainSize: 50 } },
+  manifold: { label: "موزع تدفئة" },
+  boiler: { label: "كومبي", appliance: { width: 440, depth: 340 }, electric: { circuit: "sockets", height: 1300 }, plumbing: { cold: 1200 } },
+  towelRail: { label: "مشعاع حمام", appliance: { width: 500, depth: 100 } }
 };
 
-export const MEP_POINT_KINDS: MepKind[] = ["panel", "light", "switch", "socket", "inlet", "drainOut"];
-export const MEP_APPLIANCE_KINDS: MepKind[] = ["sink", "washer", "dishwasher", "fridge", "oven", "heater", "toilet", "shower"];
+export const MEP_POINT_KINDS: MepKind[] = ["panel", "light", "switch", "socket", "inlet", "drainOut", "manifold"];
+export const MEP_APPLIANCE_KINDS: MepKind[] = ["sink", "washer", "dishwasher", "fridge", "oven", "heater", "toilet", "shower", "boiler", "towelRail"];
 
 /** Cables and pipes run near the ceiling (electrical) and low in the wall (water supply). */
 export const ROUTE_HEIGHT = { electrical: 2700, supply: 300, drain: 0 } as const;
@@ -106,6 +113,9 @@ function symbolParts(kind: MepKind): Local[] {
     case "sink": return [box(-h, 0, h, d, true), box(-h + 70, 110, h - 70, d - 70), circle(0, (d + 40) / 2 + 20, 28), seg(0, 30, 0, 110), circle(0, 30, 22), circle(-70, 30, 16), circle(70, 30, 16)];
     case "heater": return [box(-h, 0, h, d, true), circle(0, d / 2, Math.min(w, d) / 2 - 15), circle(0, d / 2, 35), seg(-80, d / 2, 80, d / 2)];
     case "toilet": return [box(-h, 0, h, d, true), box(-h + 10, 10, h - 10, 190), ellipse(0, 190 + (d - 200) / 2, h - 25, (d - 200) / 2 - 5), ellipse(0, 190 + (d - 200) / 2 + 15, h - 75, (d - 200) / 2 - 70)];
+    case "manifold": return [box(-300, 0, 300, 90, true), seg(-300, 45, 300, 45), ...[-225, -150, -75, 0, 75, 150, 225].map(x => seg(x, 90, x, 150))];
+    case "boiler": return [box(-h, 0, h, d, true), box(-h + 40, 40, h - 40, d - 60), circle(0, d / 2, 50), seg(-h + 60, d - 30, h - 60, d - 30)];
+    case "towelRail": return [box(-h, 0, h, d, true), seg(-h + 25, 25, -h + 25, d - 25), seg(h - 25, 25, h - 25, d - 25), seg(-h + 25, d / 2, h - 25, d / 2)];
     case "shower": return [box(-h, 0, h, d, true), seg(-h, 0, h, d), seg(h, 0, -h, d), circle(0, d / 2, 45), circle(-h + 120, 60, 40)];
   }
 }
@@ -278,7 +288,42 @@ function attach(walls: Wall[], p: Point): { wall: Wall; along: number; distance:
  * Builds the graph: wall axes split at every station (ends, junctions, attachment points).
  * Wall ends that touch another wall (L and T corners) are joined to it, and crossing walls meet at their crossing.
  */
-function buildGraph(walls: Wall[], attachments: { wall: Wall; along: number }[]): Graph {
+export type RouteLevel = "ceiling" | "low";
+type Opening = { a: Point; b: Point; kind: "door" | "window"; penalty?: number };
+/** Extra cost (mm) for a low pipe crossing under a door, so it goes round unless that is much longer. */
+const DOOR_CROSSING_PENALTY = 1500;
+
+/**
+ * Gaps between two pieces of the same wall that hold a door or window (insertOpening leaves jamb lines on
+ * A-DOOR / A-WIND). Cables at ceiling height may cross over doors and windows; low pipes may pass under a
+ * window but never under a door.
+ */
+function openingsOf(shapes: MepShape[], walls: Wall[]): Opening[] {
+  const jambs = shapes.filter(shape => shape.type === "line" && (shape.layer === ARCH_LAYERS.door || shape.layer === ARCH_LAYERS.window))
+    .map(shape => ({ mid: { x: (shape.points[0].x + shape.points[1].x) / 2, y: (shape.points[0].y + shape.points[1].y) / 2 }, kind: shape.layer === ARCH_LAYERS.door ? "door" as const : "window" as const }));
+  const out: Opening[] = [];
+  for (const wall of walls) for (const other of walls) {
+    if (other === wall || Math.abs(wall.ux * other.uy - wall.uy * other.ux) > 0.01) continue;
+    for (const end of [wall.a, wall.b]) for (const start of [other.a, other.b]) {
+      const gap = dist(end, start);
+      if (gap < 250 || gap > 6000) continue;
+      // both ends on one line, and the gap runs along it
+      const along = Math.abs((start.x - end.x) * wall.ux + (start.y - end.y) * wall.uy);
+      if (Math.abs(along - gap) > 1) continue;
+      const kinds = jambs.filter(jamb => {
+        const t = ((jamb.mid.x - end.x) * (start.x - end.x) + (jamb.mid.y - end.y) * (start.y - end.y)) / (gap * gap);
+        const q = { x: end.x + (start.x - end.x) * t, y: end.y + (start.y - end.y) * t };
+        return t > -0.05 && t < 1.05 && dist(q, jamb.mid) <= wall.thickness;
+      }).map(jamb => jamb.kind);
+      if (!kinds.length) continue;
+      const kind = kinds.includes("door") ? "door" : "window";
+      if (!out.some(o => (dist(o.a, start) < 1 && dist(o.b, end) < 1) || (dist(o.a, end) < 1 && dist(o.b, start) < 1))) out.push({ a: end, b: start, kind });
+    }
+  }
+  return out;
+}
+
+function buildGraph(walls: Wall[], attachments: { wall: Wall; along: number }[], bridges: Opening[] = []): Graph {
   const graph: Graph = { walls, nodes: [], edges: new Map(), key: new Map() };
   const joins: [Point, Point][] = [];
   for (const wall of walls) {
@@ -311,6 +356,7 @@ function buildGraph(walls: Wall[], attachments: { wall: Wall; along: number }[])
     }
   }
   for (const [a, b] of joins) addEdge(graph, node(graph, a), node(graph, b), dist(a, b));
+  for (const bridge of bridges) addEdge(graph, node(graph, bridge.a), node(graph, bridge.b), dist(bridge.a, bridge.b) + (bridge.penalty ?? 0));
   return graph;
 }
 
@@ -352,12 +398,14 @@ function simplify(points: Point[]): Point[] {
 
 type Router = (from: Point, to: Point) => { points: Point[]; free: boolean };
 
-function makeRouter(shapes: MepShape[], ends: Point[]): Router {
+function makeRouter(shapes: MepShape[], ends: Point[], level: RouteLevel = "ceiling"): Router {
   const walls = readWalls(shapes);
+  // Low pipes may also pass in the floor under a door, but only when that saves more than going round.
+  const bridges = openingsOf(shapes, walls).map(opening => ({ ...opening, penalty: level === "low" && opening.kind === "door" ? DOOR_CROSSING_PENALTY : 0 }));
   const attached = new Map<string, { wall: Wall; along: number } | null>();
   const keyOf = (p: Point) => p.x + ":" + p.y;
   for (const p of ends) attached.set(keyOf(p), attach(walls, p));
-  const graph = buildGraph(walls, [...attached.values()].filter((item): item is { wall: Wall; along: number } => Boolean(item)));
+  const graph = buildGraph(walls, [...attached.values()].filter((item): item is { wall: Wall; along: number } => Boolean(item)), bridges);
   const direct = (a: Point, b: Point) => ({ points: simplify([a, pt(b.x, a.y), b]), free: true });
   return (from, to) => {
     const sa = attached.get(keyOf(from)), sb = attached.get(keyOf(to));
@@ -371,21 +419,30 @@ function makeRouter(shapes: MepShape[], ends: Point[]): Router {
 
 // ---------- Routing ----------
 
-export type RunInfo = { system: "light" | "power" | "cold" | "hot" | "drain"; circuit: string; size: number; amps?: number; vertical: number; free: boolean };
+export type RunSystem = "light" | "power" | "cold" | "hot" | "drain" | "heat" | "heatwall" | "heatlead";
+const RUN_SYSTEMS: RunSystem[] = ["light", "power", "cold", "hot", "drain", "heat", "heatwall", "heatlead"];
+/**
+ * heat: a floor-heating loop (polyline in the floor; area/perim of the heated zone).
+ * heatwall: a wall-heating panel (2-point line on the wall face; h0/h1 heights and sp pipe spacing).
+ * heatlead: flow + return pair between the manifold (or boiler) and a loop; counted twice in quantities.
+ */
+export type RunInfo = { system: RunSystem; circuit: string; size: number; amps?: number; vertical: number; free: boolean; area?: number; perim?: number; h0?: number; h1?: number; sp?: number };
 
 export function encodeRun(info: RunInfo): string {
-  return ["mep-run", "sys=" + info.system, "circuit=" + info.circuit, "size=" + info.size, ...(info.amps ? ["amps=" + info.amps] : []), "vert=" + Math.round(info.vertical), "free=" + (info.free ? 1 : 0)].join("|");
+  const extra = (["area", "perim", "h0", "h1", "sp"] as const).filter(key => info[key] !== undefined).map(key => key + "=" + Math.round(info[key]! * 100) / 100);
+  return ["mep-run", "sys=" + info.system, "circuit=" + info.circuit, "size=" + info.size, ...(info.amps ? ["amps=" + info.amps] : []), "vert=" + Math.round(info.vertical), "free=" + (info.free ? 1 : 0), ...extra].join("|");
 }
 
 export function decodeRun(text: string | undefined): RunInfo | null {
   if (!text?.startsWith("mep-run|")) return null;
   const fields = Object.fromEntries(text.split("|").slice(1).map(part => part.split("=") as [string, string]));
   const system = fields.sys as RunInfo["system"];
-  if (!["light", "power", "cold", "hot", "drain"].includes(system)) return null;
-  return { system, circuit: fields.circuit ?? "", size: Number(fields.size) || 0, amps: fields.amps ? Number(fields.amps) : undefined, vertical: Number(fields.vert) || 0, free: fields.free === "1" };
+  if (!RUN_SYSTEMS.includes(system)) return null;
+  const num = (key: string) => fields[key] !== undefined && Number.isFinite(Number(fields[key])) ? Number(fields[key]) : undefined;
+  return { system, circuit: fields.circuit ?? "", size: Number(fields.size) || 0, amps: num("amps"), vertical: Number(fields.vert) || 0, free: fields.free === "1", area: num("area"), perim: num("perim"), h0: num("h0"), h1: num("h1"), sp: num("sp") };
 }
 
-const SYSTEM_LAYER: Record<RunInfo["system"], string> = { light: MEP_LAYERS.light, power: MEP_LAYERS.power, cold: MEP_LAYERS.cold, hot: MEP_LAYERS.hot, drain: MEP_LAYERS.drain };
+const SYSTEM_LAYER: Record<RunSystem, string> = { light: MEP_LAYERS.light, power: MEP_LAYERS.power, cold: MEP_LAYERS.cold, hot: MEP_LAYERS.hot, drain: MEP_LAYERS.drain, heat: MEP_LAYERS.heatFloor, heatwall: MEP_LAYERS.heatWall, heatlead: MEP_LAYERS.heatLead };
 
 /** Orders points by repeatedly taking the nearest one, starting from `start` (a daisy chain). */
 function chain<T extends { at: Point }>(start: Point, items: T[]): T[] {
@@ -459,7 +516,7 @@ export function routePlumbing(shapes: MepShape[], nextId: () => number): RouteRe
   if (!inlet) warnings.push("ضع «مدخل المي» لتمديد المي الباردة والسخنة.");
   if (!drainOut && users.some(item => MEP_KINDS[item.kind].plumbing!.drain !== undefined)) warnings.push("ضع «مصرف رئيسي» لتمديد الصرف.");
   const ends = [inlet, drainOut, heater, ...users].filter((item): item is MepItem => Boolean(item)).map(item => item.at);
-  const route = makeRouter(shapes, ends);
+  const route = makeRouter(shapes, ends, "low");
   const add: MepShape[] = [];
   let free = 0;
   const push = (system: "cold" | "hot" | "drain", circuit: string, size: number, from: Point, to: Point, vertical: number) => {
@@ -497,9 +554,175 @@ export function routePlumbing(shapes: MepShape[], nextId: () => number): RouteRe
   return { add, removeIds, warnings, circuits: add.length };
 }
 
+// ---------- Heating ----------
+
+export const HEATING = { spacing: 150, margin: 100, maxLoop: 100000, pipe: 16, floorHeight: 40, manifoldHeight: 600, wallFrom: 300, wallTo: 1800, wattsFloor: 80, wattsWall: 100 } as const;
+
+/** Inner rectangle of the room around a point: the nearest wall face in each direction (axis-aligned rooms). */
+export function roomRectAt(shapes: MepShape[], p: Point): { x1: number; y1: number; x2: number; y2: number } | null {
+  const walls = shapes.map(shape => wallAxis(shape) ? shape.points : null).filter((points): points is Point[] => Boolean(points));
+  const hitFrom = (o: Point, dx: number, dy: number) => {
+    let best = Infinity;
+    for (const poly of walls) for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const ex = b.x - a.x, ey = b.y - a.y, denom = dx * ey - dy * ex;
+      if (Math.abs(denom) < 1e-9) continue;
+      const t = ((a.x - o.x) * ey - (a.y - o.y) * ex) / denom, u = ((a.x - o.x) * dy - (a.y - o.y) * dx) / denom;
+      if (t > 1e-6 && u >= -1e-9 && u <= 1 + 1e-9) best = Math.min(best, t);
+    }
+    return best;
+  };
+  // Several parallel rays, so a door or window gap in a wall does not let the ray escape.
+  const along = (dx: number, dy: number) => {
+    let best = Infinity;
+    for (const offset of [0, -300, 300, -700, 700, -1200, 1200, -2000, 2000]) {
+      const origin = { x: p.x + (dy !== 0 ? offset : 0), y: p.y + (dx !== 0 ? offset : 0) };
+      const d = hitFrom(origin, dx, dy);
+      if (Number.isFinite(d)) { best = Math.min(best, d); if (offset === 0) break; }
+    }
+    return best;
+  };
+  const right = along(1, 0), left = along(-1, 0), down = along(0, 1), up = along(0, -1);
+  if (![right, left, down, up].every(Number.isFinite)) return null;
+  const rect = { x1: p.x - left, x2: p.x + right, y1: p.y - up, y2: p.y + down };
+  if (rect.x2 - rect.x1 < 400 || rect.y2 - rect.y1 < 400 || rect.x2 - rect.x1 > 30000 || rect.y2 - rect.y1 > 30000) return null;
+  return rect;
+}
+
+/**
+ * Floor heating for the room around `at`: serpentine loops (16 mm PEX) at `spacing`, kept `margin` from the walls,
+ * split into loops of at most 100 m. Both ends of every loop sit on the side nearest the manifold.
+ */
+export function floorHeatingAt(shapes: MepShape[], at: Point, nextId: () => number, spacing: number = HEATING.spacing): { add: MepShape[]; loops: number; length: number } {
+  if (!(spacing >= 100 && spacing <= 300)) throw new CadModifyError("مسافة الأنابيب يجب أن تكون بين 100 و300 mm.");
+  const rect = roomRectAt(shapes, at);
+  if (!rect) throw new CadModifyError("انقر داخل غرفة محاطة بجدران.");
+  const m = HEATING.margin;
+  const zone = { x1: rect.x1 + m, x2: rect.x2 - m, y1: rect.y1 + m, y2: rect.y2 - m };
+  // No heating under fixed kitchen units and appliances: where they line most of a wall, keep the loops in front of them.
+  const footprints = shapes.map(footprintOf).filter((outline): outline is Point[] => Boolean(outline));
+  for (const side of ["x1", "x2", "y1", "y2"] as const) {
+    const vertical = side === "x1" || side === "x2";
+    const face = rect[side];
+    let covered = 0, depth = 0;
+    for (const outline of footprints) {
+      const xs = outline.map(p => p.x), ys = outline.map(p => p.y);
+      const near = vertical ? Math.min(...xs.map(x => Math.abs(x - face))) : Math.min(...ys.map(y => Math.abs(y - face)));
+      if (near > 60) continue;
+      const lo = vertical ? Math.max(Math.min(...ys), rect.y1) : Math.max(Math.min(...xs), rect.x1);
+      const hi = vertical ? Math.min(Math.max(...ys), rect.y2) : Math.min(Math.max(...xs), rect.x2);
+      if (hi <= lo) continue;
+      covered += hi - lo;
+      depth = Math.max(depth, vertical ? Math.max(...xs) - Math.min(...xs) : Math.max(...ys) - Math.min(...ys));
+    }
+    const length = vertical ? rect.y2 - rect.y1 : rect.x2 - rect.x1;
+    if (covered > 0.4 * length) zone[side] = side === "x1" || side === "y1" ? rect[side] + depth + m : rect[side] - depth - m;
+  }
+  if (zone.x2 - zone.x1 < 300 || zone.y2 - zone.y1 < 300) throw new CadModifyError("لا يوجد مكان كافٍ للتدفئة الأرضية بعد الأجهزة والخزائن.");
+  const manifold = mepItems(shapes).find(item => item.kind === "manifold");
+  // Passes run along the longer side; the start edge is the short side nearest the manifold.
+  const horizontal = zone.x2 - zone.x1 >= zone.y2 - zone.y1;
+  const runLength = horizontal ? zone.x2 - zone.x1 : zone.y2 - zone.y1;
+  const across = horizontal ? zone.y2 - zone.y1 : zone.x2 - zone.x1;
+  const startAtMin = manifold ? (horizontal ? Math.abs(manifold.at.x - zone.x1) <= Math.abs(manifold.at.x - zone.x2) : Math.abs(manifold.at.y - zone.y1) <= Math.abs(manifold.at.y - zone.y2)) : true;
+  let passes = Math.floor(across / spacing) + 1;
+  if (passes % 2) passes--; // even: the loop comes back to its start side
+  if (passes < 2) throw new CadModifyError("الغرفة أصغر من أن تُمدّ فيها حلقة تدفئة.");
+  const total = passes * runLength + (passes - 1) * spacing;
+  const loops = Math.min(Math.ceil(total / HEATING.maxLoop), passes / 2);
+  const area = (rect.x2 - rect.x1) * (rect.y2 - rect.y1) / 1e6, perim = 2 * ((rect.x2 - rect.x1) + (rect.y2 - rect.y1)) / 1000;
+  const used = new Set(shapes.map(shape => decodeRun(shape.text)).filter((info): info is RunInfo => Boolean(info && info.system === "heat")).map(info => info.circuit));
+  let n = 1;
+  const nextName = () => { while (used.has("F" + n)) n++; used.add("F" + n); return "F" + n; };
+  const add: MepShape[] = [];
+  let length = 0;
+  const per = Math.floor(passes / loops / 2) * 2;
+  for (let k = 0; k < loops; k++) {
+    const first = k * per, count = k === loops - 1 ? passes - first : per;
+    const points: Point[] = [];
+    for (let i = 0; i < count; i++) {
+      const c = (horizontal ? zone.y1 : zone.x1) + (first + i) * spacing;
+      const lo = horizontal ? zone.x1 : zone.y1, hi = horizontal ? zone.x2 : zone.y2;
+      const [s0, s1] = (i % 2 === 0) === startAtMin ? [lo, hi] : [hi, lo];
+      points.push(horizontal ? pt(s0, c) : pt(c, s0), horizontal ? pt(s1, c) : pt(c, s1));
+    }
+    const loopLength = polylineLength(points);
+    length += loopLength;
+    const share = count / passes;
+    add.push({ id: nextId(), type: "pen", layer: MEP_LAYERS.heatFloor, points, text: encodeRun({ system: "heat", circuit: nextName(), size: HEATING.pipe, vertical: 0, free: false, area: area * share, perim: perim * share }) });
+  }
+  return { add, loops, length };
+}
+
+/** Wall heating on the face of the wall at `at`, from `from` to `to` mm above the floor. */
+export function wallHeatingAt(shapes: MepShape[], at: Point, nextId: () => number, from: number = HEATING.wallFrom, to: number = HEATING.wallTo, spacing: number = HEATING.spacing): MepShape[] {
+  if (!(from >= 0 && to <= 2700 && to - from >= 300)) throw new CadModifyError("ارتفاع التدفئة الجدارية غير صالح (من 0 إلى 2700 mm وبفرق 300 على الأقل).");
+  if (!(spacing >= 75 && spacing <= 300)) throw new CadModifyError("مسافة الأنابيب يجب أن تكون بين 75 و300 mm.");
+  let best: { axis: NonNullable<ReturnType<typeof wallAxis>>; across: number } | null = null;
+  for (const shape of shapes) {
+    const axis = wallAxis(shape);
+    if (!axis) continue;
+    const along = (at.x - axis.a.x) * axis.ux + (at.y - axis.a.y) * axis.uy;
+    const across = (at.x - axis.a.x) * -axis.uy + (at.y - axis.a.y) * axis.ux;
+    if (along < 0 || along > axis.length || Math.abs(across) > axis.thickness / 2 + 500) continue;
+    if (!best || Math.abs(across) < Math.abs(best.across)) best = { axis, across };
+  }
+  if (!best) throw new CadModifyError("انقر على جدار أو بجانبه.");
+  const { axis, across } = best;
+  const side = across >= 0 ? 1 : -1;
+  const n = { x: -axis.uy * side, y: axis.ux * side };
+  const face = axis.thickness / 2 + 15;
+  const inset = Math.min(150, axis.length / 4);
+  const a = pt(axis.a.x + axis.ux * inset + n.x * face, axis.a.y + axis.uy * inset + n.y * face);
+  const b = pt(axis.b.x - axis.ux * inset + n.x * face, axis.b.y - axis.uy * inset + n.y * face);
+  const used = shapes.filter(shape => decodeRun(shape.text)?.system === "heatwall").length;
+  const run: MepShape = { id: nextId(), type: "pen", layer: MEP_LAYERS.heatWall, points: [a, b], text: encodeRun({ system: "heatwall", circuit: "W" + (used + 1), size: HEATING.pipe, vertical: 0, free: false, h0: from, h1: to, sp: spacing }) };
+  // Plan hatch showing the heated strip on the wall face.
+  const zig: Point[] = [];
+  const len = dist(a, b), step = 120;
+  for (let d = 0, i = 0; d <= len; d += step, i++) { const o = i % 2 ? 70 : 10; zig.push(pt(a.x + axis.ux * d + n.x * o, a.y + axis.uy * d + n.y * o)); }
+  return [run, ...(zig.length >= 2 ? [{ id: nextId(), type: "pen" as const, layer: MEP_LAYERS.heatWall, points: zig }] : [])];
+}
+
+/** Total pipe in one wall-heating panel: horizontal passes plus the rises between them. */
+export function wallLoopLength(info: RunInfo, faceLength: number): number {
+  const passes = Math.floor(((info.h1 ?? HEATING.wallTo) - (info.h0 ?? HEATING.wallFrom)) / (info.sp ?? HEATING.spacing)) + 1;
+  return passes * faceLength + ((info.h1 ?? HEATING.wallTo) - (info.h0 ?? HEATING.wallFrom));
+}
+
+/** Flow and return leads from the manifold to every floor loop, wall panel and towel radiator, and from the boiler to the manifold. */
+export function routeHeating(shapes: MepShape[], nextId: () => number): RouteResult {
+  const removeIds = existingRunIds(shapes, ["heatlead"]);
+  const items = mepItems(shapes);
+  const manifold = items.find(item => item.kind === "manifold");
+  const loops = shapes.map(shape => ({ shape, info: decodeRun(shape.text) })).filter(({ info }) => info && (info.system === "heat" || info.system === "heatwall"));
+  const rails = items.filter(item => item.kind === "towelRail");
+  if (!loops.length && !rails.length) return { add: [], removeIds, warnings: ["لا توجد تدفئة: أضف «تدفئة أرضية» أو «تدفئة جدارية» أو «مشعاع حمام»."], circuits: 0 };
+  if (!manifold) return { add: [], removeIds: [], warnings: ["ضع «موزع تدفئة» أولاً."], circuits: 0 };
+  const boiler = items.find(item => item.kind === "boiler");
+  const targets = [...loops.map(({ shape, info }) => ({ at: shape.points[0], name: info!.circuit, height: info!.system === "heat" ? HEATING.floorHeight : info!.h0 ?? HEATING.wallFrom })),
+    ...rails.map((item, i) => ({ at: item.at, name: "T" + (i + 1), height: 400 }))];
+  const route = makeRouter(shapes, [manifold.at, ...targets.map(t => t.at), ...(boiler ? [boiler.at] : [])], "ceiling");
+  const add: MepShape[] = [];
+  let free = 0;
+  for (const target of targets) {
+    const run = route(manifold.at, target.at);
+    if (run.free) free++;
+    add.push({ id: nextId(), type: "pen", layer: MEP_LAYERS.heatLead, points: run.points.length >= 2 ? run.points : [manifold.at, target.at], text: encodeRun({ system: "heatlead", circuit: target.name, size: HEATING.pipe, vertical: Math.abs(HEATING.manifoldHeight - HEATING.floorHeight) + Math.abs(target.height - HEATING.floorHeight), free: run.free }) });
+  }
+  const warnings: string[] = [];
+  if (boiler) {
+    const run = route(boiler.at, manifold.at);
+    add.push({ id: nextId(), type: "pen", layer: MEP_LAYERS.heatLead, points: run.points.length >= 2 ? run.points : [boiler.at, manifold.at], text: encodeRun({ system: "heatlead", circuit: "P", size: 20, vertical: Math.abs(1300 - HEATING.floorHeight) + Math.abs(HEATING.manifoldHeight - HEATING.floorHeight), free: run.free }) });
+  } else warnings.push("لا يوجد «كومبي»: لم يُمدّ الخط الرئيسي إلى الموزع.");
+  if (free) warnings.push(`${free} خط تدفئة لم يجد جداراً قريباً فمُدّ مباشرة عبر الأرضية.`);
+  for (const { info } of loops) if (info!.system === "heat" && info!.area !== undefined && info!.area > 40) warnings.push(`الحلقة ${info!.circuit} كبيرة؛ يفضّل تقسيم الغرفة.`);
+  return { add, removeIds, warnings, circuits: targets.length };
+}
+
 // ---------- Quantities ----------
 
-export type BoqLine = { key: string; group: "كهرباء" | "مي" | "صرف" | "أجهزة"; item: string; unit: "m" | "pcs"; quantity: number };
+export type BoqLine = { key: string; group: "كهرباء" | "مي" | "صرف" | "تدفئة" | "أجهزة"; item: string; unit: "m" | "pcs" | "m2" | "W"; quantity: number };
 export type MepSummary = { lines: BoqLine[]; circuits: { name: string; system: string; size: number; amps?: number; length: number }[]; freeRuns: number };
 
 const WASTE = 1.1;
@@ -521,12 +744,19 @@ export function mepSummary(shapes: MepShape[]): MepSummary {
     const info = decodeRun(shape.text);
     if (!info) continue;
     if (info.free) freeRuns++;
-    const length = polylineLength(shape.points) + info.vertical;
+    const flat = info.system === "heatwall" ? wallLoopLength(info, polylineLength(shape.points)) : polylineLength(shape.points);
+    // heat leads are a flow and a return pipe side by side
+    const length = (flat + info.vertical) * (info.system === "heatlead" ? 2 : 1);
     const bends = Math.max(0, shape.points.length - 2) + (info.vertical > 0 ? 2 : 0);
     const id = info.system + ":" + info.circuit;
     const circuit = circuits.get(id) ?? { name: info.circuit, system: info.system, size: info.size, amps: info.amps, length: 0 };
     circuit.length += length; circuits.set(id, circuit);
-    if (info.system === "light" || info.system === "power") {
+    if (info.system === "heat" || info.system === "heatwall" || info.system === "heatlead") {
+      addLen("pex-" + info.size, length);
+      if (info.system !== "heatlead") addCount("heat-loop");
+      if (info.system === "heat") { addLen("heat-area", (info.area ?? 0) * 1e6); addLen("heat-perim", (info.perim ?? 0) * 1000); }
+      if (info.system === "heatwall") addLen("heatwall-area", polylineLength(shape.points) * ((info.h1 ?? HEATING.wallTo) - (info.h0 ?? HEATING.wallFrom)));
+    } else if (info.system === "light" || info.system === "power") {
       addLen("cable-" + info.size, length); addLen("conduit", length);
     } else if (info.system === "drain") {
       addLen("drain-" + info.size, length); addCount("drain-elbow-" + info.size, bends);
@@ -566,6 +796,16 @@ export function mepSummary(shapes: MepShape[]): MepSummary {
   }
   for (const size of [50, 100]) { const v = lengths.get("drain-" + size); if (v) lines.push({ key: "drain-" + size, group: "صرف", item: `ماسورة صرف PVC ${size} mm`, unit: "m", quantity: m(v) }); }
   for (const size of [50, 100]) { const n = counts.get("drain-elbow-" + size); if (n) lines.push({ key: "drain-elbow-" + size, group: "صرف", item: `كوع صرف ${size} mm`, unit: "pcs", quantity: n }); }
+  for (const size of [16, 20]) { const v = lengths.get("pex-" + size); if (v) lines.push({ key: "pex-" + size, group: "تدفئة", item: `أنبوب تدفئة PEX-AL-PEX ${size} mm`, unit: "m", quantity: m(v) }); }
+  const heatLoops = (counts.get("heat-loop") ?? 0) + (counts.get("kind-towelRail") ?? 0);
+  if (heatLoops) lines.push({ key: "manifold-outlets", group: "تدفئة", item: `موزع تدفئة ${heatLoops} مخرج مع محابس`, unit: "pcs", quantity: Math.max(1, counts.get("kind-manifold") ?? 1) });
+  const floorArea = (lengths.get("heat-area") ?? 0) / 1e6, wallArea = (lengths.get("heatwall-area") ?? 0) / 1e6;
+  if (floorArea) {
+    lines.push({ key: "heat-board", group: "تدفئة", item: "عازل حراري للأرضية (ألواح)", unit: "m2", quantity: Math.round(floorArea * WASTE * 10) / 10 });
+    lines.push({ key: "heat-edge", group: "تدفئة", item: "شريط عازل حواف", unit: "m", quantity: m(lengths.get("heat-perim") ?? 0) });
+    lines.push({ key: "heat-clips", group: "تدفئة", item: "مرابط أنابيب (تقريبي 2 لكل متر)", unit: "pcs", quantity: Math.ceil(2 * (lengths.get("pex-16") ?? 0) / 1000) });
+  }
+  if (floorArea || wallArea) lines.push({ key: "heat-watts", group: "تدفئة", item: `قدرة تدفئة تقديرية (${HEATING.wattsFloor} W/m² أرضي، ${HEATING.wattsWall} W/m² جداري)`, unit: "W", quantity: Math.round(floorArea * HEATING.wattsFloor + wallArea * HEATING.wattsWall) });
   for (const kind of MEP_APPLIANCE_KINDS) { const n = counts.get("kind-" + kind); if (n) lines.push({ key: "appl-" + kind, group: "أجهزة", item: MEP_KINDS[kind].label, unit: "pcs", quantity: n }); }
   return {
     lines,

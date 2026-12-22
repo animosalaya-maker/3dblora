@@ -4,8 +4,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy, Eye, EyeOff, Scissors, CopyPlus, FlipHorizontal2, FlipVertical2, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Focus, Lock, LockOpen, TerminalSquare, Type, Eraser, Maximize, Hand, Settings2, Library, FolderOpen, Save, RotateCw, Spline, Grid3x3, Magnet, Crosshair, MoveHorizontal, Egg, Grid2x2, Dot, Scaling, CornerDownLeft, CornerUpRight, Bomb, Triangle, CircleDot, MoveUpRight, Table, SquareDashed, Box, Expand, Printer, Search, Sparkle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrickWall, DoorOpen, AppWindow, LayoutGrid, Columns3, Footprints } from "lucide-react";
-import { Zap, Droplets, Lightbulb, Plug, ToggleRight, Server, ArrowDownToLine, Refrigerator, WashingMachine, CookingPot, ShowerHead, Toilet, Heater, Bath, Cuboid, Cable, Waves } from "lucide-react";
-import { ELECTRICAL_LAYERS, MEP_KINDS, MEP_LAYER_COLORS, PLUMBING_LAYERS, decodeRun, mepBoqCsv, mepPoint, mepSummary, routeElectrical, routePlumbing, type MepKind } from "@/lib/cad-mep";
+import { Flame, ThermometerSun, Zap, Droplets, Lightbulb, Plug, ToggleRight, Server, ArrowDownToLine, Refrigerator, WashingMachine, CookingPot, ShowerHead, Toilet, Heater, Bath, Cuboid, Cable, Waves } from "lucide-react";
+import { ELECTRICAL_LAYERS, HEATING_LAYERS, MEP_KINDS, MEP_LAYER_COLORS, PLUMBING_LAYERS, decodeRun, floorHeatingAt, mepBoqCsv, mepPoint, mepSummary, routeElectrical, routeHeating, routePlumbing, wallHeatingAt, type MepKind } from "@/lib/cad-mep";
 import { MepView3D } from "./MepView3D";
 import { CONSTRAINT_LABELS, pruneConstraints, solveConstraints, type CadConstraint, type NewCadConstraint } from "@/lib/cad-constraints";
 import { ARCH_LAYER_COLORS, archScheduleCsv, archSummary, columnAt, insertOpening, roomFromCorners, stairFromCorners, wallAt, wallFromAxis } from "@/lib/cad-architecture";
@@ -18,8 +18,8 @@ import { mirrorCadSelection, offsetCadShape, trimCadShape, CadModifyError } from
 import { parseCadCommand, pointTowards } from "@/lib/cad-command-line";
 import { constrainCadAngle, constrainCadPoint, findCadShapeAtPoint, findCadSnapPoint, getCadShapeMetrics, rotateCadSelection, snapCadPoint, updateCadShapeProperty } from "@/lib/cad-drawing-geometry";
 
-type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text" | "offset" | "trim" | "erase" | "ellipse" | "point" | "hatch" | "extend" | "chamfer" | "fillet" | "explode" | "angdim" | "diadim" | "leader" | "table" | "mdist" | "marea" | "mangle" | "mvolume" | "wall" | "door" | "window" | "room" | "column" | "stair" | "mep";
-const PICK_TOOLS: Tool[] = ["mep","wall","door","window","column","point","hatch","extend","chamfer","fillet","explode","angdim","diadim","leader","table","mdist","marea","mangle","mvolume"];
+type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text" | "offset" | "trim" | "erase" | "ellipse" | "point" | "hatch" | "extend" | "chamfer" | "fillet" | "explode" | "angdim" | "diadim" | "leader" | "table" | "mdist" | "marea" | "mangle" | "mvolume" | "wall" | "door" | "window" | "room" | "column" | "stair" | "mep" | "heatfloor" | "heatwall";
+const PICK_TOOLS: Tool[] = ["mep","heatfloor","heatwall","wall","door","window","column","point","hatch","extend","chamfer","fillet","explode","angdim","diadim","leader","table","mdist","marea","mangle","mvolume"];
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"|"text"; points:{x:number;y:number}[]; layer:string; text?:string };
 type LayerStyles = Record<string,{color?:string;locked?:boolean}>;
 const DEFAULT_STROKE="#d7e0e7";
@@ -96,6 +96,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const [tableRows,setTableRows]=useState(3);const [tableCols,setTableCols]=useState(4);const [commandSearch,setCommandSearch]=useState("");
  const replaceShapes=(next:Shape[],notice:string,select:number[]=[])=>{setPast(v=>[...v,shapes]);setFuture([]);setShapes(next);setSelectedIds(select);setModifyNotice(notice);};
  useEffect(()=>{if(services)setRibbonTab("mep");else if(architecture)setRibbonTab("arch");},[services,architecture]);
+ const [heatSpacing,setHeatSpacing]=useState(150);const [heatFrom,setHeatFrom]=useState(300);const [heatTo,setHeatTo]=useState(1800);
  const [mepKind,setMepKind]=useState<MepKind>("socket");const [mep3d,setMep3d]=useState(false);const [mepWarnings,setMepWarnings]=useState<string[]>([]);const [mepPrices,setMepPrices]=useState<Record<string,number>>(()=>{try{return JSON.parse(localStorage.getItem("blora-mep-prices")||"{}") as Record<string,number>;}catch{return {};}});
  const [wallThickness,setWallThickness]=useState(200);const [doorWidth,setDoorWidth]=useState(900);const [windowWidth,setWindowWidth]=useState(1200);const [columnSize,setColumnSize]=useState(300);const [stairTread,setStairTread]=useState(280);const [roomName,setRoomName]=useState("غرفة");const [doorSwing,setDoorSwing]=useState<1|-1>(1);
  // Architectural shapes live on their own A-* layers; add any missing layer with its standard colour.
@@ -119,6 +120,8 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    const added=result.add as Shape[];withArchLayers(added);
    replaceShapes([...shapes.filter(shape=>shape.id!==result.remove),...added],tool==="door"?"تمت إضافة باب بعرض "+doorWidth+" mm.":"تمت إضافة نافذة بعرض "+windowWidth+" mm.");return;
   }
+  if(tool==="heatfloor"){const result=floorHeatingAt(visibleShapes() as Parameters<typeof floorHeatingAt>[0],p,nextShapeId,heatSpacing);const added=result.add as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة تدفئة أرضية: "+result.loops+" حلقة، "+(result.length/1000).toFixed(1)+" م أنابيب.");return;}
+  if(tool==="heatwall"){const added=wallHeatingAt(visibleShapes() as Parameters<typeof wallHeatingAt>[0],raw,nextShapeId,heatFrom,heatTo,heatSpacing) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة تدفئة جدارية.");return;}
   if(tool==="mep"){const added=mepPoint(mepKind,p,nextShapeId,visibleShapes() as Parameters<typeof mepPoint>[3]) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة "+MEP_KINDS[mepKind].label+". انقر لإضافة غيره أو Esc.");return;}
   if(tool==="column"){const added=columnAt(p,columnSize,nextShapeId) as Shape[];withArchLayers(added);replaceShapes([...shapes,...added],"تمت إضافة عمود "+columnSize+" × "+columnSize+" mm.");return;}
   if(tool==="point"){commit({id:nextShapeId(),type:"circle",points:pointMarker(p),layer});setModifyNotice("تمت إضافة نقطة مرجعية.");return;}
@@ -333,15 +336,16 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
   </>}{ribbonTab==="mep"&&<>
    {(()=>{
     const pick=(kind:MepKind,label:string,Icon:LucideIcon,hint:string)=><button key={kind} type="button" className={"cad-rb-small"+(tool==="mep"&&mepKind===kind?" active":"")} aria-pressed={tool==="mep"&&mepKind===kind} title={label+": "+hint} onClick={()=>{setMepKind(kind);selectTool("mep");setModifyNotice("انقر مكان "+label+".");}}><Icon size={15} strokeWidth={1.7}/><span>{label}</span></button>;
-    const route=(which:"e"|"p"|"all")=>runTool(()=>{
+    const route=(which:"e"|"p"|"h"|"all")=>runTool(()=>{
      let current=shapes;const warnings:string[]=[];const added:Shape[]=[];const notes:string[]=[];
-     if(which!=="p"){const r=routeElectrical(current,nextShapeId);current=[...current.filter(shape=>!r.removeIds.includes(shape.id)),...(r.add as Shape[])];added.push(...(r.add as Shape[]));warnings.push(...r.warnings);if(r.circuits)notes.push(r.circuits+" دارة كهرباء");}
-     if(which!=="e"){const r=routePlumbing(current,nextShapeId);current=[...current.filter(shape=>!r.removeIds.includes(shape.id)),...(r.add as Shape[])];added.push(...(r.add as Shape[]));warnings.push(...r.warnings);if(r.add.length)notes.push(r.add.length+" خط مي وصرف");}
+     if(which==="e"||which==="all"){const r=routeElectrical(current,nextShapeId);current=[...current.filter(shape=>!r.removeIds.includes(shape.id)),...(r.add as Shape[])];added.push(...(r.add as Shape[]));warnings.push(...r.warnings);if(r.circuits)notes.push(r.circuits+" دارة كهرباء");}
+     if(which==="p"||which==="all"){const r=routePlumbing(current,nextShapeId);current=[...current.filter(shape=>!r.removeIds.includes(shape.id)),...(r.add as Shape[])];added.push(...(r.add as Shape[]));warnings.push(...r.warnings);if(r.add.length)notes.push(r.add.length+" خط مي وصرف");}
+     if(which==="h"||(which==="all"&&current.some(shape=>{const info=decodeRun(shape.text);return info?.system==="heat"||info?.system==="heatwall";}))){const r=routeHeating(current,nextShapeId);current=[...current.filter(shape=>!r.removeIds.includes(shape.id)),...(r.add as Shape[])];added.push(...(r.add as Shape[]));warnings.push(...r.warnings);if(r.circuits)notes.push(r.circuits+" دائرة تدفئة");}
      withArchLayers(added);setMepWarnings(warnings);
      if(current===shapes){setModifyNotice(warnings[0]??"لا شيء لتمديده.");return;}
      replaceShapes(current,notes.length?"تم التمديد داخل الجدران: "+notes.join(" · ")+".":warnings[0]??"تم.");
     });
-    const clear=()=>{const next=shapes.filter(shape=>!decodeRun(shape.text));if(next.length!==shapes.length)replaceShapes(next,"تم مسح التمديدات.");setMepWarnings([]);};
+    const clear=()=>{const next=shapes.filter(shape=>{const info=decodeRun(shape.text);return !info||info.system==="heat"||info.system==="heatwall";});if(next.length!==shapes.length)replaceShapes(next,"تم مسح التمديدات.");setMepWarnings([]);};
     const toggle=(names:string[])=>setHiddenLayers(v=>names.every(name=>v.includes(name))?v.filter(name=>!names.includes(name)):[...new Set([...v,...names])]);
     const summary=mepSummary(shapes);
     const setPrice=(key:string,value:string)=>{const next={...mepPrices};const n=Number(value);if(value===""||!Number.isFinite(n)||n<0)delete next[key];else next[key]=n;setMepPrices(next);try{localStorage.setItem("blora-mep-prices",JSON.stringify(next));}catch{/* storage unavailable */}};
@@ -356,20 +360,31 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
       {pick("oven","فرن",CookingPot,"خط 32 A بكابل 6 mm²")}{pick("heater","سخان مي",Heater,"مصدر المي السخنة وخط كهرباء خاص")}{pick("toilet","تواليت",Toilet,"مي باردة وصرف 100 mm")}{pick("shower","دوش",ShowerHead,"مي سخنة وباردة وصرف")}
      </div></div><footer>أجهزة</footer></section>
      <section className="cad-rb-panel"><div className="cad-rb-row">
+      {rbTool("heatfloor","تدفئة أرضية",Flame,"انقر داخل غرفة لتمديد حلقات تدفئة تحت البلاط",true)}
+      {rbTool("heatwall","تدفئة جدارية",ThermometerSun,"انقر على جدار لإضافة تدفئة على وجهه",true)}
+      <div className="cad-rb-smalls">{pick("manifold","موزع تدفئة",Server,"كل حلقات التدفئة تبدأ وتنتهي هنا")}{pick("boiler","كومبي",Heater,"مصدر حرارة التدفئة")}{pick("towelRail","مشعاع حمام",Bath,"مشعاع مناشف على خط التدفئة")}{rbAction("وصل التدفئة",Cable,()=>route("h"),"مد أنابيب الذهاب والرجوع من الموزع إلى كل حلقة")}</div>
+      <div className="cad-rb-form">
+       <label>مسافة الأنابيب (mm)<input aria-label="مسافة أنابيب التدفئة بالملليمتر" type="number" min="100" max="300" step="25" value={heatSpacing} onChange={e=>setHeatSpacing(Number(e.target.value))}/></label>
+       <label>الجدارية من (mm)<input aria-label="بداية التدفئة الجدارية بالملليمتر" type="number" min="0" max="2400" step="50" value={heatFrom} onChange={e=>setHeatFrom(Number(e.target.value))}/></label>
+       <label>إلى (mm)<input aria-label="نهاية التدفئة الجدارية بالملليمتر" type="number" min="300" max="2700" step="50" value={heatTo} onChange={e=>setHeatTo(Number(e.target.value))}/></label>
+      </div>
+     </div><footer>تدفئة</footer></section>
+     <section className="cad-rb-panel"><div className="cad-rb-row">
       {rbAction("مدّ الكهربا",Zap,()=>route("e"),"تمديد كل دارات الكهرباء من اللوحة داخل الجدران",false,true)}
       {rbAction("مدّ المي",Droplets,()=>route("p"),"تمديد المي الباردة والسخنة والصرف داخل الجدران",false,true)}
-      {rbAction("مدّ الكل",Cable,()=>route("all"),"كهرباء ومي وصرف معاً",false,true)}
+      {rbAction("مدّ الكل",Cable,()=>route("all"),"كهرباء ومي وصرف وتدفئة معاً",false,true)}
       <div className="cad-rb-smalls">
        {rbAction("امسح التمديدات",Trash2,clear,"حذف كل الكابلات والمواسير المرسومة")}
        {rbAction(ELECTRICAL_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر الكهرباء":"أخفِ الكهرباء",Zap,()=>toggle(ELECTRICAL_LAYERS),"إظهار أو إخفاء طبقات الكهرباء")}
        {rbAction(PLUMBING_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر المي":"أخفِ المي",Droplets,()=>toggle(PLUMBING_LAYERS),"إظهار أو إخفاء طبقات المي والصرف")}
+       {rbAction(HEATING_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر التدفئة":"أخفِ التدفئة",Flame,()=>toggle(HEATING_LAYERS),"إظهار أو إخفاء طبقات التدفئة")}
        {rbAction("عرض 3D",Cuboid,()=>setMep3d(true),"الجدران شفافة والتمديدات داخلها")}
       </div>
      </div>{mepWarnings.length>0&&<div className="cad-constraint-warning" role="alert">{mepWarnings.map((warning,index)=><div key={index}>{warning}</div>)}</div>}<footer>تمديد</footer></section>
      <section className="cad-rb-panel cad-mep-boq" aria-label="جدول الكميات والكلفة"><div className="cad-rb-row">
       {summary.lines.length===0?<div className="cad-rb-stats">ضع الأجهزة ونقاط الكهرباء والمي ثم اضغط «مدّ الكل».</div>:<div className="cad-mep-boq-table"><table>
        <thead><tr><th>البند</th><th>الكمية</th><th>سعر الوحدة</th><th>المجموع</th></tr></thead>
-       <tbody>{summary.lines.map(line=><tr key={line.key}><td>{line.item}</td><td>{line.quantity} {line.unit==="m"?"م":"قطعة"}</td><td><input aria-label={"سعر "+line.item} type="number" min="0" step="0.01" value={mepPrices[line.key]??""} onChange={e=>setPrice(line.key,e.target.value)}/></td><td>{mepPrices[line.key]?(Math.round(mepPrices[line.key]*line.quantity*100)/100).toLocaleString("en-US"):"—"}</td></tr>)}</tbody>
+       <tbody>{summary.lines.map(line=><tr key={line.key}><td>{line.item}</td><td>{line.quantity.toLocaleString("en-US")} {line.unit==="m"?"م":line.unit==="m2"?"م²":line.unit==="W"?"واط":"قطعة"}</td><td><input aria-label={"سعر "+line.item} type="number" min="0" step="0.01" value={mepPrices[line.key]??""} onChange={e=>setPrice(line.key,e.target.value)}/></td><td>{mepPrices[line.key]?(Math.round(mepPrices[line.key]*line.quantity*100)/100).toLocaleString("en-US"):"—"}</td></tr>)}</tbody>
        <tfoot><tr><td colSpan={3}>المجموع</td><td>{(Math.round(total*100)/100).toLocaleString("en-US")}</td></tr></tfoot>
       </table>{summary.circuits.length>0&&<div className="cad-mep-circuits">{summary.circuits.map(circuit=><span key={circuit.system+circuit.name}><b data-no-translate>{circuit.name}</b> {circuit.size}{circuit.system==="light"||circuit.system==="power"?" mm² · "+circuit.amps+" A":" mm"} · {circuit.length} م</span>)}</div>}</div>}
       {rbAction("تصدير CSV",Download,()=>{const url=URL.createObjectURL(new Blob([mepBoqCsv(summary,mepPrices)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mep-quantities.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);},"تنزيل جدول الكميات والكلفة",!summary.lines.length,true)}
