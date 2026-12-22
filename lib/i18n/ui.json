@@ -11,6 +11,14 @@
 "/ Furniture & design",
 "/ Mobilya ve tasarım"
 ],
+"1. امسح الرمز بتطبيق مصادقة (Google Authenticator أو Microsoft Authenticator أو غيرهما).": [
+"1. Scan the code with an authenticator app (Google Authenticator, Microsoft Authenticator or another).",
+"1. Kodu bir doğrulama uygulamasıyla tarayın (Google Authenticator, Microsoft Authenticator vb.)."
+],
+"2. اكتب الرمز الظاهر في التطبيق": [
+"2. Type the code shown in the app",
+"2. Uygulamada görünen kodu yazın"
+],
 "3D تفاعلي": [
 "Interactive 3D",
 "Etkileşimli 3D"
@@ -159,6 +167,10 @@
 "Enter the material properties to calculate quantity, weight and cost. Only custom parts with dimensions are calculated; standard components without a detailed drawing are shown as items to complete, and we don't invent cutting dimensions for them.",
 "Miktar, ağırlık ve maliyeti hesaplamak için malzeme özelliklerini girin. Yalnızca ölçüleri olan özel parçalar hesaplanır; ayrıntılı çizimi olmayan standart bileşenler tamamlanması gereken öğeler olarak gösterilir ve onlar için kesim ölçüsü uydurulmaz."
 ],
+"أدخل رمز التحقق.": [
+"Enter the verification code.",
+"Doğrulama kodunu girin."
+],
 "أدخل رمز عملة صحيحاً وأسعار المواد لعرض التقدير. الأسعار الفارغة لا تُحسب.": [
 "Enter a valid currency code and material prices to see the estimate. Empty prices are not counted.",
 "Tahmini görmek için geçerli bir para birimi kodu ve malzeme fiyatları girin. Boş fiyatlar hesaba katılmaz."
@@ -294,6 +306,10 @@
 "أو": [
 "or",
 "veya"
+],
+"أو أدخل المفتاح يدوياً:": [
+"Or enter the key by hand:",
+"Veya anahtarı elle girin:"
 ],
 "أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.": [
 "Any save from you will now be rejected until you load the latest version.",
@@ -559,6 +575,10 @@
 "Reopen",
 "Yeniden aç"
 ],
+"إعداد التحقق بخطوتين": [
+"Set up two-step sign-in",
+"İki adımlı girişi kur"
+],
 "إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر": [
 "Initial project settings · all dimensions in millimetres",
 "Projenin ilk ayarları · tüm ölçüler milimetre cinsinden"
@@ -659,6 +679,10 @@
 "Stop listening",
 "Dinlemeyi durdur"
 ],
+"إيقاف التحقق بخطوتين": [
+"Turn off two-step sign-in",
+"İki adımlı girişi kapat"
+],
 "إيقاف القراءة": [
 "Stop reading",
 "Okumayı durdur"
@@ -682,6 +706,10 @@
 "ابحث عن مشروع...": [
 "Search for a project...",
 "Proje ara..."
+],
+"ابدأ الإعداد أولاً.": [
+"Start the setup first.",
+"Önce kurulumu başlatın."
 ],
 "ابدأ بحفظ مشاريعك وتصاميمك في مكان واحد.": [
 "Start saving your projects and designs in one place.",
@@ -730,6 +758,10 @@
 "احفظ المشروع لتثبيت التغيير.": [
 "Save the project to keep the change.",
 "Değişikliği korumak için projeyi kaydedin."
+],
+"احمِ حسابك برمز إضافي من هاتفك عند تسجيل الدخول، حتى لو عرف أحد كلمة مرورك.": [
+"Protect your account with an extra code from your phone at sign-in, even if someone knows your password.",
+"Biri şifrenizi bilse bile, girişte telefonunuzdan ek bir kodla hesabınızı koruyun."
 ],
 "اختر": [
 "Choose",
@@ -971,6 +1003,10 @@
 "Type the product name even if it isn't in the ready sections, and start a general project where you add parts, dimensions and materials.",
 "Hazır bölümlerde olmasa bile ürün adını yazın ve parça, ölçü ve malzeme ekleyeceğiniz genel bir proje başlatın."
 ],
+"اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.": [
+"Type the 6-digit code from your authenticator app, or one of your recovery codes.",
+"Doğrulama uygulamanızdaki 6 haneli kodu veya kurtarma kodlarınızdan birini yazın."
+],
 "اكتب النص أولاً في حقل «النص».": [
 "Type the text first in the \"Text\" field.",
 "Önce metni \"Metin\" alanına yazın."
@@ -1135,6 +1171,18 @@
 "Updates arrive live",
 "Güncellemeler anında gelir"
 ],
+"التحقق بخطوتين": [
+"Two-step sign-in",
+"İki adımlı giriş"
+],
+"التحقق بخطوتين غير مفعّل.": [
+"Two-step sign-in is off.",
+"İki adımlı giriş kapalı."
+],
+"التحقق بخطوتين مفعّل مسبقاً.": [
+"Two-step sign-in is already on.",
+"İki adımlı giriş zaten açık."
+],
 "التحكم الصوتي": [
 "Voice control",
 "Ses kontrolü"
@@ -1275,6 +1323,10 @@
 "The link is incomplete. Open it from the email again.",
 "Bağlantı eksik. E-postadan tekrar açın."
 ],
+"الرجوع إلى تسجيل الدخول": [
+"Back to sign-in",
+"Girişe dön"
+],
 "الردود بدون صوت": [
 "Replies without voice",
 "Sessiz yanıtlar"
@@ -1294,6 +1346,10 @@
 "الرقم وحده يُستخدم لنصف قطر الدائرة، أو لطول الخط باتجاه المؤشر، أو لمسافة الإزاحة.": [
 "A number alone is used as the circle radius, the line length toward the cursor, or the offset distance.",
 "Tek başına bir sayı, daire yarıçapı, imlece doğru çizgi uzunluğu veya öteleme mesafesi olarak kullanılır."
+],
+"الرمز غير صحيح. تأكد من وقت جهازك وجرّب الرمز الجديد.": [
+"Wrong code. Check your device's clock and try the new code.",
+"Kod yanlış. Cihazınızın saatini kontrol edip yeni kodu deneyin."
 ],
 "الزاوية": [
 "Angle",
@@ -1855,6 +1911,10 @@
 "The Google sign-in session expired. Please try again.",
 "Google oturum açma süresi doldu. Lütfen tekrar deneyin."
 ],
+"انتهت مهلة التحقق. سجّل الدخول من جديد.": [
+"Verification timed out. Sign in again.",
+"Doğrulama süresi doldu. Yeniden giriş yapın."
+],
 "انتهى الأمر.": [
 "Command finished.",
 "Komut tamamlandı."
@@ -2158,6 +2218,10 @@
 "تأكد أن الهوامش أقل من نصف أبعاد اللوح وأن إعدادات اللوح ضمن الحدود.": [
 "Make sure the margins are less than half the sheet size and the sheet settings are within limits.",
 "Kenar paylarının plaka ölçüsünün yarısından az olduğundan ve plaka ayarlarının sınırlar içinde olduğundan emin olun."
+],
+"تأكيد": [
+"Confirm",
+"Onayla"
 ],
 "تأكيد البريد الإلكتروني": [
 "Confirm email",
@@ -2643,6 +2707,14 @@
 "Couldn't search the library.",
 "Kütüphanede arama yapılamadı."
 ],
+"تعذر التحقق حالياً.": [
+"Could not verify right now.",
+"Şu anda doğrulanamadı."
+],
+"تعذر التحقق.": [
+"Could not verify.",
+"Doğrulanamadı."
+],
 "تعذر التعرف على الصوت.": [
 "Couldn't recognise the speech.",
 "Konuşma tanınamadı."
@@ -2654,6 +2726,10 @@
 "تعذر تحديث اسم المشروع.": [
 "Couldn't update the project name.",
 "Proje adı güncellenemedi."
+],
+"تعذر تحديث التحقق بخطوتين حالياً.": [
+"Could not update two-step sign-in right now.",
+"İki adımlı giriş şu anda güncellenemedi."
 ],
 "تعذر تحديد المشروع لحفظ التصميم.": [
 "Couldn't determine the project to save the design.",
@@ -2843,6 +2919,10 @@
 "Explode",
 "Patlat"
 ],
+"تفعيل": [
+"Turn on",
+"Etkinleştir"
+],
 "تقدير أولي": [
 "Preliminary estimate",
 "Ön tahmin"
@@ -2943,6 +3023,10 @@
 "The project was created but no furniture section ID was returned.",
 "Proje oluşturuldu ancak mobilya bölümü kimliği dönmedi."
 ],
+"تم إنشاء رموز استرداد جديدة؛ القديمة لم تعد تعمل.": [
+"New recovery codes created; the old ones no longer work.",
+"Yeni kurtarma kodları oluşturuldu; eskileri artık çalışmaz."
+],
 "تم إنشاء مخطط القص DXF الاسمي. لا يتضمن تعويض مسار أداة أو ترتيب قص محسّناً.": [
 "The nominal DXF cutting layout was created. It doesn't include tool path compensation or optimised cutting order.",
 "Nominal DXF kesim planı oluşturuldu. Takım yolu telafisi veya optimize kesim sırası içermez."
@@ -2966,6 +3050,10 @@
 "تم إنهاء الجلسة.": [
 "Session ended.",
 "Oturum sonlandırıldı."
+],
+"تم إيقاف التحقق بخطوتين.": [
+"Two-step sign-in turned off.",
+"İki adımlı giriş kapatıldı."
 ],
 "تم استرجاع التعديلات المحفوظة على هذا الجهاز.": [
 "Changes saved on this device were restored.",
@@ -3054,6 +3142,10 @@
 "تم تفجير العنصر إلى": [
 "Item exploded into",
 "Öğe şuna patlatıldı:"
+],
+"تم تفعيل التحقق بخطوتين.": [
+"Two-step sign-in is on.",
+"İki adımlı giriş açıldı."
 ],
 "تم تمديد الخط.": [
 "Line extended.",
@@ -3239,6 +3331,10 @@
 "Download the drawing as a DXF file for CAD programs",
 "Çizimi CAD programları için DXF dosyası olarak indir"
 ],
+"تنزيل الرموز": [
+"Download codes",
+"Kodları indir"
+],
 "تنزيل جدول المساحات والكميات CSV": [
 "Download the room schedule and quantities as CSV",
 "Alan çizelgesini ve miktarları CSV olarak indir"
@@ -3306,6 +3402,10 @@
 "جارٍ الاستماع… تكلّم الآن": [
 "Listening… speak now",
 "Dinleniyor… şimdi konuşun"
+],
+"جارٍ التحقق...": [
+"Verifying...",
+"Doğrulanıyor..."
 ],
 "جارٍ التغيير...": [
 "Changing...",
@@ -3583,6 +3683,10 @@
 "Saved from the design editor",
 "Tasarım düzenleyicisinden kaydedildi"
 ],
+"حفظتها": [
+"I saved them",
+"Kaydettim"
+],
 "حلقة": [
 "Ring",
 "Halka"
@@ -3831,6 +3935,22 @@
 "Shelves",
 "Raflar"
 ],
+"رمز QR لتطبيق المصادقة": [
+"QR code for the authenticator app",
+"Doğrulama uygulaması için QR kodu"
+],
+"رمز التحقق": [
+"Verification code",
+"Doğrulama kodu"
+],
+"رمز التحقق غير صحيح.": [
+"The verification code is wrong.",
+"Doğrulama kodu yanlış."
+],
+"رمز التطبيق (6 أرقام)": [
+"App code (6 digits)",
+"Uygulama kodu (6 hane)"
+],
 "رمز العملة": [
 "Currency code",
 "Para birimi kodu"
@@ -3838,6 +3958,14 @@
 "رمز العملة غير مدعوم. استخدم USD أو EUR أو GBP أو TRY أو SYP، أو اتركه فارغاً لحفظ التصميم دون تكلفة.": [
 "Unsupported currency code. Use USD, EUR, GBP, TRY or SYP, or leave it empty to save the design without cost.",
 "Desteklenmeyen para birimi kodu. USD, EUR, GBP, TRY veya SYP kullanın ya da tasarımı maliyetsiz kaydetmek için boş bırakın."
+],
+"رموز استرداد جديدة": [
+"New recovery codes",
+"Yeni kurtarma kodları"
+],
+"رموز الاسترداد — احفظها في مكان آمن. كل رمز يعمل مرة واحدة ولن تظهر مرة أخرى.": [
+"Recovery codes — keep them somewhere safe. Each works once and they will not be shown again.",
+"Kurtarma kodları — güvenli bir yerde saklayın. Her biri bir kez çalışır ve tekrar gösterilmez."
 ],
 "زاوية": [
 "Angle",
@@ -4846,6 +4974,10 @@
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
 "Onaya göre konfirmat veya kavela"
+],
+"لإيقافه يمكنك أيضاً كتابة أحد رموز الاسترداد.": [
+"To turn it off you can also type one of your recovery codes.",
+"Kapatmak için kurtarma kodlarınızdan birini de yazabilirsiniz."
 ],
 "لا تغييرات غير محفوظة": [
 "No unsaved changes",
@@ -5998,6 +6130,10 @@
 "يومياً": [
 "per day",
 "günlük"
+],
+"يُطلب رمز من تطبيق المصادقة عند كل تسجيل دخول. رموز الاسترداد المتبقية:": [
+"A code from your authenticator app is asked at every sign-in. Recovery codes left:",
+"Her girişte doğrulama uygulamasından bir kod istenir. Kalan kurtarma kodları:"
 ],
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",
