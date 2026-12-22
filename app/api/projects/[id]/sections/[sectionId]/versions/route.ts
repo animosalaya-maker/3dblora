@@ -1,3 +1,4 @@
+import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -67,6 +68,8 @@ export async function POST(request: NextRequest, context: Context) {
         select: { id: true }
       });
       if (!project || !isSectionModelValid(parsed.data.model, project.category, firstSection?.id === sectionId)) return { kind: "INVALID_MODEL" as const };
+      const locked = lockViolations(section.model, parsed.data.model, role === "OWNER");
+      if (locked.length) return { kind: "LOCKED" as const, locked };
       const latest = await tx.projectSectionVersion.findFirst({
         where: { sectionId },
         orderBy: { version: "desc" },
@@ -121,6 +124,7 @@ export async function POST(request: NextRequest, context: Context) {
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
 
     if (result.kind === "NOT_FOUND") return NextResponse.json({ error: "القسم غير موجود." }, { status: 404 });
+    if (result.kind === "LOCKED") return NextResponse.json({ error: LOCK_ERROR + result.locked.join("، "), code: "ELEMENT_LOCKED" }, { status: 403 });
     if (result.kind === "INVALID_MODEL") return NextResponse.json({ error: "مواصفات التصميم غير صالحة لهذا القسم." }, { status: 400 });
     if (result.kind === "CONFLICT") return NextResponse.json({
       error: "تم حفظ نسخة أحدث من هذا القسم. أعد تحميله قبل الحفظ.",
