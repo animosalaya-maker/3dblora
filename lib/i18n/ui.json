@@ -1771,6 +1771,10 @@
 "Outer dimensions leave a small margin for the cavity and walls.",
 "Dış ölçüler hazne ve duvarlar için küçük bir pay bırakır."
 ],
+"الأبعاد الكلية": [
+"Overall size",
+"Toplam ölçüler"
+],
 "الأبعاد الكلية التقريبية:": [
 "Approximate overall dimensions:",
 "Yaklaşık toplam ölçüler:"
@@ -2395,6 +2399,10 @@
 "Message not found.",
 "Mesaj bulunamadı."
 ],
+"الرسم 2D": [
+"2D drawing",
+"2D çizim"
+],
 "الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.": [
 "The drawing is schematic only, not a certified manufacturing or medical model. Don't use the wheelchair dimensions or drawings to decide on manufacture or use before analysis, testing and review by a qualified engineer.",
 "Çizim yalnızca şematiktir; onaylı bir üretim veya tıbbi model değildir. Analiz, test ve uzman mühendis incelemesinden önce tekerlekli sandalye ölçülerini veya çizimlerini üretim ya da kullanım kararı için kullanmayın."
@@ -2807,6 +2815,10 @@
 "Items:",
 "Öğeler:"
 ],
+"العنصر": [
+"Item",
+"Öğe"
+],
 "العنصر غير موجود أو لا يمكن الوصول إليه.": [
 "The item doesn't exist or can't be accessed.",
 "Öğe mevcut değil veya erişilemiyor."
@@ -3127,6 +3139,10 @@
 "Material",
 "Malzeme"
 ],
+"المادة / الطبقة": [
+"Material / layer",
+"Malzeme / katman"
+],
 "المادة / القطعة": [
 "Material / part",
 "Malzeme / parça"
@@ -3406,6 +3422,10 @@
 "المقاس": [
 "Size",
 "Ölçü"
+],
+"المقاس (mm)": [
+"Size (mm)",
+"Ölçü (mm)"
 ],
 "المقاس النهائي (mm)": [
 "Finished size (mm)",
@@ -4190,6 +4210,10 @@
 "بيانات هذا القسم ليست نموذجاً هندسياً متوافقاً مع محرر الهندسة الحالي.": [
 "This section's data isn't an engineering model compatible with the current engineering editor.",
 "Bu bölümün verisi mevcut mühendislik düzenleyicisiyle uyumlu bir mühendislik modeli değil."
+],
+"بُعد": [
+"Dimension",
+"Ölçü"
 ],
 "بُعد القطر يعمل على الدوائر.": [
 "The diameter dimension works on circles.",
@@ -6067,6 +6091,10 @@
 "s",
 "sn"
 ],
+"ثابت": [
+"Fixed",
+"Sabit"
+],
 "ثابت النابض": [
 "Spring rate",
 "Yay sabiti"
@@ -6274,6 +6302,10 @@
 "جدول المساحات": [
 "Room schedule",
 "Alan çizelgesi"
+],
+"جدول المقاسات": [
+"Dimensions table",
+"Ölçü tablosu"
 ],
 "جسم الصوبة": [
 "Heater body",
@@ -6854,6 +6886,10 @@
 "خط 32 A بكابل 6 mm²": [
 "32 A line with 6 mm² cable",
 "6 mm² kablolu 32 A hat"
+],
+"خط حر": [
+"Freehand",
+"Serbest çizgi"
 ],
 "خط كهرباء خاص، مي باردة وصرف": [
 "Own electrical line, cold water and drain",
@@ -8535,6 +8571,10 @@
 "items",
 "öğe"
 ],
+"عنصر · بالملليمتر": [
+"items · in millimetres",
+"öğe · milimetre"
+],
 "عنصر تسخين تصوري": [
 "Conceptual heating element",
 "Kavramsal ısıtıcı eleman"
@@ -9378,6 +9418,10 @@
 "كل الفريق": [
 "Whole team",
 "Tüm ekip"
+],
+"كل المقاسات": [
+"All dimensions",
+"Tüm ölçüler"
 ],
 "كل حلقات التدفئة تبدأ وتنتهي هنا": [
 "Every heating loop starts and ends here",
@@ -11011,6 +11055,10 @@
 "Fit",
 "Sığdır"
 ],
+"ملاحظات": [
+"Notes",
+"Notlar"
+],
 "ملاحظات السلامة": [
 "Safety notes",
 "Güvenlik notları"
@@ -11967,6 +12015,10 @@
 "Saves a version automatically one minute after the last change",
 "Son değişiklikten bir dakika sonra otomatik olarak bir sürüm kaydeder"
 ],
+"يدور": [
+"Turns",
+"Döner"
+],
 "يرجى مراجعة القيم": [
 "Please review the values",
 "Lütfen değerleri gözden geçirin"
@@ -12043,6 +12095,10 @@
 "You can view and export, but cannot save changes.",
 "Görüntüleyip dışa aktarabilirsiniz, ancak değişiklikleri kaydedemezsiniz."
 ],
+"ينزلق": [
+"Slides",
+"Kayar"
+],
 "يوجد تعديل غير مرفوع محفوظ على هذا الجهاز (": [
 "There is an unsynced change saved on this device (",
 "Bu cihazda kaydedilmiş, yüklenmemiş bir değişiklik var ("
@@ -12071,8 +12127,16 @@
 "— read only, you can't save changes.",
 "— salt okunur, değişiklik kaydedemezsiniz."
 ],
+"▦ الكل": [
+"▦ All",
+"▦ Tümü"
+],
 "✓ تم تطبيق التعديل": [
 "✓ Change applied",
 "✓ Değişiklik uygulandı"
+],
+"📏 المقاسات": [
+"📏 Dimensions",
+"📏 Ölçüler"
 ]
 }

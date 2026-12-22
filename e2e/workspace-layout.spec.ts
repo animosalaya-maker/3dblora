@@ -27,3 +27,20 @@ test("workspace is one screen: editor near the top, no page scrolling, side tabs
   await expect(page.getByRole("button", { name: /تصدير رسم DXF/ })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath("workspace-1920.png") });
 });
+
+test("view switcher shows all dimensions and the all-in-one view", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  const register = await page.request.post("/api/auth/register", { headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.3" }, data: { email: "views-e2e@example.com", password: "Harbor-Willow-Lantern-63", displayName: "Views" } });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", { headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.4" }, data: { name: "Views", category: "custom-product", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: "Views", dimensions: { width: 600, height: 400, depth: 300 }, customParts: [{ code: "PART-001", name: "Panel", quantity: 2, shape: "box", dimensions: { width: 600, height: 18, depth: 300 }, specification: "" }], notes: "" } } });
+  expect(created.status(), await created.text()).toBe(201);
+  await page.goto("/engineering/workspace?project=" + (await created.json()).project.id);
+  await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+  await page.getByRole("tab", { name: /المقاسات/ }).click();
+  const table = page.getByRole("region", { name: "جدول المقاسات" });
+  await expect(table).toContainText("600 × 18 × 300");
+  await page.getByRole("tab", { name: /الكل/ }).click();
+  await expect(page.locator(".view-all .belora-cad")).toBeVisible();
+  await expect(page.locator(".view-all .blora-studio-viewport")).toBeVisible();
+  await expect(page.locator(".view-all .dimensions-view")).toBeVisible();
+});
