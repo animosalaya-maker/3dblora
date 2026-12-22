@@ -10,12 +10,16 @@ export type PlanLimits = {
   aiPerDay: number;
   /** Members plus pending invitations on one project owned by the user. */
   membersPerProject: number;
+  /** Production package: full ZIP for the workshop, casting/moulding tools, printable sheet. */
+  productionZip: boolean;
+  molds: boolean;
+  productionPrint: boolean;
 };
 
 export const PLANS: Record<PlanId, { label: string; limits: PlanLimits }> = {
-  FREE: { label: "مجاني", limits: { projects: 25, aiPerDay: 100, membersPerProject: 5 } },
-  PRO: { label: "احترافي", limits: { projects: 300, aiPerDay: 300, membersPerProject: 20 } },
-  TEAM: { label: "فرق", limits: { projects: 2000, aiPerDay: 1000, membersPerProject: 50 } }
+  FREE: { label: "مجاني", limits: { projects: 25, aiPerDay: 100, membersPerProject: 5, productionZip: false, molds: false, productionPrint: false } },
+  PRO: { label: "احترافي", limits: { projects: 300, aiPerDay: 300, membersPerProject: 20, productionZip: true, molds: true, productionPrint: false } },
+  TEAM: { label: "فرق", limits: { projects: 2000, aiPerDay: 1000, membersPerProject: 50, productionZip: true, molds: true, productionPrint: true } }
 };
 
 export const PLAN_LIMIT_CODE = "PLAN_LIMIT";
@@ -36,7 +40,7 @@ export function planLimits(user: Parameters<typeof effectivePlan>[0], now = Date
   return PLANS[effectivePlan(user, now)].limits;
 }
 
-export function planLimitMessage(kind: keyof PlanLimits, limit: number): string {
+export function planLimitMessage(kind: "projects" | "aiPerDay" | "membersPerProject", limit: number): string {
   if (kind === "projects") return `وصلت إلى حد المشاريع في خطتك (${limit} مشروع). احذف مشروعاً أو رقِّ خطتك.`;
   if (kind === "membersPerProject") return `وصلت إلى حد أعضاء المشروع في خطتك (${limit} عضو).`;
   return `وصلت إلى الحد اليومي لطلبات المساعد في خطتك (${limit} طلب). يتجدد الحد غداً.`;

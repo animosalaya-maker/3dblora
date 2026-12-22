@@ -62,7 +62,9 @@ export async function getCurrentSession() {
           displayName: true,
           role: true,
           disabledAt: true,
-          emailVerifiedAt: true
+          emailVerifiedAt: true,
+          plan: true,
+          planExpiresAt: true
         }
       }
     }

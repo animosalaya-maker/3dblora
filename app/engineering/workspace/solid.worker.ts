@@ -2,12 +2,16 @@
 // OpenCascade (replicad) runs here, off the main thread. The ~22 MB kernel loads once, on first use.
 import opencascade from "replicad-opencascadejs";
 import * as replicad from "replicad";
-import { evaluateSolid, exportSolids, findInterferences, importModelShape, type Solid, type SolidContext, type SolidResult } from "@/lib/solid-model";
+import { buildSolidShape, evaluateSolid, exportSolids, findInterferences, importModelShape, solidsBom, solidsBomCsv, type Solid, type SolidContext, type SolidResult } from "@/lib/solid-model";
+import { moldFor, partFileName, productionPlan, productionSheetText, zipFiles } from "@/lib/production-package";
 
 type Request =
   | { id: number; type: "evaluate"; solids: Solid[]; quality?: "draft" | "fine" }
   | { id: number; type: "export"; solids: Solid[]; format: "step" | "stl" }
-  | { id: number; type: "interference"; solids: Solid[] };
+  | { id: number; type: "interference"; solids: Solid[] }
+  | { id: number; type: "production"; solids: Solid[] }
+  | { id: number; type: "mold"; solids: Solid[]; solidId: string }
+  | { id: number; type: "package"; solids: Solid[]; molds: boolean };
 
 let ready: Promise<void> | null = null;
 const cache = new Map<string, SolidResult>();
@@ -37,6 +41,41 @@ async function context(solids: Solid[]): Promise<SolidContext> {
   }
   return { imported: imported as SolidContext["imported"] };
 }
+/** STEP file with the two mould halves, pulled apart along the opening axis so both are visible. */
+async function moldStep(solid: Solid, ctx: SolidContext) {
+  const R = replicad as unknown as { exportSTEP: (shapes: { shape: unknown; name: string; color?: string }[]) => Blob };
+  const mold = moldFor(replicad, buildSolidShape(replicad, solid, ctx));
+  const gap = [0, 0, 0]; gap[["x", "y", "z"].indexOf(mold.pullAxis)] = mold.wall * 2;
+  const upper = (mold.upper as { translate: (v: number[]) => unknown }).translate(gap);
+  const blob = R.exportSTEP([{ shape: mold.lower, name: "mold-lower", color: "#8a6d3b" }, { shape: upper, name: "mold-upper", color: "#b08d57" }]);
+  return { step: new Uint8Array(await blob.arrayBuffer()), notes: mold.notes };
+}
+
+/** ZIP for the workshop: per part STEP, STL, drawing and (when allowed) mould; production sheet; parts list. */
+async function productionPackage(solids: Solid[], molds: boolean, ctx: SolidContext): Promise<Uint8Array> {
+  const visible = solids.filter(s => !s.hidden);
+  const { parts, assembly } = productionPlan(replicad, visible, ctx);
+  const files: { name: string; data: Uint8Array | string }[] = [];
+  const results: Record<string, { volume?: number; bbox?: [number, number, number, number, number, number] }> = {};
+  for (const [i, part] of parts.entries()) {
+    const solid = visible.find(s => s.id === part.id)!;
+    const base = "parts/" + partFileName(part.name, i);
+    results[solid.id] = { volume: part.volume ?? undefined, bbox: [0, 0, 0, ...part.size] };
+    if (part.drawingSvg) files.push({ name: base + " - drawing.svg", data: part.drawingSvg });
+    try {
+      files.push({ name: base + ".step", data: await exportSolids(replicad, [solid], "step", ctx) });
+      files.push({ name: base + ".stl", data: await exportSolids(replicad, [solid], "stl", ctx) });
+    } catch { /* part failed to build; its sheet says so */ }
+    if (molds && part.needsMold) {
+      try { const m = await moldStep(solid, ctx); part.moldNotes = m.notes; files.push({ name: base + " - mold.step", data: m.step }); }
+      catch { part.moldNotes = ["تعذر توليد القالب آلياً لهذه القطعة."]; }
+    }
+  }
+  files.unshift({ name: "production-sheet.txt", data: productionSheetText(parts, assembly) });
+  files.push({ name: "parts-list.csv", data: solidsBomCsv(solidsBom(visible, results)) });
+  return zipFiles(files);
+}
+
 function load() {
   ready ??= (async () => {
     const oc = await (opencascade as unknown as (options?: object) => Promise<unknown>)();
@@ -67,6 +106,16 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
       scope.postMessage({ id: request.id, results }, transfer as Transferable[]);
     } else if (request.type === "interference") {
       scope.postMessage({ id: request.id, interferences: findInterferences(replicad, request.solids, 1, ctx) });
+    } else if (request.type === "production") {
+      scope.postMessage({ id: request.id, production: productionPlan(replicad, request.solids, ctx) });
+    } else if (request.type === "mold") {
+      const solid = request.solids.find(s => s.id === request.solidId);
+      if (!solid) throw new Error("القطعة غير موجودة.");
+      const bytes = await moldStep(solid, ctx);
+      scope.postMessage({ id: request.id, bytes: bytes.step, notes: bytes.notes }, [bytes.step.buffer as ArrayBuffer]);
+    } else if (request.type === "package") {
+      const bytes = await productionPackage(request.solids, request.molds, ctx);
+      scope.postMessage({ id: request.id, bytes }, [bytes.buffer as ArrayBuffer]);
     } else {
       const bytes = await exportSolids(replicad, request.solids, request.format, ctx);
       scope.postMessage({ id: request.id, bytes }, [bytes.buffer as ArrayBuffer]);

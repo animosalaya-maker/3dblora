@@ -5,9 +5,10 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { appearanceOf } from "@/lib/solid-appearance";
-import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
+import { ProductionPanel } from "./ProductionPanel";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
@@ -58,6 +59,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const worker = useRef<Worker | null>(null);
   const pending = useRef(new Map<number, (data: { results?: SolidResult[]; bytes?: Uint8Array; interferences?: Interference[]; error?: string }) => void>());
   const [playing, setPlaying] = useState(false);
+  const [showProduction, setShowProduction] = useState(false);
   const [explode, setExplode] = useState(0);
   const [showBom, setShowBom] = useState(false);
   const [clashes, setClashes] = useState<Interference[] | null>(null);
@@ -329,6 +331,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
           <label className="solid-explode">تفكيك<input aria-label="تفكيك القطع" type="range" min="0" max="1" step="0.05" value={explode} onChange={e => setExplode(Number(e.target.value))}/></label>
           <button type="button" disabled={solids.length < 2 || checking} onClick={() => { setChecking(true); void call({ type: "interference", solids }).then(data => { setChecking(false); if (data.error) setEngineError(data.error); else setClashes(data.interferences ?? []); }); }}><ScanSearch size={14}/> {checking ? "جارٍ الفحص…" : "فحص التداخل"}</button>
           <button type="button" aria-pressed={showBom} disabled={!solids.length} onClick={() => setShowBom(v => !v)}><Table size={14}/> قائمة القطع</button>
+          <button type="button" aria-pressed={showProduction} disabled={!solids.length} onClick={() => setShowProduction(v => !v)}><Factory size={14}/> ملف الإنتاج</button>
           <button type="button" aria-pressed={showEdges} onClick={() => setShowEdges(v => !v)}>حواف</button>
           <button type="button" onClick={() => three.current?.fit()}><Box size={14}/> ملاءمة</button>
           <button type="button" disabled={!solid || Boolean(exporting)} onClick={() => solid && void download("step", [solid])}><Download size={14}/> STEP</button>
@@ -341,6 +344,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         <tbody>{bom.map((line, i) => <tr key={line.id}><td>{i + 1}</td><td>{line.name}</td><td>{line.material || "—"}</td><td>{line.quantity}</td><td dir="ltr">{line.size}</td><td>{line.volume === null ? "—" : (line.volume / 1000).toFixed(2)}</td><td>{line.mass === null ? "—" : line.mass.toFixed(3)}</td></tr>)}</tbody>
         <tfoot><tr><td colSpan={6}>المجموع</td><td>{bom.reduce((s, l) => s + (l.mass ?? 0), 0).toFixed(3)}</td></tr></tfoot></table>
         <button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([solidsBomCsv(bom)], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "parts-list.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }}><Download size={14}/> CSV</button></div>; })()}
+      {showProduction && solids.length > 0 && <ProductionPanel solids={solids} call={call as never}/>}
       {(engineError || result?.error) && <div className="solid-error" role="alert">{engineError || (result?.featureIndex !== undefined ? "الخطوة " + (result.featureIndex + 1) + ": " : "") + result?.error}</div>}
       <div ref={host} className="solid-canvas"/>
     </div>

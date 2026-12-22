@@ -1,0 +1,328 @@
+// Production package: for every part of a solid model, how it is made (process, material, mass,
+// operations in order), 2D drawings with overall dimensions, casting/moulding tool halves, and the
+// assembly order. Everything is computed from the feature list and the B-rep; no AI is involved.
+// The results are a starting point for a workshop or foundry, which must review them before use.
+import { buildSolidShape, solidDensity, type Solid, type SolidContext, type SolidFeature } from "./solid-model";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+type Replicad = any;
+type Shape = any;
+
+export type Process = "cast" | "injection" | "rubber" | "turn" | "mill" | "router" | "print" | "glass" | "concrete" | "spring" | "bought";
+
+export const PROCESS_LABELS: Record<Process, string> = {
+  cast: "صب معدني ثم تشغيل", injection: "حقن بلاستيك بقالب", rubber: "كبس مطاط بقالب", turn: "خراطة (مخرطة)", mill: "تفريز CNC",
+  router: "قص وتفريز خشب (راوتر CNC)", print: "طباعة ثلاثية الأبعاد", glass: "قص وتشطيب زجاج", concrete: "صب خرسانة في قالب",
+  spring: "لف نابض (أو شراء جاهز)", bought: "قطعة جاهزة للشراء"
+};
+
+/** Processes that need a two-part mould or die. */
+export const MOLDED: ReadonlySet<Process> = new Set(["cast", "injection", "rubber", "concrete"]);
+
+export type PartPlan = {
+  id: string; name: string; material: string; quantity: number;
+  mass: number | null; volume: number | null; size: [number, number, number];
+  process: Process; processLabel: string; alternatives: string[];
+  ops: string[]; notes: string[]; needsMold: boolean;
+};
+
+const fmt = (n: number) => (Math.round(n * 10) / 10).toString();
+const isBody = (f: SolidFeature) => ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "import", "library"].includes(f.op);
+const METALS = ["فولاذ", "ستانلس", "حديد صب", "ألمنيوم", "نحاس", "نحاس أصفر"];
+
+/** True when every body sits on the Z axis and is round, so the part can be made on a lathe. */
+function isRotational(features: SolidFeature[]): boolean {
+  let bodies = 0;
+  for (const f of features) {
+    if (f.op === "rotate" || f.op === "mirror") return false;
+    if (f.op === "move" && (f.by.x || f.by.y)) return false;
+    if (f.op === "hole" && (f.x || f.y)) return false;
+    if (f.op === "holeCircle") continue;
+    if (!isBody(f)) continue;
+    bodies++;
+    if (!["cylinder", "tube", "cone", "revolve", "sphere"].includes(f.op) && !(f.op === "extrude" && (f.profile.kind === "circle" || f.profile.kind === "ring"))) return false;
+    const at = (f as { at?: { x: number; y: number } }).at, rot = (f as { rotate?: { x: number; y: number } }).rotate;
+    if ((at && (at.x || at.y)) || (rot && (rot.x || rot.y))) return false;
+  }
+  return bodies > 0;
+}
+
+/** Chooses how a part is made and lists the operations in shop order. */
+export function planPart(solid: Solid, size: [number, number, number], volume: number | null): PartPlan {
+  const material = solid.material ?? "";
+  const f = solid.features;
+  const bodies = f.filter(isBody);
+  const [w, d, h] = size;
+  const density = solidDensity(solid);
+  const base = { id: solid.id, name: solid.name, material, quantity: solid.quantity ?? 1, size, volume, mass: volume !== null && density ? volume * 1e-9 * density : null };
+  const ops: string[] = [], notes: string[] = [];
+  let process: Process, alternatives: string[] = [];
+
+  if (bodies.length && bodies.every(b => b.op === "library" || b.op === "import")) {
+    process = "bought";
+    ops.push("اطلبها جاهزة بالمقاس والمواصفة من المورّد", "افحص المقاسات عند الاستلام");
+  } else if (f.some(x => x.op === "spring")) {
+    const s = f.find(x => x.op === "spring") as Extract<SolidFeature, { op: "spring" }>;
+    process = "spring";
+    ops.push(`لف سلك Ø${fmt(s.d)} mm على قطر وسطي ${fmt(s.D)} mm، خطوة ${fmt(s.pitch)} mm، ${fmt(s.turns)} لفة`, "تسوية وطحن الطرفين", "معالجة حرارية لإزالة الإجهاد");
+  } else if (material === "PLA") {
+    process = "print"; alternatives = [PROCESS_LABELS.injection];
+    ops.push("صدّر الملف STL وجهّزه في برنامج التقطيع", "اطبع بطبقة 0.2 mm و3 جدران على الأقل", "أزل الدعامات ونظّف السطح");
+  } else if (material === "بلاستيك ABS" || material === "نايلون") {
+    process = "injection"; alternatives = [PROCESS_LABELS.print, PROCESS_LABELS.mill];
+    ops.push("صنّع قالب الحقن بنصفين (انظر القالب)", `حقن ${material} في القالب`, "تبريد ثم فتح القالب وإخراج القطعة", "قص فتحة الحقن وتنظيف الحواف");
+    notes.push("أضف زاوية سحب 1° إلى 2° على الجدران العمودية وسماكة جدار منتظمة (1.5 إلى 3 mm).");
+  } else if (material === "مطاط") {
+    process = "rubber";
+    ops.push("صنّع قالب الكبس بنصفين", "كبس المطاط وتسخينه حتى الفلكنة", "إزالة الزوائد");
+  } else if (material === "خشب" || material === "MDF") {
+    process = "router"; alternatives = ["قص يدوي بالمنشار والمثقب"];
+    ops.push(`قص لوح ${fmt(w + 10)} × ${fmt(d + 10)} mm بسماكة ${fmt(h)} mm`, "تفريز الشكل بالراوتر");
+  } else if (material === "زجاج") {
+    process = "glass";
+    ops.push(`قص زجاج ${fmt(w)} × ${fmt(d)} mm بسماكة ${fmt(h)} mm`, "تشطيب الحواف", "تقسية إذا لزم للأمان");
+  } else if (material === "خرسانة") {
+    process = "concrete";
+    ops.push("جهّز القالب (الكوفراج) والتسليح", "صب الخرسانة ورجّها", "معالجة بالماء 7 أيام على الأقل ثم فك القالب");
+  } else if (METALS.includes(material) || !material) {
+    const big = Math.max(w, d, h) > 80;
+    const complex = bodies.length >= 4 || f.some(x => x.op === "shell");
+    if (material === "حديد صب" || ((material === "ألمنيوم" || material === "نحاس أصفر") && complex && big)) {
+      process = "cast"; alternatives = [PROCESS_LABELS.mill];
+      ops.push("صنّع نموذج الصب والقالب بنصفين مع مجرى الصب (انظر القالب)", `صب ${material}`, "كسر القالب وقص مجاري الصب والتغذية", "سفع رملي لتنظيف السطح");
+      if (material === "ألمنيوم") ops.push("معالجة حرارية T6 إذا لزمت المتانة");
+      ops.push("تشغيل أسطح التركيب والمقاعد بسماحية 2 mm من الصب");
+      notes.push("أضف زاوية سحب 1° إلى 3° على الجدران العمودية، وسماحية تشغيل 1.5 إلى 3 mm على الأسطح المشغولة، وتدويراً داخلياً R3 على الأقل.");
+    } else if (isRotational(f)) {
+      process = "turn"; alternatives = [PROCESS_LABELS.mill];
+      const dia = Math.max(w, d);
+      ops.push(`قص قضيب ${material || "معدني"} Ø${fmt(dia + 4)} mm بطول ${fmt(h + 6)} mm`, "تثبيت في الظرف وتسوية الوجه", `خراطة خارجية إلى Ø${fmt(dia)} mm`);
+      for (const x of f) {
+        if (x.op === "tube") ops.push(`ثقب ثم خراطة داخلية إلى Ø${fmt(x.ri * 2)} mm`);
+        if (x.op === "revolve") ops.push("خراطة البروفايل حسب الرسم (CNC أو قالب نسخ)");
+        if (x.op === "cone") ops.push(`خراطة مخروطية من Ø${fmt(x.r1 * 2)} إلى Ø${fmt(x.r2 * 2)} mm`);
+        if (x.op === "hole") ops.push(`ثقب مركزي Ø${fmt(x.r * 2)} mm${x.depth ? " بعمق " + fmt(x.depth) + " mm" : " نافذ"}`);
+      }
+      ops.push("قلب القطعة وتسوية الطرف التاني بالطول النهائي");
+    } else {
+      process = "mill"; alternatives = big && complex ? [PROCESS_LABELS.cast] : [];
+      ops.push(`قص بلوك ${material || "معدني"} ${fmt(w + 6)} × ${fmt(d + 6)} × ${fmt(h + 6)} mm`, "تفريز الوجوه الستة للمقاس الخارجي");
+      for (const x of f) {
+        if (x.op === "shell") ops.push(`تفريز التجويف بجدار ${fmt(x.t)} mm`);
+        if (x.op === "extrude" || x.op === "revolve") ops.push("تفريز الشكل حسب الرسم (CNC ثلاثي المحاور)");
+      }
+    }
+    for (const x of f) {
+      if (process === "turn" && x.op === "hole") continue;
+      if (x.op === "hole") ops.push(`ثقب Ø${fmt(x.r * 2)} mm عند (${fmt(x.x)}، ${fmt(x.y)})${x.depth ? " بعمق " + fmt(x.depth) + " mm" : " نافذ"}`);
+      if (x.op === "holeCircle") ops.push(`${x.count} ثقوب Ø${fmt(x.r * 2)} mm على دائرة نصف قطرها ${fmt(x.pitchR)} mm`);
+      if (x.op === "fillet") ops.push(`تدوير الحواف R${fmt(x.r)} mm`);
+      if (x.op === "chamfer") ops.push(`شطف الحواف ${fmt(x.d)} mm × 45°`);
+    }
+    ops.push("إزالة الرايش والحواف الحادة", "فحص المقاسات حسب الرسم");
+    if (material === "فولاذ") notes.push("احمِ الفولاذ من الصدأ بطلاء أو تغطية بعد التشغيل.");
+  } else {
+    process = "mill";
+    ops.push(`قص بلوك ${fmt(w + 6)} × ${fmt(d + 6)} × ${fmt(h + 6)} mm`, "تشغيل حسب الرسم");
+  }
+  if (!material && process !== "bought") notes.push("لم تُحدد المادة: افترضنا معدناً. اختر المادة لتحسب الوزن وطريقة التصنيع بدقة.");
+  return { ...base, process, processLabel: PROCESS_LABELS[process], alternatives, ops, notes, needsMold: MOLDED.has(process) };
+}
+
+export type AssemblyStep = { n: number; part: string; onto: string | null; text: string };
+
+/** Assembly order: a part goes on after the part it is mounted on (base parts first, bought parts last on each level). */
+export function assemblyOrder(solids: Solid[], plans: PartPlan[]): AssemblyStep[] {
+  const byId = new Map(solids.map(s => [s.id, s]));
+  const plan = new Map(plans.map(p => [p.id, p]));
+  const depth = (s: Solid): number => { let n = 0; for (let p = s.parent; p && n < 60; p = byId.get(p)?.parent) n++; return n; };
+  const ordered = [...solids].sort((a, b) => depth(a) - depth(b) || Number(plan.get(a.id)?.process === "bought") - Number(plan.get(b.id)?.process === "bought"));
+  return ordered.map((s, i) => {
+    const parent = s.parent ? byId.get(s.parent) : undefined;
+    const qty = (s.quantity ?? 1) > 1 ? ` (${s.quantity} قطع)` : "";
+    const move = s.joint ? (s.joint.type === "revolute" ? `، بحيث تدور حول المحور ${s.joint.axis.toUpperCase()}` : `، بحيث تنزلق على المحور ${s.joint.axis.toUpperCase()}`) : "";
+    const text = parent ? `ركّب «${s.name}»${qty} على «${parent.name}»${move}.` : i === 0 ? `ثبّت «${s.name}»${qty} كقاعدة للتجميع.` : `ضع «${s.name}»${qty} في مكانه${move}.`;
+    return { n: i + 1, part: s.name, onto: parent?.name ?? null, text };
+  });
+}
+
+// ---------- Drawings ----------
+
+const VIEWS = [["front", "منظر أمامي"], ["top", "منظر علوي"], ["right", "منظر جانبي"]] as const;
+const SCALES = [10, 5, 2, 1, 1 / 2, 1 / 5, 1 / 10, 1 / 20, 1 / 50, 1 / 100];
+const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]!));
+const safePaths = (d: any): string[] => { try { return (d.toSVGPaths() as unknown[]).flat(2) as string[]; } catch { return []; } };
+const scaleLabel = (s: number) => s >= 1 ? `${s}:1` : `1:${Math.round(1 / s)}`;
+
+/** A4 landscape drawing (SVG, mm) with three projected views, hidden lines dashed, overall dimensions and a title block. */
+export function partDrawingSvg(R: Replicad, shape: Shape, plan: PartPlan): string {
+  const views = VIEWS.map(([camera, title]) => {
+    const { visible, hidden } = R.drawProjection(shape, camera);
+    const box = visible.boundingBox;
+    const [[x0, y0], [x1, y1]] = box.bounds as [[number, number], [number, number]];
+    return { title, visible: safePaths(visible), hidden: safePaths(hidden), x0, y0, w: Math.max(x1 - x0, 0.01), h: Math.max(y1 - y0, 0.01) };
+  });
+  const [front, top, right] = views;
+  // first-angle-free simple layout: front top-left, side to its right, top view below the front view.
+  const cellW = 120, cellH = 75;
+  const need = Math.max(front.w / cellW, right.w / cellW, top.w / cellW, front.h / cellH, right.h / cellH, top.h / cellH);
+  const scale = SCALES.find(s => s <= 1 / need) ?? SCALES[SCALES.length - 1];
+  const cells = [{ v: front, cx: 80, cy: 60 }, { v: right, cx: 215, cy: 60 }, { v: top, cx: 80, cy: 150 }];
+  let body = "";
+  for (const { v, cx, cy } of cells) {
+    const ox = cx - (v.x0 + v.w / 2) * scale, oy = cy + (v.y0 + v.h / 2) * scale;
+    const g = `transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${scale} ${scale})"`;
+    body += `<g ${g} fill="none" stroke="#000" stroke-width="${(0.35 / scale).toFixed(4)}" stroke-linecap="round">${v.visible.map(d => `<path d="${d}"/>`).join("")}</g>`;
+    if (v.hidden.length) body += `<g ${g} fill="none" stroke="#555" stroke-width="${(0.18 / scale).toFixed(4)}" stroke-dasharray="${(1.5 / scale).toFixed(3)} ${(1 / scale).toFixed(3)}">${v.hidden.map(d => `<path d="${d}"/>`).join("")}</g>`;
+    // overall dimensions: width under the view, height on its left
+    const L = cx - v.w * scale / 2, Rr = cx + v.w * scale / 2, T = cy - v.h * scale / 2, B = cy + v.h * scale / 2;
+    const yd = B + 7, xd = L - 7;
+    body += `<g stroke="#1a4fd0" stroke-width="0.18" fill="#1a4fd0" font-size="3" font-family="sans-serif">`
+      + `<line x1="${L}" y1="${B + 1}" x2="${L}" y2="${yd + 1}"/><line x1="${Rr}" y1="${B + 1}" x2="${Rr}" y2="${yd + 1}"/><line x1="${L}" y1="${yd}" x2="${Rr}" y2="${yd}" marker-start="url(#a)" marker-end="url(#a)"/>`
+      + `<text x="${(L + Rr) / 2}" y="${yd - 1}" text-anchor="middle" stroke="none">${fmt(v.w)}</text>`
+      + `<line x1="${L - 1}" y1="${T}" x2="${xd - 1}" y2="${T}"/><line x1="${L - 1}" y1="${B}" x2="${xd - 1}" y2="${B}"/><line x1="${xd}" y1="${T}" x2="${xd}" y2="${B}" marker-start="url(#a)" marker-end="url(#a)"/>`
+      + `<text x="${xd - 1}" y="${(T + B) / 2}" text-anchor="middle" stroke="none" transform="rotate(-90 ${xd - 1} ${(T + B) / 2})">${fmt(v.h)}</text></g>`;
+    body += `<text x="${cx}" y="${Math.min(B + 14, 200)}" text-anchor="middle" font-size="3.5" font-family="sans-serif">${v.title}</text>`;
+  }
+  const mass = plan.mass === null ? "—" : plan.mass >= 1 ? fmt(plan.mass) + " kg" : fmt(plan.mass * 1000) + " g";
+  const rows: [string, string][] = [["القطعة", plan.name], ["المادة", plan.material || "—"], ["الوزن", mass], ["العدد", String(plan.quantity)], ["التصنيع", plan.processLabel], ["المقياس", scaleLabel(scale)], ["الأبعاد الكلية", plan.size.map(fmt).join(" × ") + " mm"]];
+  const tb = rows.map(([k, v], i) => `<text x="285" y="${132 + i * 9}" text-anchor="start" font-size="3.2" font-family="sans-serif" direction="rtl"><tspan font-weight="bold">${esc(k)}: </tspan>${esc(v)}</text>`).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">`
+    + `<defs><marker id="a" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#1a4fd0"/></marker></defs>`
+    + `<rect width="297" height="210" fill="#fff"/><rect x="5" y="5" width="287" height="200" fill="none" stroke="#000" stroke-width="0.5"/>`
+    + `<rect x="160" y="124" width="132" height="81" fill="none" stroke="#000" stroke-width="0.35"/>${tb}`
+    + `<text x="285" y="198" text-anchor="start" font-size="2.6" fill="#666" font-family="sans-serif" direction="rtl">رسم مبدئي — راجعه مع الورشة قبل التصنيع. المقاسات بالـ mm.</text>`
+    + body + `</svg>`;
+}
+
+// ---------- Moulds ----------
+
+export type MoldResult = { lower: Shape; upper: Shape; pullAxis: "x" | "y" | "z"; partingAt: number; wall: number; notes: string[] };
+
+/**
+ * Two-part mould around a part: a block with the part's cavity, split on the plane across the pull axis
+ * where the part's cross-section is largest, with a pouring sprue, a vent and four locating pins.
+ */
+export function moldFor(R: Replicad, part: Shape): MoldResult {
+  const [[x0, y0, z0], [x1, y1, z1]] = part.boundingBox.bounds as [[number, number, number], [number, number, number]];
+  const ext = [x1 - x0, y1 - y0, z1 - z0];
+  const axis = ext.indexOf(Math.min(...ext)) as 0 | 1 | 2; // pull along the thinnest direction
+  const wall = Math.max(15, Math.max(...ext) * 0.2);
+  const lo = [x0 - wall, y0 - wall, z0 - wall], hi = [x1 + wall, y1 + wall, z1 + wall];
+  // parting plane at the largest cross-section (sampled), so both halves release
+  const a0 = [x0, y0, z0][axis], a1 = [x1, y1, z1][axis];
+  let best = (a0 + a1) / 2, bestArea = -1;
+  for (let i = 1; i < 10; i++) {
+    const at = a0 + (a1 - a0) * i / 10, slabLo = [...lo], slabHi = [...hi];
+    slabLo[axis] = at - 0.05; slabHi[axis] = at + 0.05;
+    try { const v = R.measureVolume(part.clone().intersect(R.makeBox(slabLo, slabHi))); if (v > bestArea) { bestArea = v; best = at; } } catch { /* empty slice */ }
+  }
+  const block = R.makeBox(lo, hi).cut(part.clone());
+  const splitLo = [...hi], splitHi = [...lo];
+  splitLo[axis] = best; splitHi[axis] = best;
+  let lower = block.clone().intersect(R.makeBox(lo, splitLo));
+  let upper = block.intersect(R.makeBox(splitHi, hi));
+  const dir: [number, number, number] = [0, 0, 0]; dir[axis] = 1;
+  const other = [0, 1, 2].filter(i => i !== axis);
+  // sprue and vent: from the outer face of the upper half down to the part
+  const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
+  const sprueR = Math.max(4, Math.min(12, Math.min(...ext) * 0.15));
+  const sprueAt = [...c]; sprueAt[axis] = best;
+  upper = upper.cut(R.makeCylinder(sprueR, hi[axis] - best + 1, sprueAt, dir));
+  const ventAt = [...c]; ventAt[other[0]] = [x0, y0, z0][other[0]] + ext[other[0]] * 0.1; ventAt[axis] = best;
+  upper = upper.cut(R.makeCylinder(Math.max(1.5, sprueR / 3), hi[axis] - best + 1, ventAt, dir));
+  // locating pins: pins on the lower half, matching holes in the upper half
+  const pinR = Math.max(3, wall / 5), pinH = Math.min(wall, 20);
+  for (const s0 of [0.25, 0.75]) for (const s1 of [0.25, 0.75]) {
+    const p = [0, 0, 0];
+    p[other[0]] = lo[other[0]] + (s0 < 0.5 ? wall / 2 : hi[other[0]] - lo[other[0]] - wall / 2);
+    p[other[1]] = lo[other[1]] + (s1 < 0.5 ? wall / 2 : hi[other[1]] - lo[other[1]] - wall / 2);
+    p[axis] = best;
+    lower = lower.fuse(R.makeCylinder(pinR, pinH, p, dir));
+    upper = upper.cut(R.makeCylinder(pinR + 0.2, pinH + 1, p, dir));
+  }
+  const names = ["X", "Y", "Z"];
+  return {
+    lower, upper, pullAxis: (["x", "y", "z"] as const)[axis], partingAt: best, wall,
+    notes: [
+      `اتجاه فتح القالب: المحور ${names[axis]}، وخط الفتح عند ${fmt(best)} mm حيث أكبر مقطع للقطعة.`,
+      `سماكة جدار القالب ${fmt(wall)} mm، مجرى صب Ø${fmt(sprueR * 2)} mm وفتحة تنفيس، و4 دبابيس توجيه.`,
+      "القالب مبدئي: أضف زوايا السحب وسماحية الانكماش (ألمنيوم نحو 1.3%، حديد صب نحو 1%) ومجاري التغذية حسب المسبك."
+    ]
+  };
+}
+
+// ---------- Whole package ----------
+
+export type PackagePart = PartPlan & { drawingSvg?: string; drawingError?: string; moldNotes?: string[] };
+
+/** Plans and drawings for every visible part (mould shapes are made on request, they are slower). */
+export function productionPlan(R: Replicad, solids: Solid[], ctx: SolidContext = {}): { parts: PackagePart[]; assembly: AssemblyStep[] } {
+  const parts: PackagePart[] = [];
+  for (const solid of solids.filter(s => !s.hidden)) {
+    let shape: Shape, volume: number | null = null, size: [number, number, number] = [0, 0, 0];
+    try {
+      shape = buildSolidShape(R, solid, ctx);
+      const [[a, b, c], [d, e, f]] = shape.boundingBox.bounds;
+      size = [d - a, e - b, f - c];
+      try { volume = R.measureVolume(shape); } catch { /* open shape */ }
+    } catch (error) {
+      parts.push({ ...planPart(solid, size, null), drawingError: error instanceof Error ? error.message : "تعذر بناء القطعة." });
+      continue;
+    }
+    const plan: PackagePart = planPart(solid, size, volume);
+    try { plan.drawingSvg = partDrawingSvg(R, shape, plan); } catch { plan.drawingError = "تعذر رسم المساقط لهذه القطعة."; }
+    parts.push(plan);
+  }
+  return { parts, assembly: assemblyOrder(solids.filter(s => !s.hidden), parts) };
+}
+
+// ---------- ZIP (stored, no compression; STEP/SVG compress well later if needed) ----------
+
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(data: Uint8Array): number { let c = 0xffffffff; for (const b of data) c = CRC[(c ^ b) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+
+/** A ZIP archive (store method, UTF-8 names). */
+export function zipFiles(files: { name: string; data: Uint8Array | string }[]): Uint8Array {
+  const enc = new TextEncoder();
+  const chunks: Uint8Array[] = [], central: Uint8Array[] = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const file of files) {
+    const name = enc.encode(file.name), data = typeof file.data === "string" ? enc.encode(file.data) : file.data, crc = crc32(data);
+    const local = new Uint8Array(30 + name.length), lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true); lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true); lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true); local.set(name, 30);
+    const cen = new Uint8Array(46 + name.length), cv = new DataView(cen.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, offset, true); cen.set(name, 46);
+    chunks.push(local, data); central.push(cen); offset += local.length + data.length;
+  }
+  const size = central.reduce((s, c) => s + c.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true); ev.setUint32(12, size, true); ev.setUint32(16, offset, true);
+  const out = new Uint8Array(offset + size + 22);
+  let p = 0; for (const c of [...chunks, ...central, end]) { out.set(c, p); p += c.length; }
+  return out;
+}
+
+/** Safe file name for a part (letters of any language, digits, spaces, dot, dash, underscore). */
+export function partFileName(name: string, index: number): string {
+  const clean = name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 60);
+  return String(index + 1).padStart(2, "0") + " " + (clean || "part");
+}
+
+/** Plain-text production sheet of the whole model (in Arabic), for the package. */
+export function productionSheetText(parts: PackagePart[], assembly: AssemblyStep[]): string {
+  const lines = ["ملف الإنتاج", "=========", ""];
+  parts.forEach((p, i) => {
+    lines.push(`${i + 1}. ${p.name} × ${p.quantity}`, `   المادة: ${p.material || "—"} · الوزن: ${p.mass === null ? "—" : fmt(p.mass) + " kg"} · الأبعاد: ${p.size.map(fmt).join(" × ")} mm`, `   التصنيع: ${p.processLabel}${p.alternatives.length ? " (بدائل: " + p.alternatives.join("، ") + ")" : ""}`);
+    p.ops.forEach((op, j) => lines.push(`   ${j + 1}) ${op}`));
+    [...p.notes, ...(p.moldNotes ?? [])].forEach(n => lines.push(`   ملاحظة: ${n}`));
+    lines.push("");
+  });
+  lines.push("خطوات التركيب", "-------------", ...assembly.map(s => `${s.n}. ${s.text}`), "", "هذا ملف مبدئي محسوب آلياً. راجعه مع مهندس أو ورشة مختصة قبل التصنيع والاستعمال.");
+  return lines.join("\n");
+}
