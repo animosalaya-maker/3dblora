@@ -13,6 +13,18 @@ COPY package.json package-lock.json ./
 COPY prisma ./prisma
 RUN npm ci
 
+# Parts library: open FreeCAD Parts Library (CC-BY 3.0) at a pinned commit, STEP files only, compressed and indexed.
+FROM node:20-bookworm-slim AS parts
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+ARG PARTS_LIBRARY_COMMIT=abe9eaf5243196137c68b25dda740b30dae6a423
+WORKDIR /src
+RUN git init -q . && git remote add origin https://github.com/FreeCAD/FreeCAD-library.git \
+    && git fetch -q --depth 1 --filter=blob:none origin "$PARTS_LIBRARY_COMMIT" \
+    && git sparse-checkout set --no-cone '/**/*.step' '/**/*.stp' '/**/*.STEP' '/**/*.STP' \
+    && git checkout -q FETCH_HEAD
+COPY scripts/build-parts-library.mjs /build-parts-library.mjs
+RUN node /build-parts-library.mjs /src /parts
+
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -40,6 +52,7 @@ ENV HOSTNAME=0.0.0.0
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
 COPY --from=builder /app/public/fonts ./public/fonts
+COPY --from=parts /parts ./public/parts
 # Make sure the generated Prisma client and its query engine are present even if file tracing misses them.
 COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
 COPY --from=builder /app/node_modules/@prisma/client ./node_modules/@prisma/client

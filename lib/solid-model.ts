@@ -39,6 +39,8 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("spring"), d: len(0.1, 200), D: len(1, 5000), pitch: len(0.1, 2000), turns: z.number().finite().min(0.5).max(200), ...placement }).strict(),
   /** An imported STEP/STL file (see /api/cad-models), scaled (e.g. 25.4 for inch files). */
   z.object({ op: z.literal("import"), model: z.string().uuid(), format: z.enum(["step", "stl"]), scale: z.number().finite().min(0.001).max(1000).optional(), ...placement }).strict(),
+  /** A part from the site's parts library (public/parts/f/<part>.step.gz). */
+  z.object({ op: z.literal("library"), part: z.string().regex(/^[0-9a-f]{16}$/), scale: z.number().finite().min(0.001).max(1000).optional(), ...placement }).strict(),
   /** Straight hole drilled down from the top of the part at (x, y). */
   z.object({ op: z.literal("hole"), x: coord, y: coord, r: len(), depth: len().optional() }).strict(),
   /** Holes on a circle (bolt pattern) drilled from the top. */
@@ -110,7 +112,7 @@ export type Solid = z.infer<typeof solidSchema>;
 export type SolidProfile = z.infer<typeof profileSchema>;
 
 export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
-  spring: "نابض", import: "ملف مستورد", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
+  spring: "نابض", import: "ملف مستورد", library: "قطعة من المكتبة", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
   hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير"
 };
 
@@ -126,7 +128,7 @@ export function solidDensity(solid: Pick<Solid, "density" | "material">): number
 }
 
 export const isBodyFeature = (feature: SolidFeature): feature is Extract<SolidFeature, { mode?: unknown }> =>
-  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "import"].includes(feature.op);
+  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "import", "library"].includes(feature.op);
 
 // ---------- Geometry (replicad) ----------
 
@@ -160,8 +162,8 @@ export function importedModelIds(solids: Solid[]): string[] {
 
 function bodyOf(R: Replicad, feature: SolidFeature, ctx: SolidContext): Shape {
   switch (feature.op) {
-    case "import": {
-      const shape = ctx.imported?.get(feature.model);
+    case "import": case "library": {
+      const shape = ctx.imported?.get(feature.op === "import" ? feature.model : "lib:" + feature.part);
       if (!shape) throw new Error(IMPORT_MISSING);
       const copy = shape.clone();
       return feature.scale && feature.scale !== 1 ? copy.scale(feature.scale) : copy;

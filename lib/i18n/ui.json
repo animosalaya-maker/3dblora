@@ -371,6 +371,10 @@
 "Quick tools",
 "Hızlı araçlar"
 ],
+"أدوات صحية": [
+"Sanitary fittings",
+"Vitrifiye"
+],
 "أرجل": [
 "Feet",
 "Ayaklar"
@@ -466,6 +470,10 @@
 "أعمدة": [
 "Columns",
 "Kolonlar"
+],
+"أغراض عامة": [
+"General objects",
+"Genel nesneler"
 ],
 "أفقي": [
 "Horizontal",
@@ -1130,6 +1138,10 @@
 "ابحث عن مشروع...": [
 "Search for a project...",
 "Proje ara..."
+],
+"ابحث: #، M#، motor، door…": [
+"Search: #, M#, motor, door…",
+"Ara: #, M#, motor, door…"
 ],
 "ابدأ الإعداد أولاً.": [
 "Start the setup first.",
@@ -1830,6 +1842,10 @@
 "التدفئة": [
 "Heating",
 "Isıtma"
+],
+"التراخيص والمصادر": [
+"Licences and sources",
+"Lisanslar ve kaynaklar"
 ],
 "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة": [
 "Interlocks, seals and radiation shielding are not designed or tested",
@@ -2675,6 +2691,10 @@
 "Power, batteries and charge controller not specified yet",
 "Güç, bataryalar ve şarj kontrolcüsü henüz belirtilmedi"
 ],
+"القسم": [
+"Section",
+"Bölüm"
+],
 "القسم الحالي لم يعد موجوداً.": [
 "The current section no longer exists.",
 "Geçerli bölüm artık mevcut değil."
@@ -2802,6 +2822,10 @@
 "الكل": [
 "All",
 "Tümü"
+],
+"الكل (#)": [
+"All (#)",
+"Tümü (#)"
 ],
 "الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.": [
 "Calculated sheet quantities are exact for the current cutting model. Hinge, screw and shelf-support counts are estimates and need the part type confirmed before purchase.",
@@ -3146,6 +3170,10 @@
 "المكتبة الهندسية — BLORA CAD": [
 "Engineering library — BLORA CAD",
 "Mühendislik kütüphanesi — BLORA CAD"
+],
+"المكتبة غير متوفرة على هذا الخادم بعد.": [
+"The library is not available on this server yet.",
+"Kütüphane bu sunucuda henüz yok."
 ],
 "المكونات": [
 "Components",
@@ -3623,6 +3651,10 @@
 "Fridge",
 "Buzdolabı"
 ],
+"براغي": [
+"Bolts and screws",
+"Cıvata ve vidalar"
+],
 "براغي الأدراج": [
 "Drawer screws",
 "Çekmece vidaları"
@@ -3655,6 +3687,10 @@
 "Hex bolt (ISO 4017)",
 "Altıgen cıvata (ISO 4017)"
 ],
+"بروفيلات حديد (EN)": [
+"Steel profiles (EN)",
+"Çelik profiller (EN)"
+],
 "بريدك الإلكتروني غير مؤكد": [
 "Your email is not confirmed",
 "E-postanız doğrulanmadı"
@@ -3666,6 +3702,10 @@
 "بصلاحية": [
 "with role",
 "yetkisiyle"
+],
+"بطاريات": [
+"Batteries",
+"Piller"
 ],
 "بطارية": [
 "Battery",
@@ -3690,6 +3730,10 @@
 "بفرض مستويات متساوية.": [
 "Assumes equal levels.",
 "Eşit kademeler varsayılır."
+],
+"بكرات": [
+"Pulleys",
+"Kasnaklar"
 ],
 "بكرة": [
 "Pulley",
@@ -4290,6 +4334,10 @@
 "تصميم سكوتر جديد": [
 "New scooter design",
 "Yeni scooter tasarımı"
+],
+"تصميم صناعي": [
+"Industrial design",
+"Endüstriyel tasarım"
 ],
 "تصميم صوبة كهربائية": [
 "Electric heater design",
@@ -4978,6 +5026,10 @@
 "تكلّم بدل الكتابة": [
 "Speak instead of typing",
 "Yazmak yerine konuşun"
+],
+"تكييف وتهوية": [
+"HVAC",
+"HVAC"
 ],
 "تلبيس الحواف": [
 "Edge banding",
@@ -5719,6 +5771,10 @@
 "Loading project...",
 "Proje yükleniyor..."
 ],
+"جارٍ تحميل المكتبة…": [
+"Loading the library…",
+"Kütüphane yükleniyor…"
+],
 "جارٍ تحميل النسخ...": [
 "Loading versions...",
 "Sürümler yükleniyor..."
@@ -6099,6 +6155,10 @@
 "My account",
 "Hesabım"
 ],
+"حساسات": [
+"Sensors",
+"Sensörler"
+],
 "حفظ": [
 "Save",
 "Kaydet"
@@ -6178,6 +6238,10 @@
 "حمولة التصميم المستهدفة (kg)": [
 "Target design load (kg)",
 "Hedef tasarım yükü (kg)"
+],
+"حواسيب": [
+"Computing",
+"Bilgisayar"
 ],
 "حواف": [
 "Edges",
@@ -6631,6 +6695,10 @@
 "Ball bearing (ISO 15)",
 "Bilyalı rulman (ISO 15)"
 ],
+"رولمانات": [
+"Bearings",
+"Rulmanlar"
+],
 "زاوية": [
 "Angle",
 "Açı"
@@ -6947,6 +7015,10 @@
 "Will be deleted",
 "Silinecek"
 ],
+"سيرفو": [
+"Servos",
+"Servolar"
+],
 "سيُحفظ بعد دقيقة من آخر تعديل": [
 "Saves one minute after the last change",
 "Son değişiklikten bir dakika sonra kaydedilir"
@@ -6958,6 +7030,10 @@
 "شاشة كاملة": [
 "Full screen",
 "Tam ekran"
+],
+"شبابيك": [
+"Windows",
+"Pencereler"
 ],
 "شبك أمامي": [
 "Front grille",
@@ -6974,6 +7050,10 @@
 "شجرة العناصر": [
 "Item tree",
 "Öğe ağacı"
+],
+"شرائح": [
+"ICs",
+"Entegreler"
 ],
 "شرح قبل إعادة التصميم للقيم الافتراضية": [
 "Explanation before resetting the design to defaults",
@@ -7118,6 +7198,10 @@
 "صندوق / متوازي مستطيلات": [
 "Box / rectangular prism",
 "Kutu / dikdörtgenler prizması"
+],
+"صواميل": [
+"Nuts",
+"Somunlar"
 ],
 "صوبة / سخان مقاومة": [
 "Heater / resistance element",
@@ -8203,6 +8287,10 @@
 "Project section not found.",
 "Proje bölümü bulunamadı."
 ],
+"قسم المكتبة": [
+"Library section",
+"Kütüphane bölümü"
+],
 "قسم الهندسة": [
 "Engineering section",
 "Mühendislik bölümü"
@@ -8406,6 +8494,10 @@
 "قطعة مستوردة": [
 "Imported part",
 "İçe aktarılan parça"
+],
+"قطعة من المكتبة": [
+"Library part",
+"Kütüphane parçası"
 ],
 "قطعة ميكانيكية": [
 "Mechanical part",
@@ -8762,6 +8854,10 @@
 "لا فرق بين النسختين.": [
 "No difference between the two versions.",
 "İki sürüm arasında fark yok."
+],
+"لا نتائج.": [
+"No results.",
+"Sonuç yok."
 ],
 "لا يتوفر ملف CAD لهذا العنصر لأن مقاساته المنشورة لا تكفي لرسم شكله بدقة.": [
 "No CAD file is available for this item because its published dimensions aren't enough to draw its shape accurately.",
@@ -9151,6 +9247,10 @@
 "Example: change the chair width to 480 mm, or make the wheel diameter 650 mm.",
 "Örnek: sandalye genişliğini 480 mm yap veya tekerlek çapını 650 mm yap."
 ],
+"مثبتات": [
+"Fasteners",
+"Bağlantı elemanları"
+],
 "مثلاً 600": [
 "e.g. 600",
 "örn. 600"
@@ -9394,6 +9494,10 @@
 "مراجع": [
 "Reviewer",
 "İnceleyici"
+],
+"مراوح": [
+"Fans",
+"Fanlar"
 ],
 "مرجع العنصر غير صالح.": [
 "Invalid item reference.",
@@ -10019,6 +10123,10 @@
 "Element library",
 "Öğe kütüphanesi"
 ],
+"مكتبة القطع الحقيقية": [
+"Real parts library",
+"Gerçek parça kütüphanesi"
+],
 "مكثف": [
 "Capacitor",
 "Kondansatör"
@@ -10231,9 +10339,17 @@
 "Prevents unintended lowering",
 "İstenmeyen inişi önler"
 ],
+"مواتير": [
+"Motors",
+"Motorlar"
+],
 "مواد وقطع": [
 "Materials and parts",
 "Malzemeler ve parçalar"
+],
+"مواسير وأنابيب": [
+"Pipes and tubes",
+"Borular"
 ],
 "مواصفات التصميم غير صالحة لهذا القسم.": [
 "The design specification is invalid for this section.",
@@ -10394,6 +10510,10 @@
 "نايلون": [
 "Nylon",
 "Naylon"
+],
+"نتائج المكتبة": [
+"Library results",
+"Kütüphane sonuçları"
 ],
 "نتيجة التدوير تتجاوز حدود إحداثيات CAD المسموحة.": [
 "The rotation result exceeds the allowed CAD coordinate limits.",
@@ -10599,6 +10719,10 @@
 "Move the selected items to the current layer",
 "Seçili öğeleri geçerli katmana taşı"
 ],
+"نقل وتخزين": [
+"Logistics",
+"Lojistik"
+],
 "نماذج تصورية قابلة لتعديل الأبعاد والمكونات والإعدادات.": [
 "Conceptual models with editable dimensions, components and settings.",
 "Ölçüleri, bileşenleri ve ayarları düzenlenebilir kavramsal modeller."
@@ -10650,6 +10774,10 @@
 "نوع الصورة لا يطابق محتوى الملف. أعد اختيار صورة JPG أو PNG أو WebP صحيحة.": [
 "The image type doesn't match the file content. Choose a valid JPG, PNG or WebP image again.",
 "Görsel türü dosya içeriğiyle eşleşmiyor. Tekrar geçerli bir JPG, PNG veya WebP görsel seçin."
+],
+"نوع القطعة": [
+"Part type",
+"Parça türü"
 ],
 "نوع القطعة القياسية": [
 "Standard part type",
@@ -10746,6 +10874,10 @@
 "هناك توصيل مكرر بين الطرفين.": [
 "There's a duplicate connection between the pins.",
 "Uçlar arasında yinelenen bağlantı var."
+],
+"هواء مضغوط": [
+"Pneumatics",
+"Pnömatik"
 ],
 "هيكل التجميعة حسب التخصص": [
 "Assembly structure by discipline",
@@ -10846,6 +10978,10 @@
 "وحدة نقدية": [
 "Currency",
 "Para birimi"
+],
+"ورد": [
+"Washers",
+"Pullar"
 ],
 "وردة": [
 "Washer",

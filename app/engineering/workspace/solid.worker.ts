@@ -17,6 +17,17 @@ const failedImports = new Set<string>();
 /** Fetches and reads every imported file these solids use (once per file). */
 async function context(solids: Solid[]): Promise<SolidContext> {
   for (const solid of solids) for (const feature of solid.features) {
+    if (feature.op === "library") {
+      const key = "lib:" + feature.part;
+      if (imported.has(key) || failedImports.has(key)) continue;
+      try {
+        const response = await fetch("/parts/f/" + feature.part + ".step.gz");
+        if (!response.ok || !response.body) throw new Error(String(response.status));
+        const bytes = new Uint8Array(await new Response(response.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+        imported.set(key, await importModelShape(replicad, bytes, "step"));
+      } catch { failedImports.add(key); }
+      continue;
+    }
     if (feature.op !== "import" || imported.has(feature.model) || failedImports.has(feature.model)) continue;
     try {
       const response = await fetch("/api/cad-models/" + feature.model, { credentials: "same-origin" });

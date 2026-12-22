@@ -24,7 +24,12 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV === "production") {
       headers.push({ key: "Strict-Transport-Security", value: "max-age=31536000" });
     }
-    return [{ source: "/:path*", headers }];
+    return [
+      { source: "/:path*", headers },
+      // Parts library files are named by content hash and never change.
+      { source: "/parts/f/:file*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
+      { source: "/parts/index.json", headers: [{ key: "Cache-Control", value: "public, max-age=3600" }] }
+    ];
   }
 };
 
