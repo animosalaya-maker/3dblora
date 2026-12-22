@@ -11,6 +11,7 @@ type Overview = {
   metrics: { users: number; activeUsers: number; verifiedUsers: number; disabledUsers: number; newUsers7d: number; projects: number; activeProjects: number; draftProjects: number; archivedProjects: number; newProjects7d: number; activeSessions: number };
   recentUsers: { id: string; email: string; displayName: string | null; role: string; createdAt: string; disabledAt: string | null }[];
   recentProjects: { id: string; name: string; category: string; status: string; updatedAt: string; owner: { email: string } }[];
+  aiUsage?: { requests24h: number; limits: { perMinute: number; perDay: number }; topUsers: { email: string; requests: number }[] };
 };
 
 export default function AdminPage() {
@@ -77,6 +78,7 @@ export default function AdminPage() {
         <article><UserX/><small>الحسابات المعطّلة</small><strong>{loading ? "—" : data?.metrics.disabledUsers ?? 0}</strong></article>
         <article><Activity/><small>مستخدمون جدد خلال 7 أيام</small><strong>{loading ? "—" : data?.metrics.newUsers7d ?? 0}</strong></article>
         <article><Clock3/><small>الجلسات النشطة حالياً</small><strong>{loading ? "—" : data?.metrics.activeSessions ?? 0}</strong></article>
+        <article><Activity/><small>طلبات المساعد خلال 24 ساعة</small><strong>{loading ? "—" : data?.aiUsage?.requests24h ?? 0}</strong>{data?.aiUsage && <small>الحد لكل حساب: {data.aiUsage.limits.perDay} يومياً · {data.aiUsage.limits.perMinute} بالدقيقة{data.aiUsage.topUsers.length > 0 && <> · الأكثر: {data.aiUsage.topUsers.map(item => item.email + " (" + item.requests + ")").join("، ")}</>}</small>}</article>
         <article><FolderOpen/><small>إجمالي المشاريع</small><strong>{loading ? "—" : data?.metrics.projects ?? 0}</strong></article>
         <article><Box/><small>المشاريع النشطة</small><strong>{loading ? "—" : data?.metrics.activeProjects ?? 0}</strong></article>
         <article><Archive/><small>المسودات / المؤرشفة</small><strong>{loading ? "—" : (data?.metrics.draftProjects ?? 0) + " / " + (data?.metrics.archivedProjects ?? 0)}</strong></article>

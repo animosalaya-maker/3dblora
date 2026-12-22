@@ -19,13 +19,15 @@ const PICK_TOOLS: Tool[] = ["wall","door","window","column","point","hatch","ext
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"|"text"; points:{x:number;y:number}[]; layer:string; text?:string };
 type LayerStyles = Record<string,{color?:string;locked?:boolean}>;
 const DEFAULT_STROKE="#d7e0e7";
-export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Construction","Dimensions"],initialLayerStyles={},onDrawingChange,onSave,onOpenAssistant,onSwitchToStudio,architecture=false}:{architecture?:boolean;onSave?:()=>void;onOpenAssistant?:()=>void;onSwitchToStudio?:()=>void;initialShapes?:Shape[];initialLayers?:string[];initialLayerStyles?:LayerStyles;onDrawingChange?:(shapes:Shape[],layers:string[],layerStyles:LayerStyles)=>void}){
+export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Construction","Dimensions"],initialLayerStyles={},onDrawingChange,onSave,onOpenAssistant,onSwitchToStudio,architecture=false,onSelectionChange}:{onSelectionChange?:(ids:number[])=>void;architecture?:boolean;onSave?:()=>void;onOpenAssistant?:()=>void;onSwitchToStudio?:()=>void;initialShapes?:Shape[];initialLayers?:string[];initialLayerStyles?:LayerStyles;onDrawingChange?:(shapes:Shape[],layers:string[],layerStyles:LayerStyles)=>void}){
  const [tool,setTool]=useState<Tool>("select");
  const [shapes,setShapes]=useState<Shape[]>(initialShapes);
  const [past,setPast]=useState<Shape[][]>([]);
  const [future,setFuture]=useState<Shape[][]>([]);
  const [,setActive]=useState<number|null>(null);
  const [selectedIds,setSelectedIds]=useState<number[]>([]);
+ const selectionCallback=useRef(onSelectionChange);selectionCallback.current=onSelectionChange;
+ useEffect(()=>{selectionCallback.current?.(selectedIds);},[selectedIds]);
  const [layer,setLayer]=useState("0");
  const [layers,setLayers]=useState(initialLayers.length?initialLayers:["0","Construction","Dimensions"]);
  const [hiddenLayers,setHiddenLayers]=useState<string[]>([]);

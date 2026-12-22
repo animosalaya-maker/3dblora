@@ -19,7 +19,8 @@ type View = "iso" | "front" | "top" | "right";
 import { roundStudio as round, clampStudio as clamp } from "@/lib/studio-parts";
 const SHAPE_LABEL: Record<CustomPart["shape"], string> = { box: "صندوق", cylinder: "أسطوانة", ring: "حلقة" };
 
-export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange }: {
+export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange, onSelect }: {
+  onSelect?: (code: string | null) => void;
   kind: Kind;
   dimensions: Dimensions;
   parameters: PartParameters;
@@ -34,6 +35,8 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
     gizmo: TransformControls; content: THREE.Group; assembly: THREE.Group | null; grid: THREE.GridHelper; fitted: boolean;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const selectCallback = useRef(onSelect); selectCallback.current = onSelect;
+  useEffect(() => { selectCallback.current?.(selected); }, [selected]);
   const [mode, setMode] = useState<GizmoMode>("translate");
   const [showGrid, setShowGrid] = useState(true);
   const [showSketch, setShowSketch] = useState(true);

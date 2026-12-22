@@ -3,7 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AtSign, CheckCheck, History, Lock, MessageSquare, RefreshCw, Send, Trash2, X } from "lucide-react";
 import { EDITOR_MODE_LABELS, LIVE_HEARTBEAT_MS, SYNC_INTERVAL_MS, type EditorMode } from "@/lib/project-collab";
 
-type Presence = { userId: string; name: string; mode: string; you: boolean };
+type Presence = { userId: string; name: string; mode: string; focus?: string | null; you: boolean };
+
+/** "part:PART-003" → "PART-003", "cad:123" → "عنصر رسم". */
+function focusLabel(focus: string): string {
+  if (focus.startsWith("part:")) return focus.slice(5);
+  if (focus.startsWith("cad:")) return "عنصر رسم";
+  return focus.split(":").pop() ?? focus;
+}
 type Sync = {
   present: Presence[];
   latestVersion: { version: number; at: string; byYou: boolean; by: string | null } | null;
@@ -21,7 +28,9 @@ const time = (value: string) => new Date(value).toLocaleString("en-GB", { hour: 
  * Presence avatars, "someone saved a newer version" notice and the project chat / activity panel.
  * Polls the server every 10 s while the tab is visible; all permissions are enforced by the APIs.
  */
-export default function ProjectCollab({ projectId, mode, baseVersion, sectionId, sectionBaseVersion, onLoadLatest, onMergeLatest, autoSync = false }: {
+export default function ProjectCollab({ projectId, mode, focus = null, baseVersion, sectionId, sectionBaseVersion, onLoadLatest, onMergeLatest, autoSync = false }: {
+  /** Element this member is working on, shared with teammates (part:CODE or cad:ID). */
+  focus?: string | null;
   /** When set, "newer version" tracking follows this section instead of the project. */
   sectionId?: string | null;
   sectionBaseVersion?: number;
@@ -51,12 +60,14 @@ export default function ProjectCollab({ projectId, mode, baseVersion, sectionId,
   const listRef = useRef<HTMLDivElement>(null);
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  const focusRef = useRef(focus);
+  focusRef.current = focus;
   const base = `/api/projects/${encodeURIComponent(projectId)}`;
 
   const poll = useCallback(async () => {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     try {
-      const response = await fetch(base + "/sync", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: modeRef.current }) });
+      const response = await fetch(base + "/sync", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ mode: modeRef.current, focus: focusRef.current }) });
       if (response.ok) setSync(await response.json());
     } catch { /* offline: try again on the next tick */ }
   }, [base]);
@@ -80,6 +91,8 @@ export default function ProjectCollab({ projectId, mode, baseVersion, sectionId,
     return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", onVisible); };
   }, [poll, live]);
   useEffect(() => { void poll(); }, [mode, poll]);
+  // Tell teammates promptly (debounced) when this member starts working on another element.
+  useEffect(() => { const timer = window.setTimeout(() => void poll(), 600); return () => window.clearTimeout(timer); }, [focus, poll]);
 
   const loadMessages = useCallback(async () => {
     const response = await fetch(base + "/messages", { credentials: "same-origin" });
@@ -148,8 +161,8 @@ export default function ProjectCollab({ projectId, mode, baseVersion, sectionId,
 
   return <>
     <div className="project-collab-bar" aria-label="المتصلون الآن">
-      {others.map(person => <span key={person.userId} className="project-collab-avatar" title={person.name + " · " + (EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode)}>
-        {initials(person.name)}<small>{EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode}</small>
+      {others.map(person => <span key={person.userId} className="project-collab-avatar" title={person.name + " · " + (EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode) + (person.focus ? " · " + focusLabel(person.focus) : "")}>
+        {initials(person.name)}<small>{EDITOR_MODE_LABELS[person.mode as EditorMode] ?? person.mode}</small>{person.focus && <small className="project-collab-focus" data-no-translate>{focusLabel(person.focus)}</small>}
       </span>)}
       <span className={"project-collab-live" + (live ? " on" : "")} title={live ? "التحديثات تصل مباشرة" : "التحديث كل 10 ثوانٍ"}>{live ? "مباشر" : "كل 10 ث"}</span>
       {others.length > 0 && <span className="project-collab-count">{others.length === 1 ? "عضو آخر متصل" : others.length + " أعضاء متصلون"}</span>}

@@ -378,3 +378,6 @@
 .blora-lang ul button[aria-checked="true"]{color:#d7b56d}
 .blora-lang ul button:hover{background:#2a2f25}
 @media print{.blora-lang{display:none}}
+.engineering-autosave{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:#cfc8b8}
+.engineering-autosave small{color:#8d8a80;font-size:11.5px}
+.project-collab-focus{display:block;font-size:9.5px;color:#d7b56d;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

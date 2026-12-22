@@ -9,7 +9,7 @@ export async function projectSyncState(projectId: string, userId: string, role: 
       where: { projectId, lastSeenAt: { gt: new Date(now.getTime() - PRESENCE_TTL_MS) } },
       orderBy: { lastSeenAt: "desc" },
       take: 50,
-      select: { userId: true, mode: true, lastSeenAt: true, user: { select: { displayName: true, email: true } } }
+      select: { userId: true, mode: true, focus: true, lastSeenAt: true, user: { select: { displayName: true, email: true } } }
     }),
     db.projectVersion.findFirst({
       where: { projectId },
@@ -31,6 +31,7 @@ export async function projectSyncState(projectId: string, userId: string, role: 
       userId: item.userId,
       name: item.user.displayName ?? item.user.email.split("@")[0],
       mode: item.mode,
+      focus: item.focus,
       you: item.userId === userId
     })),
     latestVersion: latest ? {
