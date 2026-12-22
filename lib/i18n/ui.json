@@ -1211,6 +1211,10 @@
 "Stop reading",
 "Okumayı durdur"
 ],
+"إيقاف قراءة الرد بالصوت": [
+"Stop reading replies aloud",
+"Yanıtları sesli okumayı durdur"
+],
 "إيقاف مؤقت": [
 "Pause",
 "Duraklat"
@@ -1471,6 +1475,10 @@
 "Shelf unit height",
 "Raf ünitesi yüksekliği"
 ],
+"ارسم غرفة 4×3 متر ومدّد الكهربا": [
+"Draw a 4×3 m room and run the wiring",
+"4×3 m oda çiz ve elektrik tesisatını çek"
+],
 "استئناف": [
 "Resume",
 "Devam et"
@@ -1619,6 +1627,10 @@
 "Click any value to edit it directly",
 "Doğrudan düzenlemek için herhangi bir değere tıklayın"
 ],
+"اطلب بالكلام أو بالصوت، وبيعرض التعديلات قبل ما تنطبق": [
+"Ask by text or voice; changes are shown before they apply",
+"Yazarak veya sesle iste; değişiklikler uygulanmadan önce gösterilir"
+],
 "اطلب من المساعد تعديل الرسم أو شرحه": [
 "Ask the assistant to change or explain the drawing",
 "Asistandan çizimi değiştirmesini veya açıklamasını isteyin"
@@ -1646,6 +1658,10 @@
 "افتراضي": [
 "Default",
 "Varsayılan"
+],
+"اقتراحات": [
+"Suggestions",
+"Öneriler"
 ],
 "اقتراحات المنشن": [
 "Mention suggestions",
@@ -5843,6 +5859,10 @@
 "Done. Enter a new point or another command.",
 "Tamam. Yeni bir nokta veya başka bir komut girin."
 ],
+"تمام، أرسل ✓": [
+"OK, send ✓",
+"Tamam, gönder ✓"
+],
 "تمت إزالة العضو.": [
 "Member removed.",
 "Üye çıkarıldı."
@@ -6603,6 +6623,10 @@
 "Sensors",
 "Sensörler"
 ],
+"حطلي محرك V8 كامل بوضع Solid": [
+"Add a complete V8 engine in Solid mode",
+"Solid modunda komple V8 motor ekle"
+],
 "حفظ": [
 "Save",
 "Kaydet"
@@ -6890,6 +6914,10 @@
 "خلوص الصحن الدوّار": [
 "Turntable clearance",
 "Döner tabla boşluğu"
+],
+"خلّي العرض 500 والارتفاع 800 مم": [
+"Make the width 500 and height 800 mm",
+"Genişliği 500, yüksekliği 800 mm yap"
 ],
 "خيارات": [
 "Options",
@@ -7242,6 +7270,10 @@
 "زوجي للوحات متعددة الطبقات": [
 "even for multilayer boards",
 "çok katmanlı kartlar için çift"
+],
+"زيد 4 ثقوب تثبيت على القاعدة": [
+"Add 4 mounting holes to the base",
+"Tabana 4 montaj deliği ekle"
 ],
 "ساخن": [
 "Hot",
@@ -7642,6 +7674,10 @@
 "شكل من Draft إلى قطع ثلاثية الأبعاد بسماكة": [
 "shapes from Draft to 3D parts with thickness",
 "şekil Draft'tan 3D parçalara, kalınlık:"
+],
+"شو أنسب مادة لهالقطعة؟": [
+"What is the best material for this part?",
+"Bu parça için en uygun malzeme ne?"
 ],
 "شوط الأسطوانة الهيدروليكية": [
 "Hydraulic cylinder stroke",
@@ -8403,6 +8439,14 @@
 "V shape",
 "V tipi"
 ],
+"عم بسمعك… احكِ براحتك": [
+"Listening… take your time",
+"Dinliyorum… rahatça konuş"
+],
+"عم يفكّر بطلبك…": [
+"Thinking about your request…",
+"İsteğin üzerinde düşünüyor…"
+],
 "عمارة": [
 "Architecture",
 "Mimari"
@@ -8890,6 +8934,10 @@
 "قدرة تدفئة تقديرية (# W/m² أرضي، # W/m² جداري)": [
 "Estimated heating output (# W/m² floor, # W/m² wall)",
 "Tahmini ısıtma gücü (zemin # W/m², duvar # W/m²)"
+],
+"قراءة الرد بالصوت": [
+"Read replies aloud",
+"Yanıtları sesli oku"
 ],
 "قراءة الرد بصوت": [
 "Read the reply aloud",

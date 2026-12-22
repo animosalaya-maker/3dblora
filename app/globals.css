@@ -530,3 +530,28 @@
 @media(max-width:800px){.engineering-app{height:auto;overflow:visible}.engineering-app .engineering-work-grid{grid-template-columns:1fr}.engineering-side-body{max-height:60vh}}
 /* Latin digits in number fields and figures everywhere */
 input[type=number]{font-variant-numeric:lining-nums tabular-nums}
+/* ---- Assistant drawer: chat layout, continuous voice dictation, suggestions ---- */
+.blora-assistant-drawer .engineering-assistant{display:flex;flex-direction:column;gap:8px;padding:12px}
+.assistant-head-tools{display:flex;gap:6px;align-items:center}
+.assistant-icon{height:34px;width:38px;border:1px solid #514630;border-radius:6px;background:#201f19;cursor:pointer;font-size:15px}
+.blora-assistant-drawer .engineering-assistant-log{max-height:none;min-height:180px;flex:1;margin:4px 0}
+.assistant-thinking{font-size:11px;color:#d9c28e;margin:0;animation:assistantBlink 1.2s infinite}
+@keyframes assistantBlink{50%{opacity:.4}}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:6px}
+.assistant-suggestions button{font-size:11px;padding:6px 10px;border:1px solid #4d4431;border-radius:999px;background:#1c1d18;color:#e3cf9e;cursor:pointer}
+.assistant-suggestions button:hover{background:#2b271c}
+.assistant-listening{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border:1px solid #3e6b45;background:#17241a;border-radius:8px;font-size:12px;color:#bfe3c2}
+.assistant-listening button{padding:6px 12px;border-radius:6px;border:1px solid #6a6a5a;background:#25271f;color:#eee;cursor:pointer;font-size:12px}
+.assistant-listening .assistant-ok{background:#c5a66b;color:#17140e;border-color:#c5a66b;font-weight:700}
+.assistant-pulse{width:10px;height:10px;border-radius:50%;background:#e0453a;animation:assistantPulse 1s infinite}
+@keyframes assistantPulse{50%{transform:scale(1.5);opacity:.5}}
+.blora-assistant-drawer form.assistant-compose{display:flex;gap:6px;align-items:stretch}
+.assistant-compose textarea{flex:1;min-width:0;resize:none;background:#101210;border:1px solid #494538;border-radius:8px;padding:9px;color:#eeeae0;font:12px/1.6 inherit}
+.assistant-compose button{border:1px solid #b99a5e;border-radius:8px;background:#c5a66b;color:#17140e;padding:0 12px;font-size:12px;font-weight:700;cursor:pointer}
+.assistant-compose .assistant-mic{background:#22261f;color:#fff;border-color:#4a4434;font-size:16px;padding:0 10px}
+.assistant-compose .assistant-mic.on{background:#7a1f1a;border-color:#e0453a}
+.assistant-image-box{border:1px solid #34372f;border-radius:8px;padding:6px 10px;font-size:11px}
+.assistant-image-box>summary{cursor:pointer;color:#d9c28e}
+.assistant-image-box .engineering-image-reference{display:grid;gap:6px;margin-top:8px}
+.assistant-image-box .engineering-image-reference label{display:grid;gap:4px}
+.assistant-image-box select,.assistant-image-box input[type=number]{height:30px;background:#101210;color:#eee;border:1px solid #44463d;border-radius:6px;padding:0 6px}
