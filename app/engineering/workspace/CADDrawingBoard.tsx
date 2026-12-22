@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy, Eye, EyeOff, Scissors, CopyPlus, FlipHorizontal2, FlipVertical2, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Focus, Lock, LockOpen, TerminalSquare, Type, Eraser, Maximize, Hand, Settings2, Library, FolderOpen, Save, RotateCw, Spline, Grid3x3, Magnet, Crosshair, MoveHorizontal, Egg, Grid2x2, Dot, Scaling, CornerDownLeft, CornerUpRight, Bomb, Triangle, CircleDot, MoveUpRight, Table, SquareDashed, Box, Expand, Printer, Search, Sparkle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { BrickWall, DoorOpen, AppWindow, LayoutGrid, Columns3, Footprints } from "lucide-react";
+import { CONSTRAINT_LABELS, pruneConstraints, solveConstraints, type CadConstraint, type NewCadConstraint } from "@/lib/cad-constraints";
 import { ARCH_LAYER_COLORS, archScheduleCsv, archSummary, columnAt, insertOpening, roomFromCorners, stairFromCorners, wallAt, wallFromAxis } from "@/lib/cad-architecture";
 import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
 import { createCadLibraryShapes, type CadLibraryKind } from "@/lib/cad-library";
@@ -19,9 +20,26 @@ const PICK_TOOLS: Tool[] = ["wall","door","window","column","point","hatch","ext
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"|"text"; points:{x:number;y:number}[]; layer:string; text?:string };
 type LayerStyles = Record<string,{color?:string;locked?:boolean}>;
 const DEFAULT_STROKE="#d7e0e7";
-export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Construction","Dimensions"],initialLayerStyles={},onDrawingChange,onSave,onOpenAssistant,onSwitchToStudio,architecture=false,onSelectionChange}:{onSelectionChange?:(ids:number[])=>void;architecture?:boolean;onSave?:()=>void;onOpenAssistant?:()=>void;onSwitchToStudio?:()=>void;initialShapes?:Shape[];initialLayers?:string[];initialLayerStyles?:LayerStyles;onDrawingChange?:(shapes:Shape[],layers:string[],layerStyles:LayerStyles)=>void}){
+export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Construction","Dimensions"],initialLayerStyles={},onDrawingChange,onSave,onOpenAssistant,onSwitchToStudio,architecture=false,onSelectionChange,initialConstraints=[]}:{initialConstraints?:CadConstraint[];onSelectionChange?:(ids:number[])=>void;architecture?:boolean;onSave?:()=>void;onOpenAssistant?:()=>void;onSwitchToStudio?:()=>void;initialShapes?:Shape[];initialLayers?:string[];initialLayerStyles?:LayerStyles;onDrawingChange?:(shapes:Shape[],layers:string[],layerStyles:LayerStyles,constraints:CadConstraint[])=>void}){
  const [tool,setTool]=useState<Tool>("select");
- const [shapes,setShapes]=useState<Shape[]>(initialShapes);
+ const [shapes,setRawShapes]=useState<Shape[]>(initialShapes);
+ // Parametric constraints: every shape update is passed through the solver. Points being dragged are pinned
+ // so the rest of the sketch follows them.
+ const [constraints,setConstraintsState]=useState<CadConstraint[]>(initialConstraints);
+ const constraintsRef=useRef(constraints);constraintsRef.current=constraints;
+ const [unsatisfied,setUnsatisfied]=useState<string[]>([]);
+ const [constraintValue,setConstraintValue]=useState("");
+ const solve=(next:Shape[]):Shape[]=>{
+  const list=pruneConstraints(constraintsRef.current,next);
+  if(!list.length)return next;
+  const moving=drag.current?drag.current.ids:[];
+  const pinned=next.filter(shape=>moving.includes(shape.id)).flatMap(shape=>shape.points.map((_,i)=>({id:shape.id,i})));
+  const result=solveConstraints(next,list,pinned);
+  queueMicrotask(()=>setUnsatisfied(result.unsatisfied));
+  return result.shapes;
+ };
+ const setShapes=(update:Shape[]|((prev:Shape[])=>Shape[]))=>setRawShapes(prev=>solve(typeof update==="function"?update(prev):update));
+ const setConstraints=(next:CadConstraint[])=>{constraintsRef.current=next;setConstraintsState(next);setRawShapes(prev=>solve(prev));};
  const [past,setPast]=useState<Shape[][]>([]);
  const [future,setFuture]=useState<Shape[][]>([]);
  const [,setActive]=useState<number|null>(null);
@@ -64,7 +82,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const selectedShape=useMemo(()=>shapes.find(shape=>selectedIds.includes(shape.id))??null,[shapes,selectedIds]);
  const selectedMetrics=useMemo(()=>selectedShape?getCadShapeMetrics(selectedShape):{},[selectedShape]);
  const selectedOrigin=useMemo(()=>selectedShape?{x:Math.min(...selectedShape.points.map(p=>p.x)),y:Math.min(...selectedShape.points.map(p=>p.y))}:null,[selectedShape]);
- useEffect(()=>{onDrawingChange?.(shapes,layers,layerStyles);},[shapes,layers,layerStyles,onDrawingChange]);
+ useEffect(()=>{onDrawingChange?.(shapes,layers,layerStyles,pruneConstraints(constraints,shapes));},[shapes,layers,layerStyles,constraints,onDrawingChange]);
  const lockedLayers=useMemo(()=>layers.filter(name=>layerStyles[name]?.locked),[layers,layerStyles]);
  const blockedLayers=useMemo(()=>[...hiddenLayers,...lockedLayers],[hiddenLayers,lockedLayers]);
  const point=(e:React.PointerEvent<SVGSVGElement>,applySnap=true)=>{const p=svg.current!.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.current!.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse()),raw={x:q.x,y:q.y};if(!applySnap)return raw;if(objectSnap){const rect=svg.current!.getBoundingClientRect(),tolerance=rect.width?10*viewBox.width/rect.width:10,matched=findCadSnapPoint(shapes,raw,tolerance,hiddenLayers);if(matched)return matched.point;}return snap?snapCadPoint(raw,gridSize):raw;};
@@ -318,6 +336,39 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
     <label>زاوية<input aria-label="خطوة تثبيت الزوايا بالدرجات" type="number" min="1" max="180" step="1" value={angleStep} onChange={e=>setAngleStep(Math.max(1,Math.min(180,Number(e.target.value)||15)))}/></label>
     <label>خطوة الشبكة<input aria-label="خطوة الشبكة بالملليمتر" type="number" min="1" max="1000" step="1" value={gridSize} onChange={e=>setGridSize(Math.max(1,Math.min(1000,Number(e.target.value)||1)))}/></label>
    </div></div><footer>القيود والالتقاط</footer></section>
+   {(()=>{
+    const picked=shapes.filter(shape=>selectedIds.includes(shape.id));
+    const lines=picked.filter(shape=>shape.type==="line");
+    const one=picked.length===1?picked[0]:null;
+    const len=(shape:Shape)=>Math.hypot(shape.points[1].x-shape.points[0].x,shape.points[1].y-shape.points[0].y);
+    const add=(constraint:NewCadConstraint|NewCadConstraint[])=>{const list=(Array.isArray(constraint)?constraint:[constraint]).map((item,index)=>({...item,id:"k"+Date.now().toString(36)+index}) as CadConstraint);setConstraints([...constraints,...list]);setModifyNotice("تمت إضافة قيد: "+list.map(item=>CONSTRAINT_LABELS[item.type]).join("، "));};
+    const value=Number(constraintValue);
+    const valueOk=Number.isFinite(value)&&value>0&&value<=10000000;
+    const nearestEnds=()=>{let best:[{id:number;i:number},{id:number;i:number}]|null=null,dist=Infinity;for(let i=0;i<2;i++)for(let j=0;j<2;j++){const p=lines[0].points[i],q=lines[1].points[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<dist){dist=d;best=[{id:lines[0].id,i},{id:lines[1].id,i:j}];}}return best!;};
+    const describe=(constraint:CadConstraint)=>CONSTRAINT_LABELS[constraint.type]+("value" in constraint?" = "+constraint.value+" mm":"");
+    return <section className="cad-rb-panel cad-constraints" aria-label="القيود البارامترية"><div className="cad-rb-row">
+     <div className="cad-rb-form">
+      <label>القيمة (mm)<input aria-label="قيمة القيد بالملليمتر" type="number" min="0.001" step="1" value={constraintValue} onChange={e=>setConstraintValue(e.target.value)} placeholder={one&&one.type==="line"?String(Math.round(len(one))):""}/></label>
+     </div>
+     <div className="cad-rb-smalls">
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="line"} onClick={()=>add({type:"horizontal",line:one!.id})}>أفقي</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="line"} onClick={()=>add({type:"vertical",line:one!.id})}>عمودي</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="line"} onClick={()=>add({type:"length",line:one!.id,value:valueOk?value:Math.round(len(one!)*1000)/1000})}>طول</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="line"} onClick={()=>add([{type:"fixed",point:{id:one!.id,i:0},x:one!.points[0].x,y:one!.points[0].y},{type:"fixed",point:{id:one!.id,i:1},x:one!.points[1].x,y:one!.points[1].y}])}>تثبيت</button>
+      <button type="button" className="cad-rb-small" disabled={lines.length!==2||picked.length!==2} onClick={()=>add({type:"parallel",lines:[lines[0].id,lines[1].id]})}>توازي</button>
+      <button type="button" className="cad-rb-small" disabled={lines.length!==2||picked.length!==2} onClick={()=>add({type:"perpendicular",lines:[lines[0].id,lines[1].id]})}>تعامد</button>
+      <button type="button" className="cad-rb-small" disabled={lines.length!==2||picked.length!==2} onClick={()=>add({type:"equal",lines:[lines[0].id,lines[1].id]})}>تساوي الطول</button>
+      <button type="button" className="cad-rb-small" disabled={lines.length!==2||picked.length!==2} onClick={()=>add({type:"coincident",points:nearestEnds()})}>وصل الطرفين</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="circle"||!valueOk} onClick={()=>add({type:"radius",circle:one!.id,value})}>نصف قطر</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="rect"||!valueOk} onClick={()=>add({type:"width",rect:one!.id,value})}>عرض المستطيل</button>
+      <button type="button" className="cad-rb-small" disabled={!one||one.type!=="rect"||!valueOk} onClick={()=>add({type:"height",rect:one!.id,value})}>ارتفاع المستطيل</button>
+     </div>
+     <div className="cad-rb-stats cad-constraint-list">
+      {constraints.length===0?<div>حدد خطاً أو خطين أو دائرة أو مستطيلاً ثم اختر قيداً.</div>:<ul aria-label="قائمة القيود">{constraints.map(constraint=><li key={constraint.id} className={unsatisfied.includes(constraint.id)?"bad":""}><span>{describe(constraint)}</span>{"value" in constraint&&<button type="button" title="تغيير القيمة إلى القيمة المكتوبة" disabled={!valueOk} onClick={()=>setConstraints(constraints.map(item=>item.id===constraint.id&&"value" in item?{...item,value}:item))}>= القيمة</button>}<button type="button" aria-label={"حذف القيد "+CONSTRAINT_LABELS[constraint.type]} onClick={()=>setConstraints(constraints.filter(item=>item.id!==constraint.id))}><Trash2 size={12}/></button></li>)}</ul>}
+      {unsatisfied.length>0&&<div className="cad-constraint-warning" role="alert">بعض القيود متعارضة ولم تتحقق؛ احذف أحدها.</div>}
+     </div>
+    </div><footer>القيود البارامترية</footer></section>;
+   })()}
   </>}{ribbonTab==="view"&&<>
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("ملاءمة",Maximize,fitDrawing,"إظهار الرسم كاملاً",false,true)}{rbAction("تكبير",ZoomIn,()=>zoomCenter(.8),"تكبير العرض",false,true)}{rbAction("تصغير",ZoomOut,()=>zoomCenter(1.25),"تصغير العرض",false,true)}{rbInfo("تحريك العرض",Hand,"اسحب بزر الفأرة الأوسط لتحريك العرض")}</div><footer>تكبير</footer></section>
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("الشبكة",Grid3x3,()=>setGrid(v=>!v),"إظهار/إخفاء الشبكة",false,true)}{rbAction("تركيز",Focus,()=>setPanelsHidden(v=>!v),"إخفاء الأشرطة الإضافية",false,true)}</div><footer>عرض</footer></section>
