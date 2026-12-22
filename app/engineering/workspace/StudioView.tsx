@@ -20,7 +20,8 @@ type View = "iso" | "front" | "top" | "right";
 import { roundStudio as round, clampStudio as clamp } from "@/lib/studio-parts";
 const SHAPE_LABEL: Record<CustomPart["shape"], string> = { box: "صندوق", cylinder: "أسطوانة", ring: "حلقة" };
 
-export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange, isOwner = true }: {
+export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange, onSelect, isOwner = true }: {
+  onSelect?: (code: string | null) => void;
   /** Only the owner may change, lock or unlock locked parts (the server enforces the same rule). */
   isOwner?: boolean;
   kind: Kind;
@@ -37,6 +38,8 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
     gizmo: TransformControls; content: THREE.Group; assembly: THREE.Group | null; grid: THREE.GridHelper; fitted: boolean;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const selectCallback = useRef(onSelect); selectCallback.current = onSelect;
+  useEffect(() => { selectCallback.current?.(selected); }, [selected]);
   const [mode, setMode] = useState<GizmoMode>("translate");
   const [showGrid, setShowGrid] = useState(true);
   const [showSketch, setShowSketch] = useState(true);

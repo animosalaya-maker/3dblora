@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { AI_LIMITS, enforceRateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -38,7 +38,21 @@ export async function GET() {
     })
   ]);
 
+  // AI usage (spec §6.6): requests sent to the assistant in the last 24 hours, and the heaviest accounts.
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  const [aiRequests24h, aiTop] = await Promise.all([
+    db.assistantMessage.count({ where: { role: "USER", createdAt: { gte: dayAgo } } }),
+    db.assistantMessage.groupBy({ by: ["authorId"], where: { role: "USER", createdAt: { gte: dayAgo }, authorId: { not: null } }, _count: { _all: true }, orderBy: { _count: { authorId: "desc" } }, take: 5 })
+  ]);
+  const topUsers = aiTop.length ? await db.user.findMany({ where: { id: { in: aiTop.map(row => row.authorId!) } }, select: { id: true, email: true } }) : [];
+  const aiUsage = {
+    requests24h: aiRequests24h,
+    limits: AI_LIMITS,
+    topUsers: aiTop.map(row => ({ email: topUsers.find(item => item.id === row.authorId)?.email ?? "—", requests: row._count._all }))
+  };
+
   return NextResponse.json({
+    aiUsage,
     metrics: { users, activeUsers, verifiedUsers, disabledUsers, newUsers7d, projects, activeProjects, draftProjects, archivedProjects, newProjects7d, activeSessions },
     recentUsers,
     recentProjects

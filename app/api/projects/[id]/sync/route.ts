@@ -4,13 +4,13 @@ import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getProjectAccess } from "@/lib/project-access-server";
-import { EDITOR_MODES } from "@/lib/project-collab";
+import { EDITOR_MODES, isElementRef } from "@/lib/project-collab";
 import { projectSyncState } from "@/lib/project-sync-state";
 import { jsonError, NO_STORE, readJson, serviceError, untrustedOrigin } from "@/lib/api-helpers";
 
 export const runtime = "nodejs";
 type Context = { params: Promise<{ id: string }> };
-const syncSchema = z.object({ mode: z.enum(EDITOR_MODES) }).strict();
+const syncSchema = z.object({ mode: z.enum(EDITOR_MODES), focus: z.string().max(80).nullable().optional() }).strict();
 
 /**
  * Heartbeat + change feed, polled by open editors every ~10 s: records this member's presence and mode,
@@ -28,10 +28,11 @@ export async function POST(request: NextRequest, context: Context) {
     const body = await readJson(request, syncSchema, 500);
     if (!body.ok) return body.response;
     const now = new Date();
+    const focus = isElementRef(body.data.focus) ? body.data.focus : null;
     await db.projectPresence.upsert({
       where: { projectId_userId: { projectId: id, userId: user.id } },
-      create: { projectId: id, userId: user.id, mode: body.data.mode, lastSeenAt: now },
-      update: { mode: body.data.mode, lastSeenAt: now }
+      create: { projectId: id, userId: user.id, mode: body.data.mode, focus, lastSeenAt: now },
+      update: { mode: body.data.mode, focus, lastSeenAt: now }
     });
     return NextResponse.json(await projectSyncState(id, user.id, role, now), { headers: NO_STORE });
   } catch (error) {

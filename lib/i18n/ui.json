@@ -1047,6 +1047,10 @@
 "Base",
 "Taban"
 ],
+"الأكثر": [
+"Top",
+"En çok"
+],
 "الألواح وقائمة القص": [
 "Sheets and cut list",
 "Plakalar ve kesim listesi"
@@ -1210,6 +1214,10 @@
 "الحد الأقصى 100 مكوّن في المشروع.": [
 "Maximum 100 components per project.",
 "Proje başına en fazla 100 bileşen."
+],
+"الحد لكل حساب": [
+"Limit per account",
+"Hesap başına sınır"
 ],
 "الحسابات الهندسية": [
 "Engineering calculations",
@@ -2046,6 +2054,10 @@
 "باب": [
 "Door",
 "Kapı"
+],
+"بالدقيقة": [
+"per minute",
+"dakikada"
 ],
 "بحث": [
 "Search",
@@ -3555,6 +3567,10 @@
 "Save project (new version)",
 "Projeyi kaydet (yeni sürüm)"
 ],
+"حفظ تلقائي": [
+"Autosave",
+"Otomatik kayıt"
+],
 "حفظ كلمة المرور": [
 "Save password",
 "Şifreyi kaydet"
@@ -3582,6 +3598,10 @@
 "حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.": [
 "Turn your ideas into precise furniture designs ready to build.",
 "Fikirlerinizi üretime hazır, hassas mobilya tasarımlarına dönüştürün."
+],
+"حُفظ تلقائياً #:#": [
+"Autosaved #:#",
+"Otomatik kaydedildi #:#"
 ],
 "خام القص": [
 "Cutting stock",
@@ -3975,6 +3995,10 @@
 "Will be deleted",
 "Silinecek"
 ],
+"سيُحفظ بعد دقيقة من آخر تعديل": [
+"Saves one minute after the last change",
+"Son değişiklikten bir dakika sonra kaydedilir"
+],
 "سيُضاف تصميم الأثاث كقسم مستقل مع الاحتفاظ بالنموذج الحالي دون استبداله.": [
 "The furniture design will be added as a separate section, keeping the current model without replacing it.",
 "Mobilya tasarımı ayrı bir bölüm olarak eklenecek; mevcut model değiştirilmeden korunacak."
@@ -4110,6 +4134,14 @@
 "طلب رابط جديد": [
 "Request a new link",
 "Yeni bağlantı iste"
+],
+"طلبات المساعد خلال 24 ساعة": [
+"Assistant requests in 24 hours",
+"24 saatte asistan istekleri"
+],
+"طلبات كثيرة للمساعد خلال دقيقة، انتظر قليلاً.": [
+"Too many assistant requests in a minute; wait a little.",
+"Bir dakikada çok fazla asistan isteği; biraz bekleyin."
 ],
 "طول الجدار قصير جداً.": [
 "The wall is too short.",
@@ -4382,6 +4414,10 @@
 "عنصر": [
 "items",
 "öğe"
+],
+"عنصر رسم": [
+"drawing item",
+"çizim öğesi"
 ],
 "عنصر عدّله عضو آخر وعدّلته أنت أيضاً، فاعتُمدت نسخته": [
 "item(s) edited by another member and by you too, so their version was used",
@@ -4811,6 +4847,10 @@
 "Confirmat or dowel, depending on the approval",
 "Onaya göre konfirmat veya kavela"
 ],
+"لا تغييرات غير محفوظة": [
+"No unsaved changes",
+"Kaydedilmemiş değişiklik yok"
+],
 "لا توجد جلسات نشطة.": [
 "No active sessions.",
 "Etkin oturum yok."
@@ -5022,6 +5062,10 @@
 "متصفحك لا يدعم الإدخال الصوتي. جرّب Chrome أو Edge.": [
 "Your browser doesn't support voice input. Try Chrome or Edge.",
 "Tarayıcınız sesli girişi desteklemiyor. Chrome veya Edge'i deneyin."
+],
+"متوقف حتى تحفظ يدوياً": [
+"Paused until you save manually",
+"Elle kaydedene kadar duraklatıldı"
 ],
 "مثلاً 600": [
 "e.g. 600",
@@ -5899,6 +5943,10 @@
 "Washer",
 "Pul"
 ],
+"وصلت إلى الحد اليومي لطلبات المساعد (# طلب). يتجدد الحد غداً.": [
+"You've reached the daily assistant limit (# requests). It resets tomorrow.",
+"Günlük asistan sınırına ulaştınız (# istek). Sınır yarın sıfırlanır."
+],
 "وضع التحرير": [
 "Editing mode",
 "Düzenleme modu"
@@ -5910,6 +5958,10 @@
 "يجب أن تكون بين": [
 "must be between",
 "şu aralıkta olmalı:"
+],
+"يحفظ نسخة تلقائياً بعد دقيقة من آخر تعديل": [
+"Saves a version automatically one minute after the last change",
+"Son değişiklikten bir dakika sonra otomatik olarak bir sürüm kaydeder"
 ],
 "يرجى مراجعة القيم": [
 "Please review the values",
@@ -5942,6 +5994,10 @@
 "يمكنك إضافة قسم الأثاث إلى هذا المشروع؛ سيتم الاحتفاظ بتصميم الخزانة كما هو.": [
 "You can add a furniture section to this project; the cabinet design will be kept as is.",
 "Bu projeye bir mobilya bölümü ekleyebilirsiniz; dolap tasarımı olduğu gibi korunur."
+],
+"يومياً": [
+"per day",
+"günlük"
 ],
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",

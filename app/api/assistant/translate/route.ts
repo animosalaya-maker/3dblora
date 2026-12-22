@@ -3,7 +3,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-access-server";
 import { projectCan } from "@/lib/project-access";
-import { enforceRateLimit } from "@/lib/rate-limit";
+import { AI_LIMITS, enforceAiLimit, enforceRateLimit } from "@/lib/rate-limit";
 import { applyCadCommands, cadCommandSchema, describeModelChanges, MAX_COMMANDS_PER_REQUEST, type CadCommand } from "@/lib/cad-commands";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
@@ -42,6 +42,8 @@ export async function POST(request: NextRequest) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً.", kind: "rate_limit" }, { status: 429 });
+    const ai = await enforceAiLimit(user.id);
+    if (!ai.success) return NextResponse.json({ error: ai.daily ? "وصلت إلى الحد اليومي لطلبات المساعد (" + AI_LIMITS.perDay + " طلب). يتجدد الحد غداً." : "طلبات كثيرة للمساعد خلال دقيقة، انتظر قليلاً." }, { status: 429 });
     const raw = await readRequestTextLimited(request, 30_000);
     if (raw === null) return NextResponse.json({ error: "حجم الطلب أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;

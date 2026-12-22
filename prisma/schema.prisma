@@ -216,6 +216,8 @@ model ProjectPresence {
   projectId  String   @map("project_id") @db.Uuid
   userId     String   @map("user_id") @db.Uuid
   mode       String   @db.VarChar(20)
+  /// Element the member is working on (part:CODE or cad:ID), if any.
+  focus      String?  @db.VarChar(80)
   lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
   project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
