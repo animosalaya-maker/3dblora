@@ -1,7 +1,7 @@
 // Assistant commands for the solid designer: validated, bounded, applied on the server before preview.
 import { z } from "zod";
 import { pumpCalc } from "./device-calculations";
-import { DEVICE_TEMPLATES, buildDeviceTemplate } from "./device-templates";
+import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "./device-templates";
 import { ENGINE_PRESETS } from "./engine-generator";
 import { solidFeatureSchema, solidSchema, solidsSchema, type Solid } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, standardPartSolid, type StandardPart } from "./standard-parts";

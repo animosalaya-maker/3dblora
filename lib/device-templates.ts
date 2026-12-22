@@ -3,10 +3,11 @@
 import type { Solid, SolidFeature } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, standardPartSolid, type IecFrame } from "./standard-parts";
 import { ENGINE_PRESETS, buildEngine } from "./engine-generator";
+import { PART_CATALOG } from "./part-catalog";
 
 type Params = Record<string, number>;
 export type TemplateField = { key: string; label: string; min: number; max: number; step?: number; options?: { value: number; label: string }[] };
-export type DeviceTemplate = { id: string; label: string; fields: TemplateField[]; defaults: Params; build: (p: Params, id: (name: string) => string) => Solid[] };
+export type DeviceTemplate = { id: string; label: string; category?: string; fields: TemplateField[]; defaults: Params; build: (p: Params, id: (name: string) => string) => Solid[] };
 
 const ring = (count: number, fn: (i: number, angle: number) => SolidFeature): SolidFeature[] => Array.from({ length: count }, (_, i) => fn(i, 360 * i / count));
 const FRAME_OPTIONS = (Object.keys(IEC_FRAMES) as IecFrame[]).map(key => ({ value: Number(key), label: "IEC " + key }));
@@ -294,9 +295,13 @@ export const DEVICE_TEMPLATES: DeviceTemplate[] = [
   }
 ];
 
+/** Machines and assemblies first, then the parts catalogue (car parts, cables, electrical). */
+export const ALL_TEMPLATES: DeviceTemplate[] = [...DEVICE_TEMPLATES.map(t => ({ ...t, category: "أجهزة ومحركات" })), ...PART_CATALOG];
+
+
 /** Builds a template with unique ids (prefix + part key). */
 export function buildDeviceTemplate(templateId: string, params: Params, prefix: string): Solid[] {
-  const template = DEVICE_TEMPLATES.find(item => item.id === templateId);
+  const template = ALL_TEMPLATES.find(item => item.id === templateId);
   if (!template) throw new Error("Unknown template");
   const values: Params = { ...template.defaults };
   for (const field of template.fields) {

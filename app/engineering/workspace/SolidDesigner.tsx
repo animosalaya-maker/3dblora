@@ -9,7 +9,7 @@ import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Factory, Loader2,
 import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
 import { ProductionPanel } from "./ProductionPanel";
-import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
+import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointAxis, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
@@ -461,9 +461,9 @@ function TemplatePicker({ onCreate, room }: { onCreate: (solids: Solid[], replac
     onCreate(made, replace);
   };
   return <details className="solid-standard" open>
-    <summary>قوالب أجهزة جاهزة</summary>
+    <summary>أجهزة وقطع جاهزة (محركات، قطع سيارات، كابلات، كهرباء)</summary>
     <div className="solid-fields">
-      <label className="wide">الجهاز<select aria-label="قالب الجهاز" value={id} onChange={e => setId(e.target.value)}>{DEVICE_TEMPLATES.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</select></label>
+      <label className="wide">الجهاز<select aria-label="قالب الجهاز" value={id} onChange={e => setId(e.target.value)}>{[...new Set(DEVICE_TEMPLATES.map(item => item.category ?? ""))].map(group => <optgroup key={group} label={group}>{DEVICE_TEMPLATES.filter(item => (item.category ?? "") === group).map(item => <option key={item.id} value={item.id}>{item.label}</option>)}</optgroup>)}</select></label>
       {template.fields.map(field => <label key={field.key}>{field.label}{field.options
         ? <select aria-label={field.label} value={v[field.key]} onChange={e => setValues(all => ({ ...all, [id]: { ...all[id], [field.key]: Number(e.target.value) } }))}>{field.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>
         : <input type="number" aria-label={field.label} min={field.min} max={field.max} step={field.step ?? 1} value={v[field.key]} onChange={e => { const n = Number(e.target.value); if (Number.isFinite(n)) setValues(all => ({ ...all, [id]: { ...all[id], [field.key]: n } })); }}/>}</label>)}
