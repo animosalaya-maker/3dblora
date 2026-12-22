@@ -1,9 +1,10 @@
 "use client";
+import { lockViolations } from "@/lib/element-locks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import { Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Square, Trash2, Undo2, Disc, Focus, Layers3, Shapes, BookOpen, Search } from "lucide-react";
+import { Lock, Unlock, Box, Circle, Copy, Eye, EyeOff, Grid3x3, Maximize2, Minimize2, Move3d, Redo2, Rotate3d, Scaling, Square, Trash2, Undo2, Disc, Focus, Layers3, Shapes, BookOpen, Search } from "lucide-react";
 import { build, buildCadOverlay } from "./EngineeringViewport";
 import { nextStudioPartCode, partsFromDraftShapes } from "@/lib/studio-parts";
 import { libraryItemToStudioPart, type LibraryItem } from "@/lib/library";
@@ -11,7 +12,7 @@ import { libraryItemToStudioPart, type LibraryItem } from "@/lib/library";
 type Kind = Parameters<typeof build>[0];
 type Dimensions = Parameters<typeof build>[1];
 type PartParameters = Parameters<typeof build>[2];
-type CustomPart = Parameters<typeof build>[3][number] & { specification: string; material?: string };
+type CustomPart = Parameters<typeof build>[3][number] & { specification: string; material?: string; locked?: boolean };
 type CadShape = Parameters<typeof buildCadOverlay>[0][number];
 type GizmoMode = "translate" | "rotate" | "scale";
 type View = "iso" | "front" | "top" | "right";
@@ -19,7 +20,9 @@ type View = "iso" | "front" | "top" | "right";
 import { roundStudio as round, clampStudio as clamp } from "@/lib/studio-parts";
 const SHAPE_LABEL: Record<CustomPart["shape"], string> = { box: "صندوق", cylinder: "أسطوانة", ring: "حلقة" };
 
-export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange }: {
+export default function StudioView({ kind, dimensions, parameters, customParts, cadShapes, cadThickness, onPartsChange, isOwner = true }: {
+  /** Only the owner may change, lock or unlock locked parts (the server enforces the same rule). */
+  isOwner?: boolean;
   kind: Kind;
   dimensions: Dimensions;
   parameters: PartParameters;
@@ -51,7 +54,11 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
 
   const onPartsChangeRef = useRef(onPartsChange);
   onPartsChangeRef.current = onPartsChange;
+  const isOwnerRef = useRef(isOwner);
+  isOwnerRef.current = isOwner;
   const apply = useCallback((next: CustomPart[]) => {
+    const locked = lockViolations({ customParts: partsRef.current }, { customParts: next }, isOwnerRef.current);
+    if (locked.length) { setNotice("هذه القطعة مقفلة من صاحب المشروع: " + locked.join("، ")); return; }
     setPast(value => [...value.slice(-49), partsRef.current]);
     setFuture([]);
     onPartsChangeRef.current(next);
@@ -349,7 +356,7 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
         <ul>
           {customParts.map(item => <li key={item.code}>
             <button type="button" aria-pressed={item.code === selected} onClick={() => setSelected(item.code === selected ? null : item.code)}>
-              <i style={{ background: item.color ?? "#c8a45d" }}/>{item.name}<small>{item.code} · {SHAPE_LABEL[item.shape]}{item.quantity !== 1 ? " × " + item.quantity : ""}</small>
+              <i style={{ background: item.color ?? "#c8a45d" }}/>{item.locked && <Lock size={12} aria-label="مقفلة"/>}{item.name}<small>{item.code} · {SHAPE_LABEL[item.shape]}{item.quantity !== 1 ? " × " + item.quantity : ""}</small>
             </button>
           </li>)}
           {!customParts.length && <li className="blora-studio-empty">لا توجد مكوّنات بعد. أضف صندوقاً أو أسطوانة أو حوّل رسم Draft.</li>}
@@ -358,7 +365,9 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
       <div className="blora-studio-viewport" ref={host}/>
       <aside className="blora-studio-props" aria-label="خصائص المكوّن">
         <b>الخصائص</b>
-        {part ? <>
+        {part ? <fieldset className="blora-studio-props" disabled={!!part.locked && !isOwner}>
+          {isOwner ? <button type="button" className="blora-studio-lock" aria-pressed={!!part.locked} onClick={() => updatePart(part.code, item => ({ ...item, locked: item.locked ? undefined : true }))} title="القطعة المقفلة لا يستطيع باقي الأعضاء تعديلها أو حذفها">{part.locked ? <><Unlock size={14}/> فك قفل القطعة</> : <><Lock size={14}/> قفل القطعة</>}</button>
+            : part.locked && <p className="blora-studio-locked" role="status"><Lock size={14}/> مقفلة من صاحب المشروع؛ للقراءة فقط.</p>}
           <label>الاسم<input key={part.code + "name" + part.name} aria-label="اسم المكوّن" defaultValue={part.name} maxLength={100}
             onBlur={event => { const name = event.currentTarget.value.trim(); if (name && name !== part.name) updatePart(part.code, item => ({ ...item, name })); }}
             onKeyDown={event => { if (event.key === "Enter") event.currentTarget.blur(); }}/></label>
@@ -391,7 +400,7 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
           <label>المادة<input aria-label="مادة المكوّن" value={part.material ?? ""} maxLength={80} onChange={event => updatePart(part.code, item => ({ ...item, material: event.target.value }))}/></label>
           {numberField("الكمية", part.quantity, value => updatePart(part.code, item => ({ ...item, quantity: clamp(Math.round(value), 0, 100000) })), { min: 0, max: 100000, aria: "كمية المكوّن" })}
           <small>W تحريك · E تدوير · R تحجيم · F ملاءمة · Delete حذف · Esc إلغاء التحديد</small>
-        </> : <p>انقر على مكوّن في المشهد أو في شجرة العناصر لعرض خصائصه وتحريكه.</p>}
+        </fieldset> : <p>انقر على مكوّن في المشهد أو في شجرة العناصر لعرض خصائصه وتحريكه.</p>}
       </aside>
     </div>
   </section>;

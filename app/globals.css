@@ -378,3 +378,8 @@
 .blora-lang ul button[aria-checked="true"]{color:#d7b56d}
 .blora-lang ul button:hover{background:#2a2f25}
 @media print{.blora-lang{display:none}}
+.blora-studio-props{border:0;margin:0;padding:0;min-width:0;display:contents}
+.blora-studio-props:disabled input,.blora-studio-props:disabled select{opacity:.6}
+.blora-studio-lock{display:inline-flex;align-items:center;gap:6px;border:1px solid #b99b5e;background:#2b2618;color:#f5e5bd;border-radius:7px;padding:4px 10px;font:inherit;font-size:12.5px;cursor:pointer;margin-bottom:6px}
+.blora-studio-lock[aria-pressed="true"]{background:#5c3d17}
+.blora-studio-locked{display:flex;align-items:center;gap:6px;color:#e8c27a;font-size:12.5px;margin:0 0 6px}
