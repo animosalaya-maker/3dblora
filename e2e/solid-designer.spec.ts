@@ -19,6 +19,8 @@ test("solid designer builds real B-rep parts, edits a feature and exports STEP a
       solids: [{ id: "P1", name: "Plate", material: "فولاذ", features: [
         { op: "box", w: 100, d: 60, h: 10, mode: "new" },
         { op: "hole", x: 0, y: 0, r: 10 }
+      ] }, { id: "P2", name: "Pin", material: "فولاذ", parent: "P1", quantity: 4, joint: { type: "revolute", axis: "z" }, features: [
+        { op: "cylinder", r: 12, h: 30, mode: "new", at: { x: 0, y: 0, z: 0 } }
       ] }]
     } }
   });
@@ -47,8 +49,18 @@ test("solid designer builds real B-rep parts, edits a feature and exports STEP a
   await designer.getByRole("button", { name: "STL", exact: true }).click();
   expect((await stlDownload).suggestedFilename()).toBe("Plate.stl");
 
+  // The Ø24 pin overlaps the plate around the Ø10 hole radius → interference; then the parts list.
+  await designer.getByRole("button", { name: "فحص التداخل" }).click();
+  await expect(designer.locator(".solid-view .solid-error")).toContainText("تداخل بين: Plate وPin", { timeout: 60_000 });
+  await designer.getByRole("button", { name: /قائمة القطع/ }).click();
+  await expect(designer.locator(".solid-bom tbody tr")).toHaveCount(2);
+  await expect(designer.locator(".solid-bom tbody tr").nth(1)).toContainText("Pin");
+  await designer.getByRole("button", { name: /تشغيل الحركة/ }).click();
+  await expect(designer.getByRole("button", { name: /إيقاف الحركة/ })).toBeVisible();
+
   await page.getByRole("button", { name: /حفظ المشروع/ }).click();
   await expect(page.getByText(/تم حفظ التصميم/)).toBeVisible();
   const saved = await (await page.request.get("/api/projects/" + projectId)).json();
   expect(saved.project.model.solids[0].features[1].r).toBe(5);
+  expect(saved.project.model.solids[1].parent).toBe("P1");
 });

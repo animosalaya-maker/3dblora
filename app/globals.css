@@ -445,3 +445,12 @@
 .solid-error{background:rgba(248,113,113,.12);color:#fca5a5;padding:6px 10px;font-size:12px}
 .solid-canvas{flex:1;min-height:560px}
 @media (max-width:900px){.solid-designer{grid-template-columns:1fr}.solid-canvas{min-height:420px}}
+.solid-explode{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.solid-explode input{width:90px}
+.solid-ok{background:rgba(74,222,128,.12);color:#86efac;padding:6px 10px;font-size:12px}
+.solid-bom{max-height:220px;overflow:auto;border-bottom:1px solid rgba(255,255,255,.08);padding:6px 10px;display:flex;gap:10px;align-items:flex-start}
+.solid-bom table{border-collapse:collapse;font-size:12px;flex:1}
+.solid-bom th,.solid-bom td{padding:3px 6px;border-bottom:1px solid rgba(255,255,255,.06);text-align:start;white-space:nowrap}
+.solid-bom tfoot td{font-weight:700;color:#f2d16b}
+.solid-bom button{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:#1d242c;color:inherit;font-size:12px}
+.solid-actions{flex-wrap:wrap}

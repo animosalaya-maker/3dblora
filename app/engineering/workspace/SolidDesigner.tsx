@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Plus, Trash2 } from "lucide-react";
-import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, solidDensity, solidFeatureSchema, type Solid, type SolidFeature, type SolidResult } from "@/lib/solid-model";
+import { ArrowDown, ArrowUp, Box, Copy, Download, Eye, EyeOff, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
+import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
 type Op = SolidFeature["op"];
 const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve"];
@@ -47,12 +47,18 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
   const [engineError, setEngineError] = useState("");
   const [exporting, setExporting] = useState("");
   const worker = useRef<Worker | null>(null);
-  const pending = useRef(new Map<number, (data: { results?: SolidResult[]; bytes?: Uint8Array; error?: string }) => void>());
+  const pending = useRef(new Map<number, (data: { results?: SolidResult[]; bytes?: Uint8Array; interferences?: Interference[]; error?: string }) => void>());
+  const [playing, setPlaying] = useState(false);
+  const [explode, setExplode] = useState(0);
+  const [showBom, setShowBom] = useState(false);
+  const [clashes, setClashes] = useState<Interference[] | null>(null);
+  const [checking, setChecking] = useState(false);
+  const motion = useRef<{ playing: boolean; explode: number; start: number; joints: { pivot: THREE.Group; origin: THREE.Vector3; joint: SolidJoint; explode: THREE.Vector3 }[] }>({ playing: false, explode: 0, start: 0, joints: [] });
   const host = useRef<HTMLDivElement>(null);
   const three = useRef<{ group: THREE.Group; fit: () => void } | null>(null);
   const fitted = useRef(false);
 
-  const call = useCallback((message: object) => new Promise<{ results?: SolidResult[]; bytes?: Uint8Array; error?: string }>(resolve => {
+  const call = useCallback((message: object) => new Promise<{ results?: SolidResult[]; bytes?: Uint8Array; interferences?: Interference[]; error?: string }>(resolve => {
     if (!worker.current) {
       worker.current = new Worker(new URL("./solid.worker.ts", import.meta.url), { type: "module" });
       worker.current.onmessage = (event: MessageEvent<{ id: number }>) => { const done = pending.current.get(event.data.id); pending.current.delete(event.data.id); done?.(event.data as never); };
@@ -105,14 +111,27 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
       camera.position.copy(center.clone().add(new THREE.Vector3(0.9, 0.7, 1.1).multiplyScalar(size)));
       camera.near = size / 200; camera.far = size * 50; camera.updateProjectionMatrix();
       grid.scale.setScalar(Math.max(0.2, size / 600));
-      grid.position.y = box.min.y;
+      grid.position.y = box.min.y - size * 0.01;
     };
     three.current = { group, fit };
     let frame = 0;
     const resize = () => { const w = element.clientWidth || 600, h = element.clientHeight || 400; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / h; camera.updateProjectionMatrix(); };
     resize();
     const observer = new ResizeObserver(resize); observer.observe(element);
-    const loop = () => { frame = requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); };
+    const loop = () => {
+      frame = requestAnimationFrame(loop);
+      const m = motion.current;
+      const t = m.playing ? (performance.now() - m.start) / 1000 : 0;
+      for (const item of m.joints) {
+        const value = m.playing ? jointValue(item.joint, t) : 0;
+        item.pivot.position.copy(item.origin).addScaledVector(item.explode, m.explode);
+        item.pivot.rotation.set(0, 0, 0);
+        const axis = item.joint.axis === "x" ? new THREE.Vector3(1, 0, 0) : item.joint.axis === "y" ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(0, 0, 1);
+        if (item.joint.type === "revolute") item.pivot.setRotationFromAxisAngle(axis, value * Math.PI / 180);
+        else item.pivot.position.addScaledVector(axis, value);
+      }
+      controls.update(); renderer.render(scene, camera);
+    };
     loop();
     return () => {
       cancelAnimationFrame(frame); observer.disconnect(); controls.dispose();
@@ -128,24 +147,49 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
       view.group.remove(child);
       child.traverse(object => { if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) { object.geometry.dispose(); (Array.isArray(object.material) ? object.material : [object.material]).forEach(m => m.dispose()); } });
     }
+    // Assembly tree: each part sits in a pivot at its joint origin; children hang inside their parent's pivot.
+    const centre = new THREE.Vector3(), boxes = solids.map(solid => results[solid.id]?.bbox).filter((b): b is NonNullable<SolidResult["bbox"]> => Boolean(b));
+    for (const b of boxes) centre.add(new THREE.Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).multiplyScalar(1 / boxes.length));
+    const span = boxes.length ? Math.max(...boxes.map(b => Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]))) : 100;
+    const pivots = new Map<string, { pivot: THREE.Group; content: THREE.Group; origin: THREE.Vector3 }>();
+    const joints: typeof motion.current.joints = [];
     solids.forEach((solid, index) => {
+      const origin = solid.joint?.origin ? new THREE.Vector3(solid.joint.origin.x, solid.joint.origin.y, solid.joint.origin.z) : new THREE.Vector3();
+      const pivot = new THREE.Group(), content = new THREE.Group();
+      pivot.position.copy(origin); content.position.copy(origin).multiplyScalar(-1);
+      pivot.add(content);
+      pivots.set(solid.id, { pivot, content, origin });
+      const b = results[solid.id]?.bbox;
+      const away = b ? new THREE.Vector3((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2).sub(centre) : new THREE.Vector3();
+      if (away.lengthSq() < 1e-6) away.set(0, 0, (index + 1) * span * 0.15);
+      joints.push({ pivot, origin, joint: solid.joint ?? { type: "slider", axis: "z", min: 0, max: 0.0001, speed: 0 }, explode: away.multiplyScalar(1.2) });
       const result = results[solid.id];
       if (!result?.mesh || solid.hidden) return;
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute("position", new THREE.BufferAttribute(result.mesh.vertices, 3));
       geometry.setAttribute("normal", new THREE.BufferAttribute(result.mesh.normals, 3));
       geometry.setIndex(new THREE.BufferAttribute(result.mesh.triangles, 1));
-      const color = solid.color ?? COLORS[index % COLORS.length];
-      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, metalness: 0.25, roughness: 0.55, emissive: solid.id === selected ? "#3a2a00" : "#000000", side: THREE.DoubleSide }));
-      view.group.add(mesh);
+      const clash = clashes?.some(c => c.a === solid.id || c.b === solid.id);
+      const color = clash ? "#ff5a5a" : solid.color ?? COLORS[index % COLORS.length];
+      const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color, metalness: 0.25, roughness: 0.55, emissive: solid.id === selected ? "#3a2a00" : "#000000", side: THREE.DoubleSide, transparent: Boolean(clash), opacity: clash ? 0.75 : 1 }));
+      content.add(mesh);
       if (result.edges?.length) {
         const edges = new THREE.BufferGeometry();
         edges.setAttribute("position", new THREE.BufferAttribute(result.edges, 3));
-        view.group.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: solid.id === selected ? "#ffd27a" : "#20262d" })));
+        content.add(new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: solid.id === selected ? "#ffd27a" : "#20262d" })));
       }
     });
+    for (const solid of solids) {
+      const own = pivots.get(solid.id)!;
+      const parent = solid.parent ? pivots.get(solid.parent) : undefined;
+      (parent ? parent.content : view.group).add(own.pivot);
+    }
+    motion.current.joints = joints;
     if (!fitted.current && Object.keys(results).length) { view.fit(); fitted.current = true; }
-  }, [results, solids, selected]);
+  }, [results, solids, selected, clashes]);
+  useEffect(() => { motion.current.playing = playing; motion.current.start = performance.now(); }, [playing]);
+  useEffect(() => { motion.current.explode = explode; }, [explode]);
+  useEffect(() => { setClashes(null); }, [solids]);
 
   const solid = solids.find(item => item.id === selected) ?? null;
   const result = solid ? results[solid.id] : undefined;
@@ -192,6 +236,16 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
       {solid && <div className="solid-props">
         <label>الاسم<input value={solid.name} maxLength={100} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, name: e.target.value || s.name }))}/></label>
         <label>اللون<input type="color" value={solid.color ?? "#9fb3c8"} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, color: e.target.value }))}/></label>
+        <label>العدد<input type="number" min="1" step="1" value={solid.quantity ?? 1} disabled={readOnly} onChange={e => { const n = Math.round(Number(e.target.value)); if (n >= 1) update(solid.id, s => ({ ...s, quantity: n })); }}/></label>
+        <label>مركّبة على<select value={solid.parent ?? ""} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, parent: e.target.value || undefined }))}><option value="">— الأرض —</option>{solids.filter(other => other.id !== solid.id && !descends(solids, other.id, solid.id)).map(other => <option key={other.id} value={other.id}>{other.name}</option>)}</select></label>
+        <label>الحركة<select value={solid.joint?.type ?? ""} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, joint: e.target.value ? { type: e.target.value as SolidJoint["type"], axis: s.joint?.axis ?? "z", origin: s.joint?.origin, speed: s.joint?.speed, ...(e.target.value === "slider" ? { min: 0, max: 50 } : {}) } : undefined }))}><option value="">ثابتة</option><option value="revolute">تدور حول محور</option><option value="slider">تنزلق على محور</option></select></label>
+        {solid.joint && <>
+          <label>المحور<select value={solid.joint.axis} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, joint: { ...s.joint!, axis: e.target.value as SolidJoint["axis"] } }))}><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>
+          {(["x", "y", "z"] as const).map(axis => <NumberField key={"o" + axis} name={"مركز الحركة " + axis.toUpperCase()} value={solid.joint?.origin?.[axis] ?? 0} disabled={readOnly} onChange={value => update(solid.id, s => ({ ...s, joint: { ...s.joint!, origin: { x: 0, y: 0, z: 0, ...s.joint!.origin, [axis]: value ?? 0 } } }))}/>)}
+          <NumberField name={solid.joint.type === "revolute" ? "من (°)، فارغ = دوران كامل" : "من (mm)"} value={solid.joint.min} optional disabled={readOnly} onChange={value => update(solid.id, s => ({ ...s, joint: { ...s.joint!, min: value } }))}/>
+          <NumberField name={solid.joint.type === "revolute" ? "إلى (°)" : "إلى (mm)"} value={solid.joint.max} optional disabled={readOnly} onChange={value => update(solid.id, s => ({ ...s, joint: { ...s.joint!, max: value } }))}/>
+          <NumberField name={solid.joint.type === "revolute" ? "السرعة (دورة/دقيقة)" : "السرعة (مرة/دقيقة)"} value={solid.joint.speed} optional disabled={readOnly} onChange={value => update(solid.id, s => ({ ...s, joint: { ...s.joint!, speed: value } }))}/>
+        </>}
         <label>المادة<select value={solid.material ?? ""} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, material: e.target.value || undefined }))}><option value="">—</option>{Object.keys(MATERIAL_DENSITY).map(name => <option key={name} value={name}>{name}</option>)}</select></label>
       </div>}
       {solid && <ol className="solid-features" aria-label="خطوات المجسم">
@@ -221,12 +275,21 @@ export function SolidDesigner({ solids, onChange, readOnly = false }: { solids: 
         {solid && result?.volume !== undefined && <span>الحجم: {(result.volume / 1000).toFixed(1)} cm³{density ? " · الكتلة: " + (result.volume * 1e-9 * density).toFixed(3) + " kg" : ""}{result.bbox ? " · الأبعاد: " + [0, 1, 2].map(i => (result.bbox![i + 3] - result.bbox![i]).toFixed(1)).join(" × ") + " mm" : ""}</span>}
         {solids.length > 1 && <span>المجموع: {(totals.volume / 1000).toFixed(1)} cm³{totals.mass ? " · " + totals.mass.toFixed(3) + " kg" : ""}</span>}
         <span className="solid-actions">
+          <button type="button" aria-pressed={playing} disabled={!solids.some(s => s.joint)} onClick={() => setPlaying(v => !v)}>{playing ? <Pause size={14}/> : <Play size={14}/>} {playing ? "إيقاف الحركة" : "تشغيل الحركة"}</button>
+          <label className="solid-explode">تفكيك<input aria-label="تفكيك القطع" type="range" min="0" max="1" step="0.05" value={explode} onChange={e => setExplode(Number(e.target.value))}/></label>
+          <button type="button" disabled={solids.length < 2 || checking} onClick={() => { setChecking(true); void call({ type: "interference", solids }).then(data => { setChecking(false); if (data.error) setEngineError(data.error); else setClashes(data.interferences ?? []); }); }}><ScanSearch size={14}/> {checking ? "جارٍ الفحص…" : "فحص التداخل"}</button>
+          <button type="button" aria-pressed={showBom} disabled={!solids.length} onClick={() => setShowBom(v => !v)}><Table size={14}/> قائمة القطع</button>
           <button type="button" onClick={() => three.current?.fit()}><Box size={14}/> ملاءمة</button>
           <button type="button" disabled={!solid || Boolean(exporting)} onClick={() => solid && void download("step", [solid])}><Download size={14}/> STEP</button>
           <button type="button" disabled={!solid || Boolean(exporting)} onClick={() => solid && void download("stl", [solid])}><Download size={14}/> STL</button>
           <button type="button" disabled={!solids.length || Boolean(exporting)} onClick={() => void download("step", solids.filter(s => !s.hidden))}><Download size={14}/> STEP للكل</button>
         </span>
       </div>
+      {clashes && <div className={clashes.length ? "solid-error" : "solid-ok"} role="status">{clashes.length ? "تداخل بين: " + clashes.map(c => (solids.find(s => s.id === c.a)?.name ?? c.a) + " و" + (solids.find(s => s.id === c.b)?.name ?? c.b) + " (" + (c.volume / 1000).toFixed(2) + " cm³)").join("، ") : "لا يوجد تداخل بين القطع."}</div>}
+      {showBom && (() => { const bom = solidsBom(solids, results); return <div className="solid-bom"><table><thead><tr><th>#</th><th>القطعة</th><th>المادة</th><th>العدد</th><th>الأبعاد (mm)</th><th>الحجم (cm³)</th><th>الوزن الكلي (kg)</th></tr></thead>
+        <tbody>{bom.map((line, i) => <tr key={line.id}><td>{i + 1}</td><td>{line.name}</td><td>{line.material || "—"}</td><td>{line.quantity}</td><td dir="ltr">{line.size}</td><td>{line.volume === null ? "—" : (line.volume / 1000).toFixed(2)}</td><td>{line.mass === null ? "—" : line.mass.toFixed(3)}</td></tr>)}</tbody>
+        <tfoot><tr><td colSpan={6}>المجموع</td><td>{bom.reduce((s, l) => s + (l.mass ?? 0), 0).toFixed(3)}</td></tr></tfoot></table>
+        <button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([solidsBomCsv(bom)], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "parts-list.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }}><Download size={14}/> CSV</button></div>; })()}
       {(engineError || result?.error) && <div className="solid-error" role="alert">{engineError || (result?.featureIndex !== undefined ? "الخطوة " + (result.featureIndex + 1) + ": " : "") + result?.error}</div>}
       <div ref={host} className="solid-canvas"/>
     </div>
@@ -269,4 +332,11 @@ function FeatureFields({ feature, onChange, disabled }: { feature: SolidFeature;
     {feature.op === "move" && (["x", "y", "z"] as const).map(axis => <NumberField key={axis} name={"إزاحة " + axis.toUpperCase()} value={feature.by[axis]} disabled={disabled} onChange={value => set({ by: { ...feature.by, [axis]: value ?? 0 } })}/>)}
     {feature.op === "rotate" && <label>المحور<select value={feature.axis} disabled={disabled} onChange={e => set({ axis: e.target.value })}><option value="x">X</option><option value="y">Y</option><option value="z">Z</option></select></label>}
   </div>;
+}
+
+/** True when `id` is `ancestor` or one of its descendants (so it cannot become its parent). */
+function descends(solids: Solid[], id: string, ancestor: string): boolean {
+  const byId = new Map(solids.map(solid => [solid.id, solid]));
+  for (let current: string | undefined = id, guard = 0; current && guard < 60; current = byId.get(current)?.parent, guard++) if (current === ancestor) return true;
+  return false;
 }
