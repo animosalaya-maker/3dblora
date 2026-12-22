@@ -492,3 +492,8 @@
 .production-note{color:#e8b25a;margin:3px 0;font-size:11.5px}
 .production-drawing{margin-top:6px;background:#fff;border-radius:6px;overflow:hidden}.production-drawing svg{width:100%;height:auto;display:block}
 .production-assembly{margin-top:8px}.production-assembly ol{padding-inline-start:18px}
+/* Workspace uses the whole screen on wide monitors (was capped at 1200px, which left the drawing board small). */
+.engineering-shell:has(.engineering-work-grid){padding-inline:clamp(12px,2vw,32px)}
+.engineering-work-head,.engineering-work-grid,.engineering-assistant,.engineering-status{max-width:none}
+.engineering-work-grid{grid-template-columns:minmax(260px,320px) minmax(0,1fr)}
+@media(min-width:1800px){.engineering-work-grid{grid-template-columns:340px minmax(0,1fr)}}
