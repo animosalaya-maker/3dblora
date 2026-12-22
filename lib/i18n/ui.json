@@ -19,6 +19,14 @@
 "/ Furniture & design",
 "/ Mobilya ve tasarım"
 ],
+"1. امسح الرمز بتطبيق مصادقة (Google Authenticator أو Microsoft Authenticator أو غيرهما).": [
+"1. Scan the code with an authenticator app (Google Authenticator, Microsoft Authenticator or another).",
+"1. Kodu bir doğrulama uygulamasıyla tarayın (Google Authenticator, Microsoft Authenticator vb.)."
+],
+"2. اكتب الرمز الظاهر في التطبيق": [
+"2. Type the code shown in the app",
+"2. Uygulamada görünen kodu yazın"
+],
 "3D تفاعلي": [
 "Interactive 3D",
 "Etkileşimli 3D"
@@ -30,6 +38,10 @@
 ": من": [
 ": from",
 ": kaynak"
+],
+"= القيمة": [
+"= value",
+"= değer"
 ],
 "BLORA CAD — بلورا كاد للتصميم الهندسي": [
 "BLORA CAD — engineering design platform",
@@ -247,6 +259,10 @@
 "Enter the material properties to calculate quantity, weight and cost. Only custom parts with dimensions are calculated; standard components without a detailed drawing are shown as items to complete, and we don't invent cutting dimensions for them.",
 "Miktar, ağırlık ve maliyeti hesaplamak için malzeme özelliklerini girin. Yalnızca ölçüleri olan özel parçalar hesaplanır; ayrıntılı çizimi olmayan standart bileşenler tamamlanması gereken öğeler olarak gösterilir ve onlar için kesim ölçüsü uydurulmaz."
 ],
+"أدخل رمز التحقق.": [
+"Enter the verification code.",
+"Doğrulama kodunu girin."
+],
 "أدخل رمز عملة صحيحاً وأسعار المواد لعرض التقدير. الأسعار الفارغة لا تُحسب.": [
 "Enter a valid currency code and material prices to see the estimate. Empty prices are not counted.",
 "Tahmini görmek için geçerli bir para birimi kodu ve malzeme fiyatları girin. Boş fiyatlar hesaba katılmaz."
@@ -354,6 +370,10 @@
 "أعمدة": [
 "Columns",
 "Kolonlar"
+],
+"أفقي": [
+"Horizontal",
+"Yatay"
 ],
 "أقسام الهندسة": [
 "Engineering sections",
@@ -478,6 +498,10 @@
 "أو": [
 "or",
 "veya"
+],
+"أو أدخل المفتاح يدوياً:": [
+"Or enter the key by hand:",
+"Veya anahtarı elle girin:"
 ],
 "أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.": [
 "Any save from you will now be rejected until you load the latest version.",
@@ -803,6 +827,10 @@
 "Reopen",
 "Yeniden aç"
 ],
+"إعداد التحقق بخطوتين": [
+"Set up two-step sign-in",
+"İki adımlı girişi kur"
+],
 "إعدادات أولية للمشروع · جميع الأبعاد بالملليمتر": [
 "Initial project settings · all dimensions in millimetres",
 "Projenin ilk ayarları · tüm ölçüler milimetre cinsinden"
@@ -903,6 +931,10 @@
 "Stop listening",
 "Dinlemeyi durdur"
 ],
+"إيقاف التحقق بخطوتين": [
+"Turn off two-step sign-in",
+"İki adımlı girişi kapat"
+],
 "إيقاف القراءة": [
 "Stop reading",
 "Okumayı durdur"
@@ -926,6 +958,10 @@
 "ابحث عن مشروع...": [
 "Search for a project...",
 "Proje ara..."
+],
+"ابدأ الإعداد أولاً.": [
+"Start the setup first.",
+"Önce kurulumu başlatın."
 ],
 "ابدأ بحفظ مشاريعك وتصاميمك في مكان واحد.": [
 "Start saving your projects and designs in one place.",
@@ -978,6 +1014,10 @@
 "احفظ المشروع لتثبيت التغيير.": [
 "Save the project to keep the change.",
 "Değişikliği korumak için projeyi kaydedin."
+],
+"احمِ حسابك برمز إضافي من هاتفك عند تسجيل الدخول، حتى لو عرف أحد كلمة مرورك.": [
+"Protect your account with an extra code from your phone at sign-in, even if someone knows your password.",
+"Biri şifrenizi bilse bile, girişte telefonunuzdan ek bir kodla hesabınızı koruyun."
 ],
 "اختر": [
 "Choose",
@@ -1047,6 +1087,10 @@
 "Merge it with your changes before saving; items you didn't change are updated and your changes are kept.",
 "Kaydetmeden önce değişikliklerinizle birleştirin; sizin değiştirmediğiniz öğeler güncellenir ve değişiklikleriniz korunur."
 ],
+"ارتفاع": [
+"Height",
+"Yükseklik"
+],
 "ارتفاع الأرجل الصافي يجب ألا يقل عن 250 مم.": [
 "Net leg height must be at least 250 mm.",
 "Net ayak yüksekliği en az 250 mm olmalıdır."
@@ -1070,6 +1114,10 @@
 "ارتفاع اللوح (mm)": [
 "Board height (mm)",
 "Plaka yüksekliği (mm)"
+],
+"ارتفاع المستطيل": [
+"Rectangle height",
+"Dikdörtgen yüksekliği"
 ],
 "ارتفاع المقعد": [
 "Seat height",
@@ -1294,6 +1342,10 @@
 "اكتب اسم المنتج حتى لو لم يكن موجوداً في الأقسام الجاهزة، وابدأ مشروعاً عاماً تضيف إليه القطع والأبعاد والخامات.": [
 "Type the product name even if it isn't in the ready sections, and start a general project where you add parts, dimensions and materials.",
 "Hazır bölümlerde olmasa bile ürün adını yazın ve parça, ölçü ve malzeme ekleyeceğiniz genel bir proje başlatın."
+],
+"اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.": [
+"Type the 6-digit code from your authenticator app, or one of your recovery codes.",
+"Doğrulama uygulamanızdaki 6 haneli kodu veya kurtarma kodlarınızdan birini yazın."
 ],
 "اكتب العرض أو الارتفاع أو طلبك...": [
 "Type the width, height or your request...",
@@ -1547,6 +1599,18 @@
 "Updates arrive live",
 "Güncellemeler anında gelir"
 ],
+"التحقق بخطوتين": [
+"Two-step sign-in",
+"İki adımlı giriş"
+],
+"التحقق بخطوتين غير مفعّل.": [
+"Two-step sign-in is off.",
+"İki adımlı giriş kapalı."
+],
+"التحقق بخطوتين مفعّل مسبقاً.": [
+"Two-step sign-in is already on.",
+"İki adımlı giriş zaten açık."
+],
 "التحكم": [
 "Control",
 "Kontrol"
@@ -1783,6 +1847,10 @@
 "The link is incomplete. Open it from the email again.",
 "Bağlantı eksik. E-postadan tekrar açın."
 ],
+"الرجوع إلى تسجيل الدخول": [
+"Back to sign-in",
+"Girişe dön"
+],
 "الرد طويل جداً. قسّم طلبك إلى أسئلة أصغر.": [
 "The reply is too long. Split your request into smaller questions.",
 "Yanıt çok uzun. İsteğinizi daha küçük sorulara bölün."
@@ -1818,6 +1886,10 @@
 "الرقم وحده يُستخدم لنصف قطر الدائرة، أو لطول الخط باتجاه المؤشر، أو لمسافة الإزاحة.": [
 "A number alone is used as the circle radius, the line length toward the cursor, or the offset distance.",
 "Tek başına bir sayı, daire yarıçapı, imlece doğru çizgi uzunluğu veya öteleme mesafesi olarak kullanılır."
+],
+"الرمز غير صحيح. تأكد من وقت جهازك وجرّب الرمز الجديد.": [
+"Wrong code. Check your device's clock and try the new code.",
+"Kod yanlış. Cihazınızın saatini kontrol edip yeni kodu deneyin."
 ],
 "الزاوية": [
 "Angle",
@@ -2267,6 +2339,10 @@
 "Actual values and quantities need a circuit diagram",
 "Gerçek değerler ve miktarlar devre şeması gerektirir"
 ],
+"القيمة (mm)": [
+"Value (mm)",
+"Değer (mm)"
+],
 "القيمة / النوع": [
 "Value / type",
 "Değer / tür"
@@ -2274,6 +2350,10 @@
 "القيمة غير صالحة لهذا النوع من العناصر.": [
 "Invalid value for this type of item.",
 "Bu öğe türü için geçersiz değer."
+],
+"القيود البارامترية": [
+"Parametric constraints",
+"Parametrik kısıtlar"
 ],
 "القيود والالتقاط": [
 "Constraints and snapping",
@@ -2719,6 +2799,10 @@
 "The Google sign-in session expired. Please try again.",
 "Google oturum açma süresi doldu. Lütfen tekrar deneyin."
 ],
+"انتهت مهلة التحقق. سجّل الدخول من جديد.": [
+"Verification timed out. Sign in again.",
+"Doğrulama süresi doldu. Yeniden giriş yapın."
+],
 "انتهى الأمر.": [
 "Command finished.",
 "Komut tamamlandı."
@@ -3011,6 +3095,10 @@
 "Some dimensions or component shapes are invalid. Make sure a ring's inner diameter is smaller than its outer diameter, and that basic and custom component dimensions are between 1 and 10000 mm, within each product type's limits.",
 "Bazı ölçüler veya bileşen şekilleri geçersiz. Halkanın iç çapının dış çapından küçük olduğundan ve temel ve özel bileşen ölçülerinin her ürün türünün sınırları içinde 1 ile 10000 mm arasında olduğundan emin olun."
 ],
+"بعض القيود متعارضة ولم تتحقق؛ احذف أحدها.": [
+"Some constraints conflict and could not be met; delete one of them.",
+"Bazı kısıtlar çelişiyor ve sağlanamadı; birini silin."
+],
 "بفرض رافعة مثالية بلا احتكاك ولا وزن للمنصة؛ ليست قيمة تصميم آمنة.": [
 "Assumes an ideal frictionless lever and a weightless platform; not a safe design value.",
 "Sürtünmesiz ideal bir kaldıraç ve ağırlıksız bir platform varsayar; güvenli bir tasarım değeri değildir."
@@ -3143,6 +3231,10 @@
 "Make sure the margins are less than half the sheet size and the sheet settings are within limits.",
 "Kenar paylarının plaka ölçüsünün yarısından az olduğundan ve plaka ayarlarının sınırlar içinde olduğundan emin olun."
 ],
+"تأكيد": [
+"Confirm",
+"Onayla"
+],
 "تأكيد البريد الإلكتروني": [
 "Confirm email",
 "E-postayı doğrula"
@@ -3187,6 +3279,10 @@
 "The workspace includes 2D CAD drawing, a starter component library, discipline-based linked assemblies and approximate engineering checks. Results are conceptual and are not a substitute for professional 3D CAD, finite element analysis or manufacturing approval. Caravan and bus designs are also conceptual and don't approve towing weights, chassis, electrical, gas or water systems for manufacture before engineering review and safety testing.",
 "Çalışma alanı 2D CAD çizimi, başlangıç bileşen kütüphanesi, disipline göre bağlantılı montajlar ve yaklaşık mühendislik kontrolleri içerir. Sonuçlar kavramsaldır; profesyonel 3D CAD, sonlu elemanlar analizi veya üretim onayının yerini tutmaz. Karavan ve otobüs tasarımları da kavramsaldır; mühendislik incelemesi ve güvenlik testlerinden önce çeki ağırlıklarını, şasiyi, elektrik, gaz veya su sistemlerini üretim için onaylamaz."
 ],
+"تثبيت": [
+"Fix",
+"Sabitle"
+],
 "تثبيت الزوايا": [
 "Angle lock",
 "Açı kilidi"
@@ -3194,6 +3290,10 @@
 "تثبيت الظهر داخل مجرى أو بتثبيت خلفي بعد تحديد النظام.": [
 "Fix the back in a groove or from behind once the system is chosen.",
 "Sistem seçildikten sonra arkalığı bir kanala veya arkadan sabitleyin."
+],
+"تثبيت نقطة": [
+"Fixed point",
+"Sabit nokta"
 ],
 "تجاهل": [
 "Dismiss",
@@ -3410,6 +3510,10 @@
 "تروس، محاور، وصلات، حوامل وأجزاء وتجميعات.": [
 "Gears, shafts, couplings, brackets, parts and assemblies.",
 "Dişliler, miller, kaplinler, braketler, parçalar ve montajlar."
+],
+"تساوي الطول": [
+"Equal length",
+"Eşit uzunluk"
 ],
 "تسجيل Google لم يُفعّل بعد. جرّب البريد وكلمة المرور حالياً.": [
 "Google sign-in isn't enabled yet. Use email and password for now.",
@@ -3635,6 +3739,10 @@
 "Cabinet and furniture manufacturing",
 "Dolap ve mobilya üretimi"
 ],
+"تطابق نقطتين": [
+"Coincident points",
+"Çakışık noktalar"
+],
 "تطبيق التدوير": [
 "Apply rotation",
 "Döndürmeyi uygula"
@@ -3650,6 +3758,10 @@
 "تعارض حفظ متزامن؛ أعد تحميل القسم وحاول مجدداً.": [
 "Concurrent save conflict; reload the section and try again.",
 "Eşzamanlı kayıt çakışması; bölümü yeniden yükleyip tekrar deneyin."
+],
+"تعامد": [
+"Perpendicular",
+"Dik"
 ],
 "تعامدي": [
 "Ortho",
@@ -3795,9 +3907,17 @@
 "Couldn't search the library.",
 "Kütüphanede arama yapılamadı."
 ],
+"تعذر التحقق حالياً.": [
+"Could not verify right now.",
+"Şu anda doğrulanamadı."
+],
 "تعذر التحقق من حدّ الطلبات.": [
 "Couldn't check the request limit.",
 "İstek sınırı kontrol edilemedi."
+],
+"تعذر التحقق.": [
+"Could not verify.",
+"Doğrulanamadı."
 ],
 "تعذر التعرف على الصوت.": [
 "Couldn't recognise the speech.",
@@ -3814,6 +3934,10 @@
 "تعذر تحديث اسم المشروع.": [
 "Couldn't update the project name.",
 "Proje adı güncellenemedi."
+],
+"تعذر تحديث التحقق بخطوتين حالياً.": [
+"Could not update two-step sign-in right now.",
+"İki adımlı giriş şu anda güncellenemedi."
 ],
 "تعذر تحديث الرسالة.": [
 "Couldn't update the message.",
@@ -4119,6 +4243,10 @@
 "Set a new password",
 "Yeni şifre belirle"
 ],
+"تغيير القيمة إلى القيمة المكتوبة": [
+"Set to the typed value",
+"Yazılan değere ayarla"
+],
 "تغيير كلمة المرور": [
 "Change password",
 "Şifre değiştir"
@@ -4134,6 +4262,10 @@
 "تفجير": [
 "Explode",
 "Patlat"
+],
+"تفعيل": [
+"Turn on",
+"Etkinleştir"
 ],
 "تقدير أولي": [
 "Preliminary estimate",
@@ -4239,6 +4371,10 @@
 "The project was created but no furniture section ID was returned.",
 "Proje oluşturuldu ancak mobilya bölümü kimliği dönmedi."
 ],
+"تم إنشاء رموز استرداد جديدة؛ القديمة لم تعد تعمل.": [
+"New recovery codes created; the old ones no longer work.",
+"Yeni kurtarma kodları oluşturuldu; eskileri artık çalışmaz."
+],
 "تم إنشاء مخطط القص DXF الاسمي. لا يتضمن تعويض مسار أداة أو ترتيب قص محسّناً.": [
 "The nominal DXF cutting layout was created. It doesn't include tool path compensation or optimised cutting order.",
 "Nominal DXF kesim planı oluşturuldu. Takım yolu telafisi veya optimize kesim sırası içermez."
@@ -4262,6 +4398,10 @@
 "تم إنهاء الجلسة.": [
 "Session ended.",
 "Oturum sonlandırıldı."
+],
+"تم إيقاف التحقق بخطوتين.": [
+"Two-step sign-in turned off.",
+"İki adımlı giriş kapatıldı."
 ],
 "تم إيقاف توسيع البلوكات بعد معالجة 200,000 عنصر لحماية المتصفح.": [
 "Block expansion stopped after 200,000 items to protect the browser.",
@@ -4463,6 +4603,10 @@
 "Item exploded into",
 "Öğe şuna patlatıldı:"
 ],
+"تم تفعيل التحقق بخطوتين.": [
+"Two-step sign-in is on.",
+"İki adımlı giriş açıldı."
+],
 "تم تفعيل الحساب.": [
 "Account enabled.",
 "Hesap etkinleştirildi."
@@ -4659,6 +4803,10 @@
 "Download the drawing as a DXF file for CAD programs",
 "Çizimi CAD programları için DXF dosyası olarak indir"
 ],
+"تنزيل الرموز": [
+"Download codes",
+"Kodları indir"
+],
 "تنزيل جدول المساحات والكميات CSV": [
 "Download the room schedule and quantities as CSV",
 "Alan çizelgesini ve miktarları CSV olarak indir"
@@ -4674,6 +4822,10 @@
 "تهشير": [
 "Hatch",
 "Tara"
+],
+"توازي": [
+"Parallel",
+"Paralel"
 ],
 "توزيع الألواح DXF (بدون تدوير)": [
 "Sheet layout DXF (no rotation)",
@@ -4742,6 +4894,10 @@
 "جارٍ الاستماع… تكلّم الآن": [
 "Listening… speak now",
 "Dinleniyor… şimdi konuşun"
+],
+"جارٍ التحقق...": [
+"Verifying...",
+"Doğrulanıyor..."
 ],
 "جارٍ التغيير...": [
 "Changing...",
@@ -4987,6 +5143,10 @@
 "An error occurred.",
 "Bir hata oluştu."
 ],
+"حدد خطاً أو خطين أو دائرة أو مستطيلاً ثم اختر قيداً.": [
+"Select a line, two lines, a circle or a rectangle, then pick a constraint.",
+"Bir çizgi, iki çizgi, bir daire veya dikdörtgen seçip bir kısıt seçin."
+],
 "حدد عنصراً أولاً ثم RO ومعه الزاوية، مثل RO 90.": [
 "Select an item first, then RO with the angle, e.g. RO 90.",
 "Önce bir öğe seçin, ardından açıyla RO yazın, örn. RO 90."
@@ -5174,6 +5334,10 @@
 "حفظ من محرر التصميم": [
 "Saved from the design editor",
 "Tasarım düzenleyicisinden kaydedildi"
+],
+"حفظتها": [
+"I saved them",
+"Kaydettim"
 ],
 "حلقة": [
 "Ring",
@@ -5539,6 +5703,22 @@
 "Standing passengers",
 "Ayakta yolcu"
 ],
+"رمز QR لتطبيق المصادقة": [
+"QR code for the authenticator app",
+"Doğrulama uygulaması için QR kodu"
+],
+"رمز التحقق": [
+"Verification code",
+"Doğrulama kodu"
+],
+"رمز التحقق غير صحيح.": [
+"The verification code is wrong.",
+"Doğrulama kodu yanlış."
+],
+"رمز التطبيق (6 أرقام)": [
+"App code (6 digits)",
+"Uygulama kodu (6 hane)"
+],
 "رمز العملة": [
 "Currency code",
 "Para birimi kodu"
@@ -5546,6 +5726,14 @@
 "رمز العملة غير مدعوم. استخدم USD أو EUR أو GBP أو TRY أو SYP، أو اتركه فارغاً لحفظ التصميم دون تكلفة.": [
 "Unsupported currency code. Use USD, EUR, GBP, TRY or SYP, or leave it empty to save the design without cost.",
 "Desteklenmeyen para birimi kodu. USD, EUR, GBP, TRY veya SYP kullanın ya da tasarımı maliyetsiz kaydetmek için boş bırakın."
+],
+"رموز استرداد جديدة": [
+"New recovery codes",
+"Yeni kurtarma kodları"
+],
+"رموز الاسترداد — احفظها في مكان آمن. كل رمز يعمل مرة واحدة ولن تظهر مرة أخرى.": [
+"Recovery codes — keep them somewhere safe. Each works once and they will not be shown again.",
+"Kurtarma kodları — güvenli bir yerde saklayın. Her biri bir kez çalışır ve tekrar gösterilmez."
 ],
 "زاوية": [
 "Angle",
@@ -6055,6 +6243,10 @@
 "Your request is long or branching. Write it as a shorter sentence or split it into two requests.",
 "İsteğiniz uzun veya dağınık. Daha kısa bir cümleyle yazın veya iki isteğe bölün."
 ],
+"طول": [
+"Length",
+"Uzunluk"
+],
 "طول الجدار قصير جداً.": [
 "The wall is too short.",
 "Duvar çok kısa."
@@ -6307,6 +6499,10 @@
 "Board width (mm)",
 "Plaka genişliği (mm)"
 ],
+"عرض المستطيل": [
+"Rectangle width",
+"Dikdörtgen genişliği"
+],
 "عرض المقعد": [
 "Seat width",
 "Oturak genişliği"
@@ -6466,6 +6662,10 @@
 "عمود من الرسم #": [
 "Column from drawing #",
 "Çizimden kolon #"
+],
+"عمودي": [
+"Vertical",
+"Dikey"
 ],
 "عناصر DXF غير مدعومة وتم تجاهلها:": [
 "Unsupported DXF items were ignored:",
@@ -6694,6 +6894,10 @@
 "قائمة القطع والتصنيع": [
 "Parts list and manufacturing",
 "Parça listesi ve üretim"
+],
+"قائمة القيود": [
+"Constraint list",
+"Kısıt listesi"
 ],
 "قائمة المشتريات CSV": [
 "Shopping list CSV",
@@ -7015,6 +7219,10 @@
 "Value",
 "Değer"
 ],
+"قيمة القيد بالملليمتر": [
+"Constraint value in millimetres",
+"Kısıt değeri (milimetre)"
+],
 "قيمة محسوبة من قطر القاعدة والمحور": [
 "Value calculated from the base and shaft diameters",
 "Taban ve mil çaplarından hesaplanan değer"
@@ -7130,6 +7338,10 @@
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
 "Onaya göre konfirmat veya kavela"
+],
+"لإيقافه يمكنك أيضاً كتابة أحد رموز الاسترداد.": [
+"To turn it off you can also type one of your recovery codes.",
+"Kapatmak için kurtarma kodlarınızdan birini de yazabilirsiniz."
 ],
 "لا تستخدم اسمك داخل كلمة المرور.": [
 "Don't use your name in the password.",
@@ -8887,6 +9099,10 @@
 "Water weight when full",
 "Dolu haldeki su ağırlığı"
 ],
+"وصل الطرفين": [
+"Join ends",
+"Uçları birleştir"
+],
 "وصل المشروع إلى الحد الأقصى وهو 30 قسماً.": [
 "The project has reached the maximum of 30 sections.",
 "Proje en fazla 30 bölüm sınırına ulaştı."
@@ -9018,6 +9234,10 @@
 "يومياً": [
 "per day",
 "günlük"
+],
+"يُطلب رمز من تطبيق المصادقة عند كل تسجيل دخول. رموز الاسترداد المتبقية:": [
+"A code from your authenticator app is asked at every sign-in. Recovery codes left:",
+"Her girişte doğrulama uygulamasından bir kod istenir. Kalan kurtarma kodları:"
 ],
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",

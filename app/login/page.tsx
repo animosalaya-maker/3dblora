@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, LockKeyhole, Mail, UserRound } from "lucide-react";
+import { ArrowLeft, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy";
 import "./login.css";
@@ -18,6 +18,8 @@ export default function LoginPage() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [nextPath, setNextPath] = useState("/");
+  const [mfaStep, setMfaStep] = useState(false);
+  const [mfaCode, setMfaCode] = useState("");
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -25,6 +27,7 @@ export default function LoginPage() {
     if (params.get("reset") === "1") setNotice("تم تعيين كلمة المرور الجديدة. سجّل الدخول بها الآن.");
     if (params.get("verified") === "1") setNotice("تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.");
     if (params.get("mode") === "register") setMode("register");
+    if (params.get("mfa") === "1") setMfaStep(true);
     const code = params.get("error");
     const messages: Record<string, string> = {
       google_not_configured: "تسجيل Google لم يُفعّل بعد. جرّب البريد وكلمة المرور حالياً.",
@@ -51,6 +54,7 @@ export default function LoginPage() {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر إكمال العملية.");
+      if (data.mfaRequired) { setMfaStep(true); setPassword(""); return; }
       router.replace(nextPath);
       router.refresh();
     } catch (e) {
@@ -59,6 +63,42 @@ export default function LoginPage() {
       setBusy(false);
     }
   }
+
+  async function submitMfa(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/mfa", { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: JSON.stringify({ code: mfaCode }) });
+      const data = await response.json();
+      if (!response.ok) {
+        if (data.kind === "mfa_expired") { setMfaStep(false); setMfaCode(""); }
+        throw new Error(data.error || "تعذر التحقق.");
+      }
+      router.replace(nextPath);
+      router.refresh();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "حدث خطأ غير متوقع.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (mfaStep) return <main className="auth-shell">
+    <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>
+    <section className="auth-card">
+      <div className="auth-kicker">BLORA CAD</div>
+      <h1>التحقق بخطوتين</h1>
+      <p>اكتب الرمز المكوّن من 6 أرقام من تطبيق المصادقة، أو أحد رموز الاسترداد.</p>
+      <form onSubmit={submitMfa}>
+        <label><span>رمز التحقق</span><div><ShieldCheck size={17}/><input aria-label="رمز التحقق" inputMode="text" autoComplete="one-time-code" dir="ltr" autoFocus value={mfaCode} onChange={e=>setMfaCode(e.target.value)} required minLength={6} maxLength={20} placeholder="123456"/></div></label>
+        {error && <div className="auth-error" role="alert">{error}</div>}
+        <button className="auth-submit" disabled={busy}>{busy ? "جارٍ التحقق..." : "تأكيد"} <ArrowLeft size={17}/></button>
+      </form>
+      <div className="auth-switch"><button type="button" onClick={()=>{setMfaStep(false);setMfaCode("");setError("");}}>الرجوع إلى تسجيل الدخول</button></div>
+    </section>
+    <small className="auth-foot">© 2026 BLORA CAD</small>
+  </main>;
 
   return <main className="auth-shell">
     <Link href="/" className="auth-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b></Link>

@@ -8,7 +8,7 @@
 type Json = unknown;
 type Keyed = Record<string, Json>;
 
-export type MergeConflict = { kind: "part" | "shape" | "field" | "layer"; key: string };
+export type MergeConflict = { kind: "part" | "shape" | "field" | "layer" | "constraint"; key: string };
 export type MergeResult<T> = { model: T; conflicts: MergeConflict[]; changedByMe: number };
 
 const same = (a: Json, b: Json) => JSON.stringify(a) === JSON.stringify(b);
@@ -78,7 +78,8 @@ function mergeList<T>(
 
 type Part = { code: string } & Keyed;
 type Shape = { id: number } & Keyed;
-type Drawing = { shapes?: Shape[]; layers?: string[]; layerStyles?: Keyed } & Keyed;
+type Constraint = { id: string } & Keyed;
+type Drawing = { shapes?: Shape[]; layers?: string[]; layerStyles?: Keyed; constraints?: Constraint[] } & Keyed;
 type EngineeringModel = {
   dimensions: Keyed; parameters?: Keyed; customParts?: Part[]; cadDrawing?: Drawing; notes?: string;
 } & Keyed;
@@ -128,16 +129,27 @@ export function mergeEngineeringModels<T extends EngineeringModel>(base: T, mine
   const shapes = mergeList("shape", baseDrawing.shapes ?? [], mineDrawing.shapes ?? [], theirDrawing.shapes ?? [], shape => String(shape.id), conflicts);
   let nextId = Math.max(0, ...shapes.list.map(shape => shape.id), ...shapes.myAdditions.map(shape => shape.id)) + 1;
   const takenIds = new Set(shapes.list.map(shape => shape.id));
+  const renumbered = new Map<number, number>();
   for (const shape of shapes.myAdditions) {
     const id = takenIds.has(shape.id) ? nextId++ : shape.id;
+    if (id !== shape.id) renumbered.set(shape.id, id);
     takenIds.add(id);
     shapes.list.push({ ...shape, id });
   }
+  // Constraints merge by id; mine follow any renumbered shapes, and ones whose shapes are gone are dropped.
+  const constraintList = mergeList("constraint", baseDrawing.constraints ?? [], mineDrawing.constraints ?? [], theirDrawing.constraints ?? [], constraint => constraint.id, conflicts);
+  const remap = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(remap);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, (k === "id" || k === "line" || k === "circle" || k === "rect") && typeof v === "number" && renumbered.has(v) ? renumbered.get(v) : k === "lines" ? (v as number[]).map(n => renumbered.get(n) ?? n) : remap(v)]));
+    return value;
+  };
+  const constraints = [...constraintList.list, ...constraintList.myAdditions.map(constraint => ({ ...(remap(constraint) as Constraint), id: constraint.id }))]
+    .filter(constraint => JSON.stringify(constraint).match(/"(?:id|line|circle|rect)":(\d+)/g)?.every(ref => takenIds.has(Number(ref.split(":")[1]))) ?? true);
   const layers = [...new Set([...(theirDrawing.layers ?? []), ...(mineDrawing.layers ?? []).filter(layer => !(baseDrawing.layers ?? []).includes(layer) || (theirDrawing.layers ?? []).includes(layer))])];
   for (const shape of shapes.list) if (typeof shape.layer === "string" && !layers.includes(shape.layer)) layers.push(shape.layer);
   const layerStyles = mergeRecord("layerStyles.", baseDrawing.layerStyles, mineDrawing.layerStyles, theirDrawing.layerStyles, conflicts);
   if (base.cadDrawing || mine.cadDrawing || theirs.cadDrawing) {
-    merged.cadDrawing = { shapes: shapes.list, layers: layers.slice(0, 100), ...(Object.keys(layerStyles).length ? { layerStyles } : {}) };
+    merged.cadDrawing = { shapes: shapes.list, layers: layers.slice(0, 100), ...(Object.keys(layerStyles).length ? { layerStyles } : {}), ...(constraints.length ? { constraints: constraints.slice(0, 500) } : {}) };
   }
   return { model: merged as T, conflicts, changedByMe: changedByMe ? 1 : 0 };
 }

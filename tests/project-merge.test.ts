@@ -53,3 +53,15 @@ test("deleting an element the other side changed keeps it and reports it", () =>
   assert.equal(merged.customParts.length, 2);
   assert.deepEqual(conflicts, [{ kind: "part", key: "PART-002" }]);
 });
+
+test("drawing constraints merge by id and follow renumbered shapes", () => {
+  const line = (id: number, x = 1) => ({ id, type: "line", points: [{ x: 0, y: 0 }, { x, y: 0 }], layer: "0" });
+  const drawing = (shapes: object[], constraints: object[]) => ({ schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 1, height: 1, depth: 1 }, customParts: [], notes: "", cadDrawing: { shapes, layers: ["0"], constraints } });
+  const base = drawing([line(1)], []);
+  const mine = drawing([line(1), line(2, 50)], [{ id: "m1", type: "horizontal", line: 2 }]);
+  const theirs = drawing([line(1), line(2)], [{ id: "t1", type: "vertical", line: 1 }]);
+  const merged = mergeEngineeringModels(base as never, mine as never, theirs as never).model as unknown as { cadDrawing: { shapes: { id: number }[]; constraints: { id: string; line: number }[] } };
+  const myLine = merged.cadDrawing.shapes.find(shape => shape.id !== 1 && shape.id !== 2)!;
+  assert.ok(merged.cadDrawing.constraints.some(constraint => constraint.id === "t1" && constraint.line === 1));
+  assert.ok(merged.cadDrawing.constraints.some(constraint => constraint.id === "m1" && constraint.line === myLine.id));
+});
