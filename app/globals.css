@@ -707,3 +707,9 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .solid-visibility select{flex:1;min-width:120px}
 .joinery-install{display:grid;gap:8px;font-size:12.5px}.joinery-install ol{margin:0;padding-inline-start:20px;line-height:1.8}
 .cad-mep-saving{margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(60,160,90,.12);color:#b7e2bf;font-size:12px}
+.solid-resize{display:grid;gap:6px;padding:8px;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+.solid-resize b{display:flex;align-items:center;gap:6px;font-size:12.5px}
+.solid-resize label{display:grid;gap:3px;font-size:12px}.solid-resize .solid-check{display:flex;gap:6px;align-items:center}
+.solid-standard-spec small{color:#8f9286;font-size:10.5px}
+.solid-standard-spec button,.solid-resize button{height:30px;border:1px solid #c5a66b;border-radius:6px;background:#c5a66b;color:#17140e;font-weight:700;cursor:pointer}
+.solid-standard-spec button:disabled,.solid-resize button:disabled{opacity:.45;cursor:default}

@@ -104,7 +104,7 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
     if (request.type === "evaluate") {
       // Unchanged parts are not rebuilt: results are cached by their definition (copies are sent, the cache keeps its own).
       const results: SolidResult[] = request.solids.map(solid => {
-        const key = (request.quality ?? "draft") + JSON.stringify({ ...solid, id: "", name: "", color: "", material: "", hidden: false, quantity: 1, parent: "", joint: null, standard: null, joinery: null });
+        const key = (request.quality ?? "draft") + JSON.stringify({ ...solid, id: "", name: "", color: "", material: "", hidden: false, quantity: 1, parent: "", joint: null, standard: null, joinery: null, template: null });
         let cached = cache.get(key);
         if (!cached) {
           cached = evaluateSolid(replicad, solid, request.quality, ctx);

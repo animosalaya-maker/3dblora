@@ -309,6 +309,23 @@ export function buildDeviceTemplate(templateId: string, params: Params, prefix: 
     const v = params[field.key];
     if (Number.isFinite(v)) values[field.key] = Math.min(field.max, Math.max(field.min, v));
   }
-  return template.build(values, name => (prefix + "-" + name).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40));
+  const clean = prefix.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20) || "t";
+  const made = template.build(values, name => (clean + "-" + name).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40));
+  if (made.length) made[0] = { ...made[0], template: { id: templateId, prefix: clean, params: values } };
+  return made;
+}
+
+/** The solids that belong to a generated design (same id prefix as its first part). */
+export const templateMembers = (solids: Solid[], prefix: string) => solids.filter(s => s.id.startsWith(prefix + "-"));
+
+/** Rebuilds a generated design with new numbers, in place of its old parts. */
+export function rebuildTemplate(solids: Solid[], rootId: string, params: Params): Solid[] {
+  const root = solids.find(s => s.id === rootId);
+  if (!root?.template) return solids;
+  const { id, prefix } = root.template;
+  const made = buildDeviceTemplate(id, { ...root.template.params, ...params }, prefix);
+  const first = solids.findIndex(s => s.id.startsWith(prefix + "-"));
+  const rest = solids.filter(s => !s.id.startsWith(prefix + "-"));
+  return [...rest.slice(0, Math.max(0, first)), ...made, ...rest.slice(Math.max(0, first))].slice(0, 120);
 }
 
