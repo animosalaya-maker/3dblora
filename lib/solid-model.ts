@@ -89,6 +89,8 @@ export const solidSchema = z.object({
   /** Assembly: the part this one is attached to (moves with it), and how it moves. */
   parent: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/).optional(),
   joint: solidJointSchema.optional(),
+  /** A part drawn from a standard's table (lib/standard-catalog): its spec, and how many leading features it generated. */
+  standard: z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), params: z.record(z.string().max(20), z.union([z.number().finite(), z.string().max(30)])), count: z.number().int().min(1).max(100) }).strict().optional(),
   features: z.array(solidFeatureSchema).min(1).max(100)
 }).strict();
 
