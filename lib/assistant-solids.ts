@@ -6,6 +6,7 @@ import { ENGINE_PRESETS } from "./engine-generator";
 import { solidFeatureSchema, solidSchema, solidsSchema, type Solid } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, standardPartSolid, type StandardPart } from "./standard-parts";
 import { STANDARDS, standardSolid } from "./standard-catalog";
+import { FACADE_PRESETS, SYSTEMS, GLASSES, defaultFacade, facadeSchema, facadeSolids } from "./joinery";
 
 const idSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 const templateIds = DEVICE_TEMPLATES.map(template => template.id) as [string, ...string[]];
@@ -31,6 +32,8 @@ export const assistantSolidCommandSchema = z.discriminatedUnion("type", [
   /** Start from a device template (replace: start over; otherwise add). */
   z.object({ type: z.literal("add_template"), template: z.enum(templateIds), params: z.record(z.string(), z.number().finite()).optional(), replace: z.boolean().optional() }).strict(),
   z.object({ type: z.literal("add_standard_part"), part: standardPartSchema, at: placementSchema.optional(), parent: idSchema.optional() }).strict(),
+  /** A door / window / shopfront: preset layout or explicit columns, in a profile system. */
+  z.object({ type: z.literal("add_facade"), system: z.enum(SYSTEMS.map(x => x.id) as [string, ...string[]]), preset: z.enum(FACADE_PRESETS.map(x => x.id) as [string, ...string[]]).optional(), width: z.number().finite().min(300).max(20000), height: z.number().finite().min(300).max(6000), glass: z.enum(GLASSES.map(g => g.id) as [string, ...string[]]).optional(), columns: facadeSchema.shape.columns.optional() }).strict(),
   /** A part from the standards tables (ISO/DIN/EN) by standard id and its size/length fields. */
   z.object({ type: z.literal("add_standard"), standard: z.enum(STANDARDS.map(s => s.id) as [string, ...string[]]), params: z.record(z.string(), z.union([z.number().finite(), z.string().max(30)])).optional(), quantity: z.number().int().min(1).max(100000).optional(), at: placementSchema.optional(), parent: idSchema.optional() }).strict(),
   /** A new solid from explicit features. */
@@ -64,6 +67,13 @@ export function applyAssistantSolidCommands(current: Solid[] | undefined, comman
         const made = buildDeviceTemplate(command.template, command.params ?? {}, newId(command.template));
         solids = command.replace ? made : [...solids, ...made];
         labels.push("قالب: " + DEVICE_TEMPLATES.find(t => t.id === command.template)!.label);
+        break;
+      }
+      case "add_facade": {
+        const base = defaultFacade(command.preset ?? "shop", command.width, command.height, command.system);
+        const spec = facadeSchema.parse({ ...base, ...(command.glass ? { glass: command.glass } : {}), ...(command.columns ? { columns: command.columns } : {}) });
+        solids.push(...facadeSolids(spec, "J" + seed + (n++) + "-"));
+        labels.push("واجهة: " + command.width + "×" + command.height);
         break;
       }
       case "add_standard": {
@@ -156,6 +166,7 @@ export const SOLID_COMMANDS_PROMPT = [
   "Engine presets for add_template engine (params.preset): " + ENGINE_PRESETS.map(p => p.value + " = " + p.spec.name + " (" + p.spec.cylinders + " cyl, bore " + p.spec.bore + ", stroke " + p.spec.stroke + (p.spec.diesel ? ", diesel" : "") + ")").join("; ") + ". For any other engine use preset 0 with cylinders, layout (0 inline, 1 V), bore, stroke, vAngle, diesel (0/1), dohc (0/1).",
   "add_standard_part {part, at?, parent?}: part.type bolt {size M3–M20, length}, nut {size}, washer {size}, bearing {code e.g. 6204}, gear {module, teeth, width, bore}, shaft {steps:[{d,l}]}, spring {wire, coil, pitch, turns}, motor {frame 63|71|80|90|100|112}.",
   "add_standard {standard, params, quantity?, at?, parent?} inserts an exact part from the ISO/DIN/EN tables; prefer it for screws, nuts, washers, pins, keys, bearings, steel sections and aluminium profiles. Standards: " + STANDARDS.map(s => s.id + " " + s.standard + " (" + s.fields.map(f => f.key + (f.kind === "size" ? "∈" + f.options.slice(0, 14).join("|") + (f.options.length > 14 ? "…" : "") : "")).join(", ") + ")").join("; ") + ".",
+  "add_facade {system, preset?, width, height, glass?, columns?} draws a door, window or shopfront with its cut list: systems " + SYSTEMS.map(x => x.id + " = " + x.label).join("; ") + "; presets " + FACADE_PRESETS.map(x => x.id + " = " + x.label).join("; ") + "; glass " + GLASSES.map(g => g.id).join("|") + "; columns [{w, cells:[{h, type: fixed|window|tilt|door|door2|slide|panel, hinge?: left|right}]}] listed left to right, cells top to bottom.",
   "add_solid {name, material?, features}: features are steps applied in order — bodies box {w,d,h}, cylinder {r,h}, tube {ro,ri,h}, sphere {r}, cone {r1,r2,h}, extrude {profile:{kind:rect w h r?|circle r|ring ro ri|polygon sides r|points points}, h}, revolve {points:[{x:radius,y:height}]}, spring {d,D,pitch,turns}; each body has mode new|add|cut|intersect, at {x,y,z}, rotate {x,y,z degrees}; modifiers hole {x,y,r,depth?}, holeCircle {count,pitchR,r}, fillet {r}, chamfer {d}, shell {t}, mirror {plane YZ|XZ|XY, keep}, move {by}, rotate {axis, angle}.",
   "update_feature {solid, index, set} changes numbers of an existing step (use exact ids and indexes from current_solids); add_feature {solid, feature}; set_solid {solid, name?, material?, quantity?, hidden?, color?}; move_solid {solid, by}; remove_solid {solid}.",
   "size_well_pump {flowM3h, liftM, pressureBar?, pipeDiameterMm?, pipeLengthM?} when the user asks for a well/borehole pump for a depth and flow: the server computes the head and motor and builds the pump; do not do the hydraulics yourself.",

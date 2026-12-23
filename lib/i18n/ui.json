@@ -255,6 +255,10 @@
 "Doors",
 "Kapılar"
 ],
+"أبواب وشبابيك وواجهات (ألمنيوم و PVC)": [
+"Doors, windows & shopfronts (aluminium & PVC)",
+"Kapı, pencere ve vitrinler (alüminyum ve PVC)"
+],
 "أثاث متنوع": [
 "Miscellaneous furniture",
 "Çeşitli mobilya"
@@ -1399,6 +1403,10 @@
 "Pick a ready discipline or start a free product from scratch; there's no closed list of ideas you can design.",
 "Hazır bir disiplin seçin veya sıfırdan serbest bir ürün başlatın; tasarlayabileceğiniz fikirler kapalı bir listeyle sınırlı değil."
 ],
+"اختر شكل جاهز…": [
+"Pick a preset…",
+"Hazır şekil seç…"
+],
 "اختر شو بدك تصمم، وسمّيه، وبيفتح عالمحرر المناسب.": [
 "Choose what to design, name it, and it opens in the right editor.",
 "Ne tasarlayacağını seç, adlandır; doğru editörde açılır."
@@ -1546,6 +1554,10 @@
 "ارتفاع وحدة الرفوف": [
 "Shelf unit height",
 "Raf ünitesi yüksekliği"
+],
+"ارسم بالمشهد": [
+"Draw in the scene",
+"Sahneye çiz"
 ],
 "ارسم غرفة 4×3 متر ومدّد الكهربا": [
 "Draw a 4×3 m room and run the wiring",
@@ -1943,6 +1955,10 @@
 "Light needed",
 "Gereken ışık"
 ],
+"الإكسسوارات": [
+"Hardware",
+"Aksesuarlar"
+],
 "الارتفاع": [
 "Height",
 "Yükseklik"
@@ -1962,6 +1978,10 @@
 "الارتفاع الكلي": [
 "Overall height",
 "Toplam yükseklik"
+],
+"الارتفاع الكلي (مم)": [
+"Overall height (mm)",
+"Toplam yükseklik (mm)"
 ],
 "الارتفاع يجب أن يكون بين 300 و4000 مم.": [
 "Height must be between 300 and 4000 mm.",
@@ -1995,6 +2015,10 @@
 "Door and protection",
 "Kapı ve koruma"
 ],
+"البروفايل": [
+"Profile",
+"Profil"
+],
 "البريد": [
 "Email",
 "E-posta"
@@ -2014,6 +2038,10 @@
 "البعد المرجعي الظاهر": [
 "Visible reference dimension",
 "Görünen referans ölçü"
+],
+"البلور": [
+"Glass",
+"Cam"
 ],
 "البند": [
 "Item",
@@ -2166,6 +2194,10 @@
 "التقسيم الداخلي": [
 "Internal layout",
 "İç bölümleme"
+],
+"التقطيع": [
+"Cut list",
+"Kesim listesi"
 ],
 "التكلفة التقديرية": [
 "Estimated cost",
@@ -2866,6 +2898,10 @@
 "العرض الكلي": [
 "Overall width",
 "Toplam genişlik"
+],
+"العرض الكلي (مم)": [
+"Overall width (mm)",
+"Toplam genişlik (mm)"
 ],
 "العرض يجب أن يكون بين 300 و6000 مم.": [
 "Width must be between 300 and 6000 mm.",
@@ -3603,6 +3639,10 @@
 "Seat",
 "Oturak"
 ],
+"المكان": [
+"Position",
+"Konum"
+],
 "المكتبة": [
 "Library",
 "Kütüphane"
@@ -3834,6 +3874,10 @@
 "الوزن الكلي (kg)": [
 "Total mass (kg)",
 "Toplam kütle (kg)"
+],
+"الوزن والسعر": [
+"Weight & price",
+"Ağırlık ve fiyat"
 ],
 "الوصول السريع": [
 "Quick access",
@@ -4102,6 +4146,14 @@
 "باب دخول": [
 "Entry door",
 "Giriş kapısı"
+],
+"باب درفة": [
+"Single door",
+"Tek kanat kapı"
+],
+"باب درفتين": [
+"Double door",
+"Çift kanat kapı"
 ],
 "باب ركاب": [
 "Passenger door",
@@ -4779,6 +4831,10 @@
 "Undo the last step (Ctrl+Z)",
 "Son adımı geri al (Ctrl+Z)"
 ],
+"ترتيب القص": [
+"Cutting plan",
+"Kesim planı"
+],
 "ترس": [
 "Gear",
 "Dişli"
@@ -5114,6 +5170,10 @@
 "تعديل العنصر": [
 "Edit item",
 "Öğeyi düzenle"
+],
+"تعديل الواجهة": [
+"Edit front",
+"Cepheyi düzenle"
 ],
 "تعديل عنصر رسم": [
 "Edit drawing item",
@@ -6567,6 +6627,10 @@
 "Side",
 "Yan"
 ],
+"جاهز": [
+"Preset",
+"Hazır"
+],
 "جاهز وقابل للتعديل": [
 "Ready and editable",
 "Hazır ve düzenlenebilir"
@@ -6855,6 +6919,10 @@
 "Round bar",
 "Yuvarlak çubuk"
 ],
+"حدّث الرسم": [
+"Update drawing",
+"Çizimi güncelle"
+],
 "حذف": [
 "Delete",
 "Sil"
@@ -6886,6 +6954,10 @@
 "حذف الطبقة الفارغة «": [
 "Delete the empty layer \"",
 "Boş katmanı sil: \""
+],
+"حذف العمود": [
+"Delete column",
+"Sütunu sil"
 ],
 "حذف العناصر الفارغة والطبقات غير المستخدمة": [
 "Delete empty items and unused layers",
@@ -6986,6 +7058,10 @@
 "حساسات": [
 "Sensors",
 "Sensörler"
+],
+"حشوة مصمتة": [
+"Solid panel",
+"Dolu panel"
 ],
 "حطلي محرك V8 كامل بوضع Solid": [
 "Add a complete V8 engine in Solid mode",
@@ -7135,6 +7211,10 @@
 "Cutting stock",
 "Kesim hammaddesi"
 ],
+"خانة فوق": [
+"Cell above",
+"Üste bölme"
+],
 "خدمة إرسال البريد غير مهيأة بعد.": [
 "The email service isn't set up yet.",
 "E-posta hizmeti henüz yapılandırılmadı."
@@ -7238,6 +7318,10 @@
 "خصائص المكوّن": [
 "Component properties",
 "Bileşen özellikleri"
+],
+"خصومات النظام قيم نموذجية من كتالوجات السوق التركي لكل نوع؛ طابقها مع كتالوج مورّدك قبل القص.": [
+"System deductions are typical values from Turkish market catalogues; check them against your supplier's catalogue before cutting.",
+"Sistem payları Türk piyasası kataloglarından tipik değerlerdir; kesimden önce tedarikçinizin kataloğuyla kontrol edin."
 ],
 "خط": [
 "Line",
@@ -7787,6 +7871,10 @@
 "Sign in to continue to your design workspace.",
 "Tasarım çalışma alanınıza devam etmek için giriş yapın."
 ],
+"سحاب درفتين": [
+"Two-leaf sliding",
+"İki kanat sürme"
+],
 "سخان مي": [
 "Water heater",
 "Su ısıtıcı"
@@ -8086,6 +8174,14 @@
 "شبابيك": [
 "Windows",
 "Pencereler"
+],
+"شباك فتح جانبي": [
+"Side-hung window",
+"Yana açılır pencere"
+],
+"شباك قلّاب وفتح": [
+"Tilt & turn window",
+"Vasistas ve açılır pencere"
 ],
 "شبك أمامي": [
 "Front grille",
@@ -8422,6 +8518,10 @@
 "طباعة طبقة فوق طبقة": [
 "Printing layer by layer",
 "Katman katman baskı"
+],
+"طباعة للورشة": [
+"Print for workshop",
+"Atölye için yazdır"
 ],
 "طبقات": [
 "Layers",
@@ -11543,6 +11643,14 @@
 "Hinges per door",
 "Kapı başına menteşe"
 ],
+"مفصلات يسار": [
+"Hinges left",
+"Menteşe sol"
+],
+"مفصلات يمين": [
+"Hinges right",
+"Menteşe sağ"
+],
 "مفصلة باب": [
 "Door hinge",
 "Kapı menteşesi"
@@ -12582,6 +12690,14 @@
 "واجهات 2D": [
 "2D elevations",
 "2D görünüşler"
+],
+"واجهة / باب / شباك": [
+"Door / window / shopfront",
+"Kapı / pencere / vitrin"
+],
+"واجهة / باب / شباك (ألمنيوم و PVC)": [
+"Door / window / shopfront (aluminium & PVC)",
+"Kapı / pencere / vitrin (alüminyum ve PVC)"
 ],
 "واجهة باب": [
 "Door front",
