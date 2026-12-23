@@ -171,3 +171,22 @@ test("floor heating stays out from under a run of kitchen units", async () => {
   assert.ok(minY >= 700 + 100 - 1, String(minY)); // 700 deep fridge + 100 margin
 });
 
+
+test("installation guide: chase zones, cable specs, breakers, drains, steps and the saving of the routing", async () => {
+  const { installationGuide, installationGuideHtml, savingNote } = await import("../lib/mep-install");
+  const { shapes, next } = kitchen();
+  const all = [...shapes, ...routeElectrical(shapes, next).add, ...routePlumbing(shapes, next).add];
+  const g = installationGuide(all);
+  const oven = g.electrical.find(c => c.size === 6)!;
+  assert.equal(oven.conduit, 25);
+  assert.equal(oven.breaker, "قاطع B32 A");
+  assert.ok(oven.rcd);
+  const sockets = g.electrical.find(c => c.circuit === "S1")!;
+  assert.ok(sockets.cable.includes("3×2.5"));
+  assert.ok(sockets.savingPct >= 0 && sockets.cableM <= sockets.starM);
+  const drain = g.plumbing.find(c => c.system === "drain")!;
+  assert.equal(drain.slopePct, 2);
+  assert.ok(g.steps.some(s => s.title.includes("فحص الضغط")));
+  assert.ok(installationGuideHtml(all).includes("DIN 18015-3"));
+  assert.ok(savingNote(all).startsWith("الاختصار"));
+});

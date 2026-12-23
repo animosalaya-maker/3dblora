@@ -263,7 +263,7 @@ export function elevationSvg(input: Facade): string {
   let z = H; for (const cell of f.columns[f.columns.length - 1].cells) { dimV(z - cell.h, z, pad + W + fs * 1.6, String(r1(cell.h))); z -= cell.h; }
   dimV(0, H, pad + W + fs * 3.2, String(H));
   const title = `${S.label} · ${glassById(f.glass).label} · ${W}×${H} مم — منظر من الخارج`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W + 2 * pad} ${H + 2 * pad + 60}" font-family="sans-serif"><style>.frame{fill:${f.color};stroke:#111;stroke-width:3}.glass{fill:#cfe6f5;stroke:#111;stroke-width:3}.panel{fill:#9aa1aa;stroke:#111;stroke-width:3}.open{fill:none;stroke:#333;stroke-width:3;stroke-dasharray:24 12}.frameline{stroke:#111;stroke-width:6}.cell{font-size:${fs}px;text-anchor:middle;fill:#123}.dim{stroke:#444;stroke-width:2}.dimt{font-size:${fs}px;text-anchor:middle;fill:#222}.title{font-size:${Math.round(fs * 1.1)}px;fill:#111}</style><rect width="100%" height="100%" fill="#fff"/><text class="title" x="${pad}" y="${pad * 0.45}">${title}</text>${parts.join("")}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W + 2 * pad} ${H + 2 * pad + 60}" font-family="sans-serif"><style>text{unicode-bidi:plaintext}.frame{fill:${f.color};stroke:#111;stroke-width:3}.glass{fill:#cfe6f5;stroke:#111;stroke-width:3}.panel{fill:#9aa1aa;stroke:#111;stroke-width:3}.open{fill:none;stroke:#333;stroke-width:3;stroke-dasharray:24 12}.frameline{stroke:#111;stroke-width:6}.cell{font-size:${fs}px;text-anchor:middle;fill:#123}.dim{stroke:#444;stroke-width:2}.dimt{font-size:${fs}px;text-anchor:middle;fill:#222}.title{font-size:${Math.round(fs * 1.1)}px;fill:#111}</style><rect width="100%" height="100%" fill="#fff"/><text class="title" x="${pad}" y="${pad * 0.45}">${title}</text>${parts.join("")}</svg>`;
 }
 
 // ---------------------------------------------------------------- 3D model
@@ -316,4 +316,113 @@ export function facadeSolids(input: Facade, prefix: string): Solid[] {
     }
   }
   return solids.slice(0, 120);
+}
+
+// ---------------------------------------------------------------- installation
+export type Installation = {
+  opening: { w: number; h: number; gapSide: number; gapTop: number; gapBottom: number };
+  anchors: { side: "top" | "bottom" | "left" | "right"; at: number[] }[];
+  hinges: { where: string; side: "left" | "right"; fromBottom: number[] }[];
+  handles: { where: string; height: number; kind: string }[];
+  steps: string[];
+};
+
+/** Where the frame goes in the wall, where the fixings, hinges and handles go, and the order of work (RAL installation practice). */
+export function installation(input: Facade): Installation {
+  const f = normalizeFacade(input), res = computeFacade(f), S = res.system;
+  const gap = S.material === "pvc" ? 15 : 12, spacing = S.material === "pvc" ? 700 : 800, corner = 150;
+  const hasDoor = res.openings.some(o => o.type === "door" || o.type === "door2");
+  // fixings: 150 mm from each corner, at most `spacing` apart, and 150 mm either side of every mullion joint
+  const along = (L: number, joints: number[]) => {
+    const marks = new Set<number>([corner, L - corner]);
+    for (const j of joints) { if (j - corner > corner) marks.add(j - corner); if (j + corner < L - corner) marks.add(j + corner); }
+    const sorted = [...marks].sort((a, b) => a - b);
+    const out: number[] = [];
+    for (let i = 0; i < sorted.length; i++) { out.push(sorted[i]); const next = sorted[i + 1]; if (next !== undefined) { const n = Math.ceil((next - sorted[i]) / spacing); for (let k = 1; k < n; k++) out.push(sorted[i] + (next - sorted[i]) * k / n); } }
+    return out.map(v => Math.round(v));
+  };
+  const colJoints: number[] = []; let x = 0; f.columns.forEach((c, i) => { x += c.w; if (i < f.columns.length - 1) colJoints.push(x); });
+  const rowJoints = (col: Facade["columns"][number]) => { const out: number[] = []; let z = f.height; col.cells.forEach((cell, k) => { z -= cell.h; if (k < col.cells.length - 1) out.push(z); }); return out; };
+  const anchors: Installation["anchors"] = [
+    { side: "top", at: along(f.width, colJoints) },
+    { side: "left", at: along(f.height, rowJoints(f.columns[0])) },
+    { side: "right", at: along(f.height, rowJoints(f.columns[f.columns.length - 1])) }
+  ];
+  if (!hasDoor) anchors.push({ side: "bottom", at: along(f.width, colJoints) });
+  else {
+    // only the frame pieces beside the doors are fixed to the floor; thresholds sit on the finished floor
+    let x0 = 0; const marks: number[] = [];
+    f.columns.forEach(c => { const door = ["door", "door2"].includes(c.cells[c.cells.length - 1].type); if (!door && c.w > 2 * corner) marks.push(...along(c.w, []).map(v => x0 + v)); x0 += c.w; });
+    if (marks.length) anchors.push({ side: "bottom", at: marks });
+  }
+  const hinges: Installation["hinges"] = [], handles: Installation["handles"] = [];
+  for (const o of res.openings) {
+    const where = `عمود ${o.col + 1} / خانة ${o.cell + 1}`;
+    if (!o.sash) continue;
+    const z0 = o.type.startsWith("door") ? o.z0 : o.z0 - S.overlap, h = o.sash.h;
+    if (o.type === "window" || o.type === "tilt") {
+      hinges.push({ where, side: o.hinge ?? "left", fromBottom: [Math.round(z0 + 100), Math.round(z0 + h - 100)] });
+      handles.push({ where, height: Math.round(z0 + h / 2), kind: o.type === "tilt" ? "مسكة قلّاب بنص الدرفة" : "مسكة بنص الدرفة" });
+    } else if (o.type === "door" || o.type === "door2") {
+      const set = h > 2100 ? [250, h / 3 + 100, (2 * h) / 3, h - 250] : [250, h / 2 + 150, h - 250];
+      for (const side of o.type === "door2" ? ["left", "right"] as const : [o.hinge ?? "left"] as const) hinges.push({ where, side, fromBottom: set.map(v => Math.round(z0 + v)) });
+      handles.push({ where, height: 1050, kind: "كالون ومسكة على 105 سم من الأرض المشطّبة" });
+    } else if (o.type === "slide") handles.push({ where, height: Math.round(z0 + Math.min(1050, h / 2)), kind: "مسكة وقفل سحاب" });
+  }
+  const steps = [
+    `فتحة الحيط: ${f.width + 2 * gap} × ${f.height + gap + (hasDoor ? 0 : gap)} مم (الحلق ${f.width} × ${f.height} مع فراغ ${gap} مم من كل جهة${hasDoor ? "، والعتبة على البلاط المشطّب" : ""}). نظّف الفتحة وتأكد إنها مستوية ومربعة (فرق الأقطار ≤ 5 مم).`,
+    "شيل الدرفات والبلور من الحلق قبل التركيب، وركّب الحلق لحاله.",
+    "حط الحلق بالفتحة على تكايات تحت الزوايا وتحت كل قاطع، واضبطه بالميزان أفقياً وعمودياً (تفاوت ≤ 1.5 مم بالمتر).",
+    `ثقّب وثبّت الحلق بالحيط ببراغي إطار (dübel) 10×100 أو كانات تثبيت، بالأماكن المرسومة: أول برغي على ${corner} مم من الزاوية وبعدين كل ${spacing} مم كحد أقصى، و${corner} مم على جانبي كل قاطع.`,
+    "لا تشد البراغي لدرجة تعوّج الحلق — تأكد بالميزان بعد كل برغي.",
+    "عبّي الفراغ بين الحلق والحيط بالفوم (مش أكتر من 2/3 الفراغ لأنه بيتمدد)، وبعد ما ينشف قصّ الزيادة.",
+    "من جوّا: شريط أو سيليكون عازل للبخار؛ ومن برّا: شريط أو سيليكون مقاوم للمي والشمس (مبدأ: جوّا أسدّ من برّا). ولا تسد فتحات تصريف المي بأسفل الحلق.",
+    "ركّب الدرفات على المفصلات واضبطها: الفراغ متساوي من كل الجهات وتسكّر بدون ما تحتك.",
+    "ركّب البلور على التكايات (takoz) بالأماكن الصحيحة حتى ما تهبط الدرفة، وبعدين السنتيرة.",
+    "ركّب المسكات والكوالين، واضبط ضغط الإغلاق، وجرّب الفتح والقلّاب والقفل.",
+    "نظّف، وشيل النايلون الحامي، وسلّم مع ورقة الصيانة (تزييت الإكسسوار مرة بالسنة)."
+  ];
+  return { opening: { w: f.width + 2 * gap, h: f.height + gap + (hasDoor ? 0 : gap), gapSide: gap, gapTop: gap, gapBottom: hasDoor ? 0 : gap }, anchors, hinges, handles, steps };
+}
+
+/** Installation drawing: wall opening, frame, fixings with their positions, hinges and handle heights, and a section through the joint. */
+export function installationSvg(input: Facade): string {
+  const f = normalizeFacade(input), ins = installation(f), W = f.width, H = f.height, fs = Math.round(Math.max(28, Math.max(W, H) / 40)), pad = fs * 5;
+  const g = ins.opening.gapSide;
+  const sx = (v: number) => pad + v, sy = (v: number) => pad + H - v;
+  const parts: string[] = [];
+  parts.push(`<rect x="${sx(-g)}" y="${sy(H + g)}" width="${W + 2 * g}" height="${ins.opening.h}" fill="none" stroke="#7a4b20" stroke-width="4" stroke-dasharray="30 14"/>`);
+  parts.push(`<rect x="${sx(0)}" y="${sy(H)}" width="${W}" height="${H}" fill="#f4f6f8" stroke="#111" stroke-width="5"/>`);
+  for (const a of ins.anchors) for (const v of a.at) {
+    const [cx, cy] = a.side === "top" ? [sx(v), sy(H)] : a.side === "bottom" ? [sx(v), sy(0)] : a.side === "left" ? [sx(0), sy(v)] : [sx(W), sy(v)];
+    parts.push(`<circle cx="${cx}" cy="${cy}" r="${fs * 0.35}" fill="#d23c32"/>`);
+  }
+  // fixing positions along the left side and the top, as dimension chains
+  const left = ins.anchors.find(a => a.side === "left")!.at;
+  parts.push(...left.map(v => `<text x="${sx(0) - fs * 0.6}" y="${sy(v) + fs * 0.35}" font-size="${fs * 0.8}" text-anchor="end" fill="#d23c32">${v}</text>`));
+  const top = ins.anchors.find(a => a.side === "top")!.at;
+  parts.push(...top.map(v => `<text x="${sx(v)}" y="${sy(H) - fs * 0.7}" font-size="${fs * 0.8}" text-anchor="middle" fill="#d23c32">${v}</text>`));
+  for (const h of ins.hinges) {
+    const o = computeFacade(f).openings.find(op => `عمود ${op.col + 1} / خانة ${op.cell + 1}` === h.where)!;
+    const xh = h.side === "left" ? o.x0 : o.x1;
+    for (const z of h.fromBottom) parts.push(`<rect x="${sx(xh) - fs * 0.25}" y="${sy(z) - fs * 0.6}" width="${fs * 0.5}" height="${fs * 1.2}" fill="#1a4fd0"/><text x="${sx(xh) + (h.side === "left" ? fs * 0.6 : -fs * 0.6)}" y="${sy(z) + fs * 0.3}" font-size="${fs * 0.7}" text-anchor="${h.side === "left" ? "start" : "end"}" fill="#1a4fd0">${z}</text>`);
+  }
+  for (const hd of ins.handles) {
+    const o = computeFacade(f).openings.find(op => `عمود ${op.col + 1} / خانة ${op.cell + 1}` === hd.where)!;
+    const hingeLeft = (o.hinge ?? "left") === "left", xh = o.type === "door2" ? (o.x0 + o.x1) / 2 : hingeLeft ? o.x1 - 60 : o.x0 + 60;
+    parts.push(`<rect x="${sx(xh) - fs * 0.2}" y="${sy(hd.height) - fs * 0.9}" width="${fs * 0.4}" height="${fs * 1.8}" fill="#2a8a3e"/><text x="${sx(xh)}" y="${sy(hd.height) + fs * 2}" font-size="${fs * 0.7}" text-anchor="middle" fill="#2a8a3e">${hd.height}</text>`);
+  }
+  // section detail through the side joint
+  const dx = W + pad * 0.5 + fs * 6, dy = pad, s = fs / 6;
+  parts.push(`<g transform="translate(${pad + dx},${dy})" font-size="${fs * 0.7}">
+    <rect x="0" y="0" width="${60 * s}" height="${120 * s}" fill="#c9b79c" stroke="#7a4b20"/><text x="${30 * s}" y="${135 * s}" text-anchor="middle">حيط</text>
+    <rect x="${60 * s}" y="${20 * s}" width="${g * s}" height="${80 * s}" fill="#f3d36b"/><text x="${(60 + g / 2) * s}" y="${15 * s}" text-anchor="middle">فوم</text>
+    <rect x="${(60 + g) * s}" y="${15 * s}" width="${30 * s}" height="${90 * s}" fill="#e8ebee" stroke="#111"/><text x="${(75 + g) * s}" y="${120 * s}" text-anchor="middle">حلق</text>
+    <line x1="${20 * s}" y1="${60 * s}" x2="${(100 + g) * s}" y2="${60 * s}" stroke="#d23c32" stroke-width="${3 * s}"/><text x="${(105 + g) * s}" y="${63 * s}">برغي إطار</text>
+    <rect x="${60 * s}" y="${100 * s}" width="${(g + 4) * s}" height="${5 * s}" fill="#333"/><text x="${(65 + g) * s}" y="${114 * s}" font-size="${fs * 0.55}">سيليكون جوّا (بخار)</text>
+    <rect x="${60 * s}" y="${15 * s}" width="${(g + 4) * s}" height="${5 * s}" fill="#555"/><text x="${(65 + g) * s}" y="${10 * s}" font-size="${fs * 0.55}">سيليكون برّا (مي)</text>
+  </g>`);
+  const legend = `<g font-size="${fs * 0.75}"><circle cx="${pad}" cy="${pad + H + fs * 2.2}" r="${fs * 0.35}" fill="#d23c32"/><text x="${pad + fs}" y="${pad + H + fs * 2.5}">برغي تثبيت (المسافة من الزاوية مم)</text><rect x="${pad + fs * 16}" y="${pad + H + fs * 1.6}" width="${fs * 0.5}" height="${fs * 1.2}" fill="#1a4fd0"/><text x="${pad + fs * 17}" y="${pad + H + fs * 2.5}">مفصلة (ارتفاعها من الأرض)</text><rect x="${pad + fs * 31}" y="${pad + H + fs * 1.4}" width="${fs * 0.4}" height="${fs * 1.8}" fill="#2a8a3e"/><text x="${pad + fs * 32}" y="${pad + H + fs * 2.5}">مسكة / كالون</text></g>`;
+  const title = `رسمة التركيب — فتحة الحيط ${ins.opening.w} × ${ins.opening.h} مم (الخط المتقطع)`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" direction="ltr" viewBox="0 0 ${W + 2 * pad + fs * 30} ${H + 2 * pad + fs * 3}" font-family="sans-serif"><style>text{unicode-bidi:plaintext}</style><rect width="100%" height="100%" fill="#fff"/><text x="${pad}" y="${pad * 0.45}" font-size="${Math.round(fs * 1.1)}">${title}</text>${parts.join("")}${legend}</svg>`;
 }

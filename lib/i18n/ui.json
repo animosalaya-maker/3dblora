@@ -2163,6 +2163,10 @@
 "Layout",
 "Dizilim"
 ],
+"التركيب": [
+"Installation",
+"Montaj"
+],
 "التشابك وموانع التسرب والحماية الإشعاعية غير مصممة أو مختبرة": [
 "Interlocks, seals and radiation shielding are not designed or tested",
 "Kilitler, contalar ve radyasyon koruması tasarlanmamış veya test edilmemiştir"
@@ -7439,6 +7443,10 @@
 "Angle lock step in degrees",
 "Derece cinsinden açı kilidi adımı"
 ],
+"خطوط البخش ومناطق التمديد والقواطع وفحص الضغط وخطوات العمل بالترتيب": [
+"Chase lines, installation zones, breakers, pressure test and the order of work",
+"Kanal hatları, tesisat bölgeleri, sigortalar, basınç testi ve iş sırası"
+],
 "خطوط.": [
 "lines.",
 "çizgi."
@@ -7550,6 +7558,10 @@
 "دعوة للمشاركة في مشروع « » على BLORA CAD": [
 "Invitation to join the project \" \" on BLORA CAD",
 "BLORA CAD'de \" \" projesine katılma daveti"
+],
+"دليل التركيب": [
+"Installation guide",
+"Montaj kılavuzu"
 ],
 "دمج تعديلاتي مع أحدث نسخة": [
 "Merge my changes with the latest version",

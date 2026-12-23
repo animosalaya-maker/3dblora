@@ -68,3 +68,19 @@ test("the assistant can draw a shopfront", async () => {
   assert.equal(frame.joinery!.width, 3200);
   assert.ok(solids.length > 5);
 });
+
+test("installation: wall opening, fixings every 700/800 mm from 150 mm, hinges and handle heights", async () => {
+  const { installation, installationSvg } = await import("../lib/joinery");
+  const ins = installation(defaultFacade("win2", 1400, 1500, "pvc70"));
+  assert.deepEqual([ins.opening.w, ins.opening.h], [1430, 1530]);
+  const top = ins.anchors.find(a => a.side === "top")!.at;
+  assert.equal(top[0], 150); assert.equal(top[top.length - 1], 1250);
+  for (let i = 1; i < top.length; i++) assert.ok(top[i] - top[i - 1] <= 700);
+  assert.ok(top.includes(550) && top.includes(850), "150 mm either side of the mullion at 700");
+  assert.equal(ins.hinges.length, 2);
+  const door = installation(defaultFacade("door", 1000, 2200, "alu60"));
+  assert.equal(door.handles[0].height, 1050);
+  assert.equal(door.hinges[0].fromBottom.length, 4);
+  assert.ok(!door.anchors.some(a => a.side === "bottom"), "no floor fixings under a single door");
+  assert.ok(installationSvg(defaultFacade("shop", 3000, 2800, "alu45")).includes("فتحة الحيط"));
+});
