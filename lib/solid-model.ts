@@ -123,7 +123,8 @@ export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
 /** Densities in kg/m³ for common materials (used when a solid has no explicit density). */
 export const MATERIAL_DENSITY: Record<string, number> = {
   "فولاذ": 7850, "ستانلس": 8000, "حديد صب": 7200, "ألمنيوم": 2700, "نحاس": 8960, "نحاس أصفر": 8500, "بلاستيك ABS": 1050,
-  "نايلون": 1150, "PLA": 1240, "مطاط": 1200, "خشب": 600, "MDF": 750, "زجاج": 2500, "خرسانة": 2400
+  "نايلون": 1150, "PLA": 1240, "مطاط": 1200, "خشب": 600, "MDF": 750, "زجاج": 2500, "خرسانة": 2400,
+  "فولاذ عدة": 7800, "بولي بروبيلين": 905, "بولي كربونات": 1200, "كرتون": 700
 };
 
 export function solidDensity(solid: Pick<Solid, "density" | "material">): number | null {

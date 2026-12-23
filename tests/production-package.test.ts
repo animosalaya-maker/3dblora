@@ -64,3 +64,39 @@ test("a mould splits around the part with a cavity in both halves", () => {
   assert.ok(vLower + vUpper < blockFull - R.measureVolume(part) * 0.8);
   assert.ok(mold.notes.length >= 2);
 });
+
+test("mould type follows the material and shape of each part", async () => {
+  const { moldKind } = await import("../lib/production-package");
+  const part = (material: string, name = "قطعة") => ({ name, material, features: [{ op: "box", w: 100, d: 80, h: 40, mode: "new" }] as Solid["features"] });
+  assert.equal(moldKind(part("بولي بروبيلين"), [100, 80, 40]).kind, "injection");
+  assert.equal(moldKind(part("بولي بروبيلين"), [100, 80, 40]).shrink, 0.018);
+  assert.equal(moldKind(part("مطاط"), [100, 80, 40]).kind, "compression");
+  assert.equal(moldKind(part("ألمنيوم"), [100, 80, 40]).kind, "diecast");
+  assert.equal(moldKind(part("حديد صب"), [100, 80, 40]).kind, "casting");
+  assert.equal(moldKind(part("فولاذ"), [300, 200, 2]).kind, "stamping");
+  assert.equal(moldKind(part("خشب"), [300, 200, 20]).kind, "none");
+  assert.equal(moldKind(part("فولاذ", "موتور (جاهز)"), [57, 57, 76]).kind, "none");
+});
+
+test("one mould holds several parts, and sheet parts get a punch and die", async () => {
+  const { combineForMold, moldKind } = await import("../lib/production-package");
+  const a = R.makeBox([0, 0, 0], [60, 40, 20]), b = R.makeCylinder(15, 30);
+  const both = combineForMold(R, [a, b]);
+  const [[x0], [x1]] = both.boundingBox.bounds;
+  assert.ok(Math.abs(x1 - x0 - (60 + 20 + 30)) < 0.01, "laid side by side 20 mm apart");
+  const choice = moldKind({ name: "x", material: "بلاستيك ABS", features: [] }, [110, 40, 30]);
+  const mold = moldFor(R, both, choice, 2);
+  assert.ok(mold.notes[0].includes("2 قطع"));
+  assert.ok(R.measureVolume(mold.lower) > 0 && R.measureVolume(mold.upper) > 0);
+  const sheet = R.makeBox([0, 0, 0], [200, 120, 2]);
+  const die = moldFor(R, sheet, moldKind({ name: "s", material: "فولاذ", features: [] }, [200, 120, 2]));
+  assert.equal(die.pullAxis, "z");
+  assert.ok(die.notes[0].includes("كبس صاج"));
+  assert.ok(R.measureVolume(die.upper) > 200 * 120 * 2);
+});
+
+test("machined metal parts are not given a casting mould", async () => {
+  const { moldKind } = await import("../lib/production-package");
+  assert.equal(moldKind({ name: "عمود", material: "فولاذ", features: [] }, [40, 40, 300], "turn").kind, "none");
+  assert.equal(moldKind({ name: "غطاء", material: "ألمنيوم", features: [] }, [100, 80, 40], "cast").kind, "diecast");
+});

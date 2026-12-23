@@ -3,14 +3,15 @@
 import opencascade from "replicad-opencascadejs";
 import * as replicad from "replicad";
 import { buildSolidShape, evaluateSolid, exportSolids, findInterferences, importModelShape, solidsBom, solidsBomCsv, type Solid, type SolidContext, type SolidResult } from "@/lib/solid-model";
-import { moldFor, partFileName, productionPlan, productionSheetText, zipFiles } from "@/lib/production-package";
+import { combineForMold, moldFor, moldKind, partFileName, planPart, productionPlan, productionSheetText, zipFiles } from "@/lib/production-package";
 
 type Request =
   | { id: number; type: "evaluate"; solids: Solid[]; quality?: "draft" | "fine" }
   | { id: number; type: "export"; solids: Solid[]; format: "step" | "stl" }
   | { id: number; type: "interference"; solids: Solid[] }
   | { id: number; type: "production"; solids: Solid[] }
-  | { id: number; type: "mold"; solids: Solid[]; solidId: string }
+  | { id: number; type: "mold"; solids: Solid[]; solidId?: string; solidIds?: string[]; format?: "step" | "stl" }
+  | { id: number; type: "molds"; solids: Solid[] }
   | { id: number; type: "package"; solids: Solid[]; molds: boolean };
 
 let ready: Promise<void> | null = null;
@@ -41,14 +42,22 @@ async function context(solids: Solid[]): Promise<SolidContext> {
   }
   return { imported: imported as SolidContext["imported"] };
 }
-/** STEP file with the two mould halves, pulled apart along the opening axis so both are visible. */
-async function moldStep(solid: Solid, ctx: SolidContext) {
-  const R = replicad as unknown as { exportSTEP: (shapes: { shape: unknown; name: string; color?: string }[]) => Blob };
-  const mold = moldFor(replicad, buildSolidShape(replicad, solid, ctx));
+type ShapeLike = { translate: (v: number[]) => ShapeLike; boundingBox: { bounds: number[][] } };
+
+/** Mould (or punch and die) for one part, or one mould holding several parts; STEP keeps both halves apart. */
+async function moldStep(parts: Solid[], ctx: SolidContext, format: "step" | "stl" = "step") {
+  const R = replicad as unknown as { exportSTEP: (shapes: { shape: unknown; name: string; color?: string }[]) => Blob; makeCompound: (shapes: unknown[]) => { blobSTL: (o?: object) => Blob } };
+  const shapes = parts.map(solid => buildSolidShape(replicad, solid, ctx) as ShapeLike);
+  const sizes = shapes.map(s => { const [[a, b, c], [d, e, f]] = s.boundingBox.bounds; return [d - a, e - b, f - c] as [number, number, number]; });
+  const choice = moldKind(parts[0], sizes[0], planPart(parts[0], sizes[0], null).process);
+  if (choice.kind === "none") throw new Error(parts[0].name + ": " + choice.reason);
+  const mold = moldFor(replicad, combineForMold(replicad, shapes), choice, parts.length);
   const gap = [0, 0, 0]; gap[["x", "y", "z"].indexOf(mold.pullAxis)] = mold.wall * 2;
-  const upper = (mold.upper as { translate: (v: number[]) => unknown }).translate(gap);
-  const blob = R.exportSTEP([{ shape: mold.lower, name: "mold-lower", color: "#8a6d3b" }, { shape: upper, name: "mold-upper", color: "#b08d57" }]);
-  return { step: new Uint8Array(await blob.arrayBuffer()), notes: mold.notes };
+  const upper = (mold.upper as ShapeLike).translate(gap);
+  const blob = format === "stl"
+    ? R.makeCompound([mold.lower, upper]).blobSTL({ tolerance: 0.1, angularTolerance: 0.3 })
+    : R.exportSTEP([{ shape: mold.lower, name: choice.kind === "stamping" ? "die" : "mold-lower", color: "#8a6d3b" }, { shape: upper, name: choice.kind === "stamping" ? "punch" : "mold-upper", color: "#b08d57" }]);
+  return { step: new Uint8Array(await blob.arrayBuffer()), notes: [choice.reason, ...mold.notes] };
 }
 
 /** ZIP for the workshop: per part STEP, STL, drawing and (when allowed) mould; production sheet; parts list. */
@@ -67,7 +76,7 @@ async function productionPackage(solids: Solid[], molds: boolean, ctx: SolidCont
       files.push({ name: base + ".stl", data: await exportSolids(replicad, [solid], "stl", ctx) });
     } catch { /* part failed to build; its sheet says so */ }
     if (molds && part.needsMold) {
-      try { const m = await moldStep(solid, ctx); part.moldNotes = m.notes; files.push({ name: base + " - mold.step", data: m.step }); }
+      try { const m = await moldStep([solid], ctx); part.moldNotes = m.notes; files.push({ name: base + " - mold.step", data: m.step }); }
       catch { part.moldNotes = ["تعذر توليد القالب آلياً لهذه القطعة."]; }
     }
   }
@@ -109,10 +118,25 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
     } else if (request.type === "production") {
       scope.postMessage({ id: request.id, production: productionPlan(replicad, request.solids, ctx) });
     } else if (request.type === "mold") {
-      const solid = request.solids.find(s => s.id === request.solidId);
-      if (!solid) throw new Error("القطعة غير موجودة.");
-      const bytes = await moldStep(solid, ctx);
+      const ids = request.solidIds ?? (request.solidId ? [request.solidId] : []);
+      const parts = ids.map(id => request.solids.find(s => s.id === id)).filter((s): s is Solid => Boolean(s));
+      if (!parts.length) throw new Error("القطعة غير موجودة.");
+      const bytes = await moldStep(parts, ctx, request.format);
       scope.postMessage({ id: request.id, bytes: bytes.step, notes: bytes.notes }, [bytes.step.buffer as ArrayBuffer]);
+    } else if (request.type === "molds") {
+      const files: { name: string; data: Uint8Array | string }[] = [];
+      const lines: string[] = ["القوالب — BLORA CAD", ""];
+      for (const [i, solid] of request.solids.filter(s => !s.hidden).entries()) {
+        try {
+          const m = await moldStep([solid], ctx);
+          files.push({ name: "molds/" + partFileName(solid.name, i) + " - mold.step", data: m.step });
+          lines.push("■ " + solid.name, ...m.notes.map(n => "  - " + n), "");
+        } catch (error) { lines.push("□ " + solid.name + ": " + (error instanceof Error ? error.message : "تعذر توليد القالب"), ""); }
+      }
+      lines.push("القوالب مبدئية ومحسوبة آلياً. راجعها مع صانع القوالب قبل التصنيع.");
+      files.unshift({ name: "molds.txt", data: lines.join("\n") });
+      const bytes = zipFiles(files);
+      scope.postMessage({ id: request.id, bytes }, [bytes.buffer as ArrayBuffer]);
     } else if (request.type === "package") {
       const bytes = await productionPackage(request.solids, request.molds, ctx);
       scope.postMessage({ id: request.id, bytes }, [bytes.buffer as ArrayBuffer]);

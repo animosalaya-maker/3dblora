@@ -227,6 +227,10 @@
 "Last activity",
 "Son etkinlik"
 ],
+"آلات ومكائن تصنيع": [
+"Production machines",
+"Üretim makineleri"
+],
 "أبعاد": [
 "Dimensions",
 "Ölçüler"
@@ -1394,6 +1398,10 @@
 "اختر قسماً هندسياً قبل الحفظ.": [
 "Choose an engineering section before saving.",
 "Kaydetmeden önce bir mühendislik bölümü seçin."
+],
+"اختر قطع من نفس المادة ونوع القالب": [
+"Pick parts with the same material and mold type",
+"Aynı malzeme ve kalıp türünde parçalar seçin"
 ],
 "اختر كلمة مرور قوية. سيتم تسجيل خروجك من جميع الأجهزة بعد الحفظ.": [
 "Choose a strong password. You'll be signed out of all devices after saving.",
@@ -3095,6 +3103,14 @@
 "Other members can't edit or delete a locked part",
 "Diğer üyeler kilitli bir parçayı düzenleyemez veya silemez"
 ],
+"القوالب": [
+"Molds",
+"Kalıplar"
+],
+"القوالب · PRO": [
+"Molds · PRO",
+"Kalıplar · PRO"
+],
 "القوة عند الانضغاط": [
 "Force at that compression",
 "O sıkışmadaki kuvvet"
@@ -4114,6 +4130,10 @@
 "بدون تعارض. احفظ لتثبيت الدمج.": [
 "with no conflicts. Save to keep the merge.",
 "çakışma olmadan. Birleştirmeyi korumak için kaydedin."
+],
+"بدون قالب": [
+"No mold",
+"Kalıpsız"
 ],
 "براد": [
 "Fridge",
@@ -6414,6 +6434,10 @@
 "جارٍ حساب طرق التصنيع والرسومات…": [
 "Working out processes and drawings…",
 "Üretim yöntemleri ve çizimler hesaplanıyor…"
+],
+"جارٍ فحص القطع واختيار نوع القالب…": [
+"Checking parts and choosing mold types…",
+"Parçalar kontrol ediliyor, kalıp türü seçiliyor…"
 ],
 "جارٍ قراءة الدعوة...": [
 "Reading the invitation...",
@@ -9187,6 +9211,34 @@
 "Device template",
 "Cihaz şablonu"
 ],
+"قالب حقن بلاستيك": [
+"Plastic injection mold",
+"Plastik enjeksiyon kalıbı"
+],
+"قالب صب خرسانة": [
+"Concrete mold",
+"Beton kalıbı"
+],
+"قالب صب رملي (موديل)": [
+"Sand casting pattern",
+"Kum döküm modeli"
+],
+"قالب صب معدني تحت الضغط": [
+"Die-casting mold",
+"Basınçlı döküm kalıbı"
+],
+"قالب كبس صاج (ذكر وأنثى)": [
+"Sheet-metal punch and die",
+"Sac pres kalıbı (erkek-dişi)"
+],
+"قالب كبس مطاط": [
+"Rubber compression mold",
+"Kauçuk pres kalıbı"
+],
+"قالب واحد للقطع المختارة": [
+"One mold for selected parts",
+"Seçili parçalar için tek kalıp"
+],
 "قبل التصنيع الفعلي": [
 "before actual manufacturing",
 "gerçek üretimden önce"
@@ -9730,6 +9782,10 @@
 "كل الفريق": [
 "Whole team",
 "Tüm ekip"
+],
+"كل القوالب ZIP": [
+"All molds ZIP",
+"Tüm kalıplar ZIP"
 ],
 "كل المقاسات": [
 "All dimensions",
@@ -10322,6 +10378,10 @@
 "مؤكد": [
 "Confirmed",
 "Doğrulandı"
+],
+"ما بدها قالب": [
+"No mold needed",
+"Kalıp gerekmez"
 ],
 "ما في رسائل هون.": [
 "No messages here.",
@@ -12254,6 +12314,10 @@
 "واقي الكابل": [
 "Cable guard",
 "Kablo koruyucu"
+],
+"وحدات لبناء الآلات": [
+"Machine building blocks",
+"Makine yapı blokları"
 ],
 "وحدة DXF غير مدعومة للتحويل؛ تم تفسير القيم على أنها mm.": [
 "Unsupported DXF unit for conversion; values were read as mm.",

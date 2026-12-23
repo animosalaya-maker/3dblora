@@ -45,20 +45,31 @@ function solid(id: string, name: string, material: string, color: string, featur
   return { id, name, material, color, features: f, ...extra };
 }
 
-/** NEMA stepper (17/23/34) with its shaft pointing along +axis from `at` (face centre). */
+// Real motors from the site's parts library (FreeCAD library, CC-BY 3.0): file id, the offset that puts the
+// mounting-face centre at the origin, and the turn that points the shaft along +Z.
+const LIBRARY_STEPPERS: Record<17 | 23, { part: string; offset: P3; turn?: SolidFeature }> = {
+  17: { part: "24e90ff67b07f7d7", offset: { x: 0, y: 0, z: -47 } },
+  23: { part: "8bbcd9af70d36d03", offset: { x: -1172.2, y: 100, z: -57.8 }, turn: { op: "rotate", axis: "x", angle: -90 } }
+};
+const POINT: Record<string, SolidFeature[]> = {
+  "z1": [], "z-1": [{ op: "rotate", axis: "x", angle: 180 }], "x1": [{ op: "rotate", axis: "y", angle: 90 }], "x-1": [{ op: "rotate", axis: "y", angle: -90 }],
+  "y1": [{ op: "rotate", axis: "x", angle: -90 }], "y-1": [{ op: "rotate", axis: "x", angle: 90 }]
+};
+
+/** NEMA stepper with its mounting face centred on `at` and the shaft pointing along `sign` × axis. */
 function stepper(id: string, size: 17 | 23 | 34, at: P3, axis: Axis, sign: 1 | -1, extra: Partial<Solid> = {}): Solid {
-  const a = size === 17 ? 42 : size === 23 ? 57 : 86, L = size === 17 ? 48 : size === 23 ? 76 : 98, sh = size === 17 ? 2.5 : size === 23 ? 3.2 : 7;
-  const body = { x: at.x, y: at.y, z: at.z };
-  const k = axis === "x" ? "x" : axis === "y" ? "y" : "z";
-  const back = { ...body, [k]: body[k] - (sign > 0 ? L : -0) } as P3;
-  const shaftStart = { ...body } as P3;
-  const shaftAt = sign > 0 ? shaftStart : ({ ...body, [k]: body[k] - 22 } as P3);
-  const bodyAt = sign > 0 ? back : ({ ...body } as P3);
-  const f: SolidFeature[] = axis === "z"
-    ? [box(bodyAt, a, a, L)]
+  if (size !== 34) {
+    const lib = LIBRARY_STEPPERS[size];
+    return solid(id, `موتور ستيبر NEMA ${size}` + BOUGHT, "فولاذ", "#2b2e33", [
+      { op: "library", part: lib.part, mode: "new", at: lib.offset }, ...(lib.turn ? [lib.turn] : []), ...POINT[axis + sign], { op: "move", by: pt(at.x, at.y, at.z) }
+    ], extra);
+  }
+  const a = 86, L = 98, k = axis;
+  const back = { ...at, [k]: at[k] - (sign > 0 ? L : 0) } as P3, bodyAt = sign > 0 ? back : at, shaftAt = sign > 0 ? at : ({ ...at, [k]: at[k] - 22 } as P3);
+  const f: SolidFeature[] = axis === "z" ? [box(bodyAt, a, a, L)]
     : axis === "x" ? [box(pt(bodyAt.x + L / 2, bodyAt.y, bodyAt.z - a / 2), L, a, a)] : [box(pt(bodyAt.x, bodyAt.y + L / 2, bodyAt.z - a / 2), a, L, a)];
-  f.push(cyl(sh * 1.6, 22, shaftAt, axis));
-  return solid(id, `موتور ستيبر NEMA ${size}` + BOUGHT, "فولاذ", "#2b2e33", f, extra);
+  f.push(cyl(11, 22, shaftAt, axis), box(axis === "z" ? pt(at.x, at.y, at.z - (sign > 0 ? 8 : 0)) : axis === "x" ? pt(at.x - (sign > 0 ? 4 : -4), at.y, at.z - a / 2) : pt(at.x, at.y - (sign > 0 ? 4 : -4), at.z - a / 2), axis === "x" ? 8 : a, axis === "y" ? 8 : a, axis === "z" ? 8 : a));
+  return solid(id, "موتور ستيبر NEMA 34" + BOUGHT, "فولاذ", "#2b2e33", f, extra);
 }
 
 /** Double-acting hydraulic cylinder: barrel (static) and rod (slider) along +axis from `at`. */
@@ -141,7 +152,7 @@ function printer3d(p: Params, id: (n: string) => string): Solid[] {
   const zs = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const, sxp = X / 2 + 60, syp = Y / 2 + 60, low = base + s;
   zs.forEach(([sx, sy], i) => {
     solids.push(solid(id("zscrew" + i), "عمود مسنن Tr16×4 للمحور Z" + BOUGHT, "فولاذ", "#a7adb5", [cyl(8, H - s - low - 30, pt(sx * sxp, sy * syp, low))], { parent: frame, joint: { type: "revolute", axis: "z", origin: pt(sx * sxp, sy * syp, 0), speed: 30 } }));
-    solids.push(stepper(id("zmotor" + i), big ? 23 : 17, pt(sx * sxp, sy * syp, low - 2), "z", -1, { parent: frame }));
+    solids.push(stepper(id("zmotor" + i), big ? 23 : 17, pt(sx * sxp, sy * syp, low - 4), "z", 1, { parent: frame }));
   });
   solids.push(solid(id("zrods"), "قضبان توجيه Z Ø20 (4)" + BOUGHT, "فولاذ", "#9aa1aa", zs.map(([sx, sy]) => cyl(10, H - s - low - 30, pt(sx * (sxp - 40), sy * syp, low))), { parent: frame }));
   const bedTop = nozzleZ - 1;
@@ -252,7 +263,7 @@ function injection(p: Params, id: (n: string) => string): Solid[] {
   solids.push(solid(id("heaters"), "أطواق التسخين (6)" + BOUGHT, "فولاذ", "#b5532d", ring(6, i => [tube(od / 2 + 18, od / 2, Lb / 8, pt(bx + 40 + i * Lb / 7, 0, zc), "x")]), { parent: id("barrel") }));
   solids.push(solid(id("screw"), "حلزون الحقن (بريمة)", "فولاذ", "#c3c9cf", [cyl(Dscrew / 2, 120, pt(bx + Lb, 0, zc), "x"), ...ring(10, i => [cyl(Dscrew * 0.62, 6, pt(bx + Lb + 10 + i * 10, 0, zc), "x")])], { parent: id("barrel"), joint: { type: "revolute", axis: "x", origin: pt(0, 0, zc), speed: 40 } }));
   const hopX = bx + Lb * 0.82;
-  solids.push(solid(id("hopper"), "قمع المواد (Hopper) مع مجفف", "فولاذ مقاوم للصدأ", "#d7dbe0", [
+  solids.push(solid(id("hopper"), "قمع المواد (Hopper) مع مجفف", "ستانلس", "#d7dbe0", [
     { op: "revolve", points: [{ x: od * 0.25, y: 0 }, { x: od * 0.25, y: 60 }, { x: od * 1.6, y: 360 }, { x: od * 1.6, y: 620 }, { x: od * 1.6 - 3, y: 620 }, { x: od * 1.6 - 3, y: 362 }, { x: od * 0.25 - 3, y: 62 }, { x: od * 0.25 - 3, y: 0 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new", at: pt(hopX, 0, zc + od / 2) }
   ], { parent: id("barrel") }));
   solids.push(solid(id("drive"), "وحدة الحقن (أسطوانات الحقن + موتور البريمة الهيدروليكي)", "حديد صب", "#3b7fa8", [
@@ -473,6 +484,6 @@ export const MACHINE_TEMPLATES: MachineTemplate[] = [
   {
     id: "module-hopper", category: MODULES, label: "قمع مواد (Hopper)",
     fields: [{ key: "d", label: "القطر العلوي (mm)", min: 150, max: 1500 }, { key: "h", label: "الارتفاع (mm)", min: 150, max: 1500 }],
-    defaults: { d: 400, h: 500 }, build: (p, id) => [solid(id("hopper"), "قمع مواد", "فولاذ مقاوم للصدأ", "#d7dbe0", [{ op: "revolve", points: [{ x: p.d * 0.12, y: 0 }, { x: p.d / 2, y: p.h * 0.55 }, { x: p.d / 2, y: p.h }, { x: p.d / 2 - 2, y: p.h }, { x: p.d / 2 - 2, y: p.h * 0.55 + 1 }, { x: p.d * 0.12 - 2, y: 2 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new" }])]
+    defaults: { d: 400, h: 500 }, build: (p, id) => [solid(id("hopper"), "قمع مواد", "ستانلس", "#d7dbe0", [{ op: "revolve", points: [{ x: p.d * 0.12, y: 0 }, { x: p.d / 2, y: p.h * 0.55 }, { x: p.d / 2, y: p.h }, { x: p.d / 2 - 2, y: p.h }, { x: p.d / 2 - 2, y: p.h * 0.55 + 1 }, { x: p.d * 0.12 - 2, y: 2 }].map(q => ({ x: r1(q.x), y: r1(q.y) })), mode: "new" }])]
   }
 ];

@@ -644,3 +644,11 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .support-history header time{margin-inline-start:auto;color:#888;font-size:11px}
 .support-history p{white-space:pre-wrap;font-size:12px;color:#c9c6ba;margin:6px 0}
 .support-history .support-reply{background:#24301f;border:1px solid #3c5038;border-radius:8px;padding:8px 10px;color:#d7ecd9}
+/* ---- Moulds section ---- */
+.molds-list{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.molds-list>li{display:grid;gap:4px;padding:8px;border:1px solid rgba(255,255,255,.08);border-radius:8px}
+.molds-list label{display:flex;align-items:center;gap:6px}
+.molds-kind{justify-self:start;font-size:11px;padding:2px 8px;border-radius:999px;background:#3a3220;color:#f0d79e}
+.molds-kind.k-injection{background:#1f3324;color:#b7e2bf}.molds-kind.k-stamping{background:#22304a;color:#bcd2f5}.molds-kind.k-compression{background:#33262a;color:#f0c0c8}.molds-kind.k-diecast{background:#2e2a40;color:#d6ccf5}
+.molds-notes{margin:6px 0;padding-inline-start:18px;color:#e8d4a4;font-size:12px}
+.molds-without summary{cursor:pointer;color:#9a9d93;font-size:12px}

@@ -199,18 +199,84 @@ export function partDrawingSvg(R: Replicad, shape: Shape, plan: PartPlan): strin
 
 export type MoldResult = { lower: Shape; upper: Shape; pullAxis: "x" | "y" | "z"; partingAt: number; wall: number; notes: string[] };
 
+export type MoldKind = "injection" | "casting" | "diecast" | "stamping" | "compression" | "concrete" | "none";
+export const MOLD_KIND_LABELS: Record<MoldKind, string> = {
+  injection: "قالب حقن بلاستيك", casting: "قالب صب رملي (موديل)", diecast: "قالب صب معدني تحت الضغط", stamping: "قالب كبس صاج (ذكر وأنثى)",
+  compression: "قالب كبس مطاط", concrete: "قالب صب خرسانة", none: "بدون قالب"
+};
+const PLASTIC_SHRINK: Record<string, number> = { "بلاستيك ABS": 0.006, "نايلون": 0.015, "بولي بروبيلين": 0.018, "بولي كربونات": 0.006, "PLA": 0.004 };
+const METAL_SHRINK: Record<string, number> = { "فولاذ": 0.02, "ستانلس": 0.02, "فولاذ عدة": 0.02, "حديد صب": 0.01, "ألمنيوم": 0.013, "نحاس": 0.015, "نحاس أصفر": 0.015 };
+
+export type MoldChoice = { kind: MoldKind; label: string; shrink: number; reason: string };
+
+/** Which kind of mould or die suits a part, from its material and shape. */
+export function moldKind(solid: Pick<Solid, "name" | "material" | "features">, size: [number, number, number], process?: Process): MoldChoice {
+  const material = solid.material ?? "";
+  const pick = (kind: MoldKind, shrink: number, reason: string): MoldChoice => ({ kind, label: MOLD_KIND_LABELS[kind], shrink, reason });
+  const bodies = solid.features.filter(isBody);
+  if (/\(جاهز\)$/.test(solid.name) || (bodies.length && bodies.every(b => b.op === "library" || b.op === "import"))) return pick("none", 0, "قطعة جاهزة تُشترى، ما بدها قالب.");
+  if (material in PLASTIC_SHRINK) return pick("injection", PLASTIC_SHRINK[material], `بلاستيك: حقن، انكماش ${fmt(PLASTIC_SHRINK[material] * 100)}%.`);
+  if (material === "مطاط") return pick("compression", 0.015, "مطاط: كبس بقالب مسخّن، انكماش 1.5%.");
+  if (material === "خرسانة") return pick("concrete", 0, "خرسانة: قالب صب بنصفين.");
+  if (material in METAL_SHRINK) {
+    const sorted = [...size].sort((a, b) => a - b);
+    if (sorted[0] > 0 && sorted[0] <= 6 && sorted[2] >= sorted[0] * 10) return pick("stamping", 0, `صاج سماكة ${fmt(sorted[0])} mm: كبس بذكر وأنثى.`);
+    if (process && !MOLDED.has(process)) return pick("none", 0, `${PROCESS_LABELS[process]}، ما بدها قالب.`);
+    if (material === "ألمنيوم" || material === "نحاس أصفر") return pick("diecast", METAL_SHRINK[material], `${material}: صب تحت الضغط، انكماش ${fmt(METAL_SHRINK[material] * 100)}%.`);
+    return pick("casting", METAL_SHRINK[material], `${material}: صب رملي ثم تشغيل، انكماش ${fmt(METAL_SHRINK[material] * 100)}%.`);
+  }
+  return pick("none", 0, material ? `${material}: يُصنع بالقص والتشغيل، ما بده قالب.` : "حدّد المادة لنختار نوع القالب.");
+}
+
+/** Lays several part shapes side by side along X (20 mm apart) so one mould holds them all. */
+export function combineForMold(R: Replicad, shapes: Shape[]): Shape {
+  if (shapes.length === 1) return shapes[0];
+  let x = 0, out: Shape = null;
+  for (const shape of shapes) {
+    const [[x0, y0, z0], [x1, y1, z1]] = shape.boundingBox.bounds;
+    const moved = shape.clone().translate([x - x0, -(y0 + y1) / 2, -(z0 + z1) / 2]);
+    out = out ? out.fuse(moved) : moved;
+    x += x1 - x0 + 20;
+  }
+  return out;
+}
+
+function grow(shape: Shape, shrink: number): Shape {
+  if (!shrink) return shape;
+  const [[x0, y0, z0], [x1, y1, z1]] = shape.boundingBox.bounds;
+  return shape.clone().scale(1 + shrink, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]);
+}
+
 /**
- * Two-part mould around a part: a block with the part's cavity, split on the plane across the pull axis
- * where the part's cross-section is largest, with a pouring sprue, a vent and four locating pins.
+ * A simple two-part mould for one part (or several laid side by side): a block around the part with the
+ * part cut out, split at the largest cross-section, with a sprue, runner, vent and locating pins.
+ * Stamped sheet parts get a punch and die instead.
  */
-export function moldFor(R: Replicad, part: Shape): MoldResult {
+export function moldFor(R: Replicad, raw: Shape, choice: MoldChoice = { kind: "casting", label: MOLD_KIND_LABELS.casting, shrink: 0, reason: "" }, count = 1): MoldResult {
+  const part = grow(raw, choice.shrink);
   const [[x0, y0, z0], [x1, y1, z1]] = part.boundingBox.bounds as [[number, number, number], [number, number, number]];
   const ext = [x1 - x0, y1 - y0, z1 - z0];
   const axis = ext.indexOf(Math.min(...ext)) as 0 | 1 | 2; // pull along the thinnest direction
   const wall = Math.max(15, Math.max(...ext) * 0.2);
+  const names = ["X", "Y", "Z"];
+  const dir: [number, number, number] = [0, 0, 0]; dir[axis] = 1;
+  const other = [0, 1, 2].filter(i => i !== axis);
   const lo = [x0 - wall, y0 - wall, z0 - wall], hi = [x1 + wall, y1 + wall, z1 + wall];
-  // parting plane at the largest cross-section (sampled), so both halves release
   const a0 = [x0, y0, z0][axis], a1 = [x1, y1, z1][axis];
+  if (choice.kind === "stamping") {
+    // die: a plate with the part's outline sunk into it; punch: the part on a backing plate
+    const dieLo = [...lo], dieHi = [...hi]; dieLo[axis] = a0 - wall; dieHi[axis] = a1;
+    const lower = R.makeBox(dieLo, dieHi).cut(part.clone());
+    const pLo = [...lo], pHi = [...hi]; pLo[axis] = a1; pHi[axis] = a1 + wall;
+    for (const i of other) { pLo[i] += wall * 0.5; pHi[i] -= wall * 0.5; }
+    const upper = R.makeBox(pLo, pHi).fuse(part.clone());
+    return {
+      lower, upper, pullAxis: (["x", "y", "z"] as const)[axis], partingAt: a1, wall,
+      notes: [`نوع القالب: ${choice.label}. اتجاه الكبس: المحور ${names[axis]}.`, `الأنثى (Die) بسماكة ${fmt(wall)} mm والذكر (Punch) مركّب على لوح تثبيت.`,
+        "اترك خلوص بين الذكر والأنثى نحو 5% إلى 10% من سماكة الصاج، ونصف قطر ثني لا يقل عن السماكة."]
+    };
+  }
+  // parting plane at the largest cross-section (sampled), so both halves release
   let best = (a0 + a1) / 2, bestArea = -1;
   for (let i = 1; i < 10; i++) {
     const at = a0 + (a1 - a0) * i / 10, slabLo = [...lo], slabHi = [...hi];
@@ -222,15 +288,26 @@ export function moldFor(R: Replicad, part: Shape): MoldResult {
   splitLo[axis] = best; splitHi[axis] = best;
   let lower = block.clone().intersect(R.makeBox(lo, splitLo));
   let upper = block.intersect(R.makeBox(splitHi, hi));
-  const dir: [number, number, number] = [0, 0, 0]; dir[axis] = 1;
-  const other = [0, 1, 2].filter(i => i !== axis);
-  // sprue and vent: from the outer face of the upper half down to the part
   const c = [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2];
   const sprueR = Math.max(4, Math.min(12, Math.min(...ext) * 0.15));
-  const sprueAt = [...c]; sprueAt[axis] = best;
-  upper = upper.cut(R.makeCylinder(sprueR, hi[axis] - best + 1, sprueAt, dir));
-  const ventAt = [...c]; ventAt[other[0]] = [x0, y0, z0][other[0]] + ext[other[0]] * 0.1; ventAt[axis] = best;
-  upper = upper.cut(R.makeCylinder(Math.max(1.5, sprueR / 3), hi[axis] - best + 1, ventAt, dir));
+  if (choice.kind !== "compression") {
+    // sprue and vent from the outer face of the upper half down to the part
+    const sprueAt = [...c]; sprueAt[axis] = best;
+    upper = upper.cut(R.makeCylinder(sprueR, hi[axis] - best + 1, sprueAt, dir));
+    const ventAt = [...c]; ventAt[other[0]] = [x0, y0, z0][other[0]] + ext[other[0]] * 0.1; ventAt[axis] = best;
+    upper = upper.cut(R.makeCylinder(Math.max(1.5, sprueR / 3), hi[axis] - best + 1, ventAt, dir));
+    if (count > 1) {
+      // runner along the row of cavities, cut into the upper half at the parting plane
+      const rLo = [...c], rHi = [...c];
+      rLo[0] = x0; rHi[0] = x1; rLo[1] -= sprueR * 0.6; rHi[1] += sprueR * 0.6;
+      if (axis !== 0) { rLo[axis] = best; rHi[axis] = best + sprueR; upper = upper.cut(R.makeBox(rLo, rHi)); }
+    }
+  } else {
+    // flash groove around the cavity for the extra rubber
+    const gLo = [x0 - 6, y0 - 6, z0 - 6], gHi = [x1 + 6, y1 + 6, z1 + 6];
+    gLo[axis] = best; gHi[axis] = best + 2;
+    upper = upper.cut(R.makeBox(gLo, gHi).cut(R.makeBox([x0 - 3, y0 - 3, z0 - 3], [x1 + 3, y1 + 3, z1 + 3])));
+  }
   // locating pins: pins on the lower half, matching holes in the upper half
   const pinR = Math.max(3, wall / 5), pinH = Math.min(wall, 20);
   for (const s0 of [0.25, 0.75]) for (const s1 of [0.25, 0.75]) {
@@ -241,15 +318,16 @@ export function moldFor(R: Replicad, part: Shape): MoldResult {
     lower = lower.fuse(R.makeCylinder(pinR, pinH, p, dir));
     upper = upper.cut(R.makeCylinder(pinR + 0.2, pinH + 1, p, dir));
   }
-  const names = ["X", "Y", "Z"];
-  return {
-    lower, upper, pullAxis: (["x", "y", "z"] as const)[axis], partingAt: best, wall,
-    notes: [
-      `اتجاه فتح القالب: المحور ${names[axis]}، وخط الفتح عند ${fmt(best)} mm حيث أكبر مقطع للقطعة.`,
-      `سماكة جدار القالب ${fmt(wall)} mm، مجرى صب Ø${fmt(sprueR * 2)} mm وفتحة تنفيس، و4 دبابيس توجيه.`,
-      "القالب مبدئي: أضف زوايا السحب وسماحية الانكماش (ألمنيوم نحو 1.3%، حديد صب نحو 1%) ومجاري التغذية حسب المسبك."
-    ]
-  };
+  const notes = [
+    `نوع القالب: ${choice.label}${count > 1 ? ` لـ ${count} قطع بقالب واحد مع مجرى توزيع` : ""}.`,
+    `اتجاه فتح القالب: المحور ${names[axis]}، وخط الفتح عند ${fmt(best)} mm حيث أكبر مقطع للقطعة.`,
+    choice.kind === "compression" ? `سماكة جدار القالب ${fmt(wall)} mm، مجرى للزيادة حول التجويف، و4 دبابيس توجيه.` : `سماكة جدار القالب ${fmt(wall)} mm، مجرى صب Ø${fmt(sprueR * 2)} mm وفتحة تنفيس، و4 دبابيس توجيه.`,
+    choice.shrink ? `التجويف مكبّر ${fmt(choice.shrink * 100)}% لتعويض انكماش المادة.` : "",
+    choice.kind === "casting" ? "للصب الرملي: القالب هنا هو الموديل وصندوقا الرمل؛ أضف زوايا سحب 1° إلى 3° ومغذيات حسب المسبك." :
+      choice.kind === "injection" || choice.kind === "diecast" ? "أضف زوايا سحب 1° إلى 2° ودبابيس قذف وقنوات تبريد عند تصنيع القالب الفعلي." :
+        "راجع القالب مع الورشة قبل التصنيع."
+  ].filter(Boolean);
+  return { lower, upper, pullAxis: (["x", "y", "z"] as const)[axis], partingAt: best, wall, notes };
 }
 
 // ---------- Whole package ----------
