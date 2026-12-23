@@ -1387,6 +1387,10 @@
 "Project needs",
 "Proje gereksinimleri"
 ],
+"احذفها من الجهاز": [
+"Remove from this device",
+"Bu cihazdan sil"
+],
 "احفظ المشروع لتثبيت التغيير.": [
 "Save the project to keep the change.",
 "Değişikliği korumak için projeyi kaydedin."
@@ -4298,6 +4302,10 @@
 "بداية التدفئة الجدارية بالملليمتر": [
 "Wall heating start in millimetres",
 "Duvar ısıtma başlangıcı (mm)"
+],
+"بدون إنترنت — شغلك بينحفظ على الجهاز وبيتزامن لما يرجع الاتصال. المساعد بدو إنترنت.": [
+"Offline — your work is kept on this device and syncs when the connection is back. The assistant needs internet.",
+"Çevrimdışı — çalışman bu cihazda saklanır ve bağlantı gelince eşitlenir. Asistan internet ister."
 ],
 "بدون اسم": [
 "Untitled",
@@ -11562,6 +11570,10 @@
 "مسودة": [
 "Draft",
 "Taslak"
+],
+"مشاريع بدأتها بدون إنترنت (محفوظة على هالجهاز، بتترفع لحالها لما يرجع الاتصال)": [
+"Projects started offline (kept on this device, uploaded when the connection is back)",
+"Çevrimdışı başlatılan projeler (bu cihazda saklanır, bağlantı gelince yüklenir)"
 ],
 "مشاريع جديدة خلال # أيام": [
 "New projects in # days",

@@ -724,3 +724,13 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .design-history-list button.undone{opacity:.55}.design-history-list button.undone b{text-decoration:line-through}
 .design-history-list button.other{cursor:default;background:#202118}
 .design-history-list b{font-size:12.5px;font-weight:600}.design-history-list small{font-size:11px;color:#9d9e93}
+.offline-pill{position:fixed;bottom:12px;inset-inline-start:50%;transform:translateX(-50%);z-index:9999;max-width:92vw;padding:8px 14px;border:1px solid #c5a66b;border-radius:999px;background:#2a2619;color:#f2e3bd;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+[dir=rtl] .offline-pill{transform:translateX(50%)}
+.local-projects{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px auto;max-width:1100px;padding:10px 14px;border:1px dashed #c5a66b;border-radius:10px;color:#efe4c8}
+.local-projects b{width:100%;font-size:13px}
+.local-projects a{display:grid;padding:6px 12px;border-radius:8px;background:#2a2619;color:#f2e3bd;text-decoration:none;font-size:13px}
+.local-projects small{font-size:11px;color:#a9a08a}
+.parts-offline{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;padding:6px 8px;border:1px dashed rgba(197,166,107,.45);border-radius:8px}
+.parts-offline small{width:100%;font-size:11px;color:#a9aa9f}
+.parts-offline button{height:28px;padding:0 10px;border:1px solid #c5a66b;border-radius:6px;background:#2a2619;color:#f2e3bd;font-size:12px;cursor:pointer}
+.parts-offline button:disabled{opacity:.45}

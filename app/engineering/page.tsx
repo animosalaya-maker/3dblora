@@ -1,6 +1,8 @@
 "use client";
+import { createLocalProject, listLocalProjects } from "@/lib/offline-projects";
+import { isNetworkFailure } from "@/lib/offline-drafts";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight, Cpu, Cog, Accessibility, Sparkles, ShieldCheck, Bike, Armchair, CupSoda, Gauge } from "lucide-react";
@@ -26,15 +28,25 @@ export default function EngineeringStudio() {
   const [busy,setBusy]=useState<ProjectKind|null>(null);
   const [error,setError]=useState("");
   const [customName,setCustomName]=useState("");
+  const [localProjects,setLocalProjects]=useState<{id:string;name:string;createdAt:string}[]>([]);
+  useEffect(()=>{setLocalProjects(listLocalProjects());},[]);
 
   async function startProject(kind:ProjectKind) {
     setBusy(kind);setError("");
     const item=projects[kind];
     try {
-      const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({
+      const payload={
         name:kind==="custom-product" && customName.trim()?customName.trim():item.name,category:item.category,
         model:{schemaVersion:1,domain:"engineering",kind,units:"mm",productName:kind==="custom-product"?(customName.trim()||"منتج مخصص جديد"):item.name,dimensions:item.dimensions,customParts:[],notes:""}
-      })});
+      };
+      let response:Response;
+      try{response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify(payload)});}
+      catch(networkError){
+        // no internet: start the project on this device; it is created on the server when the connection is back
+        const localId=isNetworkFailure(networkError)?createLocalProject(payload):null;
+        if(!localId)throw networkError;
+        router.push("/engineering/workspace?project="+encodeURIComponent(localId));return;
+      }
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"تعذر إنشاء المشروع.");
       router.push("/engineering/workspace?project="+encodeURIComponent(data.project.id));
@@ -46,6 +58,7 @@ export default function EngineeringStudio() {
       <Link href="/" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>ENGINEERING STUDIO</small></Link>
       <Link href="/" className="engineering-back"><ArrowRight size={16}/> العودة لمساحة العمل</Link>
     </header>
+    {localProjects.length>0&&<section className="local-projects" aria-label="مشاريع على هالجهاز"><b>مشاريع بدأتها بدون إنترنت (محفوظة على هالجهاز، بتترفع لحالها لما يرجع الاتصال)</b>{localProjects.map(item=><Link key={item.id} href={"/engineering/workspace?project="+encodeURIComponent(item.id)}>{item.name}<small>{new Date(item.createdAt).toLocaleString("ar")}</small></Link>)}</section>}
     <section className="engineering-hero">
       <div className="engineering-eyebrow"><Sparkles size={15}/> BLORA CAD ENGINEERING</div>
       <h1>اختر <em>قسم الهندسة</em></h1>

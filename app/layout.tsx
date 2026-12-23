@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import "./globals.css";
 import { LanguageRoot, LanguageSwitcher } from "./components/LanguageRoot";
+import { OfflineSupport } from "./components/OfflineSupport";
 import { LOCALE_COOKIE, isLocale, localeDir, type Locale } from "@/lib/i18n/translate";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         {children}
         <LanguageRoot locale={locale}/>
         <LanguageSwitcher locale={locale}/>
+        <OfflineSupport/>
       </body>
     </html>
   );
