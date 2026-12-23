@@ -603,7 +603,7 @@ export default function EditorPage() {
     setAssistantBusy(true);
     const controller = new AbortController();
     assistantAbortRef.current = controller;
-    const timeout = window.setTimeout(() => controller.abort(), 40_000);
+    const timeout = window.setTimeout(() => controller.abort(), 65_000);
     try {
       const response = await fetch("/api/assistant/translate", {
         method: "POST", headers: { "Content-Type": "application/json" },
