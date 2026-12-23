@@ -713,3 +713,14 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .solid-standard-spec small{color:#8f9286;font-size:10.5px}
 .solid-standard-spec button,.solid-resize button{height:30px;border:1px solid #c5a66b;border-radius:6px;background:#c5a66b;color:#17140e;font-weight:700;cursor:pointer}
 .solid-standard-spec button:disabled,.solid-resize button:disabled{opacity:.45;cursor:default}
+.design-history{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0}
+.design-history>button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border:1px solid rgba(197,166,107,.45);border-radius:7px;background:#23241f;color:#efe4c8;font-size:12.5px;cursor:pointer}
+.design-history>button:disabled{opacity:.4;cursor:default}
+.design-history-notice{font-size:12px;color:#d9c28a}
+.design-history-list{position:absolute;top:36px;inset-inline-start:0;z-index:40;width:min(380px,92vw);max-height:380px;overflow:auto;display:grid;gap:4px;padding:8px;border:1px solid rgba(197,166,107,.4);border-radius:10px;background:#1b1c18;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.design-history-list p{margin:4px;font-size:12px;color:#a9aa9f}
+.design-history-list button{display:grid;gap:2px;text-align:start;padding:7px 9px;border:1px solid transparent;border-radius:7px;background:#25261f;color:#f0e6cc;cursor:pointer}
+.design-history-list button:hover:not(:disabled){border-color:#c5a66b}
+.design-history-list button.undone{opacity:.55}.design-history-list button.undone b{text-decoration:line-through}
+.design-history-list button.other{cursor:default;background:#202118}
+.design-history-list b{font-size:12.5px;font-weight:600}.design-history-list small{font-size:11px;color:#9d9e93}

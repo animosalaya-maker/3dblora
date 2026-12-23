@@ -55,6 +55,7 @@ model User {
   cadModels    CadModel[]
   supportTickets SupportTicket[]
   supportReplies SupportReply[]
+  historySteps ProjectHistoryStep[]
 
   @@index([createdAt])
   @@map("users")
@@ -96,6 +97,7 @@ model Project {
   assistantConversations AssistantConversation[]
   assistantCommandLogs AssistantCommandLog[]
   sections     ProjectSection[]
+  historySteps ProjectHistoryStep[]
 
   @@index([ownerId, updatedAt(sort: Desc)])
   @@index([status, updatedAt(sort: Desc)])
@@ -531,4 +533,20 @@ model SupportReply {
   author    User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
   @@index([ticketId, createdAt])
   @@map("support_replies")
+}
+
+/// Undo/redo steps of the design editor, kept with the project so they survive closing the browser (newest 200 per section).
+model ProjectHistoryStep {
+  id         String   @id @default(uuid()) @db.Uuid
+  projectId  String   @map("project_id") @db.Uuid
+  sectionKey String   @map("section_key") @db.VarChar(80)
+  authorId   String?  @map("author_id") @db.Uuid
+  label      String   @db.VarChar(160)
+  patch      Json
+  undone     Boolean  @default(false)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author     User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  @@index([projectId, sectionKey, createdAt(sort: Desc)])
+  @@map("project_history_steps")
 }

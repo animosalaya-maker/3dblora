@@ -526,7 +526,8 @@ function FeatureFields({ feature, onChange, disabled }: { feature: SolidFeature;
   const set = (patch: Record<string, unknown>) => onChange({ ...feature, ...patch } as SolidFeature);
   const record = feature as unknown as Record<string, unknown>;
   const numbers = Object.keys(DEFAULTS[feature.op]).filter(key => typeof (DEFAULTS[feature.op] as unknown as Record<string, unknown>)[key] === "number");
-  const optionalNumbers = feature.op === "hole" || feature.op === "holeCircle" ? ["depth", ...(feature.op === "holeCircle" ? ["cx", "cy"] : [])] : [];
+  const optionalNumbers = feature.op === "hole" || feature.op === "holeCircle" ? ["depth", ...(feature.op === "holeCircle" ? ["cx", "cy"] : [])]
+    : feature.op === "revolve" ? ["angle"] : feature.op === "library" && !numbers.includes("scale") ? ["scale"] : [];
   const pointsText = (points: { x: number; y: number }[]) => points.map(p => p.x + "," + p.y).join("\n");
   const parsePoints = (text: string) => text.split(/\n+/).map(line => line.split(/[,\s]+/).map(Number)).filter(pair => pair.length >= 2 && pair.every(Number.isFinite)).map(([x, y]) => ({ x, y }));
   return <div className="solid-fields">

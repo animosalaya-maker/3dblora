@@ -1123,6 +1123,10 @@
 "Reopen",
 "Yeniden aç"
 ],
+"إعادة لحد هالخطوة": [
+"Redo up to this step",
+"Bu adıma kadar yinele"
+],
 "إعداد التحقق بخطوتين": [
 "Set up two-step sign-in",
 "İki adımlı girişi kur"
@@ -2462,6 +2466,10 @@
 "الخطة أو تاريخ الانتهاء غير صالح.": [
 "Invalid plan or end date.",
 "Geçersiz plan veya bitiş tarihi."
+],
+"الخطوات": [
+"Steps",
+"Adımlar"
 ],
 "الخطوة": [
 "Step",
@@ -7467,6 +7475,10 @@
 "Angle lock step in degrees",
 "Derece cinsinden açı kilidi adımı"
 ],
+"خطوة عضو تاني": [
+"Another member's step",
+"Başka bir üyenin adımı"
+],
 "خطوط البخش ومناطق التمديد والقواطع وفحص الضغط وخطوات العمل بالترتيب": [
 "Chase lines, installation zones, breakers, pressure test and the order of work",
 "Kanal hatları, tesisat bölgeleri, sigortalar, basınç testi ve iş sırası"
@@ -7679,9 +7691,21 @@
 "passengers; seat layout is preliminary",
 "yolcu; koltuk yerleşimi ön niteliktedir"
 ],
+"رجوع": [
+"Undo",
+"Geri al"
+],
+"رجوع (Ctrl+Z)": [
+"Undo (Ctrl+Z)",
+"Geri al (Ctrl+Z)"
+],
 "رجوع الذكر": [
 "Punch returns",
 "Erkek kalıp geri çıkıyor"
+],
+"رجوع لقبل هالخطوة": [
+"Undo back to before this step",
+"Bu adımdan öncesine dön"
 ],
 "رد المساعد لا يطابق الصيغة المطلوبة.": [
 "The assistant's reply doesn't match the required format.",
@@ -7930,6 +7954,10 @@
 "سجل الأمر غير موجود أو تمت معالجته مسبقاً.": [
 "The command log doesn't exist or was already processed.",
 "Komut kaydı mevcut değil veya zaten işlendi."
+],
+"سجل الخطوات": [
+"Step history",
+"Adım geçmişi"
 ],
 "سجل المشروع": [
 "project history",
@@ -10855,9 +10883,21 @@
 "No mold needed",
 "Kalıp gerekmez"
 ],
+"ما في خطوات لسا. أي تعديل بتعمله بينحفظ هون، حتى لو سكّرت الموقع.": [
+"No steps yet. Every change you make is kept here, even after you close the site.",
+"Henüz adım yok. Yaptığın her değişiklik, siteyi kapatsan bile burada saklanır."
+],
 "ما في رسائل هون.": [
 "No messages here.",
 "Burada mesaj yok."
+],
+"ما في شي ترجعه.": [
+"Nothing to undo.",
+"Geri alınacak bir şey yok."
+],
+"ما في شي تعيده.": [
+"Nothing to redo.",
+"Yinelenecek bir şey yok."
 ],
 "ما في مجسمات بعد. صمّم بالـ 3D وبيطلع رسمها هون لحاله.": [
 "No solids yet. Design in 3D and the drawing appears here.",
@@ -11226,6 +11266,10 @@
 "مرجع مكوّن مكرر:": [
 "Duplicate component reference:",
 "Yinelenen bileşen referansı:"
+],
+"مرجوعة": [
+"undone",
+"geri alındı"
 ],
 "مرحباً": [
 "Hello",
