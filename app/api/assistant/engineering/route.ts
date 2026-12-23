@@ -8,7 +8,7 @@ import { enforceAiLimit, enforceRateLimit } from "@/lib/rate-limit";
 import { hasTrustedOrigin } from "@/lib/request-security";
 import { readRequestTextLimited } from "@/lib/request-body";
 import { mapGeminiFailure } from "@/lib/assistant-errors";
-import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason } from "@/lib/assistant-generation";
+import { SMALL_TALK_PROMPT, assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText, geminiFinishReason, isSmallTalk } from "@/lib/assistant-generation";
 import { assistantProvider, getGeminiModel } from "@/lib/assistant-provider";
 import { assistantDetectedLanguage, assistantFieldLabel, assistantLanguageInstruction, assistantLanguages } from "@/lib/assistant-language";
 import { engineeringProjectModelSchema } from "@/lib/engineering";
@@ -84,6 +84,22 @@ export async function POST(request: NextRequest) {
 
     const current = engineeringProjectModelSchema.safeParse(parsed.data.model);
     if (!current.success) return NextResponse.json({ error: "نموذج المشروع الهندسي غير صالح أو لا يطابق نوع المنتج." }, { status: 422 });
+
+    // greetings and small talk: short answer from the fast model, nothing in the design changes
+    if (isSmallTalk(parsed.data.message)) {
+      const quick = await assistantProvider.generateContent(getGeminiModel("fast"), apiKey, {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: SMALL_TALK_PROMPT }] }, contents: [{ role: "user", parts: [{ text: parsed.data.message }] }], generationConfig: { ...assistantGenerationConfig, maxOutputTokens: 400 } }),
+        signal: AbortSignal.timeout(20_000)
+      });
+      if (quick.ok) {
+        try {
+          const decoded = JSON.parse(extractGeminiText(await quick.json()) ?? "") as { reply?: unknown };
+          if (typeof decoded.reply === "string" && decoded.reply.trim()) return NextResponse.json({ reply: decoded.reply.trim().slice(0, 1200), changes: [], applied: false }, { headers: noStore });
+        } catch { /* fall through to the full assistant */ }
+      }
+    }
 
     const libraryTerms = parsed.data.message.toLocaleLowerCase().match(/[\p{L}\p{N}-]{2,}/gu)?.slice(0, 6) ?? [];
     const libraryInclude = {

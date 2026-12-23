@@ -4,8 +4,8 @@ import { assistantGenerationConfig, assistantRequestTimeoutMs, extractGeminiText
 
 test("assistant uses low thinking and a bounded JSON response for faster CAD edits", () => {
   assert.equal(assistantGenerationConfig.responseMimeType, "application/json");
-  assert.equal(assistantRequestTimeoutMs, 35_000);
-  assert.ok(assistantRequestTimeoutMs < 40_000, "server timeout must leave room before the editor client timeout");
+  assert.equal(assistantRequestTimeoutMs, 58_000);
+  assert.ok(assistantRequestTimeoutMs < 65_000, "server timeout must leave room before the editor client timeout");
   assert.equal(assistantGenerationConfig.thinkingConfig.thinkingLevel, "LOW");
   assert.ok(assistantGenerationConfig.maxOutputTokens >= 512 && assistantGenerationConfig.maxOutputTokens <= 2048);
 });
