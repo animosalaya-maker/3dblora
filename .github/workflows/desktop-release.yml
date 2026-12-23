@@ -1,0 +1,46 @@
+# Builds the Windows app (desktop/) and publishes it as a GitHub release, only when started by hand
+# (Actions → "Windows app release" → Run workflow). It never touches the website or its server.
+name: Windows app release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - name: Version
+        id: v
+        run: echo "tag=v$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Stop if this version is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${{ steps.v.outputs.tag }}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release ${{ steps.v.outputs.tag }} exists — bump desktop/package.json version first." && exit 1
+          fi
+      - name: Build installer
+        run: node build-win.mjs
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.v.outputs.tag }}" dist/BLORA-CAD-Setup.exe dist/latest.yml \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "BLORA CAD ${{ steps.v.outputs.tag }} (Windows)" \
+            --notes "برنامج BLORA CAD لويندوز — نزّل BLORA-CAD-Setup.exe وثبّته. التحديثات بتوصل لحالها."
