@@ -100,3 +100,19 @@ test("machined metal parts are not given a casting mould", async () => {
   assert.equal(moldKind({ name: "عمود", material: "فولاذ", features: [] }, [40, 40, 300], "turn").kind, "none");
   assert.equal(moldKind({ name: "غطاء", material: "ألمنيوم", features: [] }, [100, 80, 40], "cast").kind, "diecast");
 });
+
+test("assembly steps carry torques and fits, and injection moulds get ejectors, cooling and an undercut check", async () => {
+  const { fittingNote, TORQUE } = await import("../lib/production-package");
+  const { standardSolid } = await import("../lib/standard-catalog");
+  assert.ok(fittingNote(standardSolid("b", "iso4762", { size: "M8", grade: "12.9" })).includes(String(TORQUE["12.9"].M8)));
+  assert.ok(fittingNote(standardSolid("r", "iso15", { code: "6204" })).includes("H7"));
+  const { moldKind } = await import("../lib/production-package");
+  const cup = R.makeCylinder(30, 40).cut(R.makeCylinder(27, 40, [0, 0, 3]));
+  const plain = moldFor(R, cup, moldKind({ name: "x", material: "بلاستيك ABS", features: [] }, [60, 60, 40]));
+  assert.ok(plain.notes.some(n => n.includes("دبابيس قذف")));
+  assert.ok(!plain.notes.some(n => n.includes("undercut")));
+  // a spool: narrow in the middle, wide at both ends — cannot come out of a two-part mould along its axis
+  const spool = R.makeCylinder(30, 5).fuse(R.makeCylinder(10, 30, [0, 0, 5])).fuse(R.makeCylinder(30, 5, [0, 0, 35])).fuse(R.makeBox([-60, -2, 0], [60, 2, 40]));
+  const m = moldFor(R, spool, moldKind({ name: "s", material: "بلاستيك ABS", features: [] }, [120, 60, 40]));
+  assert.ok(m.notes[0].includes("undercut"), m.notes[0]);
+});

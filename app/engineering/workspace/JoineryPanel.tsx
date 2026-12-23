@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import { DoorOpen, Download, Plus, Printer, Trash2 } from "lucide-react";
-import { CELL_TYPES, FACADE_PRESETS, GLASSES, SYSTEMS, computeFacade, cuttingPlan, defaultFacade, elevationSvg, facadeSolids, normalizeFacade, systemById, type CellType, type Facade } from "@/lib/joinery";
+import { CELL_TYPES, FACADE_PRESETS, GLASSES, SYSTEMS, computeFacade, cuttingPlan, defaultFacade, elevationSvg, facadeSolids, installation, installationSvg, normalizeFacade, systemById, type CellType, type Facade } from "@/lib/joinery";
 import type { Solid } from "@/lib/solid-model";
 
 const n0 = (v: number) => (Math.round(v * 10) / 10).toString();
@@ -18,12 +18,14 @@ export const facadePrefix = (frameId: string) => frameId.replace(/frame$/, "");
 export function JoineryPanel({ solids, onChange, frameId, onClose, readOnly }: { solids: Solid[]; onChange: (next: Solid[], select?: string) => void; frameId: string | null; onClose: () => void; readOnly?: boolean }) {
   const existing = frameId ? solids.find(s => s.id === frameId)?.joinery : undefined;
   const [spec, setSpec] = useState<Facade>(existing ?? defaultFacade());
-  const [tab, setTab] = useState<"cuts" | "bars" | "glass" | "hardware" | "cost" | "drawing">("cuts");
+  const [tab, setTab] = useState<"cuts" | "bars" | "glass" | "hardware" | "cost" | "install">("cuts");
   const f = useMemo(() => normalizeFacade(spec), [spec]);
   const res = useMemo(() => computeFacade(f), [f]);
   const system = systemById(f.system);
   const plan = useMemo(() => cuttingPlan(res.pieces, system.bar), [res, system.bar]);
   const svg = useMemo(() => elevationSvg(f), [f]);
+  const install = useMemo(() => installation(f), [f]);
+  const installSvg = useMemo(() => installationSvg(f), [f]);
   const set = (patch: Partial<Facade>) => setSpec(s => ({ ...s, ...patch }));
   const setCol = (i: number, patch: Partial<Facade["columns"][number]>) => setSpec(s => ({ ...s, columns: s.columns.map((c, k) => k === i ? { ...c, ...patch } : c) }));
   const setCell = (i: number, k: number, patch: Partial<Facade["columns"][number]["cells"][number]>) => setCol(i, { cells: f.columns[i].cells.map((x, j) => j === k ? { ...x, ...patch } : x) });
@@ -62,6 +64,7 @@ export function JoineryPanel({ solids, onChange, frameId, onClose, readOnly }: {
       <h2>ترتيب القص على أطوال ${system.bar} مم</h2>${table(["البروفايل", "القطع", "الهدر"], plan.bars.map(b => [b.profile, b.cuts.map(n0).join(" + "), n0(b.waste)]))}
       <h2>البلور</h2>${table(["المقاس", "العدد", "المكان"], res.glass.map(g => [`${g.w}×${g.h}${g.panel ? " (حشوة)" : ""}`, String(g.qty), g.where]))}
       <h2>الإكسسوارات</h2>${table(["الصنف", "العدد"], res.hardware.map(h => [h.item, String(h.qty)]))}
+      <h2>التركيب</h2>${installSvg}<ol>${install.steps.map(x => `<li>${x}</li>`).join("")}</ol>
       <p>الوزن: بروفايلات ${res.weights.profiles} كغ · بلور ${res.weights.glass} كغ · المجموع ${res.weights.total} كغ</p>
       <p style="color:#666">القيم الافتراضية للخصومات نموذجية من كتالوجات السوق؛ طابقها مع كتالوج مورّدك قبل القص.</p></body></html>`);
     w.document.close(); w.focus(); w.print();
@@ -110,13 +113,22 @@ export function JoineryPanel({ solids, onChange, frameId, onClose, readOnly }: {
       <div className="joinery-out">
         <div className="joinery-drawing" dangerouslySetInnerHTML={{ __html: svg }}/>
         <div className="joinery-tabs" role="tablist">
-          {([["cuts", "التقطيع"], ["bars", "ترتيب القص"], ["glass", "البلور"], ["hardware", "الإكسسوارات"], ["cost", "الوزن والسعر"]] as const).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{label}</button>)}
+          {([["cuts", "التقطيع"], ["bars", "ترتيب القص"], ["glass", "البلور"], ["hardware", "الإكسسوارات"], ["cost", "الوزن والسعر"], ["install", "التركيب"]] as const).map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{label}</button>)}
         </div>
         {tab === "cuts" && <table className="solid-bom-table"><thead><tr><th>البروفايل</th><th>الطول</th><th>الزاوية</th><th>العدد</th><th>المكان</th></tr></thead><tbody>{res.pieces.map((p, i) => <tr key={i}><td>{p.profile}</td><td dir="ltr">{n0(p.length)}</td><td dir="ltr">{p.angles}</td><td>{p.qty}</td><td><small>{p.where}</small></td></tr>)}{(res.steel ?? []).length > 0 && <tr><td colSpan={5}><small>تسليح فولاذ U: {res.steel!.map(s => `${n0(s.length)}×${s.qty}`).join(" · ")}</small></td></tr>}</tbody></table>}
         {tab === "bars" && <table className="solid-bom-table"><thead><tr><th>البروفايل</th><th>عدد الأطوال ({system.bar} مم)</th><th>المتر المستعمل</th><th>الهدر</th></tr></thead><tbody>{plan.byProfile.map((b, i) => <tr key={i}><td>{b.profile}</td><td>{b.bars}</td><td dir="ltr">{b.used} m</td><td dir="ltr">{b.waste}%</td></tr>)}</tbody>
           <tfoot><tr><td colSpan={4}>{plan.bars.map((b, i) => <div key={i} className="joinery-bar"><b>{b.profile}</b> <span dir="ltr">{b.cuts.map(n0).join(" + ")}</span> <small>هدر {n0(b.waste)}</small></div>)}</td></tr></tfoot></table>}
         {tab === "glass" && <table className="solid-bom-table"><thead><tr><th>المقاس</th><th>العدد</th><th>المساحة م²</th><th>المكان</th></tr></thead><tbody>{res.glass.map((g, i) => <tr key={i}><td dir="ltr">{g.w}×{g.h}{g.panel ? " (حشوة)" : ""}</td><td>{g.qty}</td><td dir="ltr">{(g.w * g.h / 1e6 * g.qty).toFixed(2)}</td><td><small>{g.where}</small></td></tr>)}</tbody></table>}
         {tab === "hardware" && <table className="solid-bom-table"><tbody>{res.hardware.map((h, i) => <tr key={i}><td>{h.item}</td><td>{h.qty}</td></tr>)}{res.gaskets.map((g, i) => <tr key={"g" + i}><td>{g.item}</td><td dir="ltr">{g.m} m</td></tr>)}</tbody></table>}
+        {tab === "install" && <div className="joinery-install">
+          <div className="joinery-drawing" dangerouslySetInnerHTML={{ __html: installSvg }}/>
+          <p>فتحة الحيط <b dir="ltr">{install.opening.w} × {install.opening.h}</b> مم · فراغ التركيب {install.opening.gapSide} مم · براغي التثبيت {install.anchors.reduce((s, a) => s + a.at.length, 0)}</p>
+          <table className="solid-bom-table"><tbody>
+            {install.hinges.map((h, i) => <tr key={"h" + i}><td>مفصلات {h.side === "left" ? "يسار" : "يمين"} — {h.where}</td><td dir="ltr">{h.fromBottom.join(" / ")} mm</td></tr>)}
+            {install.handles.map((h, i) => <tr key={"k" + i}><td>{h.kind} — {h.where}</td><td dir="ltr">{h.height} mm</td></tr>)}
+          </tbody></table>
+          <ol>{install.steps.map((x, i) => <li key={i}>{x}</li>)}</ol>
+        </div>}
         {tab === "cost" && <div className="joinery-cost">
           <p>الوزن: بروفايلات <b>{res.weights.profiles}</b> كغ · بلور <b>{res.weights.glass}</b> كغ · المجموع <b>{res.weights.total}</b> كغ · بلور {glassArea.toFixed(2)} م²</p>
           <div className="joinery-row">

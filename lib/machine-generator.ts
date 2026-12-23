@@ -4,6 +4,7 @@
 // Bought parts end in "(جاهز)" so the production package lists them for purchase instead of manufacture.
 // These are layout models for design, quoting and handing to a machine builder, not certified designs.
 import type { Solid, SolidFeature } from "./solid-model";
+import { standardSolid } from "./standard-catalog";
 
 type Params = Record<string, number>;
 type Field = { key: string; label: string; min: number; max: number; step?: number; options?: { value: number; label: string }[] };
@@ -97,6 +98,12 @@ function controlCabinet(id: string, at: P3, w: number, d: number, h: number, par
   ], parent ? { parent } : {});
 }
 
+/** A part from the standards tables (exact table dimensions), turned and moved into place. */
+function stdPart(id: string, stdId: string, params: Record<string, string | number>, at: P3, turn: SolidFeature[] = [], extra: Partial<Solid> = {}): Solid {
+  const s = standardSolid(id, stdId, params);
+  return { ...s, ...extra, features: [...s.features, ...turn, { op: "move", by: pt(at.x, at.y, at.z) }] };
+}
+
 // ===================================================================================================
 // Machines
 // ===================================================================================================
@@ -151,9 +158,11 @@ function printer3d(p: Params, id: (n: string) => string): Solid[] {
   // Z axis: four lead screws lift the bed
   const zs = [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const, sxp = X / 2 + 60, syp = Y / 2 + 60, low = base + s;
   zs.forEach(([sx, sy], i) => {
-    solids.push(solid(id("zscrew" + i), "عمود مسنن Tr16×4 للمحور Z" + BOUGHT, "فولاذ", "#a7adb5", [cyl(8, H - s - low - 30, pt(sx * sxp, sy * syp, low))], { parent: frame, joint: { type: "revolute", axis: "z", origin: pt(sx * sxp, sy * syp, 0), speed: 30 } }));
+    solids.push(solid(id("zscrew" + i), "عمود مسنن Tr16×4 للمحور Z" + BOUGHT, "فولاذ", "#a7adb5", [cyl(8, H - s - low - 40, pt(sx * sxp, sy * syp, low)), cyl(6, 10, pt(sx * sxp, sy * syp, H - s - 40))], { parent: frame, joint: { type: "revolute", axis: "z", origin: pt(sx * sxp, sy * syp, 0), speed: 30 } }));
     solids.push(stepper(id("zmotor" + i), big ? 23 : 17, pt(sx * sxp, sy * syp, low - 4), "z", 1, { parent: frame }));
   });
+  // top support bearings of the lead screws (screw ends turned down to Ø12)
+  zs.forEach(([sx, sy], i) => solids.push(stdPart(id("zbrg" + i), "iso15", { code: "6201", seal: "2Z (معدن)" }, pt(sx * sxp, sy * syp, H - s - 30 - 10), [], { parent: frame })));
   solids.push(solid(id("zrods"), "قضبان توجيه Z Ø20 (4)" + BOUGHT, "فولاذ", "#9aa1aa", zs.map(([sx, sy]) => cyl(10, H - s - low - 30, pt(sx * (sxp - 40), sy * syp, low))), { parent: frame }));
   const bedTop = nozzleZ - 1;
   solids.push(solid(bed, "حامل السرير", "ألمنيوم", "#8f98a3", [
@@ -385,6 +394,8 @@ function conveyor(p: Params, id: (n: string) => string): Solid[] {
   ]));
   for (const [i, x] of [[0, -L / 2 + 70], [1, L / 2 - 70]] as const) solids.push(solid(id("drum" + i), i ? "بكرة القيادة" : "بكرة الشد", "فولاذ", "#9aa1aa", [cyl(Dr / 2, W, pt(x, -W / 2, H - Dr / 2), "y"), cyl(15, W + 120, pt(x, -W / 2 - 60, H - Dr / 2), "y")],
     { parent: frame, joint: { type: "revolute", axis: "y", origin: pt(x, 0, H - Dr / 2), speed: 30 } }));
+  // drum shafts in deep-groove bearings each side (shaft Ø30 → 6206)
+  for (const [i, x] of [[0, -L / 2 + 70], [1, L / 2 - 70]] as const) for (const side of [-1, 1]) solids.push(stdPart(id(`brg${i}${side}`), "iso15", { code: "6206", seal: "2RS (مطاط)" }, pt(x, side * (W / 2 + 30) - (side > 0 ? 0 : 16), H - Dr / 2), [{ op: "rotate", axis: "x", angle: -90 }], { parent: frame }));
   const idlers = Math.max(1, Math.floor((L - 300) / 500));
   for (let i = 1; i <= idlers; i++) {
     const x = -L / 2 + 70 + i * (L - 140) / (idlers + 1);

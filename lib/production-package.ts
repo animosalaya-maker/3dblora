@@ -132,6 +132,36 @@ export function planPart(solid: Solid, size: [number, number, number], volume: n
 export type AssemblyStep = { n: number; part: string; onto: string | null; text: string };
 
 /** Assembly order: a part goes on after the part it is mounted on (base parts first, bought parts last on each level). */
+/** Tightening torque (N·m) for metric coarse screws, μ ≈ 0.12–0.14 (VDI 2230 reference values). */
+export const TORQUE: Record<string, Record<string, number>> = {
+  "8.8": { M3: 1.3, M4: 3, M5: 6, M6: 10, M8: 25, M10: 49, M12: 85, M14: 135, M16: 210, M20: 410, M24: 710, M30: 1400 },
+  "10.9": { M3: 1.8, M4: 4.1, M5: 8.1, M6: 14, M8: 35, M10: 69, M12: 120, M14: 190, M16: 295, M20: 580, M24: 1000, M30: 2000 },
+  "12.9": { M3: 2.1, M4: 4.9, M5: 9.5, M6: 16.5, M8: 41, M10: 81, M12: 140, M14: 225, M16: 345, M20: 670, M24: 1150, M30: 2350 },
+  "A2-70": { M3: 1.1, M4: 2.6, M5: 5.1, M6: 8.8, M8: 21, M10: 42, M12: 70, M14: 110, M16: 170, M20: 340, M24: 580, M30: 1150 },
+  "A4-80": { M3: 1.5, M4: 3.4, M5: 6.8, M6: 11.7, M8: 28, M10: 56, M12: 93, M14: 147, M16: 226, M20: 453, M24: 773, M30: 1530 }
+};
+const NUT_TO_BOLT: Record<string, string> = { "8": "8.8", "10": "10.9", "04": "8.8", "05": "10.9", "A2-035": "A2-70", "A2-70": "A2-70", "A4-80": "A4-80" };
+
+/** Fitting / tightening instruction for a part from the standards library (screws, nuts, bearings, pins, keys). */
+export function fittingNote(solid: Pick<Solid, "standard">): string {
+  const st = solid.standard;
+  if (!st) return "";
+  const size = String(st.params.size ?? ""), grade = String(st.params.grade ?? "");
+  if (["iso4762", "iso4017", "iso4014", "iso7380", "iso10642"].includes(st.id)) {
+    const t = TORQUE[grade]?.[size];
+    return t ? `شدّ بعزم ${t} N·m (${size} درجة ${grade})، بمفتاح عزم وعلى مرحلتين متقاطعة إذا كانت أكتر من برغي.` : "";
+  }
+  if (["iso4032", "iso4035", "din985"].includes(st.id)) {
+    const t = TORQUE[NUT_TO_BOLT[grade] ?? "8.8"]?.[size];
+    return t ? `الصامولة بتنشد مع البرغي بعزم ${st.id === "iso4035" ? Math.round(t * 0.5 * 10) / 10 : t} N·m${st.id === "din985" ? "؛ صامولة النايلون لا تُعاد استعمالها بعد فكها" : ""}.` : "";
+  }
+  if (st.id === "din913") return "برغي الدودة على الجهة المسطحة من العمود، مع لاصق تثبيت متوسط القوة.";
+  if (st.id === "iso15" || st.id === "iso104") return "الرولمان بيتركّب بالكبس على الحلقة اللي عليها التوافق (العمود k5/j6، البيت H7)، وممنوع الطرق على الحلقة التانية أو على الكريات.";
+  if (st.id === "iso2338") return `الخابور بثقب مقوّر H7 (توافق ${st.params.tol ?? "m6"}/H7)، يتركّب بالكبس.`;
+  if (st.id === "din6885") return "مجرى الخابور بالعمود N9 أو P9 وبالجزء المقابل JS9؛ الخابور يدخل بالكبس الخفيف.";
+  return "";
+}
+
 export function assemblyOrder(solids: Solid[], plans: PartPlan[]): AssemblyStep[] {
   const byId = new Map(solids.map(s => [s.id, s]));
   const plan = new Map(plans.map(p => [p.id, p]));
@@ -141,7 +171,8 @@ export function assemblyOrder(solids: Solid[], plans: PartPlan[]): AssemblyStep[
     const parent = s.parent ? byId.get(s.parent) : undefined;
     const qty = (s.quantity ?? 1) > 1 ? ` (${s.quantity} قطع)` : "";
     const move = s.joint ? (s.joint.type === "revolute" ? `، بحيث تدور حول المحور ${s.joint.axis.toUpperCase()}` : `، بحيث تنزلق على المحور ${s.joint.axis.toUpperCase()}`) : "";
-    const text = parent ? `ركّب «${s.name}»${qty} على «${parent.name}»${move}.` : i === 0 ? `ثبّت «${s.name}»${qty} كقاعدة للتجميع.` : `ضع «${s.name}»${qty} في مكانه${move}.`;
+    const fit = fittingNote(s);
+    const text = (parent ? `ركّب «${s.name}»${qty} على «${parent.name}»${move}.` : i === 0 ? `ثبّت «${s.name}»${qty} كقاعدة للتجميع.` : `ضع «${s.name}»${qty} في مكانه${move}.`) + (fit ? " " + fit : "");
     return { n: i + 1, part: s.name, onto: parent?.name ?? null, text };
   });
 }
@@ -200,6 +231,7 @@ export function drawingSheetSvg(R: Replicad, shape: Shape, info: [string, string
     + `<defs><marker id="a" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#1a4fd0"/></marker></defs>`
     + `<rect width="297" height="210" fill="#fff"/><rect x="5" y="5" width="287" height="200" fill="none" stroke="#000" stroke-width="0.5"/>`
     + `<rect x="160" y="124" width="132" height="81" fill="none" stroke="#000" stroke-width="0.35"/>${tb}`
+    + `<text x="285" y="192" text-anchor="start" font-size="2.8" font-family="sans-serif" direction="rtl">التفاوتات العامة ISO 2768-m · النعومة Ra 3.2 µm · حواف مكسورة 0.5×45° — إلا إذا ذُكر غير ذلك</text>`
     + `<text x="285" y="198" text-anchor="start" font-size="2.6" fill="#666" font-family="sans-serif" direction="rtl">رسم مبدئي — راجعه مع الورشة قبل التصنيع. المقاسات بالـ mm.</text>`
     + body + `</svg>`;
 }
@@ -286,12 +318,20 @@ export function moldFor(R: Replicad, raw: Shape, choice: MoldChoice = { kind: "c
     };
   }
   // parting plane at the largest cross-section (sampled), so both halves release
-  let best = (a0 + a1) / 2, bestArea = -1;
+  let best = (a0 + a1) / 2, bestArea = -1, bestI = 5;
+  const areas: number[] = [];
   for (let i = 1; i < 10; i++) {
     const at = a0 + (a1 - a0) * i / 10, slabLo = [...lo], slabHi = [...hi];
     slabLo[axis] = at - 0.05; slabHi[axis] = at + 0.05;
-    try { const v = R.measureVolume(part.clone().intersect(R.makeBox(slabLo, slabHi))); if (v > bestArea) { bestArea = v; best = at; } } catch { /* empty slice */ }
+    let v = 0;
+    try { v = R.measureVolume(part.clone().intersect(R.makeBox(slabLo, slabHi))); } catch { /* empty slice */ }
+    areas.push(v);
+    if (v > bestArea) { bestArea = v; best = at; bestI = i - 1; }
   }
+  // demoulding check: moving away from the parting plane the section must not grow again (that would be an undercut)
+  let undercut = false;
+  for (let i = bestI + 1; i < areas.length; i++) if (areas[i] > areas[i - 1] * 1.08 && areas[i] > bestArea * 0.05) undercut = true;
+  for (let i = bestI - 1; i >= 0; i--) if (areas[i] > areas[i + 1] * 1.08 && areas[i] > bestArea * 0.05) undercut = true;
   const block = R.makeBox(lo, hi).cut(part.clone());
   const splitLo = [...hi], splitHi = [...lo];
   splitLo[axis] = best; splitHi[axis] = best;
@@ -327,13 +367,28 @@ export function moldFor(R: Replicad, raw: Shape, choice: MoldChoice = { kind: "c
     lower = lower.fuse(R.makeCylinder(pinR, pinH, p, dir));
     upper = upper.cut(R.makeCylinder(pinR + 0.2, pinH + 1, p, dir));
   }
+  // ejector pins through the moving (lower) half, and cooling channels in both halves clear of the cavity
+  const ejR = Math.max(1.5, Math.min(5, Math.min(ext[other[0]], ext[other[1]]) * 0.04));
+  if (choice.kind === "injection" || choice.kind === "diecast") {
+    for (const s0 of [-0.25, 0.25]) for (const s1 of [-0.25, 0.25]) {
+      const p = [...c]; p[other[0]] += s0 * ext[other[0]]; p[other[1]] += s1 * ext[other[1]]; p[axis] = lo[axis] - 1;
+      lower = lower.cut(R.makeCylinder(ejR, best - lo[axis] + 1, p, dir));
+    }
+    const chR = Math.max(3, Math.min(6, wall * 0.15)), along: [number, number, number] = [0, 0, 0]; along[other[0]] = 1;
+    for (const [half, depth] of [["lower", a0 - wall * 0.45], ["upper", a1 + wall * 0.45]] as const) for (const s1 of [-0.3, 0.3]) {
+      const p = [...c]; p[other[0]] = lo[other[0]] - 1; p[other[1]] += s1 * ext[other[1]]; p[axis] = depth;
+      const ch = R.makeCylinder(chR, hi[other[0]] - lo[other[0]] + 2, p, along);
+      if (half === "lower") lower = lower.cut(ch); else upper = upper.cut(ch);
+    }
+  }
   const notes = [
+    ...(undercut ? ["⚠ القطعة فيها جزء أعرض بعيد عن خط الفتح (undercut): ما بتطلع من قالب بنصّين بس — بدها سحّابة جانبية أو تعديل التصميم."] : []),
     `نوع القالب: ${choice.label}${count > 1 ? ` لـ ${count} قطع بقالب واحد مع مجرى توزيع` : ""}.`,
     `اتجاه فتح القالب: المحور ${names[axis]}، وخط الفتح عند ${fmt(best)} mm حيث أكبر مقطع للقطعة.`,
     choice.kind === "compression" ? `سماكة جدار القالب ${fmt(wall)} mm، مجرى للزيادة حول التجويف، و4 دبابيس توجيه.` : `سماكة جدار القالب ${fmt(wall)} mm، مجرى صب Ø${fmt(sprueR * 2)} mm وفتحة تنفيس، و4 دبابيس توجيه.`,
     choice.shrink ? `التجويف مكبّر ${fmt(choice.shrink * 100)}% لتعويض انكماش المادة.` : "",
-    choice.kind === "casting" ? "للصب الرملي: القالب هنا هو الموديل وصندوقا الرمل؛ أضف زوايا سحب 1° إلى 3° ومغذيات حسب المسبك." :
-      choice.kind === "injection" || choice.kind === "diecast" ? "أضف زوايا سحب 1° إلى 2° ودبابيس قذف وقنوات تبريد عند تصنيع القالب الفعلي." :
+    choice.kind === "casting" ? "للصب الرملي: القالب هنا هو الموديل وصندوقا الرمل؛ زوايا سحب 1° إلى 3° على الجدران الموازية لاتجاه الفتح، ومغذيات ورايزر حسب المسبك." :
+      choice.kind === "injection" || choice.kind === "diecast" ? `فيه 4 دبابيس قذف Ø${fmt(ejR * 2)} بالنص المتحرك و4 قنوات تبريد بالنصين. زاوية السحب 1° إلى 2° على الجدران الموازية لاتجاه الفتح، وسماكة الجدار متساوية قدر الإمكان (البلاستيك 1.5–3 مم).` :
         "راجع القالب مع الورشة قبل التصنيع."
   ].filter(Boolean);
   return { lower, upper, pullAxis: (["x", "y", "z"] as const)[axis], partingAt: best, wall, notes };

@@ -705,3 +705,5 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .solid-visibility{display:flex;gap:4px;flex-wrap:wrap}
 .solid-visibility button,.solid-visibility select{height:28px;padding:0 8px;border:1px solid #3a3d33;border-radius:6px;background:#11130f;color:#c9c6ba;font-size:11px;cursor:pointer}
 .solid-visibility select{flex:1;min-width:120px}
+.joinery-install{display:grid;gap:8px;font-size:12.5px}.joinery-install ol{margin:0;padding-inline-start:20px;line-height:1.8}
+.cad-mep-saving{margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(60,160,90,.12);color:#b7e2bf;font-size:12px}

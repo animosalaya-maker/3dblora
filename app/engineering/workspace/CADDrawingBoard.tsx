@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MousePointer2, Pencil, Minus, Square, Circle, Ruler, Hexagon, Undo2, Redo2, Trash2, ZoomIn, ZoomOut, Download, Layers, FileUp, FileDown, Copy, Eye, EyeOff, Scissors, CopyPlus, FlipHorizontal2, FlipVertical2, Maximize2, Minimize2, PanelRightClose, PanelRightOpen, Focus, Lock, LockOpen, TerminalSquare, Type, Eraser, Maximize, Hand, Settings2, Library, FolderOpen, Save, RotateCw, Spline, Grid3x3, Magnet, Crosshair, MoveHorizontal, Egg, Grid2x2, Dot, Scaling, CornerDownLeft, CornerUpRight, Bomb, Triangle, CircleDot, MoveUpRight, Table, SquareDashed, Box, Expand, Printer, Search, Sparkle } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import { BrickWall, DoorOpen, AppWindow, LayoutGrid, Columns3, Footprints } from "lucide-react";
+import { BookOpen, BrickWall, DoorOpen, AppWindow, LayoutGrid, Columns3, Footprints } from "lucide-react";
 import { Flame, ThermometerSun, Zap, Droplets, Lightbulb, Plug, ToggleRight, Server, ArrowDownToLine, Refrigerator, WashingMachine, CookingPot, ShowerHead, Toilet, Heater, Bath, Cuboid, Cable, Waves } from "lucide-react";
+import { installationGuideHtml, savingNote } from "@/lib/mep-install";
 import { ELECTRICAL_LAYERS, HEATING_LAYERS, MEP_KINDS, MEP_LAYER_COLORS, PLUMBING_LAYERS, decodeRun, floorHeatingAt, mepBoqCsv, mepPoint, mepSummary, routeElectrical, routeHeating, routePlumbing, wallHeatingAt, type MepKind } from "@/lib/cad-mep";
 import { MepView3D } from "./MepView3D";
 import { CONSTRAINT_LABELS, pruneConstraints, solveConstraints, type CadConstraint, type NewCadConstraint } from "@/lib/cad-constraints";
@@ -374,7 +375,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
       {rbAction("مدّ المي",Droplets,()=>route("p"),"تمديد المي الباردة والسخنة والصرف داخل الجدران",false,true)}
       {rbAction("مدّ الكل",Cable,()=>route("all"),"كهرباء ومي وصرف وتدفئة معاً",false,true)}
       <div className="cad-rb-smalls">
-       {rbAction("امسح التمديدات",Trash2,clear,"حذف كل الكابلات والمواسير المرسومة")}
+       {rbAction("دليل التركيب",BookOpen,()=>{const w=window.open("","_blank");if(!w)return;w.document.write(installationGuideHtml(shapes));w.document.close();w.focus();},"خطوط البخش ومناطق التمديد والقواطع وفحص الضغط وخطوات العمل بالترتيب",!shapes.some(shape=>decodeRun(shape.text)),true)}{rbAction("امسح التمديدات",Trash2,clear,"حذف كل الكابلات والمواسير المرسومة")}
        {rbAction(ELECTRICAL_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر الكهرباء":"أخفِ الكهرباء",Zap,()=>toggle(ELECTRICAL_LAYERS),"إظهار أو إخفاء طبقات الكهرباء")}
        {rbAction(PLUMBING_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر المي":"أخفِ المي",Droplets,()=>toggle(PLUMBING_LAYERS),"إظهار أو إخفاء طبقات المي والصرف")}
        {rbAction(HEATING_LAYERS.every(name=>hiddenLayers.includes(name))?"أظهر التدفئة":"أخفِ التدفئة",Flame,()=>toggle(HEATING_LAYERS),"إظهار أو إخفاء طبقات التدفئة")}
@@ -388,7 +389,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
        <tfoot><tr><td colSpan={3}>المجموع</td><td>{(Math.round(total*100)/100).toLocaleString("en-US")}</td></tr></tfoot>
       </table>{summary.circuits.length>0&&<div className="cad-mep-circuits">{summary.circuits.map(circuit=><span key={circuit.system+circuit.name}><b data-no-translate>{circuit.name}</b> {circuit.size}{circuit.system==="light"||circuit.system==="power"?" mm² · "+circuit.amps+" A":" mm"} · {circuit.length} م</span>)}</div>}</div>}
       {rbAction("تصدير CSV",Download,()=>{const url=URL.createObjectURL(new Blob([mepBoqCsv(summary,mepPrices)],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mep-quantities.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);},"تنزيل جدول الكميات والكلفة",!summary.lines.length,true)}
-     </div><footer>الكميات والكلفة (الأطوال مع الصعود والنزول و10% هدر)</footer></section>
+     {summary.lines.length>0&&<div className="cad-mep-saving">{savingNote(shapes)}</div>}</div><footer>الكميات والكلفة (الأطوال مع الصعود والنزول و10% هدر)</footer></section>
     </>;
    })()}
   </>}{ribbonTab==="annotate"&&<>
