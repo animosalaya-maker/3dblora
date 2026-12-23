@@ -690,3 +690,18 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .joinery-tabs button[aria-selected=true]{background:#c5a66b;color:#17140e;border-color:#c5a66b}
 .joinery-bar{font-size:11px;padding:2px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
 .joinery-cost p{font-size:12.5px}
+/* ---- 2D drawing of 3D designs ---- */
+.solid-2d-wrap{display:grid;gap:8px}
+.solid-2d-switch{display:flex;gap:6px;margin-bottom:6px}
+.solid-2d-switch button{height:30px;padding:0 12px;border:1px solid #3a3d33;border-radius:6px;background:#11130f;color:#c9c6ba;font-size:12px;cursor:pointer}
+.solid-2d-switch button[aria-pressed=true]{background:#c5a66b;color:#17140e;border-color:#c5a66b}
+.solid-drawing-view{display:grid;gap:8px}
+.solid-drawing-head{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+.solid-drawing-head label{display:grid;gap:3px;font-size:12px;min-width:260px}
+.solid-drawing-head span{display:flex;gap:6px;margin-inline-start:auto}
+.solid-drawing-head button{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border:1px solid #514630;border-radius:6px;background:#221f17;color:#e8d4a4;font-size:12px;cursor:pointer}
+.solid-drawing-sheet{background:#fff;border-radius:8px;overflow:auto;max-height:calc(100vh - 260px)}
+.solid-drawing-sheet svg{width:100%;height:auto;display:block}
+.solid-visibility{display:flex;gap:4px;flex-wrap:wrap}
+.solid-visibility button,.solid-visibility select{height:28px;padding:0 8px;border:1px solid #3a3d33;border-radius:6px;background:#11130f;color:#c9c6ba;font-size:11px;cursor:pointer}
+.solid-visibility select{flex:1;min-width:120px}

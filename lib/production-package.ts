@@ -149,18 +149,28 @@ export function assemblyOrder(solids: Solid[], plans: PartPlan[]): AssemblyStep[
 // ---------- Drawings ----------
 
 const VIEWS = [["front", "منظر أمامي"], ["top", "منظر علوي"], ["right", "منظر جانبي"]] as const;
-const SCALES = [10, 5, 2, 1, 1 / 2, 1 / 5, 1 / 10, 1 / 20, 1 / 50, 1 / 100];
+const SCALES = [10, 5, 2, 1, 1 / 2, 1 / 5, 1 / 10, 1 / 20, 1 / 50, 1 / 100, 1 / 200, 1 / 500];
 const esc = (s: string) => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c]!));
 const safePaths = (d: any): string[] => { try { return (d.toSVGPaths() as unknown[]).flat(2) as string[]; } catch { return []; } };
 const scaleLabel = (s: number) => s >= 1 ? `${s}:1` : `1:${Math.round(1 / s)}`;
 
 /** A4 landscape drawing (SVG, mm) with three projected views, hidden lines dashed, overall dimensions and a title block. */
+function extent(drawing: { boundingBox: { bounds: number[][] } }) {
+  const [[x0, y0], [x1, y1]] = drawing.boundingBox.bounds as [[number, number], [number, number]];
+  return { x0, y0, w: Math.max(x1 - x0, 0.01), h: Math.max(y1 - y0, 0.01) };
+}
+
 export function partDrawingSvg(R: Replicad, shape: Shape, plan: PartPlan): string {
+  const mass = plan.mass === null ? "—" : plan.mass >= 1 ? fmt(plan.mass) + " kg" : fmt(plan.mass * 1000) + " g";
+  return drawingSheetSvg(R, shape, [["القطعة", plan.name], ["المادة", plan.material || "—"], ["الوزن", mass], ["العدد", String(plan.quantity)], ["التصنيع", plan.processLabel], ["الأبعاد الكلية", plan.size.map(fmt).join(" × ") + " mm"]]);
+}
+
+/** A3-landscape-proportioned sheet (297 × 210 units) with front, side and top views, overall dimensions and a title block. */
+export function drawingSheetSvg(R: Replicad, shape: Shape, info: [string, string][], hiddenLines = true): string {
   const views = VIEWS.map(([camera, title]) => {
     const { visible, hidden } = R.drawProjection(shape, camera);
-    const box = visible.boundingBox;
-    const [[x0, y0], [x1, y1]] = box.bounds as [[number, number], [number, number]];
-    return { title, visible: safePaths(visible), hidden: safePaths(hidden), x0, y0, w: Math.max(x1 - x0, 0.01), h: Math.max(y1 - y0, 0.01) };
+    if (!hiddenLines) return { title, visible: safePaths(visible), hidden: [] as string[], ...extent(visible) };
+    return { title, visible: safePaths(visible), hidden: safePaths(hidden), ...extent(visible) };
   });
   const [front, top, right] = views;
   // first-angle-free simple layout: front top-left, side to its right, top view below the front view.
@@ -184,8 +194,7 @@ export function partDrawingSvg(R: Replicad, shape: Shape, plan: PartPlan): strin
       + `<text x="${xd - 1}" y="${(T + B) / 2}" text-anchor="middle" stroke="none" transform="rotate(-90 ${xd - 1} ${(T + B) / 2})">${fmt(v.h)}</text></g>`;
     body += `<text x="${cx}" y="${Math.min(B + 14, 200)}" text-anchor="middle" font-size="3.5" font-family="sans-serif">${v.title}</text>`;
   }
-  const mass = plan.mass === null ? "—" : plan.mass >= 1 ? fmt(plan.mass) + " kg" : fmt(plan.mass * 1000) + " g";
-  const rows: [string, string][] = [["القطعة", plan.name], ["المادة", plan.material || "—"], ["الوزن", mass], ["العدد", String(plan.quantity)], ["التصنيع", plan.processLabel], ["المقياس", scaleLabel(scale)], ["الأبعاد الكلية", plan.size.map(fmt).join(" × ") + " mm"]];
+  const rows: [string, string][] = [...info.slice(0, 5), ["المقياس", scaleLabel(scale)], ...info.slice(5, 7)];
   const tb = rows.map(([k, v], i) => `<text x="285" y="${132 + i * 9}" text-anchor="start" font-size="3.2" font-family="sans-serif" direction="rtl"><tspan font-weight="bold">${esc(k)}: </tspan>${esc(v)}</text>`).join("");
   return `<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210">`
     + `<defs><marker id="a" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="#1a4fd0"/></marker></defs>`

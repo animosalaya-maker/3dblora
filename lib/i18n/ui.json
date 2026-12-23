@@ -527,6 +527,10 @@
 "Show water",
 "Suyu göster"
 ],
+"أظهرها": [
+"Show",
+"Göster"
+],
 "أعضاء المشروع": [
 "Project members",
 "Proje üyeleri"
@@ -1043,6 +1047,10 @@
 "Show dimensions",
 "Ölçüleri göster"
 ],
+"إظهار الكل": [
+"Show all",
+"Tümünü göster"
+],
 "إظهار اللوحة": [
 "Show panel",
 "Paneli göster"
@@ -1467,6 +1475,14 @@
 "Optional: enter a known measurement of a clearly visible part in the image to improve the estimate. The result is approximate and affected by perspective.",
 "İsteğe bağlı: tahmini iyileştirmek için görselde net görünen bir parçanın bilinen ölçüsünü girin. Sonuç yaklaşıktır ve perspektiften etkilenir."
 ],
+"اخفي المختارة": [
+"Hide selected",
+"Seçileni gizle"
+],
+"اخفيها": [
+"Hide",
+"Gizle"
+],
 "ادمجها مع تعديلاتك قبل الحفظ؛ العناصر التي لم تعدّلها أنت تُحدَّث وتبقى تعديلاتك.": [
 "Merge it with your changes before saving; items you didn't change are updated and your changes are kept.",
 "Kaydetmeden önce değişikliklerinizle birleştirin; sizin değiştirmediğiniz öğeler güncellenir ve değişiklikleriniz korunur."
@@ -1723,6 +1739,14 @@
 "Ask the assistant to change or explain the drawing",
 "Asistandan çizimi değiştirmesini veya açıklamasını isteyin"
 ],
+"اعرض المختارة لحالها": [
+"Show selected only",
+"Sadece seçileni göster"
+],
+"اعرضها لحالها": [
+"Show only these",
+"Sadece bunları göster"
+],
 "افتح المساعد": [
 "Open the assistant",
 "Asistanı aç"
@@ -1758,6 +1782,14 @@
 "اقتراحات المنشن": [
 "Mention suggestions",
 "Bahsetme önerileri"
+],
+"اكبس النقطة الأولى": [
+"Click the first point",
+"İlk noktaya tıklayın"
+],
+"اكبس النقطة التانية": [
+"Click the second point",
+"İkinci noktaya tıklayın"
 ],
 "اكتب أمراً أو إحداثيات ثم Enter: L ، REC ، C ، 100,50 ، @200,0 ، @500<90": [
 "Type a command or coordinates then Enter: L, REC, C, 100,50, @200,0, @500<90",
@@ -2147,6 +2179,10 @@
 "Current design (unsaved)",
 "Mevcut tasarım (kaydedilmemiş)"
 ],
+"التصميم كله (رسم تجميعي)": [
+"Whole design (assembly drawing)",
+"Tüm tasarım (montaj çizimi)"
+],
 "التصنيع": [
 "Manufacturing",
 "Üretim"
@@ -2530,6 +2566,10 @@
 "الرسالة غير موجودة.": [
 "Message not found.",
 "Mesaj bulunamadı."
+],
+"الرسم": [
+"Drawing",
+"Çizim"
 ],
 "الرسم 2D": [
 "2D drawing",
@@ -3154,6 +3194,14 @@
 "القطع": [
 "Parts",
 "Parçalar"
+],
+"القطع الجاهزة للشراء": [
+"Bought parts",
+"Satın alınan parçalar"
+],
+"القطع القياسية (براغي، صواميل، رولمانات، حديد…)": [
+"Standard parts (screws, nuts, bearings, steel…)",
+"Standart parçalar (cıvata, somun, rulman, çelik…)"
 ],
 "القطع الميكانيكية": [
 "Mechanical parts",
@@ -7655,9 +7703,17 @@
 "Horizontal/vertical drawing",
 "Yatay/dikey çizim"
 ],
+"رسم المجسمات": [
+"3D design drawing",
+"Katı model çizimi"
+],
 "رسم بمنظرين (علوي وأمامي) مولَّد من المقاسات المنشورة أعلاه فقط، بوحدة المليمتر.": [
 "A two-view drawing (top and front) generated only from the published dimensions above, in millimetres.",
 "Yalnızca yukarıdaki yayımlanmış ölçülerden üretilmiş iki görünüşlü çizim (üst ve ön), milimetre cinsinden."
+],
+"رسم تجميعي": [
+"Assembly drawing",
+"Montaj çizimi"
 ],
 "رسم تخطيطي أولي للمشروع الهندسي": [
 "Preliminary schematic of the engineering project",
@@ -8502,6 +8558,10 @@
 "طباعة / PDF": [
 "Print / PDF",
 "Yazdır / PDF"
+],
+"طباعة A3": [
+"Print A3",
+"A3 yazdır"
 ],
 "طباعة PDF · TEAM": [
 "Print PDF · TEAM",
@@ -10687,6 +10747,10 @@
 "Printed circuit board",
 "Baskılı devre kartı"
 ],
+"لوحة الرسم الحر": [
+"Free drawing board",
+"Serbest çizim tahtası"
+],
 "لوحة كهرباء": [
 "Electrical panel",
 "Elektrik panosu"
@@ -10750,6 +10814,10 @@
 "ما في رسائل هون.": [
 "No messages here.",
 "Burada mesaj yok."
+],
+"ما في مجسمات بعد. صمّم بالـ 3D وبيطلع رسمها هون لحاله.": [
+"No solids yet. Design in 3D and the drawing appears here.",
+"Henüz katı yok. 3D tasarlayın, çizimi burada çıkar."
 ],
 "ما في نتائج. جرّب «منتج من الصفر».": [
 "No results. Try “product from scratch”.",
@@ -10882,6 +10950,10 @@
 "مجموعة نقل الحركة": [
 "Drivetrain",
 "Aktarma organları"
+],
+"مجموعة…": [
+"Group…",
+"Grup…"
 ],
 "محادثة المساعد المحفوظة": [
 "Saved assistant chat",
@@ -12010,6 +12082,18 @@
 "منصة مقعد، رفع وخفض، أسطوانة ومضخة، سكك انزلاق وأقفال أمان.": [
 "Seat platform, raise and lower, cylinder and pump, slide rails and safety locks.",
 "Koltuk platformu, kaldırma ve indirme, silindir ve pompa, kızak rayları ve emniyet kilitleri."
+],
+"منظر أمامي": [
+"Front view",
+"Ön görünüş"
+],
+"منظر جانبي": [
+"Side view",
+"Yan görünüş"
+],
+"منظر علوي": [
+"Top view",
+"Üst görünüş"
 ],
 "منظم جهد": [
 "Voltage regulator",

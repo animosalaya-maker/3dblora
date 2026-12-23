@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { appearanceOf } from "@/lib/solid-appearance";
-import { ArrowDown, ArrowUp, Box, Boxes, DoorOpen, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, Boxes, DoorOpen, Ruler, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
 import { ProductionPanel } from "./ProductionPanel";
@@ -13,6 +13,7 @@ import { MoldsPanel } from "./MoldsPanel";
 import { JoineryPanel, facadePrefix } from "./JoineryPanel";
 import { StandardLibraryPicker, StandardSpec } from "./StandardParts";
 import { restandard, standardSolid } from "@/lib/standard-catalog";
+import { setVisibility, solidGroups } from "@/lib/solid-groups";
 import { makeScene, type MakeScene, type MoldMeshes } from "./makeAnimation";
 import { moldKind, planPart, PROCESS_LABELS } from "@/lib/production-package";
 import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
@@ -76,7 +77,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const [showEdges, setShowEdges] = useState(false);
   const motion = useRef<{ playing: boolean; explode: number; start: number; joints: { pivot: THREE.Group; origin: THREE.Vector3; joint: SolidJoint; explode: THREE.Vector3 }[] }>({ playing: false, explode: 0, start: 0, joints: [] });
   const host = useRef<HTMLDivElement>(null);
-  const three = useRef<{ group: THREE.Group; makeRoot: THREE.Group; clip: THREE.Plane; fit: (target?: THREE.Object3D) => void } | null>(null);
+  const three = useRef<{ group: THREE.Group; makeRoot: THREE.Group; measureRoot: THREE.Group; clip: THREE.Plane; fit: (target?: THREE.Object3D) => void } | null>(null);
   // "How it is made": one part at a time, its tooling animated around it; "assemble" plays the exploded view in and out.
   const [making, setMaking] = useState<string | null>(null);
   const [makeInfo, setMakeInfo] = useState<{ title: string; notes: string[]; busy: boolean }>({ title: "", notes: [], busy: false });
@@ -84,6 +85,11 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const [assembling, setAssembling] = useState(false);
   const makeAnim = useRef<{ scene: MakeScene | null; start: number; pausedAt: number | null; assemble: number | null }>({ scene: null, start: 0, pausedAt: null, assemble: null });
   const caption = useRef<HTMLSpanElement | null>(null);
+  // click a part in the 3D view to select it; in measure mode two clicks give the distance between the points
+  const [measuring, setMeasuring] = useState(false);
+  const [measure, setMeasure] = useState<{ a: THREE.Vector3 | null; b: THREE.Vector3 | null }>({ a: null, b: null });
+  const pickRef = useRef<{ measuring: boolean }>({ measuring: false });
+  useEffect(() => { pickRef.current.measuring = measuring; if (!measuring) setMeasure({ a: null, b: null }); }, [measuring]);
   const fitted = useRef(false);
 
   const call = useCallback((message: object) => new Promise<{ results?: SolidResult[]; bytes?: Uint8Array; interferences?: Interference[]; error?: string }>(resolve => {
@@ -136,6 +142,20 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
     const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 100000);
     camera.position.set(220, 180, 260);
     const controls = new OrbitControls(camera, renderer.domElement);
+    const raycaster = new THREE.Raycaster();
+    let down: { x: number; y: number } | null = null;
+    renderer.domElement.addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener("pointerup", e => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      raycaster.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+      const hit = raycaster.intersectObject(group, true).find(h => (h.object as THREE.Mesh).isMesh && h.object.userData.solidId && h.object.visible);
+      if (!hit) return;
+      if (pickRef.current.measuring) {
+        const p = group.worldToLocal(hit.point.clone());
+        setMeasure(m => !m.a || m.b ? { a: p, b: null } : { a: m.a, b: p });
+      } else setSelected(hit.object.userData.solidId as string);
+    });
     scene.add(new THREE.HemisphereLight("#ffffff", "#2a2f38", 0.35));
     const key = new THREE.DirectionalLight("#ffffff", 1.6); key.position.set(300, 500, 200); key.castShadow = true;
     key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02;
@@ -145,6 +165,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
     const group = new THREE.Group(); group.rotation.x = -Math.PI / 2; scene.add(group);
     const makeRoot = new THREE.Group(); makeRoot.rotation.x = -Math.PI / 2; scene.add(makeRoot);
+    const measureRoot = new THREE.Group(); measureRoot.rotation.x = -Math.PI / 2; scene.add(measureRoot);
     // world Y is CAD Z: keeps everything at or below the printing layer
     const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
     renderer.localClippingEnabled = true;
@@ -164,7 +185,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       const cam = key.shadow.camera as THREE.OrthographicCamera;
       cam.left = cam.bottom = -size; cam.right = cam.top = size; cam.near = size * 0.1; cam.far = size * 4; cam.updateProjectionMatrix();
     };
-    three.current = { group, makeRoot, clip, fit };
+    three.current = { group, makeRoot, measureRoot, clip, fit };
     let frame = 0;
     const resize = () => { const w = element.clientWidth || 600, h = element.clientHeight || 400; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / h; camera.updateProjectionMatrix(); };
     resize();
@@ -241,6 +262,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         emissive: solid.id === selected ? "#2a1e00" : "#000000", side: THREE.DoubleSide, envMapIntensity: 1
       });
       const mesh = new THREE.Mesh(geometry, material);
+      mesh.userData.solidId = solid.id;
       mesh.castShadow = true; mesh.receiveShadow = true;
       content.add(mesh);
       if (result.edges?.length && (showEdges || solid.id === selected)) {
@@ -301,6 +323,19 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
     return () => { alive = false; };
   }, [making, results]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (making && selected && selected !== making) setMaking(selected); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  // measuring marks: two dots and the line between them (CAD coordinates)
+  useEffect(() => {
+    const root = three.current?.measureRoot;
+    if (!root) return;
+    for (const child of [...root.children]) { root.remove(child); (child as THREE.Mesh).geometry?.dispose(); }
+    const box = three.current ? new THREE.Box3().setFromObject(three.current.group) : null;
+    const size = box && !box.isEmpty() ? box.getSize(new THREE.Vector3()).length() : 200;
+    const dot = (p: THREE.Vector3) => { const m = new THREE.Mesh(new THREE.SphereGeometry(size * 0.006, 16, 12), new THREE.MeshBasicMaterial({ color: "#ffcc33", depthTest: false })); m.position.copy(p); m.renderOrder = 10; root.add(m); };
+    if (measure.a) dot(measure.a);
+    if (measure.b) { dot(measure.b); const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([measure.a!, measure.b]), new THREE.LineBasicMaterial({ color: "#ffcc33", depthTest: false })); line.renderOrder = 10; root.add(line); }
+  }, [measure]);
+  const groups = useMemo(() => solidGroups(solids), [solids]);
+  const visibility = (action: Parameters<typeof setVisibility>[1]) => onChange(setVisibility(solids, action));
   const stepMaking = (dir: 1 | -1) => {
     const list = solids.filter(s => !s.hidden);
     const i = list.findIndex(s => s.id === making);
@@ -364,6 +399,15 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       {!readOnly && <StandardPartPicker disabled={solids.length >= 120} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <TemplatePicker room={50 - solids.length} onCreate={(made, replace) => { onChange(replace ? made : [...solids, ...made]); setSelected(made[0]?.id ?? null); fitted.current = false; }}/>}
       <DeviceCalculators/>
+      {solids.length > 1 && <div className="solid-visibility" aria-label="الإظهار والإخفاء">
+        <button type="button" disabled={!solid} onClick={() => solid && visibility({ isolate: [solid.id] })}>اعرض المختارة لحالها</button>
+        <button type="button" disabled={!solid} onClick={() => solid && visibility({ hide: [solid.id] })}>اخفي المختارة</button>
+        <button type="button" onClick={() => visibility({ showAll: true })}>إظهار الكل</button>
+        <select aria-label="إخفاء أو إظهار مجموعة" value="" onChange={e => { const [act, key] = e.target.value.split("|"); const g = groups.find(x => x.key === key); if (g) visibility(act === "hide" ? { hide: g.ids } : act === "show" ? { show: g.ids } : { isolate: g.ids }); }}>
+          <option value="">مجموعة…</option>
+          {groups.map(g => <optgroup key={g.key} label={`${g.label} (${g.ids.length})`}><option value={"hide|" + g.key}>اخفيها</option><option value={"show|" + g.key}>أظهرها</option><option value={"isolate|" + g.key}>اعرضها لحالها</option></optgroup>)}
+        </select>
+      </div>}
       <ul className="solid-list" aria-label="المجسمات">
         {solids.map(item => <li key={item.id} className={item.id === selected ? "active" : ""}>
           <button type="button" className="solid-pick" onClick={() => setSelected(item.id)}><i style={{ background: item.color ?? "#9fb3c8" }}/>{item.name}{results[item.id]?.error && <em>!</em>}</button>
@@ -417,6 +461,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         {solids.length > 1 && <span>المجموع: {(totals.volume / 1000).toFixed(1)} cm³{totals.mass ? " · " + totals.mass.toFixed(3) + " kg" : ""}</span>}
         <span className="solid-actions">
           <button type="button" aria-pressed={playing} disabled={!solids.some(s => s.joint)} onClick={() => setPlaying(v => !v)}>{playing ? <Pause size={14}/> : <Play size={14}/>} {playing ? "إيقاف الحركة" : "تشغيل الحركة"}</button>
+          <button type="button" aria-pressed={measuring} onClick={() => setMeasuring(v => !v)}><Ruler size={14}/> {measuring ? (measure.a && measure.b ? `المسافة ${measure.a.distanceTo(measure.b).toFixed(1)} mm (X ${Math.abs(measure.b.x - measure.a.x).toFixed(1)} · Y ${Math.abs(measure.b.y - measure.a.y).toFixed(1)} · Z ${Math.abs(measure.b.z - measure.a.z).toFixed(1)})` : measure.a ? "اكبس النقطة التانية" : "اكبس النقطة الأولى") : "قياس"}</button>
           <button type="button" aria-pressed={Boolean(making)} disabled={!solid} onClick={() => { setAssembling(false); setMaking(m => m ? null : solid?.id ?? null); }}><Clapperboard size={14}/> كيف بتنصنع</button>
           <button type="button" aria-pressed={assembling} disabled={solids.length < 2 || Boolean(making)} onClick={() => setAssembling(v => !v)}><Boxes size={14}/> {assembling ? "إيقاف التفكيك" : "تفكيك وتركيب"}</button>
           <label className="solid-explode">تفكيك<input aria-label="تفكيك القطع" type="range" min="0" max="1" step="0.05" value={explode} onChange={e => setExplode(Number(e.target.value))}/></label>
