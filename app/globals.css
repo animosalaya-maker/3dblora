@@ -734,3 +734,6 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .parts-offline small{width:100%;font-size:11px;color:#a9aa9f}
 .parts-offline button{height:28px;padding:0 10px;border:1px solid #c5a66b;border-radius:6px;background:#2a2619;color:#f2e3bd;font-size:12px;cursor:pointer}
 .parts-offline button:disabled{opacity:.45}
+.update-notice{position:fixed;top:12px;right:14px;z-index:9999}
+.update-notice button,.update-notice span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid #e0c47e;border-radius:999px;background:#c5a66b;color:#17140e;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer}
+.update-notice span{cursor:default;background:#2a2619;color:#f2e3bd}

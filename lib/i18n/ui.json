@@ -9515,6 +9515,10 @@
 "Oven",
 "Fırın"
 ],
+"فشل تنزيل التحديث — جرّب مرة تانية": [
+"Update download failed — try again",
+"Güncelleme indirilemedi — tekrar dene"
+],
 "فك القالب وإخراج القطعة": [
 "Stripping the mold",
 "Kalıp sökülüyor"
@@ -13127,6 +13131,10 @@
 "Slides",
 "Kayar"
 ],
+"يوجد تحديث — اكبس للتحديث": [
+"Update available — click to update",
+"Güncelleme var — güncellemek için tıkla"
+],
 "يوجد تعديل غير مرفوع محفوظ على هذا الجهاز (": [
 "There is an unsynced change saved on this device (",
 "Bu cihazda kaydedilmiş, yüklenmemiş bir değişiklik var ("
@@ -13154,6 +13162,10 @@
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",
 "— salt okunur, değişiklik kaydedemezsiniz."
+],
+"⊞ برنامج ويندوز": [
+"⊞ Windows app",
+"⊞ Windows uygulaması"
 ],
 "▦ الكل": [
 "▦ All",

@@ -9,6 +9,8 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // A new value on every build lets open pages and the Windows app notice that an update is available.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.SOURCE_COMMIT || process.env.NEXT_PUBLIC_BUILD_ID || String(Date.now()) },
   // Standalone output keeps the production Docker image small (only traced runtime files).
   output: "standalone",
   // CI runs ESLint and TypeScript; the production Docker build skips them to save server memory and time.
