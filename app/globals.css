@@ -652,3 +652,15 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .molds-kind.k-injection{background:#1f3324;color:#b7e2bf}.molds-kind.k-stamping{background:#22304a;color:#bcd2f5}.molds-kind.k-compression{background:#33262a;color:#f0c0c8}.molds-kind.k-diecast{background:#2e2a40;color:#d6ccf5}
 .molds-notes{margin:6px 0;padding-inline-start:18px;color:#e8d4a4;font-size:12px}
 .molds-without summary{cursor:pointer;color:#9a9d93;font-size:12px}
+/* ---- "How it is made" overlay ---- */
+.solid-stage{position:relative;flex:1;display:flex;flex-direction:column;min-height:560px}
+.solid-stage .solid-canvas{flex:1}
+.make-overlay{position:absolute;inset-inline:10px;top:10px;display:grid;gap:6px;pointer-events:none}
+.make-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:rgba(14,17,21,.86);border:1px solid rgba(197,166,107,.45);pointer-events:auto}
+.make-head b{color:#f0d79e;font-size:13px}
+.make-caption{font-size:16px;font-weight:700;color:#fff}
+.make-controls{display:inline-flex;gap:4px;margin-inline-start:auto}
+.make-head button{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:6px;border:1px solid #514630;background:#221f17;color:#e8d4a4;cursor:pointer}
+.make-notes{margin:0;justify-self:start;max-width:440px;max-height:45vh;overflow:auto;padding:8px 12px;border-radius:10px;background:rgba(14,17,21,.78);color:#d8d4c6;font-size:12px;line-height:1.8;pointer-events:auto}
+.make-notes summary{cursor:pointer;color:#f0d79e}
+.make-notes ol{margin:6px 0 0;padding-inline-start:18px}

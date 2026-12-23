@@ -5,11 +5,13 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { appearanceOf } from "@/lib/solid-appearance";
-import { ArrowDown, ArrowUp, Box, Boxes, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, ScanSearch, Table, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, Boxes, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
 import { ProductionPanel } from "./ProductionPanel";
 import { MoldsPanel } from "./MoldsPanel";
+import { makeScene, type MakeScene, type MoldMeshes } from "./makeAnimation";
+import { moldKind, planPart, PROCESS_LABELS } from "@/lib/production-package";
 import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartSolid, type BearingCode, type IecFrame, type MetricSize, type StandardPart } from "@/lib/standard-parts";
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointAxis, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
@@ -69,7 +71,14 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const [showEdges, setShowEdges] = useState(false);
   const motion = useRef<{ playing: boolean; explode: number; start: number; joints: { pivot: THREE.Group; origin: THREE.Vector3; joint: SolidJoint; explode: THREE.Vector3 }[] }>({ playing: false, explode: 0, start: 0, joints: [] });
   const host = useRef<HTMLDivElement>(null);
-  const three = useRef<{ group: THREE.Group; fit: () => void } | null>(null);
+  const three = useRef<{ group: THREE.Group; makeRoot: THREE.Group; clip: THREE.Plane; fit: (target?: THREE.Object3D) => void } | null>(null);
+  // "How it is made": one part at a time, its tooling animated around it; "assemble" plays the exploded view in and out.
+  const [making, setMaking] = useState<string | null>(null);
+  const [makeInfo, setMakeInfo] = useState<{ title: string; notes: string[]; busy: boolean }>({ title: "", notes: [], busy: false });
+  const [makePlaying, setMakePlaying] = useState(true);
+  const [assembling, setAssembling] = useState(false);
+  const makeAnim = useRef<{ scene: MakeScene | null; start: number; pausedAt: number | null; assemble: number | null }>({ scene: null, start: 0, pausedAt: null, assemble: null });
+  const caption = useRef<HTMLSpanElement | null>(null);
   const fitted = useRef(false);
 
   const call = useCallback((message: object) => new Promise<{ results?: SolidResult[]; bytes?: Uint8Array; interferences?: Interference[]; error?: string }>(resolve => {
@@ -130,8 +139,12 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.32 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
     const group = new THREE.Group(); group.rotation.x = -Math.PI / 2; scene.add(group);
-    const fit = () => {
-      const box = new THREE.Box3().setFromObject(group);
+    const makeRoot = new THREE.Group(); makeRoot.rotation.x = -Math.PI / 2; scene.add(makeRoot);
+    // world Y is CAD Z: keeps everything at or below the printing layer
+    const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
+    renderer.localClippingEnabled = true;
+    const fit = (target: THREE.Object3D = group) => {
+      const box = new THREE.Box3().setFromObject(target);
       if (box.isEmpty()) return;
       const size = box.getSize(new THREE.Vector3()).length(), center = box.getCenter(new THREE.Vector3());
       controls.target.copy(center);
@@ -146,7 +159,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       const cam = key.shadow.camera as THREE.OrthographicCamera;
       cam.left = cam.bottom = -size; cam.right = cam.top = size; cam.near = size * 0.1; cam.far = size * 4; cam.updateProjectionMatrix();
     };
-    three.current = { group, fit };
+    three.current = { group, makeRoot, clip, fit };
     let frame = 0;
     const resize = () => { const w = element.clientWidth || 600, h = element.clientHeight || 400; renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%"; camera.aspect = w / h; camera.updateProjectionMatrix(); };
     resize();
@@ -155,6 +168,17 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       frame = requestAnimationFrame(loop);
       const m = motion.current;
       const t = m.playing ? (performance.now() - m.start) / 1000 : 0;
+      const mk = makeAnim.current;
+      if (mk.scene) {
+        const tt = mk.pausedAt ?? ((performance.now() - mk.start) / 1000) % mk.scene.duration;
+        const text = mk.scene.update(tt);
+        if (caption.current && caption.current.textContent !== text) caption.current.textContent = text;
+      }
+      if (mk.assemble !== null) {
+        const tt = (performance.now() - mk.assemble) / 1000;
+        m.explode = 0.5 - 0.5 * Math.cos(tt * Math.PI / 3);
+        if (caption.current) caption.current.textContent = (tt % 6) < 3 ? "تفكيك القطع" : "تركيب القطع بالترتيب";
+      }
       for (const item of m.joints) {
         // A phased joint rests at its start position, so linked parts (crank, pistons) line up when stopped.
         const value = m.playing ? jointValue(item.joint, t) : item.joint.phase !== undefined ? jointValue(item.joint, 0) : 0;
@@ -230,6 +254,60 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   }, [results, solids, selected, clashes, showEdges]);
   useEffect(() => { motion.current.playing = playing; motion.current.start = performance.now(); }, [playing]);
   useEffect(() => { motion.current.explode = explode; }, [explode]);
+  useEffect(() => {
+    makeAnim.current.assemble = assembling ? performance.now() : null;
+    if (!assembling) motion.current.explode = explode;
+  }, [assembling]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Build the "how it is made" scene for the chosen part.
+  useEffect(() => {
+    const view = three.current;
+    const clear = () => {
+      makeAnim.current.scene?.dispose();
+      if (view) { for (const child of [...view.makeRoot.children]) view.makeRoot.remove(child); view.group.visible = true; }
+      makeAnim.current.scene = null;
+    };
+    if (!making || !view) { clear(); if (view && !making) view.fit(); return; }
+    const part = solids.find(s => s.id === making), result = results[making];
+    if (!part || !result?.mesh || !result.bbox) return;
+    let alive = true;
+    const b = result.bbox, size: [number, number, number] = [b[3] - b[0], b[4] - b[1], b[5] - b[2]];
+    const plan = planPart(part, size, result.volume ?? null);
+    const choice = moldKind(part, size, plan.process);
+    setMakeInfo({ title: part.name + " — " + (choice.kind !== "none" ? choice.label : PROCESS_LABELS[plan.process]), notes: [...plan.ops], busy: choice.kind !== "none" });
+    const show = (mold: MoldMeshes | null, notes?: string[]) => {
+      if (!alive) return;
+      clear();
+      const index = solids.findIndex(s => s.id === part.id);
+      const color = appearanceOf(part.material, part.color ?? (part.material ? undefined : COLORS[index % COLORS.length])).color;
+      const scene = makeScene({ partMesh: result.mesh!, bbox: result.bbox!, color: typeof color === "string" ? color : "#9aa1aa", process: plan.process, mold, clip: view.clip });
+      view.makeRoot.add(scene.root); view.group.visible = false;
+      makeAnim.current.scene = scene; makeAnim.current.start = performance.now(); makeAnim.current.pausedAt = null;
+      setMakePlaying(true);
+      setMakeInfo(info => ({ ...info, busy: false, notes: notes ?? info.notes }));
+      view.fit(view.makeRoot);
+    };
+    if (choice.kind === "none") show(null);
+    else void call({ type: "moldMesh", solids, solidId: part.id }).then(data => {
+      const reply = data as { mold?: MoldMeshes; error?: string };
+      if (reply.mold) show(reply.mold, [...plan.ops, ...reply.mold.notes]);
+      else show(null, [...plan.ops, reply.error ?? "تعذر توليد القالب لهذه القطعة."]);
+    });
+    return () => { alive = false; };
+  }, [making, results]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (making && selected && selected !== making) setMaking(selected); }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+  const stepMaking = (dir: 1 | -1) => {
+    const list = solids.filter(s => !s.hidden);
+    const i = list.findIndex(s => s.id === making);
+    const next = list[(i + dir + list.length) % list.length];
+    if (next) { setMaking(next.id); setSelected(next.id); }
+  };
+  const toggleMakePlay = () => {
+    const mk = makeAnim.current;
+    if (!mk.scene) return;
+    if (mk.pausedAt === null) { mk.pausedAt = ((performance.now() - mk.start) / 1000) % mk.scene.duration; setMakePlaying(false); }
+    else { mk.start = performance.now() - mk.pausedAt * 1000; mk.pausedAt = null; setMakePlaying(true); }
+  };
   useEffect(() => { setClashes(null); }, [solids]);
 
   const solid = solids.find(item => item.id === selected) ?? null;
@@ -331,6 +409,8 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         {solids.length > 1 && <span>المجموع: {(totals.volume / 1000).toFixed(1)} cm³{totals.mass ? " · " + totals.mass.toFixed(3) + " kg" : ""}</span>}
         <span className="solid-actions">
           <button type="button" aria-pressed={playing} disabled={!solids.some(s => s.joint)} onClick={() => setPlaying(v => !v)}>{playing ? <Pause size={14}/> : <Play size={14}/>} {playing ? "إيقاف الحركة" : "تشغيل الحركة"}</button>
+          <button type="button" aria-pressed={Boolean(making)} disabled={!solid} onClick={() => { setAssembling(false); setMaking(m => m ? null : solid?.id ?? null); }}><Clapperboard size={14}/> كيف بتنصنع</button>
+          <button type="button" aria-pressed={assembling} disabled={solids.length < 2 || Boolean(making)} onClick={() => setAssembling(v => !v)}><Boxes size={14}/> {assembling ? "إيقاف التفكيك" : "تفكيك وتركيب"}</button>
           <label className="solid-explode">تفكيك<input aria-label="تفكيك القطع" type="range" min="0" max="1" step="0.05" value={explode} onChange={e => setExplode(Number(e.target.value))}/></label>
           <button type="button" disabled={solids.length < 2 || checking} onClick={() => { setChecking(true); void call({ type: "interference", solids }).then(data => { setChecking(false); if (data.error) setEngineError(data.error); else setClashes(data.interferences ?? []); }); }}><ScanSearch size={14}/> {checking ? "جارٍ الفحص…" : "فحص التداخل"}</button>
           <button type="button" aria-pressed={showBom} disabled={!solids.length} onClick={() => setShowBom(v => !v)}><Table size={14}/> قائمة القطع</button>
@@ -351,7 +431,24 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
       {showProduction && solids.length > 0 && <ProductionPanel solids={solids} call={call as never}/>}
       {showMolds && solids.length > 0 && <MoldsPanel solids={solids} call={call as never}/>}
       {(engineError || result?.error) && <div className="solid-error" role="alert">{engineError || (result?.featureIndex !== undefined ? "الخطوة " + (result.featureIndex + 1) + ": " : "") + result?.error}</div>}
-      <div ref={host} className="solid-canvas"/>
+      <div className="solid-stage">
+        <div ref={host} className="solid-canvas"/>
+        {(making || assembling) && <div className="make-overlay" role="status">
+          <div className="make-head">
+            {making && <b>{makeInfo.title}</b>}
+            <span ref={caption} className="make-caption"/>
+            {makeInfo.busy && making && <Loader2 size={14} className="spin"/>}
+            {making && <span className="make-controls">
+              <button type="button" aria-label="القطعة السابقة" onClick={() => stepMaking(-1)}><ChevronRight size={14}/></button>
+              <button type="button" aria-label={makePlaying ? "إيقاف مؤقت" : "تشغيل"} onClick={toggleMakePlay}>{makePlaying ? <Pause size={14}/> : <Play size={14}/>}</button>
+              <button type="button" aria-label="إعادة" onClick={() => { makeAnim.current.start = performance.now(); makeAnim.current.pausedAt = null; setMakePlaying(true); }}><RotateCcw size={14}/></button>
+              <button type="button" aria-label="القطعة التالية" onClick={() => stepMaking(1)}><ChevronLeft size={14}/></button>
+            </span>}
+            <button type="button" aria-label="إغلاق" onClick={() => { setMaking(null); setAssembling(false); }}><X size={14}/></button>
+          </div>
+          {making && makeInfo.notes.length > 0 && <details className="make-notes"><summary>خطوات التصنيع ({makeInfo.notes.length})</summary><ol>{makeInfo.notes.map((n, i) => <li key={i}>{n}</li>)}</ol></details>}
+        </div>}
+      </div>
     </div>
   </section>;
 }

@@ -34,6 +34,13 @@ test("solid designer builds real B-rep parts, edits a feature and exports STEP a
   await expect(designer.locator(".solid-toolbar")).toContainText("0.446 kg");
   await expect(designer.locator(".solid-canvas canvas")).toBeVisible();
 
+  // "How it is made": a steel plate is milled out of a stock block, with the steps listed.
+  await designer.getByRole("button", { name: /كيف بتنصنع/ }).click();
+  await expect(designer.locator(".make-caption")).not.toBeEmpty({ timeout: 30_000 });
+  await expect(designer.locator(".make-head")).toContainText("Plate");
+  await designer.getByRole("button", { name: "إغلاق" }).click();
+  await expect(designer.locator(".make-overlay")).toHaveCount(0);
+
   // Change the hole radius: the volume follows.
   const hole = designer.locator(".solid-features > li").nth(1);
   await hole.getByLabel("نصف القطر").fill("5");
