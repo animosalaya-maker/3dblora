@@ -4,7 +4,7 @@
 //        node build-win.mjs --publish  (also create the GitHub release v<version> with the installer and latest.yml; needs gh)
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import * as ResEdit from "resedit";
@@ -36,10 +36,12 @@ writeFileSync(exePath, Buffer.from(exe.generate()));
 writeFileSync(join(unpacked, "resources", "app-update.yml"), "owner: animosalaya-maker\nrepo: 3dblora\nprovider: github\nupdaterCacheDirName: blora-cad-updater\n");
 
 // installer
+// makensis: electron-builder's bundled copy when present, otherwise the system one (apt install nsis)
 const nsisRoot = join(homedir(), ".cache", "electron-builder", "nsis-3.0.4.1");
-const nsisDir = join(nsisRoot, readdirSync(nsisRoot).find(d => d.startsWith("nsis-")));
+const cached = existsSync(nsisRoot) ? readdirSync(nsisRoot).find(d => d.startsWith("nsis-")) : undefined;
+const nsisDir = cached ? join(nsisRoot, cached) : null;
 const setup = join(dist, "BLORA-CAD-Setup.exe");
-run(join(nsisDir, "linux", "makensis"), ["-V2", `-DVERSION=${version}`, `-DSRC=${unpacked}`, `-DOUTFILE=${setup}`, `-DICON=${icoPath}`, join(here, "installer.nsi")], { env: { ...process.env, NSISDIR: nsisDir } });
+run(nsisDir ? join(nsisDir, "linux", "makensis") : "makensis", ["-V2", `-DVERSION=${version}`, `-DSRC=${unpacked}`, `-DOUTFILE=${setup}`, `-DICON=${icoPath}`, join(here, "installer.nsi")], { env: nsisDir ? { ...process.env, NSISDIR: nsisDir } : process.env });
 
 // update description read by electron-updater
 const data = readFileSync(setup), sha512 = createHash("sha512").update(data).digest("base64"), size = statSync(setup).size;
