@@ -2007,6 +2007,10 @@
 "Height Y",
 "Yükseklik Y"
 ],
+"الارتفاع Z": [
+"Height Z",
+"Yükseklik Z"
+],
 "الارتفاع الكلي": [
 "Overall height",
 "Toplam yükseklik"
@@ -2198,6 +2202,10 @@
 "التصنيف": [
 "Category",
 "Kategori"
+],
+"التعديلات اليدوية على قطع هالتصميم بترجع للحساب الجديد.": [
+"Manual edits to this design's parts are replaced by the new calculation.",
+"Bu tasarımın parçalarındaki elle yapılan değişiklikler yeni hesapla değiştirilir."
 ],
 "التغييرات": [
 "Changes",
@@ -2871,6 +2879,10 @@
 "Length L (mm)",
 "Uzunluk L (mm)"
 ],
+"الطول X": [
+"Length X",
+"Uzunluk X"
+],
 "الطول × العرض × السماكة": [
 "Length × width × thickness",
 "Uzunluk × genişlik × kalınlık"
@@ -2930,6 +2942,10 @@
 "العرض X": [
 "Width X",
 "Genişlik X"
+],
+"العرض Y": [
+"Width Y",
+"Genişlik Y"
 ],
 "العرض الداخلي الصافي": [
 "Net inner width",
@@ -5755,6 +5771,10 @@
 "Set to the typed value",
 "Yazılan değere ayarla"
 ],
+"تغيير المقاس": [
+"Resize",
+"Ölçü değiştir"
+],
 "تغيير كلمة المرور": [
 "Change password",
 "Şifre değiştir"
@@ -5834,6 +5854,10 @@
 "تكبير العرض (عجلة الفأرة)": [
 "Zoom in (mouse wheel)",
 "Yakınlaştır (fare tekerleği)"
+],
+"تكبير متناسق (كل شي بنفس النسبة)": [
+"Uniform scale (everything by the same ratio)",
+"Orantılı ölçekleme (her şey aynı oranda)"
 ],
 "تكبير/تصغير المحدد بالمعامل المكتوب في شريط التحويل (SC)": [
 "Scale the selection up or down by the factor typed in the transform bar (SC)",
@@ -8614,6 +8638,14 @@
 "طبقة غير مستخدمة.": [
 "unused layer(s).",
 "kullanılmayan katman."
+],
+"طبّق المقاس": [
+"Apply size",
+"Ölçüyü uygula"
+],
+"طبّق وارسم من جديد": [
+"Apply and rebuild",
+"Uygula ve yeniden çiz"
 ],
 "طرف كبل (لُق نحاس) للتركيب على برغي": [
 "Copper cable lug",
@@ -11778,6 +11810,10 @@
 "مقاس رقمي": [
 "Numeric size",
 "Sayısal ölçü"
+],
+"مقاسات التصميم": [
+"Design dimensions",
+"Tasarım ölçüleri"
 ],
 "مقاطع حديد ومواسير": [
 "Steel sections and pipes",

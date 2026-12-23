@@ -12,6 +12,7 @@ import { ProductionPanel } from "./ProductionPanel";
 import { MoldsPanel } from "./MoldsPanel";
 import { JoineryPanel, facadePrefix } from "./JoineryPanel";
 import { StandardLibraryPicker, StandardSpec } from "./StandardParts";
+import { ResizePanel, TemplateSpec } from "./SizePanels";
 import { restandard, standardSolid } from "@/lib/standard-catalog";
 import { setVisibility, solidGroups } from "@/lib/solid-groups";
 import { makeScene, type MakeScene, type MoldMeshes } from "./makeAnimation";
@@ -69,6 +70,8 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const [playing, setPlaying] = useState(false);
   const [showProduction, setShowProduction] = useState(false);
   const [showMolds, setShowMolds] = useState(false);
+  const [resizeNote, setResizeNote] = useState("");
+  useEffect(() => setResizeNote(""), [selected]);
   const [joineryOpen, setJoineryOpen] = useState<{ frameId: string | null } | null>(null);
   const [explode, setExplode] = useState(0);
   const [showBom, setShowBom] = useState(false);
@@ -417,6 +420,9 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         </li>)}
         {!solids.length && <li className="solid-empty">ابدأ بمجسم جديد من الأزرار فوق.</li>}
       </ul>
+      {solid && (() => { const root = solids.find(s => s.template && solid.id.startsWith(s.template.prefix + "-")); return root ? <TemplateSpec solids={solids} root={root} disabled={readOnly} onChange={next => { onChange(next); fitted.current = false; }}/> : null; })()}
+      {solid && !solid.standard && !solid.joinery && <ResizePanel solid={solid} bbox={results[solid.id]?.bbox as number[] | undefined} disabled={readOnly} onChange={(next, note) => { update(solid.id, () => next); setResizeNote(note); }}/>}
+      {resizeNote && solid && <small className="solid-hint">{resizeNote}</small>}
       {solid?.standard && <StandardSpec solid={solid} disabled={readOnly} onChange={params => update(solid.id, s => restandard(s, params))}/>}
       {solid && <div className="solid-props">
         <label>الاسم<input value={solid.name} maxLength={100} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, name: e.target.value || s.name }))}/></label>

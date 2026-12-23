@@ -97,6 +97,8 @@ export const solidSchema = z.object({
   standard: z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), params: z.record(z.string().max(20), z.union([z.number().finite(), z.string().max(30)])), count: z.number().int().min(1).max(100) }).strict().optional(),
   /** A door / window / shopfront drawn by lib/joinery.ts: its specification, kept on the frame part. */
   joinery: facadeSchema.optional(),
+  /** A design generated from a template (machines, engines, catalogue parts): its numbers, kept on the first part. */
+  template: z.object({ id: z.string().max(60), prefix: z.string().max(40), params: z.record(z.string().max(30), z.number().finite()) }).strict().optional(),
   features: z.array(solidFeatureSchema).min(1).max(100)
 }).strict();
 
