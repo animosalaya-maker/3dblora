@@ -755,6 +755,10 @@
 "Output",
 "Çıktı"
 ],
+"إخراج القطعة المكبوسة": [
+"Removing the pressed part",
+"Preslenmiş parça çıkarılıyor"
+],
 "إخفاء": [
 "Hide",
 "Gizle"
@@ -918,6 +922,10 @@
 "إزالة الأبواب": [
 "Remove doors",
 "Kapıları kaldır"
+],
+"إزالة الدعامات — القطعة جاهزة": [
+"Supports removed — part ready",
+"Destekler alındı — parça hazır"
 ],
 "إزالة صلاحية الإدارة من": [
 "Remove admin rights from",
@@ -1238,6 +1246,10 @@
 "إيقاف التحقق بخطوتين": [
 "Turn off two-step sign-in",
 "İki adımlı girişi kapat"
+],
+"إيقاف التفكيك": [
+"Stop explode",
+"Sökmeyi durdur"
 ],
 "إيقاف الحركة": [
 "Stop motion",
@@ -3099,9 +3111,21 @@
 "Part",
 "Parça"
 ],
+"القطعة التالية": [
+"Next part",
+"Sonraki parça"
+],
+"القطعة السابقة": [
+"Previous part",
+"Önceki parça"
+],
 "القطعة المقفلة لا يستطيع باقي الأعضاء تعديلها أو حذفها": [
 "Other members can't edit or delete a locked part",
 "Diğer üyeler kilitli bir parçayı düzenleyemez veya silemez"
+],
+"القطعة جاهزة": [
+"Part ready",
+"Parça hazır"
 ],
 "القوالب": [
 "Molds",
@@ -3690,6 +3714,10 @@
 "المي": [
 "Water",
 "Su"
+],
+"النابض جاهز": [
+"Spring ready",
+"Yay hazır"
 ],
 "النتيجة تتجاوز حدود إحداثيات الرسم المسموحة (±10000000 mm).": [
 "The result exceeds the allowed drawing coordinate limits (±10000000 mm).",
@@ -4431,6 +4459,18 @@
 "Approximate shelf spacing",
 "Yaklaşık raf aralığı"
 ],
+"تبريد البلاستيك داخل القالب": [
+"Cooling inside the mold",
+"Kalıp içinde soğutma"
+],
+"تبريد القالب": [
+"Cooling the mold",
+"Kalıp soğutuluyor"
+],
+"تبريد وتجمّد المعدن": [
+"Metal cooling and solidifying",
+"Metal soğuyup katılaşıyor"
+],
 "تتضمن مساحة العمل رسماً ثنائي الأبعاد CAD ومكتبة مكونات أولية وتجميعات مترابطة حسب التخصص وفحوصاً هندسية تقريبية. النتائج تصورية وليست بديلاً عن CAD ثلاثي الأبعاد احترافي أو تحليل عناصر محددة أو اعتماد تصنيع. تصميم الكرفان والباص تصوري أيضاً، ولا يعتمد أوزان السحب أو الشاسيه أو الكهرباء أو الغاز أو المياه للتصنيع قبل مراجعة هندسية واختبارات السلامة.": [
 "The workspace includes 2D CAD drawing, a starter component library, discipline-based linked assemblies and approximate engineering checks. Results are conceptual and are not a substitute for professional 3D CAD, finite element analysis or manufacturing approval. Caravan and bus designs are also conceptual and don't approve towing weights, chassis, electrical, gas or water systems for manufacture before engineering review and safety testing.",
 "Çalışma alanı 2D CAD çizimi, başlangıç bileşen kütüphanesi, disipline göre bağlantılı montajlar ve yaklaşık mühendislik kontrolleri içerir. Sonuçlar kavramsaldır; profesyonel 3D CAD, sonlu elemanlar analizi veya üretim onayının yerini tutmaz. Karavan ve otobüs tasarımları da kavramsaldır; mühendislik incelemesi ve güvenlik testlerinden önce çeki ağırlıklarını, şasiyi, elektrik, gaz veya su sistemlerini üretim için onaylamaz."
@@ -4698,6 +4738,10 @@
 "تركيب القاعدة والسقف بين الجنبين باستخدام نظام وصلات معتمد.": [
 "Fit the base and top between the sides using an approved joint system.",
 "Taban ve tavanı onaylı bir bağlantı sistemiyle yanlar arasına takın."
+],
+"تركيب القطع بالترتيب": [
+"Assembling parts in order",
+"Parçalar sırayla takılıyor"
 ],
 "تركيب واجهات الأبواب، ثم قواعد المفصلات وضبط الفواصل.": [
 "Fit the door fronts, then the hinge plates, and adjust the gaps.",
@@ -5559,6 +5603,10 @@
 "CNC milling",
 "CNC frezeleme"
 ],
+"تفريز بالراوتر CNC": [
+"CNC routing",
+"CNC router"
+],
 "تفعيل": [
 "Turn on",
 "Etkinleştir"
@@ -5570,6 +5618,10 @@
 "تفكيك القطع": [
 "Explode parts",
 "Parçaları ayır"
+],
+"تفكيك وتركيب": [
+"Explode & assemble",
+"Sök ve tak"
 ],
 "تقاطع": [
 "Intersect",
@@ -6207,6 +6259,10 @@
 "Download the 3D perspective image",
 "3D perspektif görselini indir"
 ],
+"تنظيف الحواف — القطعة جاهزة": [
+"Deburring — part ready",
+"Çapak alma — parça hazır"
+],
 "تنظيف الرسم": [
 "Clean up drawing",
 "Çizimi temizle"
@@ -6518,6 +6574,10 @@
 "جسم مبدد الحرارة": [
 "Heat-sink body",
 "Soğutucu gövde"
+],
+"جفاف الخرسانة": [
+"Concrete curing",
+"Beton kürleniyor"
 ],
 "جلاية": [
 "Dishwasher",
@@ -6911,6 +6971,14 @@
 "I saved them",
 "Kaydettim"
 ],
+"حقن البلاستيك المصهور في القالب": [
+"Injecting molten plastic",
+"Erimiş plastik enjekte ediliyor"
+],
+"حقن المعدن المنصهر تحت الضغط": [
+"Die-casting molten metal",
+"Erimiş metal basınçla dökülüyor"
+],
 "حقن بلاستيك بقالب": [
 "Plastic injection moulding",
 "Plastik enjeksiyon kalıplama"
@@ -7006,6 +7074,10 @@
 "خراطة (مخرطة)": [
 "Turning (lathe)",
 "Tornalama"
+],
+"خراطة على المخرطة": [
+"Turning on the lathe",
+"Torna"
 ],
 "خرسانة": [
 "Concrete",
@@ -7122,6 +7194,10 @@
 "خطوات التركيب": [
 "Assembly steps",
 "Montaj adımları"
+],
+"خطوات التصنيع": [
+"Manufacturing steps",
+"Üretim adımları"
 ],
 "خطوات المجسم": [
 "Solid steps",
@@ -7346,6 +7422,10 @@
 "راكب؛ توزيع المقاعد أولي": [
 "passengers; seat layout is preliminary",
 "yolcu; koltuk yerleşimi ön niteliktedir"
+],
+"رجوع الذكر": [
+"Punch returns",
+"Erkek kalıp geri çıkıyor"
 ],
 "رد المساعد لا يطابق الصيغة المطلوبة.": [
 "The assistant's reply doesn't match the required format.",
@@ -7983,6 +8063,14 @@
 "Nut (ISO 4032)",
 "Somun (ISO 4032)"
 ],
+"صب الخرسانة في القالب": [
+"Pouring concrete",
+"Beton dökülüyor"
+],
+"صب المعدن المنصهر في القالب الرملي": [
+"Pouring metal into the sand mold",
+"Kum kalıba metal dökülüyor"
+],
 "صب خرسانة في قالب": [
 "Concrete casting in formwork",
 "Kalıba beton dökümü"
@@ -8214,6 +8302,10 @@
 "طباعة ثلاثية الأبعاد": [
 "3D printing",
 "3D baskı"
+],
+"طباعة طبقة فوق طبقة": [
+"Printing layer by layer",
+"Katman katman baskı"
 ],
 "طبقات": [
 "Layers",
@@ -8979,6 +9071,18 @@
 "Open",
 "Aç"
 ],
+"فتح القالب وإخراج القطعة": [
+"Opening the mold, removing the part",
+"Kalıp açılıyor, parça çıkarılıyor"
+],
+"فتح القالب وتكسير الرمل وإخراج القطعة": [
+"Opening, breaking the sand, removing the part",
+"Kalıp açılıyor, kum kırılıyor"
+],
+"فتح القالب وقذف القطعة": [
+"Opening the mold and ejecting",
+"Kalıp açılıyor, parça itiliyor"
+],
 "فتح المشروع": [
 "Open project",
 "Projeyi aç"
@@ -9046,6 +9150,10 @@
 "فرن": [
 "Oven",
 "Fırın"
+],
+"فك القالب وإخراج القطعة": [
+"Stripping the mold",
+"Kalıp sökülüyor"
 ],
 "فك قفل القطعة": [
 "Unlock part",
@@ -9363,6 +9471,10 @@
 "Trim the part between two intersecting lines (TR)",
 "Kesişen iki çizgi arasındaki parçayı kırp (TR)"
 ],
+"قص وتشطيب": [
+"Cutting and finishing",
+"Kesim ve rötuş"
+],
 "قص وتشطيب زجاج": [
 "Glass cutting and edging",
 "Cam kesim ve rodaj"
@@ -9563,6 +9675,10 @@
 "Bought-in part",
 "Satın alınan parça"
 ],
+"قطعة جاهزة: تُشترى من المورّد بالمواصفة": [
+"Bought part: order it to spec",
+"Hazır parça: tedarikçiden alınır"
+],
 "قطعة لم تتسع لها الألواح القياسية، ولم تُحتسب ألواح إضافية لها.": [
 "parts did not fit standard sheets; no extra sheets were counted for them.",
 "parça standart levhalara sığmadı; bunlar için ek levha hesaplanmadı."
@@ -9698,6 +9814,10 @@
 "كامتين بكل راس (DOHC)": [
 "Two per head (DOHC)",
 "Kafa başına iki (DOHC)"
+],
+"كبس المطاط مع التسخين (فلكنة)": [
+"Pressing rubber with heat (vulcanizing)",
+"Kauçuk ısıyla presleniyor (vulkanizasyon)"
 ],
 "كبس مطاط بقالب": [
 "Rubber compression moulding",
@@ -9910,6 +10030,10 @@
 "كونفرمات أو دَوِل حسب الاعتماد": [
 "Confirmat or dowel, depending on the approval",
 "Onaya göre konfirmat veya kavela"
+],
+"كيف بتنصنع": [
+"How it's made",
+"Nasıl üretilir"
 ],
 "لأسفل": [
 "Down",
@@ -10171,6 +10295,10 @@
 "Current interface language",
 "Geçerli arayüz dili"
 ],
+"لف سلك النابض لفة لفة": [
+"Winding the spring wire",
+"Yay teli sarılıyor"
+],
 "لف نابض (أو شراء جاهز)": [
 "Spring coiling (or buy ready-made)",
 "Yay sarma (veya hazır alım)"
@@ -10294,6 +10422,10 @@
 "لوح تثبيت": [
 "Mounting plate",
 "Montaj plakası"
+],
+"لوح صاج مسطح فوق الأنثى": [
+"Flat sheet over the die",
+"Dişi kalıp üzerinde düz sac"
 ],
 "لوح طاقة شمسية": [
 "Solar panel",
@@ -11866,6 +11998,10 @@
 "نحاس أصفر": [
 "Brass",
 "Pirinç"
+],
+"نزول الذكر وكبس الصاج": [
+"Punch comes down and presses",
+"Erkek kalıp iniyor ve basıyor"
 ],
 "نسبة التخفيض": [
 "Reduction ratio",

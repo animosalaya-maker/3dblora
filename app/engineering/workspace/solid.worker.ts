@@ -12,6 +12,7 @@ type Request =
   | { id: number; type: "production"; solids: Solid[] }
   | { id: number; type: "mold"; solids: Solid[]; solidId?: string; solidIds?: string[]; format?: "step" | "stl" }
   | { id: number; type: "molds"; solids: Solid[] }
+  | { id: number; type: "moldMesh"; solids: Solid[]; solidId: string }
   | { id: number; type: "package"; solids: Solid[]; molds: boolean };
 
 let ready: Promise<void> | null = null;
@@ -123,6 +124,21 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
       if (!parts.length) throw new Error("القطعة غير موجودة.");
       const bytes = await moldStep(parts, ctx, request.format);
       scope.postMessage({ id: request.id, bytes: bytes.step, notes: bytes.notes }, [bytes.step.buffer as ArrayBuffer]);
+    } else if (request.type === "moldMesh") {
+      // Mould halves as meshes, for the "how it is made" animation in the viewer.
+      const solid = request.solids.find(s => s.id === request.solidId);
+      if (!solid) throw new Error("القطعة غير موجودة.");
+      const shape = buildSolidShape(replicad, solid, ctx) as ShapeLike;
+      const [[a, b, c], [d, e, f]] = shape.boundingBox.bounds;
+      const size: [number, number, number] = [d - a, e - b, f - c];
+      const choice = moldKind(solid, size, planPart(solid, size, null).process);
+      if (choice.kind === "none") throw new Error(choice.reason);
+      const mold = moldFor(replicad, shape, choice);
+      const tolerance = Math.min(5, Math.max(0.05, Math.max(...size) / 800));
+      const toMesh = (m: unknown) => { const r = (m as { mesh: (o: object) => { vertices: number[]; normals: number[]; triangles: number[] } }).mesh({ tolerance, angularTolerance: 0.3 }); return { vertices: Float32Array.from(r.vertices), normals: Float32Array.from(r.normals), triangles: Uint32Array.from(r.triangles) }; };
+      const lower = toMesh(mold.lower), upper = toMesh(mold.upper);
+      scope.postMessage({ id: request.id, mold: { kind: choice.kind, label: choice.label, pullAxis: mold.pullAxis, wall: mold.wall, lower, upper, notes: [choice.reason, ...mold.notes] } },
+        [lower.vertices.buffer, lower.normals.buffer, lower.triangles.buffer, upper.vertices.buffer, upper.normals.buffer, upper.triangles.buffer] as Transferable[]);
     } else if (request.type === "molds") {
       const files: { name: string; data: Uint8Array | string }[] = [];
       const lines: string[] = ["القوالب — BLORA CAD", ""];
