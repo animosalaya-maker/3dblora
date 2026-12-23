@@ -36,6 +36,7 @@ export function PartsLibrary({ onInsert, disabled }: { onInsert: (part: LibraryP
         <label>النوع<select aria-label="نوع القطعة" value={group} disabled={!section} onChange={e => setGroup(e.target.value)}><option value="">الكل</option>{groups.map(name => <option key={name} value={name}>{name}</option>)}</select></label>
         <label className="wide parts-search"><Search size={13}/><input aria-label="بحث في المكتبة" placeholder="ابحث: 6204، M8، motor، USB، LED، door…" value={query} onChange={e => setQuery(e.target.value)}/></label>
       </div>
+      <OfflineLibrary items={items}/>
       <ul className="parts-results" aria-label="نتائج المكتبة">
         {results.map(item => <li key={item.id}>
           <span><b data-no-translate>{item.name}</b><small>{item.category.join(" › ")}</small></span>
@@ -45,4 +46,52 @@ export function PartsLibrary({ onInsert, disabled }: { onInsert: (part: LibraryP
       </ul>
     </>}
   </details>;
+}
+
+const PARTS_CACHE = "blora-parts";
+const partUrl = (id: string) => "/parts/f/" + id + ".step.gz";
+
+/** Keeps the whole parts library on this device, so every part can be inserted without internet. */
+export function OfflineLibrary({ items }: { items: LibraryPart[] }) {
+  const [saved, setSaved] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const stop = useMemo(() => ({ current: false }), []);
+  // index sizes are of the unpacked STEP files; the downloaded .gz files are about a fifth of that
+  const total = items.reduce((sum, item) => sum + (item.size || 0), 0) * 0.18;
+  const mb = (bytes: number) => Math.round(bytes / 1048576) + " MB";
+  const count = async () => {
+    if (typeof caches === "undefined") return setSaved(null);
+    const keys = await (await caches.open(PARTS_CACHE)).keys();
+    setSaved(keys.filter(k => new URL(k.url).pathname.startsWith("/parts/f/")).length);
+  };
+  useEffect(() => { void count(); }, []);
+  if (typeof caches === "undefined") return null;
+  const download = async () => {
+    setBusy(true); setNote(""); stop.current = false;
+    const cache = await caches.open(PARTS_CACHE);
+    await cache.add("/parts/index.json").catch(() => undefined);
+    const queue = [...items]; let done = 0, failed = 0;
+    const worker = async () => {
+      for (let item = queue.shift(); item && !stop.current; item = queue.shift()) {
+        const url = partUrl(item.id);
+        if (!(await cache.match(url))) {
+          try { const res = await fetch(url); if (res.ok) await cache.put(url, res); else failed++; } catch { failed++; }
+        }
+        done++;
+        if (done % 25 === 0) setSaved(s => Math.max(s ?? 0, done));
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, worker));
+    await count(); setBusy(false);
+    setNote(stop.current ? "وقفت التنزيل — اللي نزل بيضل محفوظ." : failed ? failed + " قطعة ما نزلت، جرّب مرة تانية." : "المكتبة كلها صارت على هالجهاز وبتشتغل بدون إنترنت.");
+  };
+  const remove = async () => { await caches.delete(PARTS_CACHE); await count(); setNote("انحذفت المكتبة من هالجهاز. القطع اللي بتستعملها بترجع بتنحفظ لحالها."); };
+  return <div className="parts-offline">
+    <small>على هالجهاز: {saved ?? 0} من {items.length} قطعة. أي قطعة بتستعملها بتنحفظ لحالها.</small>
+    {busy ? <button type="button" onClick={() => { stop.current = true; }}>إيقاف التنزيل ({saved ?? 0}/{items.length})</button>
+      : <button type="button" disabled={saved !== null && saved >= items.length} onClick={() => void download()}>نزّل المكتبة كلها للعمل بدون إنترنت (≈ {mb(total)})</button>}
+    {!busy && !!saved && <button type="button" onClick={() => void remove()}>احذفها من الجهاز</button>}
+    {note && <small role="status">{note}</small>}
+  </div>;
 }

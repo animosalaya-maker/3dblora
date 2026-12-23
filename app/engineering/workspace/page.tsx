@@ -26,6 +26,7 @@ import { SolidDesigner } from "./SolidDesigner";
 import { DimensionsView } from "./DimensionsView";
 import { SolidDrawingView } from "./SolidDrawingView";
 import { HistoryBar, useDesignHistory } from "./useDesignHistory";
+import { isLocalProjectId, loadLocalProject, removeLocalProject } from "@/lib/offline-projects";
 import { clearOfflineDraft, isNetworkFailure, loadOfflineDraft, saveOfflineDraft, type OfflineDraft } from "@/lib/offline-drafts";
 import {
   buildManufacturingCutList,
@@ -182,7 +183,7 @@ export default function EngineeringWorkspace() {
   },[versions,effectiveCompareFrom,compareTo,model]);
   const applyModelState=(next:Model)=>{setKind(next.kind);setDimensions(next.dimensions);setNotes(next.notes||"");setParameters(parametersForKind(next.kind,next.parameters));setCustomParts(normalizeEngineeringCustomParts(next.customParts));setElectronicsDesign(next.electronicsDesign??emptyElectronicsDesign);setCadShapes(Array.isArray(next.cadDrawing?.shapes)?next.cadDrawing.shapes:[]);setCadLayers(Array.isArray(next.cadDrawing?.layers)&&next.cadDrawing.layers.length?next.cadDrawing.layers:["0","Construction","Dimensions"]);setCadLayerStyles(next.cadDrawing?.layerStyles??{});setCadConstraints(next.cadDrawing?.constraints??[]);setSolids(next.solids??[]);setCadBoardRevision(value=>value+1);};
   // Undo/redo of every change, saved with the project; loading another model is not a step.
-  const designHistory=useDesignHistory<Model>({projectId,section:selectedSectionId,model,apply:applyModelState,canEdit:canEdit&&!loading});
+  const designHistory=useDesignHistory<Model>({projectId:isLocalProjectId(projectId)?null:projectId,section:selectedSectionId,model,apply:applyModelState,canEdit:canEdit&&!loading});
   const applyEngineeringModel=(next:Model)=>{designHistory.markExternal();applyModelState(next);};
   useEffect(()=>{if(captureBase){setBaseModel(model);setCaptureBase(false);}},[captureBase,model]);
   const hasLocalChanges=!!baseModel&&JSON.stringify(baseModel)!==JSON.stringify(model);
@@ -260,6 +261,19 @@ export default function EngineeringWorkspace() {
     const id = new URLSearchParams(window.location.search).get("project");
     setProjectId(id);
     if(!id){setError("رابط المشروع غير مكتمل.");setLoading(false);return;}
+    if(isLocalProjectId(id)){
+      // started without internet: lives on this device until it can be created on the server
+      const local=loadLocalProject(id);
+      if(!local){setError("هالمشروع ما عاد موجود على هالجهاز.");setLoading(false);return;}
+      const start=engineeringProjectModelSchema.safeParse(local.model);
+      const latest=engineeringProjectModelSchema.safeParse(loadOfflineDraft<Model>(id)?.model??local.model);
+      setName(local.name);setProjectRole("OWNER");
+      setSections([{id:"local",name:"الرئيسي",discipline:"MECHANICAL",model:local.model,latestVersion:0}]);setSelectedSectionId("local");
+      if(start.success){applyEngineeringModel((latest.success?latest.data:start.data) as Model);setBaseModel(start.data as Model);}
+      checkedStoredDraft.current=true;setPendingOffline(true);
+      setMessage("مشروع جديد محفوظ على هالجهاز — بيترفع للسيرفر لحاله أول ما يرجع الإنترنت.");
+      setLoading(false);return;
+    }
     (async()=>{
       const response=await fetch("/api/projects/"+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر تحميل المشروع.");
@@ -305,9 +319,28 @@ export default function EngineeringWorkspace() {
   }
 
   saveRef.current=save;
+  /** Creates a project started offline on the server, with everything drawn since, then opens it there. */
+  async function uploadLocalProject(localId:string):Promise<boolean>{
+    const keepHere=()=>{saveOfflineDraft(localId,model);setPendingOffline(true);setMessage("ما في إنترنت. المشروع محفوظ على هالجهاز وبيترفع لحاله لما يرجع الاتصال.");return false;};
+    if(typeof navigator!=="undefined"&&!navigator.onLine)return keepHere();
+    setSaving(true);setError("");
+    try{
+      const local=loadLocalProject(localId);
+      const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name:name.trim()||local?.name||"مشروع جديد",category:local?.category??"custom-product",model})});
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.error||"تعذر رفع المشروع.");
+      removeLocalProject(localId);clearOfflineDraft(localId);
+      window.location.replace("/engineering/workspace?project="+encodeURIComponent(data.project.id));
+      return true;
+    }catch(e){
+      if(isNetworkFailure(e))return keepHere();
+      setError(e instanceof Error?e.message:"تعذر رفع المشروع.");return false;
+    }finally{setSaving(false);}
+  }
   async function save(note="حفظ التصميم الهندسي"):Promise<boolean>{
     if(!projectId)return false;
     if(!modelValidation.success){setError("راجع أبعاد المكوّنات وقيم المشروع قبل الحفظ.");return false;}
+    if(isLocalProjectId(projectId))return uploadLocalProject(projectId);
     setSaving(true);setMessage("");setError("");
     try{
       const r=await fetch("/api/projects/"+encodeURIComponent(projectId),{method:"PATCH",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name})});
