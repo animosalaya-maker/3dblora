@@ -389,3 +389,8 @@ These are requirements, not claims that implementation has begun:
 - `desktop/`: تطبيق Electron (نافذة على belora.alaya.business، روابط خارجية بالمتصفح، تسجيل Google داخل النافذة)، مثبّت NSIS لكل مستخدم (اختصار سطح المكتب/ابدأ، يظهر في «التطبيقات» مع إلغاء التثبيت)، يُبنى على Linux بدون wine: `node build-win.mjs` (electron-builder dir → resedit للأيقونة → makensis → latest.yml). التحديثات من GitHub Releases (`--publish`).
 - `app/components/OfflineSupport.tsx`: إشعار «يوجد تحديث» أعلى اليمين — للموقع عند نشر نسخة جديدة (`/api/version` مقابل `NEXT_PUBLIC_BUILD_ID` من next.config) وللبرنامج عند صدور مثبّت جديد (preload `bloraDesktop`). رابط «برنامج ويندوز» في /engineering.
 - المثبّت غير موقّع بعد (تحذير SmartScreen). لم يُنشر أي إصدار بعد — النشر بأمر المالك («ارفع»): `cd desktop && npm ci && node build-win.mjs --publish`.
+
+## 2026-12-23 — كل الآلات من قطع حقيقية (branch parts/machines-real)
+- `lib/real-components.ts`: سكك HIWIN HGR15–35 (مقطع ومجاري الكرات وثقوب بخطوة 60/80 مع غاطس) وعربات HGH..CA بأبعاد الكتالوج، NEMA 34 حسب NEMA ICS 16، أسطوانات ISO 6020-2 بأقطار وأذرع ISO 3320، أعمدة/جلب توجيه القالب ISO 8017/8018 ودبابيس قذف ISO 6751.
+- الطابعة 3D: الهيكل من بروفايلات T-slot حقيقية (قطعة لكل طول) على أقدام تسوية M16، سكك وعربات HIWIN على Y وX، جسر وبروفايلات السرير قطع مستقلة. CNC: سكك HGR25 + 4 عربات للجسر، سكك HGR20 + 4 عربات لعربة Y. الحقن: أعمدة ربط EN 10060 منفصلة + صواميل، توجيه القالب، حلقة التمركز، دبابيس القذف. لف الكويلات: أرجل علب 60×60×3. السير: بروفايلات 4080/4040. بناء الإطارات: رولمانات 6211. وحدات: بروفايل/سكة/أسطوانة حقيقية.
+- كل الآلات تُبنى (اختبار machine-generator). غير منشور.
