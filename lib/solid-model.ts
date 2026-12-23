@@ -4,6 +4,7 @@
 // then modifiers (fillet, chamfer, shell, holes, mirror) change the result. Units are mm.
 // Only the feature list is stored; geometry is rebuilt from it (in a Web Worker in the browser).
 import { z } from "zod";
+import { facadeSchema } from "./joinery";
 
 const len = (min = 0.01, max = 20000) => z.number().finite().min(min).max(max);
 const coord = z.number().finite().min(-20000).max(20000);
@@ -94,6 +95,8 @@ export const solidSchema = z.object({
   joint: solidJointSchema.optional(),
   /** A part drawn from a standard's table (lib/standard-catalog): its spec, and how many leading features it generated. */
   standard: z.object({ id: z.string().regex(/^[a-z0-9-]{1,40}$/), params: z.record(z.string().max(20), z.union([z.number().finite(), z.string().max(30)])), count: z.number().int().min(1).max(100) }).strict().optional(),
+  /** A door / window / shopfront drawn by lib/joinery.ts: its specification, kept on the frame part. */
+  joinery: facadeSchema.optional(),
   features: z.array(solidFeatureSchema).min(1).max(100)
 }).strict();
 

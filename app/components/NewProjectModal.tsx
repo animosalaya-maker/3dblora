@@ -1,9 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Armchair, Bike, Box, Bus, Cog, Cpu, CupSoda, Factory, Flame, Gauge, Microwave, Search, Sofa, Sparkles, Wrench, X } from "lucide-react";
+import { Armchair, Bike, Box, Bus, Cog, Cpu, CupSoda, DoorOpen, Factory, Flame, Gauge, Microwave, Search, Sofa, Sparkles, Wrench, X } from "lucide-react";
 import { DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
 import { MACHINE_TEMPLATES } from "@/lib/machine-generator";
+import { FACADE_PRESETS, defaultFacade, facadeSolids } from "@/lib/joinery";
 
 type Tile = { id: string; group: string; label: string; hint: string; icon: React.ReactNode; create: (name: string) => { body: Record<string, unknown>; open: (id: string) => string } };
 
@@ -37,6 +38,11 @@ const TILES: Tile[] = [
   engineering("microwave", "ميكروويف", "قدرة وسعة", <Microwave size={22}/>, { width: 500, height: 300, depth: 400 }),
   engineering("cup", "كاسة وأواني", "سعة وسماكة", <CupSoda size={22}/>, { width: 85, height: 110, depth: 85 }),
   engineering("hydraulic-seat", "مقعد هيدروليكي", "رفع للمركبات", <Gauge size={22}/>, { width: 650, height: 1100, depth: 900 }),
+  // doors, windows and shopfronts in aluminium / PVC, with cut lists and glass sizes
+  ...FACADE_PRESETS.map((p): Tile => ({
+    id: "f-" + p.id, group: "أبواب وشبابيك وواجهات (ألمنيوم و PVC)", label: p.label.split(":")[0], hint: p.label.includes(":") ? p.label.split(":")[1].trim() : "قائمة تقطيع وبلور وإكسسوار", icon: <DoorOpen size={22}/>,
+    create: name => ({ body: { name, category: "custom-product", model: { schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", productName: name, dimensions: { width: 3000, height: 2800, depth: 100 }, customParts: [], notes: "", solids: facadeSolids(p.id.startsWith("shop") ? defaultFacade(p.id, 3000, 2800, "alu45") : p.id === "door" ? defaultFacade(p.id, 1000, 2200, "alu60") : p.id === "slide" ? defaultFacade(p.id, 2400, 2200, "aluslide") : defaultFacade(p.id, 1400, 1500, "pvc70"), "J1-") } }, open: id => "/engineering/workspace?mode=solid&project=" + encodeURIComponent(id) })
+  })),
   // industrial machines: designed here, then handed to a machine builder with the production package
   ...MACHINE_TEMPLATES.filter(t => t.id.startsWith("machine-")).map((t): Tile => ({
     id: "m-" + t.id, group: "آلات ومكائن تصنيع", label: t.label.split("(")[0].trim(), hint: t.label.includes("(") ? t.label.slice(t.label.indexOf("(") + 1).replace(/\)$/, "") : "كل القطع والحركة وملف التصنيع", icon: <Factory size={22}/>,

@@ -5,11 +5,12 @@ import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { appearanceOf } from "@/lib/solid-appearance";
-import { ArrowDown, ArrowUp, Box, Boxes, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Box, Boxes, DoorOpen, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
 import { ProductionPanel } from "./ProductionPanel";
 import { MoldsPanel } from "./MoldsPanel";
+import { JoineryPanel, facadePrefix } from "./JoineryPanel";
 import { StandardLibraryPicker, StandardSpec } from "./StandardParts";
 import { restandard, standardSolid } from "@/lib/standard-catalog";
 import { makeScene, type MakeScene, type MoldMeshes } from "./makeAnimation";
@@ -67,6 +68,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
   const [playing, setPlaying] = useState(false);
   const [showProduction, setShowProduction] = useState(false);
   const [showMolds, setShowMolds] = useState(false);
+  const [joineryOpen, setJoineryOpen] = useState<{ frameId: string | null } | null>(null);
   const [explode, setExplode] = useState(0);
   const [showBom, setShowBom] = useState(false);
   const [clashes, setClashes] = useState<Interference[] | null>(null);
@@ -357,6 +359,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         onChange([...solids, { id, name: part.name.slice(0, 100), ...(material ? { material } : {}), features: [{ op: "library", part: part.id, mode: "new" }] }]);
         setSelected(id); fitted.current = false;
       }}/>}
+      {!readOnly && <button type="button" className="solid-joinery-new" disabled={solids.length >= 110} onClick={() => setJoineryOpen({ frameId: null })}><DoorOpen size={14}/> واجهة / باب / شباك (ألمنيوم و PVC)</button>}
       {!readOnly && <StandardLibraryPicker disabled={solids.length >= 120} onInsert={(stdId, params) => { const id = "S" + Date.now().toString(36); onChange([...solids, standardSolid(id, stdId, params)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <StandardPartPicker disabled={solids.length >= 120} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <TemplatePicker room={50 - solids.length} onCreate={(made, replace) => { onChange(replace ? made : [...solids, ...made]); setSelected(made[0]?.id ?? null); fitted.current = false; }}/>}
@@ -420,6 +423,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
           <button type="button" disabled={solids.length < 2 || checking} onClick={() => { setChecking(true); void call({ type: "interference", solids }).then(data => { setChecking(false); if (data.error) setEngineError(data.error); else setClashes(data.interferences ?? []); }); }}><ScanSearch size={14}/> {checking ? "جارٍ الفحص…" : "فحص التداخل"}</button>
           <button type="button" aria-pressed={showBom} disabled={!solids.length} onClick={() => setShowBom(v => !v)}><Table size={14}/> قائمة القطع</button>
           <button type="button" aria-pressed={showProduction} disabled={!solids.length} onClick={() => setShowProduction(v => !v)}><Factory size={14}/> ملف الإنتاج</button>
+          {(() => { const frame = solid ? solids.find(s => s.joinery && solid.id.startsWith(facadePrefix(s.id))) : undefined; return frame ? <button type="button" aria-pressed={joineryOpen?.frameId === frame.id} onClick={() => setJoineryOpen(o => o?.frameId === frame.id ? null : { frameId: frame.id })}><DoorOpen size={14}/> تعديل الواجهة</button> : null; })()}
           <button type="button" aria-pressed={showMolds} disabled={!solids.length} onClick={() => setShowMolds(v => !v)}><Boxes size={14}/> القوالب</button>
           <button type="button" aria-pressed={showEdges} onClick={() => setShowEdges(v => !v)}>حواف</button>
           <button type="button" onClick={() => three.current?.fit()}><Box size={14}/> ملاءمة</button>
@@ -435,6 +439,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         <button type="button" onClick={() => { const url = URL.createObjectURL(new Blob([solidsBomCsv(bom)], { type: "text/csv;charset=utf-8" })); const a = document.createElement("a"); a.href = url; a.download = "parts-list.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); }}><Download size={14}/> CSV</button></div>; })()}
       {showProduction && solids.length > 0 && <ProductionPanel solids={solids} call={call as never}/>}
       {showMolds && solids.length > 0 && <MoldsPanel solids={solids} call={call as never}/>}
+      {joineryOpen && <JoineryPanel key={joineryOpen.frameId ?? "new"} solids={solids} frameId={joineryOpen.frameId} readOnly={readOnly} onClose={() => setJoineryOpen(null)} onChange={(next, select) => { onChange(next); if (select) { setSelected(select); setJoineryOpen({ frameId: select }); } fitted.current = false; }}/>}
       {(engineError || result?.error) && <div className="solid-error" role="alert">{engineError || (result?.featureIndex !== undefined ? "الخطوة " + (result.featureIndex + 1) + ": " : "") + result?.error}</div>}
       <div className="solid-stage">
         <div ref={host} className="solid-canvas"/>
