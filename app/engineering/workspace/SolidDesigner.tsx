@@ -19,7 +19,7 @@ import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartS
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointAxis, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
 type Op = SolidFeature["op"];
-const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring"];
+const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "thread"];
 const MODIFIER_OPS: Op[] = ["hole", "holeCircle", "fillet", "chamfer", "shell", "mirror", "move", "rotate"];
 
 /** Starting values for a new feature (mm). */
@@ -31,6 +31,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
   cone: { op: "cone", r1: 30, r2: 10, h: 40, mode: "add" },
   extrude: { op: "extrude", profile: { kind: "polygon", sides: 6, r: 20 }, h: 15, mode: "add" },
   spring: { op: "spring", d: 2, D: 20, pitch: 6, turns: 6, mode: "add" },
+  thread: { op: "thread", d: 10, pitch: 1.5, length: 30, mode: "add" },
   library: { op: "library", part: "0000000000000000", mode: "add" },
   import: { op: "import", model: "00000000-0000-4000-8000-000000000000", format: "step", scale: 1, mode: "add" },
   revolve: { op: "revolve", points: [{ x: 0, y: 0 }, { x: 20, y: 0 }, { x: 20, y: 40 }, { x: 10, y: 40 }, { x: 10, y: 70 }, { x: 0, y: 70 }], mode: "add" },
@@ -46,7 +47,7 @@ const DEFAULTS: Record<Op, SolidFeature> = {
 
 const FIELD_LABELS: Record<string, string> = {
   w: "العرض", d: "العمق", h: "الارتفاع", r: "نصف القطر", ro: "نصف القطر الخارجي", ri: "نصف القطر الداخلي", r1: "نصف قطر القاعدة", r2: "نصف قطر الرأس",
-  scale: "مقياس (25.4 لملف بالإنش)", D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
+  length: "طول السن", scale: "مقياس (25.4 لملف بالإنش)", D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
 };
 
 const MODE_LABELS = { new: "جسم جديد", add: "إضافة", cut: "قص", intersect: "تقاطع" } as const;

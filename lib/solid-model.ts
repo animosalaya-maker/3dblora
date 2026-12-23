@@ -37,6 +37,8 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("revolve"), points: z.array(point2).min(3).max(500), angle: z.number().finite().min(1).max(360).optional(), ...placement }).strict(),
   /** Helical compression spring: wire diameter d, mean coil diameter D, pitch per turn, number of turns (along +Z). */
   z.object({ op: z.literal("spring"), d: len(0.1, 200), D: len(1, 5000), pitch: len(0.1, 2000), turns: z.number().finite().min(0.5).max(200), ...placement }).strict(),
+  /** Real ISO metric thread (60°) along +Z: a threaded rod of major diameter d; cut it from a hole for an internal thread. */
+  z.object({ op: z.literal("thread"), d: len(1, 200), pitch: len(0.2, 10), length: len(0.5, 1000), ...placement }).strict(),
   /** An imported STEP/STL file (see /api/cad-models), scaled (e.g. 25.4 for inch files). */
   z.object({ op: z.literal("import"), model: z.string().uuid(), format: z.enum(["step", "stl"]), scale: z.number().finite().min(0.001).max(1000).optional(), ...placement }).strict(),
   /** A part from the site's parts library (public/parts/f/<part>.step.gz). */
@@ -56,6 +58,7 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   if (feature.op === "tube" && feature.ri >= feature.ro) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Inner radius must be smaller." });
   if (feature.op === "extrude" && feature.profile.kind === "ring" && feature.profile.ri >= feature.profile.ro) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Inner radius must be smaller." });
   if (feature.op === "cone" && feature.r1 === 0 && feature.r2 === 0) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "A cone needs a radius." });
+  if (feature.op === "thread" && (feature.pitch > feature.d / 2 || feature.length / feature.pitch > 400)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Thread pitch too large for the diameter, or too many turns." });
   if (feature.op === "spring" && (feature.D <= feature.d || feature.pitch <= feature.d)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Coil diameter and pitch must be larger than the wire." });
   if (feature.op === "revolve" && feature.points.some(p => p.x < 0)) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Revolve profile must stay at radius ≥ 0." });
 });
@@ -118,7 +121,7 @@ export type Solid = z.infer<typeof solidSchema>;
 export type SolidProfile = z.infer<typeof profileSchema>;
 
 export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
-  spring: "نابض", import: "ملف مستورد", library: "قطعة من المكتبة", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
+  spring: "نابض", thread: "سن قلاووظ", import: "ملف مستورد", library: "قطعة من المكتبة", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
   hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير"
 };
 
@@ -135,7 +138,7 @@ export function solidDensity(solid: Pick<Solid, "density" | "material">): number
 }
 
 export const isBodyFeature = (feature: SolidFeature): feature is Extract<SolidFeature, { mode?: unknown }> =>
-  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "import", "library"].includes(feature.op);
+  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "thread", "import", "library"].includes(feature.op);
 
 // ---------- Geometry (replicad) ----------
 
@@ -183,6 +186,15 @@ function bodyOf(R: Replicad, feature: SolidFeature, ctx: SolidContext): Shape {
     case "extrude": return profileDrawing(R, feature.profile).sketchOnPlane("XY").extrude(feature.h);
     case "spring": return R.sketchHelix(feature.pitch, feature.pitch * feature.turns, feature.D / 2, [0, 0, 0], [0, 0, 1])
       .sweepSketch((plane: unknown, origin: unknown) => R.drawCircle(feature.d / 2).sketchOnPlane(plane, origin), { frenet: true });
+    case "thread": {
+      // ISO 68-1 basic profile: H = 0.866P; root at d/2 - 5H/8, crest flat P/8, root flat P/4.
+      const { d, pitch: P, length: L } = feature, H = 0.8660254 * P, root = d / 2 - 0.625 * H;
+      const ridge = R.sketchHelix(P, L + P, root, [0, 0, -P / 2], [0, 0, 1])
+        .sweepSketch((plane: unknown, origin: unknown) => R.draw([-0.05, -P * 0.375 - 0.02]).lineTo([0.625 * H + 0.05, -P / 16]).lineTo([0.625 * H + 0.05, P / 16]).lineTo([-0.05, P * 0.375 + 0.02]).close().sketchOnPlane(plane, origin), { frenet: true });
+      // 45° chamfer of one pitch at the start so the thread enters cleanly
+      const envelope = R.draw([0, 0]).lineTo([d / 2 - P, 0]).lineTo([d / 2, P]).lineTo([d / 2, L]).lineTo([0, L]).close().sketchOnPlane("XZ").revolve();
+      return R.makeCylinder(root + 0.01, L).fuse(ridge).intersect(envelope);
+    }
     case "revolve": {
       let pen = R.draw([feature.points[0].x, feature.points[0].y]);
       for (const p of feature.points.slice(1)) pen = pen.lineTo([p.x, p.y]);
