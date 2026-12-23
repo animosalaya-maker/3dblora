@@ -664,3 +664,10 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .make-notes{margin:0;justify-self:start;max-width:440px;max-height:45vh;overflow:auto;padding:8px 12px;border-radius:10px;background:rgba(14,17,21,.78);color:#d8d4c6;font-size:12px;line-height:1.8;pointer-events:auto}
 .make-notes summary{cursor:pointer;color:#f0d79e}
 .make-notes ol{margin:6px 0 0;padding-inline-start:18px}
+/* ---- Standards library ---- */
+.solid-standards{border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 8px;display:grid;gap:6px}
+.solid-standards[open]{background:rgba(197,166,107,.05)}
+.solid-standards summary{cursor:pointer;display:flex;align-items:center;gap:6px;font-weight:600}
+.solid-standards label,.solid-standard-spec label{display:grid;gap:3px;font-size:12px}
+.solid-standard-spec{display:grid;gap:6px;padding:8px;border:1px solid rgba(197,166,107,.4);border-radius:8px;background:rgba(197,166,107,.07)}
+.solid-standard-spec b{display:flex;align-items:center;gap:6px;color:#f0d79e;font-size:12.5px}

@@ -499,6 +499,10 @@
 "Fix the dimensions to show the cut list.",
 "Kesim listesini görmek için ölçüleri düzeltin."
 ],
+"أضف القطعة": [
+"Add part",
+"Parçayı ekle"
+],
 "أضف المكونات على اللوحة، ثم اختر طرفين لإنشاء اتصال. جميع المواضع بوحدة mm.": [
 "Add components to the board, then pick two pins to create a connection. All positions are in mm.",
 "Bileşenleri karta ekleyin, ardından bağlantı oluşturmak için iki uç seçin. Tüm konumlar mm cinsindendir."
@@ -2787,6 +2791,10 @@
 "Length (mm)",
 "Uzunluk (mm)"
 ],
+"الطول L (mm)": [
+"Length L (mm)",
+"Uzunluk L (mm)"
+],
 "الطول × العرض × السماكة": [
 "Length × width × thickness",
 "Uzunluk × genişlik × kalınlık"
@@ -3082,6 +3090,14 @@
 "القطر (mm)": [
 "Diameter (mm)",
 "Çap (mm)"
+],
+"القطر d (mm)": [
+"Diameter d (mm)",
+"Çap d (mm)"
+],
+"القطر × السماكة": [
+"Diameter × wall",
+"Çap × et kalınlığı"
 ],
 "القطر الخارجي الاسمي": [
 "Nominal outer diameter",
@@ -3550,6 +3566,10 @@
 "المقاس (mm)": [
 "Size (mm)",
 "Ölçü (mm)"
+],
+"المقاس a×t": [
+"Size a×t",
+"Ölçü a×t"
 ],
 "المقاس النهائي (mm)": [
 "Finished size (mm)",
@@ -4183,13 +4203,33 @@
 "Carcass assembly screws",
 "Gövde montaj vidaları"
 ],
+"براغي وصواميل وورد": [
+"Screws, nuts and washers",
+"Cıvata, somun ve pul"
+],
 "برغي": [
 "Screw",
 "Vida"
 ],
+"برغي ألن رأس أسطواني (سداسي داخلي)": [
+"Socket head cap screw",
+"İmbus başlı cıvata"
+],
+"برغي ألن رأس غاطس (مسطح)": [
+"Countersunk screw",
+"Havşa başlı imbus"
+],
+"برغي ألن رأس مدوّر (زرّ)": [
+"Button head screw",
+"Mercimek başlı imbus"
+],
 "برغي تثبيت المفصلات": [
 "Hinge fixing screw",
 "Menteşe bağlantı vidası"
+],
+"برغي تثبيت بدون رأس (دودة)": [
+"Set screw",
+"Setskur"
 ],
 "برغي تثبيت حوامل الرفوف": [
 "Shelf support fixing screw",
@@ -4202,6 +4242,26 @@
 "برغي سداسي (ISO 4017)": [
 "Hex bolt (ISO 4017)",
 "Altıgen cıvata (ISO 4017)"
+],
+"برغي سداسي الرأس (تسنين جزئي)": [
+"Hex bolt, partial thread",
+"Altıgen cıvata, yarım diş"
+],
+"برغي سداسي الرأس (تسنين كامل)": [
+"Hex bolt, full thread",
+"Altıgen cıvata, tam diş"
+],
+"بروفايل ألمنيوم بمجاري T": [
+"Aluminium T-slot profile",
+"Alüminyum sigma profil"
+],
+"بروفايلات ألمنيوم": [
+"Aluminium profiles",
+"Alüminyum profiller"
+],
+"بروفيل حديد مربع / مستطيل (علبة)": [
+"Square / rectangular tube",
+"Kare / dikdörtgen profil"
 ],
 "بروفيلات حديد (EN)": [
 "Steel profiles (EN)",
@@ -6551,6 +6611,14 @@
 "New",
 "Yeni"
 ],
+"جسر حديد HEA (عريض)": [
+"HEA beam",
+"HEA kiriş"
+],
+"جسر حديد IPE": [
+"IPE beam",
+"IPE kiriş"
+],
 "جسم الصوبة": [
 "Heater body",
 "Isıtıcı gövdesi"
@@ -6774,6 +6842,18 @@
 "حديد صب": [
 "Cast iron",
 "Dökme demir"
+],
+"حديد مبطّح (لامة)": [
+"Flat bar",
+"Lama"
+],
+"حديد مجرى UPN": [
+"UPN channel",
+"UPN profil"
+],
+"حديد مدوّر (عمود مصمت)": [
+"Round bar",
+"Yuvarlak çubuk"
 ],
 "حذف": [
 "Delete",
@@ -7034,6 +7114,14 @@
 "حُفظ هذا المشروع من مكان آخر (النسخة": [
 "This project was saved from somewhere else (version",
 "Bu proje başka bir yerden kaydedildi (sürüm"
+],
+"خابور أسطواني (دبوس توجيه)": [
+"Dowel pin",
+"Silindirik pim"
+],
+"خابور تثبيت (Key) حسب قطر العمود": [
+"Parallel key by shaft diameter",
+"Mil çapına göre kama"
 ],
 "خارج حدود اللوحة.": [
 "Outside the board limits.",
@@ -7579,7 +7667,19 @@
 "Ball bearing (ISO 15)",
 "Bilyalı rulman (ISO 15)"
 ],
+"رولمان دفع (Thrust)": [
+"Thrust ball bearing",
+"Eksenel rulman"
+],
+"رولمان كريات (Deep groove)": [
+"Deep groove ball bearing",
+"Sabit bilyalı rulman"
+],
 "رولمانات": [
+"Bearings",
+"Rulmanlar"
+],
+"رولمانات (محامل)": [
 "Bearings",
 "Rulmanlar"
 ],
@@ -7598,6 +7698,10 @@
 "زاوية بثلاث نقاط": [
 "Three-point angle",
 "Üç noktalı açı"
+],
+"زاوية حديد متساوية L": [
+"Equal angle L",
+"Eşit kollu köşebent"
 ],
 "زجاج": [
 "Glass",
@@ -8063,6 +8167,18 @@
 "Nut (ISO 4032)",
 "Somun (ISO 4032)"
 ],
+"صامولة بحلقة نايلون (لا تفك)": [
+"Nylon insert lock nut",
+"Fiberli somun"
+],
+"صامولة سداسية": [
+"Hex nut",
+"Altıgen somun"
+],
+"صامولة سداسية رفيعة (قفل)": [
+"Thin hex nut",
+"İnce somun"
+],
 "صب الخرسانة في القالب": [
 "Pouring concrete",
 "Beton dökülüyor"
@@ -8390,6 +8506,10 @@
 "طول الجدار قصير جداً.": [
 "The wall is too short.",
 "Duvar çok kısa."
+],
+"طول الخابور (mm)": [
+"Key length (mm)",
+"Kama uzunluğu (mm)"
 ],
 "طول السرير": [
 "Bed length",
@@ -8906,6 +9026,10 @@
 "عمود متدرج": [
 "Stepped shaft",
 "Kademeli mil"
+],
+"عمود مسنن (قضيب مقلوظ)": [
+"Threaded rod",
+"Saplama (dişli çubuk)"
 ],
 "عمود من Draft": [
 "Column from Draft",
@@ -9566,6 +9690,10 @@
 "قطر العجلة الأمامية (mm)": [
 "Front wheel diameter (mm)",
 "Ön tekerlek çapı (mm)"
+],
+"قطر العمود (mm)": [
+"Shaft diameter (mm)",
+"Mil çapı (mm)"
 ],
 "قطر الفلنجة لا يتجاوز قطر العمود.": [
 "The flange diameter isn't larger than the shaft diameter.",
@@ -10311,6 +10439,10 @@
 "per door as a preliminary estimate from the cabinet height only; not approved before checking the manufacturer's table and the door weight/width",
 "kapı başına, yalnızca dolap yüksekliğine göre ön tahmin; üretici tablosu ve kapı ağırlığı/genişliği kontrol edilmeden onaylanmaz"
 ],
+"للبرغي": [
+"For bolt",
+"Cıvata için"
+],
 "للترقية تواصل مع إدارة الموقع؛ الدفع الإلكتروني غير متاح بعد.": [
 "To upgrade, contact the site administration; online payment is not available yet.",
 "Yükseltmek için site yönetimiyle iletişime geçin; çevrimiçi ödeme henüz yok."
@@ -10538,6 +10670,10 @@
 "ماسورة PPR # mm": [
 "PPR pipe # mm",
 "PPR boru # mm"
+],
+"ماسورة حديد": [
+"Steel pipe",
+"Çelik boru"
 ],
 "ماسورة صرف PVC # mm": [
 "PVC drain pipe # mm",
@@ -11103,6 +11239,10 @@
 "Small distance between the wheels.",
 "Tekerlekler arası mesafe küçük."
 ],
+"مسامير وخوابير": [
+"Pins and keys",
+"Pim ve kamalar"
+],
 "مساند القدم": [
 "Footrests",
 "Ayak destekleri"
@@ -11447,6 +11587,10 @@
 "Numeric size",
 "Sayısal ölçü"
 ],
+"مقاطع حديد ومواسير": [
+"Steel sections and pipes",
+"Çelik profiller ve borular"
+],
 "مقاومة": [
 "Resistor",
 "Direnç"
@@ -11538,6 +11682,10 @@
 "مكتبة القطع:": [
 "Parts library:",
 "Parça kütüphanesi:"
+],
+"مكتبة المواصفات القياسية (ISO / DIN / EN)": [
+"Standard parts library (ISO / DIN / EN)",
+"Standart parça kütüphanesi (ISO / DIN / EN)"
 ],
 "مكثف": [
 "Capacitor",
@@ -12494,6 +12642,18 @@
 "وردة (ISO 7089)": [
 "Washer (ISO 7089)",
 "Pul (ISO 7089)"
+],
+"وردة زنبركية (سبرينغ)": [
+"Spring washer",
+"Yaylı rondela"
+],
+"وردة عريضة": [
+"Large washer",
+"Geniş pul"
+],
+"وردة مسطحة": [
+"Flat washer",
+"Düz pul"
 ],
 "وزن الماء عند الامتلاء": [
 "Water weight when full",

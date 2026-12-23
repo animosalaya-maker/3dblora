@@ -10,6 +10,8 @@ import { DeviceCalculators } from "./DeviceCalculators";
 import { PartsLibrary } from "./PartsLibrary";
 import { ProductionPanel } from "./ProductionPanel";
 import { MoldsPanel } from "./MoldsPanel";
+import { StandardLibraryPicker, StandardSpec } from "./StandardParts";
+import { restandard, standardSolid } from "@/lib/standard-catalog";
 import { makeScene, type MakeScene, type MoldMeshes } from "./makeAnimation";
 import { moldKind, planPart, PROCESS_LABELS } from "@/lib/production-package";
 import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "@/lib/device-templates";
@@ -354,6 +356,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         onChange([...solids, { id, name: part.name.slice(0, 100), ...(material ? { material } : {}), features: [{ op: "library", part: part.id, mode: "new" }] }]);
         setSelected(id); fitted.current = false;
       }}/>}
+      {!readOnly && <StandardLibraryPicker disabled={solids.length >= 120} onInsert={(stdId, params) => { const id = "S" + Date.now().toString(36); onChange([...solids, standardSolid(id, stdId, params)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <StandardPartPicker disabled={solids.length >= 120} onInsert={part => { const id = "S" + Date.now().toString(36); onChange([...solids, standardPartSolid(part, id)]); setSelected(id); fitted.current = false; }}/>}
       {!readOnly && <TemplatePicker room={50 - solids.length} onCreate={(made, replace) => { onChange(replace ? made : [...solids, ...made]); setSelected(made[0]?.id ?? null); fitted.current = false; }}/>}
       <DeviceCalculators/>
@@ -366,6 +369,7 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         </li>)}
         {!solids.length && <li className="solid-empty">ابدأ بمجسم جديد من الأزرار فوق.</li>}
       </ul>
+      {solid?.standard && <StandardSpec solid={solid} disabled={readOnly} onChange={params => update(solid.id, s => restandard(s, params))}/>}
       {solid && <div className="solid-props">
         <label>الاسم<input value={solid.name} maxLength={100} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, name: e.target.value || s.name }))}/></label>
         <label>اللون<input type="color" value={solid.color ?? "#9fb3c8"} disabled={readOnly} onChange={e => update(solid.id, s => ({ ...s, color: e.target.value }))}/></label>
