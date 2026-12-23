@@ -166,3 +166,16 @@ test("pin headers are generated parametrically", async () => {
     assert.ok(Math.abs((r.bbox![3] - r.bbox![0]) - 12.7) < 0.01);
   }
 });
+
+test("hide, show, isolate and groups", async () => {
+  const { setVisibility, solidGroups } = await import("../lib/solid-groups");
+  const { applyAssistantSolidCommands, assistantSolidCommandSchema } = await import("../lib/assistant-solids");
+  const { standardSolid } = await import("../lib/standard-catalog");
+  const solids = [standardSolid("a", "iso4762", {}), { id: "b", name: "جسم", material: "ألمنيوم", features: [{ op: "box", w: 10, d: 10, h: 10, mode: "new" }] }] as never[];
+  assert.deepEqual(setVisibility(solids, { isolate: ["b"] }).map((s: { hidden?: boolean }) => Boolean(s.hidden)), [true, false]);
+  assert.ok(solidGroups(solids).some(g => g.key === "standard" && g.ids[0] === "a"));
+  const { solids: out } = applyAssistantSolidCommands(solids, [assistantSolidCommandSchema.parse({ type: "group_visibility", group: "standard", visible: false })], "t");
+  assert.equal(out.find(s => s.id === "a")!.hidden, true);
+  const { solids: back } = applyAssistantSolidCommands(out, [assistantSolidCommandSchema.parse({ type: "show_all" })], "t");
+  assert.ok(back.every(s => !s.hidden));
+});

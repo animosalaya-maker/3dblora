@@ -3,7 +3,7 @@
 import opencascade from "replicad-opencascadejs";
 import * as replicad from "replicad";
 import { buildSolidShape, evaluateSolid, exportSolids, findInterferences, importModelShape, solidsBom, solidsBomCsv, type Solid, type SolidContext, type SolidResult } from "@/lib/solid-model";
-import { combineForMold, moldFor, moldKind, partFileName, planPart, productionPlan, productionSheetText, zipFiles } from "@/lib/production-package";
+import { combineForMold, drawingSheetSvg, moldFor, moldKind, partFileName, planPart, productionPlan, productionSheetText, zipFiles } from "@/lib/production-package";
 
 type Request =
   | { id: number; type: "evaluate"; solids: Solid[]; quality?: "draft" | "fine" }
@@ -13,6 +13,7 @@ type Request =
   | { id: number; type: "mold"; solids: Solid[]; solidId?: string; solidIds?: string[]; format?: "step" | "stl" }
   | { id: number; type: "molds"; solids: Solid[] }
   | { id: number; type: "moldMesh"; solids: Solid[]; solidId: string }
+  | { id: number; type: "drawing"; solids: Solid[]; solidId?: string }
   | { id: number; type: "package"; solids: Solid[]; molds: boolean };
 
 let ready: Promise<void> | null = null;
@@ -124,6 +125,21 @@ scope.onmessage = async (event: MessageEvent<Request>) => {
       if (!parts.length) throw new Error("القطعة غير موجودة.");
       const bytes = await moldStep(parts, ctx, request.format);
       scope.postMessage({ id: request.id, bytes: bytes.step, notes: bytes.notes }, [bytes.step.buffer as ArrayBuffer]);
+    } else if (request.type === "drawing") {
+      // 2D drawing (front, side, top) of one part or of the whole visible design
+      const list = request.solidId ? request.solids.filter(s => s.id === request.solidId) : request.solids.filter(s => !s.hidden);
+      if (!list.length) throw new Error("ما في قطع ظاهرة لترسمها.");
+      const shapes = list.map(s => buildSolidShape(replicad, s, ctx));
+      const R = replicad as unknown as { makeCompound: (shapes: unknown[]) => unknown };
+      const shape = shapes.length === 1 ? shapes[0] : R.makeCompound(shapes);
+      const [[a, b, c], [d, e, f]] = (shape as ShapeLike).boundingBox.bounds;
+      const single = list.length === 1 ? list[0] : null;
+      const info: [string, string][] = single
+        ? [["القطعة", single.name], ["المادة", single.material || "—"], ["العدد", String(single.quantity ?? 1)], ["الأبعاد الكلية", [d - a, e - b, f - c].map(v => Math.round(v * 10) / 10).join(" × ") + " mm"]]
+        : [["الرسم", "رسم تجميعي"], ["عدد القطع", String(list.length)], ["الأبعاد الكلية", [d - a, e - b, f - c].map(v => Math.round(v * 10) / 10).join(" × ") + " mm"]];
+      // hidden lines only for small drawings: on big assemblies they hide the picture
+      const svg = drawingSheetSvg(replicad, shape as never, info, list.length <= 12);
+      scope.postMessage({ id: request.id, svg });
     } else if (request.type === "moldMesh") {
       // Mould halves as meshes, for the "how it is made" animation in the viewer.
       const solid = request.solids.find(s => s.id === request.solidId);
