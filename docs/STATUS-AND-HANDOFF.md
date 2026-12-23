@@ -384,3 +384,8 @@ These are requirements, not claims that implementation has begun:
 - `lib/offline-projects.ts`: مشروع جديد بدون إنترنت يُحفظ على الجهاز (`local-…`) ويُنشأ على السيرفر تلقائياً عند عودة الاتصال ثم يفتح برقمه الحقيقي؛ قائمة بها في /engineering.
 - مكتبة القطع: زر «نزّل المكتبة كلها» (≈ 490 MB) / «احذفها من الجهاز»؛ القطع المستعملة تُحفظ تلقائياً.
 - اختُبر الـ SW بـ Playwright (تحكم، قطعة من الكاش بدون نت، صفحة مفتوحة سابقاً بدون نت، صفحة بديلة). غير منشور.
+
+## 2026-12-23 — برنامج ويندوز + إشعار «يوجد تحديث» (branch app/desktop)
+- `desktop/`: تطبيق Electron (نافذة على belora.alaya.business، روابط خارجية بالمتصفح، تسجيل Google داخل النافذة)، مثبّت NSIS لكل مستخدم (اختصار سطح المكتب/ابدأ، يظهر في «التطبيقات» مع إلغاء التثبيت)، يُبنى على Linux بدون wine: `node build-win.mjs` (electron-builder dir → resedit للأيقونة → makensis → latest.yml). التحديثات من GitHub Releases (`--publish`).
+- `app/components/OfflineSupport.tsx`: إشعار «يوجد تحديث» أعلى اليمين — للموقع عند نشر نسخة جديدة (`/api/version` مقابل `NEXT_PUBLIC_BUILD_ID` من next.config) وللبرنامج عند صدور مثبّت جديد (preload `bloraDesktop`). رابط «برنامج ويندوز» في /engineering.
+- المثبّت غير موقّع بعد (تحذير SmartScreen). لم يُنشر أي إصدار بعد — النشر بأمر المالك («ارفع»): `cd desktop && npm ci && node build-win.mjs --publish`.

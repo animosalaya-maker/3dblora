@@ -1,0 +1,67 @@
+{
+  "name": "blora-cad",
+  "productName": "BLORA CAD",
+  "version": "1.0.0",
+  "description": "BLORA CAD — بلورا كاد للتصميم الهندسي",
+  "author": "Alaya Business",
+  "homepage": "https://belora.alaya.business",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dist": "electron-builder --win nsis --x64",
+    "release": "electron-builder --win nsis --x64 --publish always"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "pe-library": "^2.0.3",
+    "resedit": "^3.1.1"
+  },
+  "build": {
+    "appId": "business.alaya.bloracad",
+    "productName": "BLORA CAD",
+    "copyright": "© Alaya Business",
+    "files": [
+      "main.js",
+      "preload.js",
+      "offline.html",
+      "icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png",
+      "artifactName": "BLORA-CAD-Setup.${ext}",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BLORA CAD",
+      "uninstallDisplayName": "BLORA CAD",
+      "installerLanguages": [
+        "ar_SA",
+        "tr_TR",
+        "en_US"
+      ],
+      "multiLanguageInstaller": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "animosalaya-maker",
+        "repo": "3dblora",
+        "releaseType": "release"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

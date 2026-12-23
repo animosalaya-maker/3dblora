@@ -13,7 +13,9 @@ const eslintConfig = [
       "**/node_modules/**",
       "**/out/**",
       "**/build/**",
-      "next-env.d.ts"
+      "next-env.d.ts",
+      // the Windows app shell is plain Node/Electron (CommonJS), built separately in desktop/
+      "desktop/**"
     ]
   },
   ...compat.extends("next/core-web-vitals", "next/typescript")

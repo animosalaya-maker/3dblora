@@ -1,5 +1,6 @@
 "use client";
 import { createLocalProject, listLocalProjects } from "@/lib/offline-projects";
+import { WindowsDownload } from "../components/OfflineSupport";
 import { isNetworkFailure } from "@/lib/offline-drafts";
 
 import { useEffect, useState } from "react";
@@ -56,6 +57,7 @@ export default function EngineeringStudio() {
   return <main className="engineering-shell">
     <header className="engineering-header">
       <Link href="/" className="engineering-brand"><span className="brand-mark-logo"><img className="brand-logo" src="/brand/blora-cad-logo-64.png" alt="" width={32} height={32}/></span><b>BLORA CAD</b><small>ENGINEERING STUDIO</small></Link>
+      <WindowsDownload className="engineering-back"/>
       <Link href="/" className="engineering-back"><ArrowRight size={16}/> العودة لمساحة العمل</Link>
     </header>
     {localProjects.length>0&&<section className="local-projects" aria-label="مشاريع على هالجهاز"><b>مشاريع بدأتها بدون إنترنت (محفوظة على هالجهاز، بتترفع لحالها لما يرجع الاتصال)</b>{localProjects.map(item=><Link key={item.id} href={"/engineering/workspace?project="+encodeURIComponent(item.id)}>{item.name}<small>{new Date(item.createdAt).toLocaleString("ar")}</small></Link>)}</section>}
