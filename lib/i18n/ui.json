@@ -9211,6 +9211,10 @@
 "Listening… take your time",
 "Dinliyorum… rahatça konuş"
 ],
+"عم حوّل صوتك لكتابة…": [
+"Turning your voice into text…",
+"Sesin yazıya çevriliyor…"
+],
 "عم يفكّر بطلبك…": [
 "Thinking about your request…",
 "İsteğin üzerinde düşünüyor…"
@@ -10894,6 +10898,10 @@
 "ما بدها قالب": [
 "No mold needed",
 "Kalıp gerekmez"
+],
+"ما سمعت شي، جرّب احكي مرة تانية.": [
+"I didn't hear anything, try speaking again.",
+"Bir şey duymadım, tekrar konuşmayı dene."
 ],
 "ما في خطوات لسا. أي تعديل بتعمله بينحفظ هون، حتى لو سكّرت الموقع.": [
 "No steps yet. Every change you make is kept here, even after you close the site.",
