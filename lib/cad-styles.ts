@@ -4,12 +4,16 @@ import type { CadEditableShape, CadPoint } from "./cad-drawing-geometry";
 import { CadModifyError } from "./cad-drawing-modify";
 
 export const LINETYPES = ["continuous", "dashed", "hidden", "center", "phantom", "dot", "dashdot"] as const;
-export type CadLinetype = typeof LINETYPES[number];
-export const LINETYPE_LABELS: Record<CadLinetype, string> = { continuous: "متصل", dashed: "متقطع", hidden: "مخفي", center: "محوري", phantom: "شبح", dot: "منقّط", dashdot: "شرطة ونقطة" };
+export type CadBuiltinLinetype = typeof LINETYPES[number];
+/** A built-in line type, or one loaded from a .lin file ("lt:NAME", defined in the drawing). */
+export type CadLinetype = CadBuiltinLinetype | `lt:${string}`;
+export type CadLinetypeDef = { name: string; description: string; pattern: number[] };
+export const isBuiltinLinetype = (t: string): t is CadBuiltinLinetype => (LINETYPES as readonly string[]).includes(t);
+export const LINETYPE_LABELS: Record<CadBuiltinLinetype, string> = { continuous: "متصل", dashed: "متقطع", hidden: "مخفي", center: "محوري", phantom: "شبح", dot: "منقّط", dashdot: "شرطة ونقطة" };
 /** Dash pattern on screen (px, the board draws non-scaling strokes). */
-export const LINETYPE_DASH: Record<CadLinetype, string | undefined> = { continuous: undefined, dashed: "10 6", hidden: "5 4", center: "18 5 4 5", phantom: "18 5 4 5 4 5", dot: "1.5 4", dashdot: "10 4 1.5 4" };
+export const LINETYPE_DASH: Record<CadBuiltinLinetype, string | undefined> = { continuous: undefined, dashed: "10 6", hidden: "5 4", center: "18 5 4 5", phantom: "18 5 4 5 4 5", dot: "1.5 4", dashdot: "10 4 1.5 4" };
 /** DXF LTYPE definitions in drawing units (mm): name, description, pattern (dash > 0, gap < 0, dot 0). */
-export const LINETYPE_DXF: Record<CadLinetype, { name: string; text: string; pattern: number[] }> = {
+export const LINETYPE_DXF: Record<CadBuiltinLinetype, { name: string; text: string; pattern: number[] }> = {
   continuous: { name: "CONTINUOUS", text: "Solid line", pattern: [] },
   dashed: { name: "DASHED", text: "Dashed __ __ __", pattern: [12.7, -6.35] },
   hidden: { name: "HIDDEN", text: "Hidden _ _ _", pattern: [6.35, -3.175] },
@@ -18,6 +22,21 @@ export const LINETYPE_DXF: Record<CadLinetype, { name: string; text: string; pat
   dot: { name: "DOT", text: "Dot . . . .", pattern: [0, -6.35] },
   dashdot: { name: "DASHDOT", text: "Dash dot __ . __", pattern: [12.7, -6.35, 0, -6.35] }
 };
+/** DXF name, description and pattern (mm) of any line type; an unknown loaded type falls back to continuous. */
+export function linetypeDef(t: CadLinetype | undefined, custom: CadLinetypeDef[] = []): { name: string; text: string; pattern: number[] } {
+  if (!t) return LINETYPE_DXF.continuous;
+  if (isBuiltinLinetype(t)) return LINETYPE_DXF[t];
+  const def = custom.find(c => "lt:" + c.name === t);
+  return def ? { name: def.name.toUpperCase(), text: def.description || def.name, pattern: def.pattern } : LINETYPE_DXF.continuous;
+}
+/** Screen dash (px) of any line type: loaded patterns are drawn at the same ratio as the built-in ones. */
+export function linetypeDash(t: CadLinetype | undefined, custom: CadLinetypeDef[] = []): string | undefined {
+  if (!t) return undefined;
+  if (isBuiltinLinetype(t)) return LINETYPE_DASH[t];
+  const pattern = linetypeDef(t, custom).pattern;
+  return pattern.length ? pattern.map(v => Math.max(1.5, Math.round(Math.abs(v) * 0.79 * 10) / 10)).join(" ") : undefined;
+}
+export const linetypeLabel = (t: CadLinetype) => isBuiltinLinetype(t) ? LINETYPE_LABELS[t] : t.slice(3);
 /** ISO 128 / AutoCAD line weights (mm). */
 export const LINEWEIGHTS = [0.13, 0.18, 0.25, 0.35, 0.5, 0.7, 1, 1.4, 2] as const;
 /** Screen width (px) for a line weight. */
@@ -28,9 +47,9 @@ export type CadLayerStyle = CadStyled & { locked?: boolean };
 export type CadStyledShape = CadEditableShape & CadStyled & { group?: number };
 
 /** The effective style: the object's own, otherwise its layer's (ByLayer). */
-export function effectiveStyle(shape: CadStyledShape, layer?: CadLayerStyle, defaultColor = "#d7e0e7"): { color: string; dash?: string; width: number; linetype: CadLinetype; lineweight?: number } {
+export function effectiveStyle(shape: CadStyledShape, layer?: CadLayerStyle, defaultColor = "#d7e0e7", custom: CadLinetypeDef[] = []): { color: string; dash?: string; width: number; linetype: CadLinetype; lineweight?: number } {
   const linetype = shape.linetype ?? layer?.linetype ?? "continuous", lineweight = shape.lineweight ?? layer?.lineweight;
-  return { color: shape.color ?? layer?.color ?? defaultColor, dash: LINETYPE_DASH[linetype], width: lineweightPx(lineweight), linetype, lineweight };
+  return { color: shape.color ?? layer?.color ?? defaultColor, dash: linetypeDash(linetype, custom), width: lineweightPx(lineweight), linetype, lineweight };
 }
 
 // ------------------------------------------------------------------------------------------------ dimension style

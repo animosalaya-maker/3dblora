@@ -4,7 +4,7 @@ import { solidsSchema } from "./solid-model";
 
 /** Line type, line weight and colour of a 2D object or layer (missing = ByLayer). */
 const cadStyleFields = {
-  linetype: z.enum(["continuous", "dashed", "hidden", "center", "phantom", "dot", "dashdot"]).optional(),
+  linetype: z.union([z.enum(["continuous", "dashed", "hidden", "center", "phantom", "dot", "dashdot"]), z.string().regex(/^lt:[A-Za-z0-9_\-. $]{1,40}$/) as z.ZodType<`lt:${string}`>]).optional(),
   lineweight: z.number().min(0.05).max(2.11).optional(),
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
 };
@@ -78,7 +78,11 @@ export const engineeringProjectModelSchema = z.object({
     dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional(),
     sheet: z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean() }).strict().optional(),
     sheets: z.array(z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean(), id: z.number().int(), name: z.string().max(40), viewports: z.array(z.object({ id: z.number().int(), title: z.string().max(60), x: z.number().finite().min(-2000).max(2000), y: z.number().finite().min(-2000).max(2000), w: z.number().finite().min(1).max(2000), h: z.number().finite().min(1).max(2000), scale: z.number().min(0).max(100000), cx: z.number().finite().min(-10000000).max(10000000).optional(), cy: z.number().finite().min(-10000000).max(10000000).optional(), hiddenLayers: z.array(z.string().max(255)).max(200) }).strict()).max(12) }).strict()).max(20).optional(),
-    xrefs: z.array(z.object({ id: z.number().int(), projectId: z.string().min(1).max(64), name: z.string().min(1).max(60), x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000), scale: z.number().positive().max(1000000), rotation: z.number().finite().min(-3600).max(3600), visible: z.boolean(), fade: z.boolean(), cache: z.object({ shapes: z.array(cadShapeSchema).max(5000), layerStyles: cadLayerStylesSchema.optional(), loadedAt: z.string().max(40) }).strict() }).strict()).max(20).optional()
+    xrefs: z.array(z.object({ id: z.number().int(), projectId: z.string().min(1).max(64), name: z.string().min(1).max(60), x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000), scale: z.number().positive().max(1000000), rotation: z.number().finite().min(-3600).max(3600), visible: z.boolean(), fade: z.boolean(), cache: z.object({ shapes: z.array(cadShapeSchema).max(5000), layerStyles: cadLayerStylesSchema.optional(), loadedAt: z.string().max(40) }).strict() }).strict()).max(20).optional(),
+    /** line types loaded from AutoCAD .lin files (mm) */
+    linetypes: z.array(z.object({ name: z.string().regex(/^[A-Za-z0-9_\-. $]{1,40}$/), description: z.string().max(120), pattern: z.array(z.number().finite().min(-10000).max(10000)).max(24) }).strict()).max(100).optional(),
+    /** hatch patterns loaded from AutoCAD .pat files (mm) */
+    hatchPatterns: z.array(z.object({ name: z.string().regex(/^[A-Za-z0-9_\-. $]{1,40}$/), description: z.string().max(120), families: z.array(z.object({ angle: z.number().finite().min(-3600).max(3600), x: z.number().finite().min(-100000).max(100000), y: z.number().finite().min(-100000).max(100000), dx: z.number().finite().min(-100000).max(100000), dy: z.number().finite().min(-100000).max(100000), dashes: z.array(z.number().finite().min(-100000).max(100000)).max(24) }).strict()).min(1).max(40) }).strict()).max(100).optional()
   }).strict().optional(),
   /** Parametric B-rep solids (lib/solid-model.ts). */
   solids: solidsSchema.optional(),

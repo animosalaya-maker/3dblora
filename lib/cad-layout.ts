@@ -1,6 +1,6 @@
 import type { PDFFont, PDFPage } from "pdf-lib";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
-import { DEFAULT_DIM_STYLE, LINETYPE_DXF, effectiveStyle, formatDimension } from "./cad-styles";
+import { DEFAULT_DIM_STYLE, effectiveStyle, formatDimension, linetypeDef } from "./cad-styles";
 import type { CadExportShape, CadExportStyles } from "./cad-drawing-export";
 import { pdfVisualRuns } from "./pdf-arabic";
 
@@ -147,10 +147,10 @@ export function sheetPrimitives(shapes: CadExportShape[], styles: CadExportStyle
   const dim = styles.dimStyle ?? DEFAULT_DIM_STYLE, T = plan.toPaper, n = plan.scale;
   const strokes: SheetStroke[] = [], texts: SheetText[] = [];
   for (const s of shapes.filter(valid)) {
-    const st = effectiveStyle(s, styles.layerStyles?.[s.layer]);
+    const st = effectiveStyle(s, styles.layerStyles?.[s.layer], undefined, styles.linetypes);
     const color = printColor(s.color ?? styles.layerStyles?.[s.layer]?.color, sheet.monochrome);
     const width = st.lineweight ?? (s.type === "dimension" ? 0.18 : 0.25);
-    const pattern = LINETYPE_DXF[st.linetype].pattern.map(v => Math.max(Math.abs(v), 0.15));
+    const pattern = linetypeDef(st.linetype, styles.linetypes).pattern.map(v => Math.max(Math.abs(v), 0.15));
     const dash = pattern.length && s.type !== "dimension" ? pattern : undefined;
     const pts = s.points.map(T), [a, b] = [pts[0], pts[pts.length - 1]];
     const push = (d: string, w = width, ds = dash) => strokes.push({ d, width: w, dash: ds, color });
