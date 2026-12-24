@@ -22,9 +22,16 @@ export const cadConstraintSchema = z.discriminatedUnion("type", [
   z.object({ id: constraintId, type: z.literal("coincident"), points: z.tuple([pointRefSchema, pointRefSchema]) }).strict(),
   z.object({ id: constraintId, type: z.literal("fixed"), point: pointRefSchema, x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000) }).strict(),
   z.object({ id: constraintId, type: z.literal("radius"), circle: z.number().int().safe(), value: constraintValue }).strict(),
-  z.object({ id: constraintId, type: z.enum(["width", "height"]), rect: z.number().int().safe(), value: constraintValue }).strict()
+  z.object({ id: constraintId, type: z.enum(["width", "height"]), rect: z.number().int().safe(), value: constraintValue }).strict(),
+  z.object({ id: constraintId, type: z.literal("collinear"), lines: z.tuple([z.number().int().safe(), z.number().int().safe()]) }).strict(),
+  z.object({ id: constraintId, type: z.enum(["concentric", "equalRadius"]), circles: z.tuple([z.number().int().safe(), z.number().int().safe()]) }).strict(),
+  z.object({ id: constraintId, type: z.literal("tangent"), line: z.number().int().safe(), circle: z.number().int().safe() }).strict(),
+  z.object({ id: constraintId, type: z.literal("angle"), lines: z.tuple([z.number().int().safe(), z.number().int().safe()]), value: z.number().finite().min(0).max(180) }).strict(),
+  z.object({ id: constraintId, type: z.literal("distance"), points: z.tuple([pointRefSchema, pointRefSchema]), value: constraintValue }).strict(),
+  z.object({ id: constraintId, type: z.literal("symmetric"), points: z.tuple([pointRefSchema, pointRefSchema]), line: z.number().int().safe() }).strict()
 ]);
 
+const snapRefSchema = z.object({ id: z.number().int().safe(), k: z.enum(["end", "mid", "center", "quad", "near"]), i: z.number().int().min(0).max(100000), t: z.number().min(0).max(1).optional() }).strict();
 export const cadShapeSchema = z.object({
   id: z.number().int().safe(),
   type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]),
@@ -36,7 +43,9 @@ export const cadShapeSchema = z.object({
   layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
   ...cadStyleFields,
   /** block instance this object belongs to */
-  group: z.number().int().safe().optional()
+  group: z.number().int().safe().optional(),
+  /** associative dimension: the object points its ends are attached to */
+  assoc: z.object({ a: snapRefSchema.optional(), b: snapRefSchema.optional() }).strict().optional()
 }).strict();
 export const cadLayerStylesSchema = z.record(
   z.string().trim().min(1).max(255),

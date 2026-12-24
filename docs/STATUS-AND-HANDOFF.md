@@ -471,3 +471,9 @@ These are requirements, not claims that implementation has begun:
 - `lib/cad-dxf-full.ts`: DXF AutoCAD 2000 كامل (handles، owners، subclass markers، جداول، model/paper space، dictionaries). تحقق بـ ezdxf: 0 أخطاء. الـ DXF القديم (`buildCadDrawingDxf`) كان بيفشل بالقراءة الصارمة (LWPOLYLINE بدون AcDbPolyline). صار التصدير من لوحة الرسم، صفحة المكتبة، DXF التصنيع وDXF الخزائن بالشكل الكامل. (`lib/engineering-dxf.ts` لسا بالشكل القديم.)
 - حدود استيراد DXF: 64MB و3 مليون زوج.
 - Tests: `tests/cad-dxf-full.test.ts`، `e2e/dwg-import.spec.ts` (على صورة Docker). غير منشور.
+
+## 2026-12-25 — أبعاد مربوطة وقيود كاملة (المرحلة 3) (branch cad/constraints)
+- أبعاد مربوطة (DIMASSOC): البُعد اللي بينرسم بأداة «قياس» على نقاط ملتقطة (نهاية، منتصف، مركز، ربع دائرة، أقرب نقطة) بينحفظ معه `assoc` (العنصر + نوع النقطة + رقمها) وبيلحق العنصر لما يتحرك أو يتغيّر حجمه (`applyDimAssociations` بـ `lib/cad-osnap.ts`، بعد حل القيود). إذا انمسح العنصر، الطرف بينفك. سحب البُعد لحاله بيفك ربطه. «فك ربط المحدد» و«أبعاد مربوطة» بلوحة نمط الأبعاد.
+- قيود جديدة (`lib/cad-constraints.ts`): على استقامة، نفس المركز، تساوي نصف القطر، مماس (خط/دائرة)، زاوية بين خطين، مسافة بين نقطتين، تناظر حول محور. Schema: `cadConstraintSchema` + حقل `assoc` بالأشكال (اختياري).
+- إصلاح: نص الأبعاد كان ينقلب («mm 300.0») بالصفحة العربية.
+- Tests: `tests/cad-constraints-more.test.ts`، وتجربة associations بـ `tests/cad-osnap.test.ts`. غير منشور.
