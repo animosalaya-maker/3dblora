@@ -1,0 +1,47 @@
+# Nightly backup of this app's live database (pg_dump via backup-pull/) into the "backups" branch of THIS repository.
+# The app checks GitHub's signed token (OIDC), so no password or secret is stored anywhere.
+# The branch keeps only the newest 14 days (one commit, rewritten each night) so the repo stays small.
+name: backup
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/backup.yml"]
+permissions:
+  id-token: write
+  contents: write
+concurrency: { group: backup, cancel-in-progress: false }
+env:
+  BACKUP_URL: https://belora-backup.78.18.5.20.sslip.io/backup
+  KEEP_DAYS: "14"
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download backup from the live app
+        run: |
+          set -euo pipefail
+          TOKEN=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=alaya-backup" | jq -r .value)
+          curl -sf --retry 10 --retry-delay 30 --retry-all-errors -H "Authorization: Bearer $TOKEN" "$BACKUP_URL" -o /tmp/backup.gz
+          [ "$(head -c 5 /tmp/backup.gz)" = PGDMP ]   # pg_dump custom format, restore with pg_restore
+          ls -l /tmp/backup.gz
+      - name: Save into the backups branch
+        run: |
+          set -euo pipefail
+          git init -q store && cd store
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          if git fetch -q --depth 1 origin backups; then git checkout -q FETCH_HEAD; fi
+          mkdir -p backups
+          DAY=$(date -u +%F)
+          rm -f backups/$DAY.*
+          split -b 90m -d -a 2 /tmp/backup.gz backups/$DAY.gz.part
+          ls backups/ | sed 's/\..*//' | sort -u | head -n -$KEEP_DAYS | while read d; do rm -f backups/$d.*; done
+          printf '%s\n' "Nightly backups of the live data (newest $KEEP_DAYS days)." \
+            "Restore: cat backups/DAY.gz.part* > db.dump; pg_restore --no-owner -d \$DATABASE_URL db.dump" > README.md
+          git checkout -q --orphan new
+          git add -A
+          git -c user.name="alaya-backup" -c user.email="backup@alaya.business" commit -qm "Backup $DAY"
+          git push -qf origin new:backups
+          ls -l backups
