@@ -780,3 +780,31 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .engineering-app .engineering-work-head{margin:4px 0}
 .engineering-app .belora-cad:not(.is-fullscreen) .cad-transform-idle{display:none}
 }
+/* ---- compact, tidy toolbars ---- */
+@media(min-width:801px){
+.engineering-app .engineering-work-head{margin:4px 0 6px;align-items:center;flex-wrap:nowrap}
+.engineering-app .engineering-work-title{display:flex;align-items:center;gap:12px;min-width:0}
+.engineering-app .engineering-work-title h1{font-size:18px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.engineering-app .engineering-section-picker{display:flex;align-items:center;gap:6px;font-size:11px;color:#a9aa9f;white-space:nowrap}
+.engineering-app .engineering-section-picker select{height:30px;max-width:220px}
+.engineering-app .engineering-work-actions{flex-wrap:nowrap;gap:6px;margin-inline-start:auto}
+.engineering-app .engineering-work-head button,.engineering-app .engineering-work-head .engineering-menu>summary{height:32px;padding:0 11px;font-size:12px;border-radius:8px;gap:6px;white-space:nowrap}
+.engineering-app .engineering-autosave{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap}
+.engineering-app .engineering-autosave small{display:none}
+}
+.belora-cad .cad-titlebar{gap:8px;padding:4px 8px}
+.belora-cad .cad-quick{gap:4px;align-items:center}
+.belora-cad .cad-quick>button,.belora-cad .cad-view-toggles button,.cad-file-menu>summary{height:30px;min-width:30px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px}
+.cad-file-menu{position:relative}
+.cad-file-menu>summary{list-style:none;cursor:pointer;border:1px solid #2c3a41;border-radius:7px;background:#172026;color:#dfe6e8}
+.cad-file-menu>summary::-webkit-details-marker{display:none}
+.cad-file-list{position:absolute;top:34px;inset-inline-start:0;z-index:30;display:grid;gap:3px;min-width:190px;padding:6px;border:1px solid #2c3a41;border-radius:9px;background:#0f1517;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.cad-file-list button{justify-content:flex-start;height:32px;width:100%}
+/* ribbon tabs and the quick tools share one row */
+.belora-cad .cad-titlebar{flex-wrap:nowrap;padding:0 8px 0 6px;min-height:38px}
+.belora-cad .cad-titlebar .cad-ribbon-tabs{flex:1 1 auto;min-width:0;border-bottom:0;background:none;padding:0;align-self:stretch}
+.belora-cad .cad-titlebar .cad-ribbon-tabs button{padding:9px 11px}
+.belora-cad .cad-titlebar .cad-quick{margin-inline-start:0;flex:none}
+.belora-cad .cad-titlebar .cad-command-search{flex:0 1 220px;min-width:120px}
+.belora-cad .cad-titlebar .cad-view-toggles{flex:none}
+.belora-cad.panels-hidden .cad-titlebar .cad-ribbon-tabs{display:flex}
