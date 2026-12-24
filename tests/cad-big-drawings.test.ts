@@ -31,7 +31,7 @@ test("100 000 objects pass the schema; gzip model bodies are read and limited", 
   const text = JSON.stringify({ model });
   const gz = gzipSync(text);
   assert.ok(gz.length * 5 < text.length);
-  const req = (body: Uint8Array | string, headers: Record<string, string> = {}) => new Request("http://x/", { method: "POST", body, headers });
+  const req = (body: Uint8Array | string, headers: Record<string, string> = {}) => new Request("http://x/", { method: "POST", body: body as unknown as BodyInit, headers });
   assert.equal(await readModelRequestText(req(gz, { "content-encoding": "gzip" })), text);
   assert.equal(await readModelRequestText(req("{}")), "{}");
   assert.equal(await readModelRequestText(req(gz, { "content-encoding": "gzip" }), { compressed: 1000, text: 1e9 }), null);
