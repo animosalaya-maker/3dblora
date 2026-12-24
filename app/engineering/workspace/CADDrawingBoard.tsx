@@ -70,6 +70,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const [angleSnap,setAngleSnap]=useState(false);
  const [angleStep,setAngleStep]=useState(15);
  const [viewBox,setViewBox]=useState({x:0,y:0,width:1000,height:620});
+ // the drawing always fills its box: the view keeps the box's proportions (no empty bands at the sides)
+ const [boxAspect,setBoxAspect]=useState(0);
+ useEffect(()=>{const el=svg.current;if(!el||typeof ResizeObserver==="undefined")return;const ro=new ResizeObserver(([entry])=>{const {width,height}=entry.contentRect;if(width>20&&height>20)setBoxAspect(height/width);});ro.observe(el);return()=>ro.disconnect();},[]);
+ useEffect(()=>{if(!boxAspect)return;const want=viewBox.width*boxAspect;if(Math.abs(want-viewBox.height)/viewBox.height<0.002)return;setViewBox(v=>({x:v.x,y:v.y+(v.height-v.width*boxAspect)/2,width:v.width,height:v.width*boxAspect}));},[boxAspect,viewBox.width,viewBox.height]);
  const [draft,setDraft]=useState<Shape|null>(null);
  const [cursor,setCursor]=useState({x:0,y:0});
  const [rotation,setRotation]=useState(15);
@@ -244,12 +248,18 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  return <section className={"belora-cad"+(fullscreen?" is-fullscreen":"")+(inspectorOpen?"":" inspector-closed")+(panelsHidden?" panels-hidden":"")} aria-label="مساحة الرسم Draft">
   <input ref={fileInput} type="file" accept=".json,.dxf,application/json,text/plain" hidden onChange={e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)void importProject(file);input.value="";}}/>
   <header className="cad-titlebar">
-   <div className="cad-titlebar-brand"><strong>BLORA CAD · Draft</strong><small>رسم ثنائي الأبعاد · mm</small></div>
+   <nav className="cad-ribbon-tabs" role="tablist" aria-label="أقسام شريط الأدوات">{([["home","الرئيسية"],["arch","عمارة"],["mep","تمديدات"],["insert","إدراج"],["annotate","تعليقات وأبعاد"],["params","معلمات"],["view","عرض"],["manage","إدارة"],["output","إخراج"],["library","المكتبة"],["ai","الذكاء"]] as Array<[typeof ribbonTab,string]>).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={ribbonTab===id} onClick={()=>setRibbonTab(id)}>{label}</button>)}</nav>
    <div className="cad-quick" role="toolbar" aria-label="الوصول السريع">
-    <button type="button" onClick={()=>fileInput.current?.click()} title="فتح ملف DXF أو CAD JSON"><FileUp size={15}/> فتح ملف</button>
-    {onSave&&<button type="button" onClick={onSave} title="حفظ المشروع (نسخة جديدة)"><Save size={15}/> حفظ</button>}
-    <button type="button" onClick={exportProject} title="تنزيل الرسم كملف CAD JSON"><FileDown size={15}/> تنزيل CAD JSON</button>
-    <button type="button" onClick={()=>window.print()} title="طباعة الصفحة"><Printer size={15}/> طباعة</button>
+    {/* file actions live in one small menu */}
+    <details className="cad-file-menu" onClick={e=>{if((e.target as HTMLElement).closest(".cad-file-list button"))(e.currentTarget as HTMLDetailsElement).open=false;}}>
+     <summary title="فتح وتنزيل وطباعة"><FileUp size={15}/> ملف ▾</summary>
+     <div className="cad-file-list">
+      <button type="button" onClick={()=>fileInput.current?.click()} title="فتح ملف DXF أو CAD JSON"><FileUp size={15}/> فتح ملف</button>
+      <button type="button" onClick={exportProject} title="تنزيل الرسم كملف CAD JSON"><FileDown size={15}/> تنزيل CAD JSON</button>
+      <button type="button" onClick={()=>window.print()} title="طباعة الصفحة"><Printer size={15}/> طباعة</button>
+     </div>
+    </details>
+    {onSave&&<button type="button" onClick={onSave} aria-label="حفظ" title="حفظ المشروع (نسخة جديدة)"><Save size={15}/></button>}
     <button type="button" onClick={undo} disabled={!past.length} aria-label="تراجع سريع" title="تراجع (Ctrl+Z)"><Undo2 size={15}/></button>
     <button type="button" onClick={redo} disabled={!future.length} aria-label="إعادة سريعة" title="إعادة (Ctrl+Y)"><Redo2 size={15}/></button>
    </div>
@@ -257,14 +267,14 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
     <Search size={14}/><input aria-label="ابحث عن أمر" list="cad-command-list" placeholder="ابحث عن أمر…" value={commandSearch} onChange={e=>setCommandSearch(e.target.value)}/>
     <datalist id="cad-command-list">{commandCatalog.map(([label])=><option key={label} value={label}/>)}</datalist>
    </form>
-   {onSwitchToStudio&&<span className="cad-mode-switch"><button type="button" aria-pressed="true">Draft</button><button type="button" onClick={onSwitchToStudio} title="الانتقال إلى النمذجة ثلاثية الأبعاد">Studio</button></span>}
+   {/* Draft/Studio switching is the workspace's own mode switch above the board */}
    <span className="cad-view-toggles">
-    <button type="button" onClick={()=>setFullscreen(v=>!v)} aria-pressed={fullscreen} title={fullscreen?"الخروج من ملء الشاشة (Ctrl+Shift+F)":"ملء الشاشة (Ctrl+Shift+F)"}>{fullscreen?<Minimize2 size={15}/>:<Maximize2 size={15}/>}{fullscreen?"تصغير":"ملء الشاشة"}</button>
-    <button type="button" onClick={()=>setInspectorOpen(v=>!v)} aria-pressed={!inspectorOpen} title={inspectorOpen?"إغلاق لوحة الخصائص":"فتح لوحة الخصائص"}>{inspectorOpen?<PanelRightClose size={15}/>:<PanelRightOpen size={15}/>}الخصائص</button>
-    <button type="button" onClick={()=>setPanelsHidden(v=>!v)} aria-pressed={panelsHidden} title="إخفاء الأشرطة الإضافية لتكبير مساحة الرسم"><Focus size={15}/>{panelsHidden?"إظهار الأشرطة":"تركيز"}</button>
+    <button type="button" onClick={()=>setFullscreen(v=>!v)} aria-pressed={fullscreen} aria-label={fullscreen?"تصغير":"ملء الشاشة"} title={fullscreen?"الخروج من ملء الشاشة (Ctrl+Shift+F)":"ملء الشاشة (Ctrl+Shift+F)"}>{fullscreen?<Minimize2 size={15}/>:<Maximize2 size={15}/>}</button>
+    <button type="button" onClick={()=>setInspectorOpen(v=>!v)} aria-pressed={!inspectorOpen} aria-label="الخصائص" title={inspectorOpen?"إغلاق لوحة الخصائص":"فتح لوحة الخصائص"}>{inspectorOpen?<PanelRightClose size={15}/>:<PanelRightOpen size={15}/>}</button>
+    <button type="button" onClick={()=>setPanelsHidden(v=>!v)} aria-pressed={panelsHidden} aria-label={panelsHidden?"إظهار الأشرطة":"تركيز"} title="إخفاء الأشرطة الإضافية لتكبير مساحة الرسم"><Focus size={15}/></button>
    </span>
   </header>
-  {mep3d&&<MepView3D shapes={shapes} onClose={()=>setMep3d(false)}/>}<nav className="cad-ribbon-tabs" role="tablist" aria-label="أقسام شريط الأدوات">{([["home","الرئيسية"],["arch","عمارة"],["mep","تمديدات"],["insert","إدراج"],["annotate","تعليقات وأبعاد"],["params","معلمات"],["view","عرض"],["manage","إدارة"],["output","إخراج"],["library","المكتبة"],["ai","الذكاء"]] as Array<[typeof ribbonTab,string]>).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={ribbonTab===id} onClick={()=>setRibbonTab(id)}>{label}</button>)}</nav>
+  {mep3d&&<MepView3D shapes={shapes} onClose={()=>setMep3d(false)}/>}
   <div className="belora-cad-tools cad-main-tools cad-ribbon">{ribbonTab==="home"&&<>
    <section className="cad-rb-panel"><div className="cad-rb-row">
     {rbTool("line","خط",Minus,"خط مستقيم بين نقطتين (L)",true)}{rbTool("poly","مضلّع",Hexagon,"مضلّع مغلق: انقر الرؤوس وانقر مرتين للإنهاء (PL)",true)}{rbTool("circle","دائرة",Circle,"دائرة بالمركز ونصف القطر (C)",true)}{rbTool("arc","قوس",Spline,"قوس (A)",true)}

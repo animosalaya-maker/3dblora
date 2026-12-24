@@ -795,6 +795,10 @@
 "Hide side panel",
 "Yan paneli gizle"
 ],
+"إخفاء لوحة الإعدادات": [
+"Hide settings panel",
+"Ayar panelini gizle"
+],
 "إدارة": [
 "Manage",
 "Yönet"
@@ -1058,6 +1062,10 @@
 "إظهار اللوحة الجانبية": [
 "Show side panel",
 "Yan paneli göster"
+],
+"إظهار لوحة الإعدادات": [
+"Show settings panel",
+"Ayar panelini göster"
 ],
 "إظهار وإخفاء طبقات الرسم": [
 "Show and hide drawing layers",
@@ -1994,6 +2002,10 @@
 "الإضاءة المطلوبة": [
 "Light needed",
 "Gereken ışık"
+],
+"الإعدادات": [
+"Settings",
+"Ayarlar"
 ],
 "الإكسسوارات": [
 "Hardware",
@@ -9495,6 +9507,10 @@
 "Open a DXF or CAD JSON file",
 "DXF veya CAD JSON dosyası aç"
 ],
+"فتح وتنزيل وطباعة": [
+"Open, download and print",
+"Aç, indir ve yazdır"
+],
 "فتحات ومسافات الحماية تحتاج تحققاً حرارياً وميكانيكياً": [
 "Openings and protection distances need thermal and mechanical verification",
 "Açıklıklar ve koruma mesafeleri termal ve mekanik doğrulama gerektirir"
@@ -12102,6 +12118,10 @@
 "ملف مستورد": [
 "Imported file",
 "İçe aktarılan dosya"
+],
+"ملف ▾": [
+"File ▾",
+"Dosya ▾"
 ],
 "ملفات CAD": [
 "CAD files",
