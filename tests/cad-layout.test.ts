@@ -56,3 +56,40 @@ test("PDF is one page of the chosen paper size", async () => {
   assert.ok(Math.abs(width - 297 * 72 / 25.4) < 0.01 && Math.abs(height - 210 * 72 / 25.4) < 0.01);
   assert.equal(doc.getTitle(), "Base plate");
 });
+
+test("layouts: legacy single sheet becomes one sheet with one viewport", async () => {
+  const { layoutSheets } = await import("../lib/cad-layout");
+  const sheets = layoutSheets({ sheet: { ...DEFAULT_SHEET, paper: "A4", scale: 10, title: "X" } });
+  assert.equal(sheets.length, 1); assert.equal(sheets[0].viewports.length, 1);
+  assert.equal(sheets[0].viewports[0].scale, 10); assert.equal(sheets[0].title, "X");
+});
+
+test("viewports: own scale, centre, hidden layers, kept inside the frame", async () => {
+  const { planViewport, clampViewport } = await import("../lib/cad-layout");
+  const shapes: CadExportShape[] = [rect, { id: 2, type: "line", points: [{ x: 0, y: 0 }, { x: 10, y: 10 }], layer: "H" }];
+  const vp = { id: 1, title: "", x: 100, y: 50, w: 100, h: 100, scale: 2, cx: 300, cy: 200, hiddenLayers: ["H"] };
+  const plan = planViewport(shapes, vp);
+  assert.equal(plan.visible.length, 1); assert.equal(plan.scale, 2);
+  const c = plan.toPaper({ x: 300, y: 200 });
+  assert.ok(Math.abs(c.x - 150) < 1e-9 && Math.abs(c.y - 100) < 1e-9);
+  const p = plan.toPaper({ x: 400, y: 200 }); assert.ok(Math.abs(p.x - 200) < 1e-9);
+  const clamped = clampViewport({ ...vp, x: 1000, y: -50, w: 5000 }, { paper: "A4", orientation: "landscape" });
+  assert.equal(clamped.x, 20); assert.equal(clamped.y, 10); assert.equal(clamped.w, 267);
+});
+
+test("layout PDF has one page per sheet, each in its own paper size", async () => {
+  const { buildCadLayoutPdf, layoutSheets } = await import("../lib/cad-layout");
+  const a3 = layoutSheets({})[0];
+  const a4 = { ...a3, id: 2, name: "L2", paper: "A4" as const, viewports: [{ ...a3.viewports[0], id: 1, w: 100, h: 80 }, { id: 2, title: "Detail A", x: 150, y: 20, w: 60, h: 60, scale: 1, cx: 0, cy: 0, hiddenLayers: [] }] };
+  const doc = await PDFDocument.load(await buildCadLayoutPdf([rect], {}, [a3, a4]));
+  assert.equal(doc.getPageCount(), 2);
+  assert.ok(Math.abs(doc.getPage(0).getSize().width - 420 * 72 / 25.4) < 0.01);
+  assert.ok(Math.abs(doc.getPage(1).getSize().width - 297 * 72 / 25.4) < 0.01);
+});
+
+test("saved layouts pass the project schema", async () => {
+  const { engineeringProjectModelSchema } = await import("../lib/engineering");
+  const { layoutSheets } = await import("../lib/cad-layout");
+  const r = engineeringProjectModelSchema.safeParse({ schemaVersion: 1, domain: "engineering", kind: "custom-product", units: "mm", dimensions: { width: 1, height: 1, depth: 1 }, parameters: {}, customParts: [], cadDrawing: { shapes: [], layers: ["0"], sheets: layoutSheets({}, "2026-12-25") } });
+  assert.ok(r.success);
+});
