@@ -4307,6 +4307,10 @@
 "Click where to insert the block.",
 "Bloğun ekleneceği yere tıklayın."
 ],
+"انقر مكان إدراج الرسمة المرتبطة.": [
+"Click where to place the attached drawing.",
+"Eklenen çizimin yerine tıklayın."
+],
 "انقر مكان الزاوية العلوية للجدول.": [
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
@@ -4382,6 +4386,10 @@
 "بالدقيقة": [
 "per minute",
 "dakikada"
+],
+"باهت": [
+"Faded",
+"Soluk"
 ],
 "بثق مقطع": [
 "Extrude profile",
@@ -4894,6 +4902,14 @@
 "تحدث": [
 "Talk",
 "Konuş"
+],
+"تحديث": [
+"Reload",
+"Yenile"
+],
+"تحديث المراجع": [
+"Reload references",
+"Referansları yenile"
 ],
 "تحديد": [
 "Select",
@@ -6218,6 +6234,10 @@
 "تم تأكيد بريدك الإلكتروني. سجّل الدخول للمتابعة.": [
 "Your email is confirmed. Sign in to continue.",
 "E-postanız doğrulandı. Devam etmek için giriş yapın."
+],
+"تم تحديث المرجع من مشروعه.": [
+"Reference reloaded from its project.",
+"Referans projesinden yenilendi."
 ],
 "تم تحديث المشروع.": [
 "Project updated.",
@@ -7927,6 +7947,14 @@
 "passengers; seat layout is preliminary",
 "yolcu; koltuk yerleşimi ön niteliktedir"
 ],
+"ربط رسمة": [
+"Attach drawing",
+"Çizim ekle"
+],
+"ربط رسمة من مشروع": [
+"Attach a drawing from a project",
+"Projeden çizim ekle"
+],
 "ربع الدائرة": [
 "Quadrant",
 "Çeyrek"
@@ -9047,6 +9075,10 @@
 "Portrait",
 "Dikey"
 ],
+"ظاهر": [
+"Visible",
+"Görünür"
+],
 "عادية": [
 "Default",
 "Varsayılan"
@@ -9511,6 +9543,10 @@
 "Preparing…",
 "Hazırlanıyor…"
 ],
+"عم يجيب المشاريع…": [
+"Loading projects…",
+"Projeler yükleniyor…"
+],
 "عم يفكّر بطلبك…": [
 "Thinking about your request…",
 "İsteğin üzerinde düşünüyor…"
@@ -9830,6 +9866,10 @@
 "فشل تنزيل التحديث — جرّب مرة تانية": [
 "Update download failed — try again",
 "Güncelleme indirilemedi — tekrar dene"
+],
+"فك الربط": [
+"Detach",
+"Ayır"
 ],
 "فك القالب وإخراج القطعة": [
 "Stripping the mold",
@@ -11251,6 +11291,10 @@
 "No solids yet. Design in 3D and the drawing appears here.",
 "Henüz katı yok. 3D tasarlayın, çizimi burada çıkar."
 ],
+"ما في مشاريع تانية فيها رسمة 2D.": [
+"No other projects with a 2D drawing.",
+"2B çizimi olan başka proje yok."
+],
 "ما في نتائج. جرّب «منتج من الصفر».": [
 "No results. Try “product from scratch”.",
 "Sonuç yok. “Sıfırdan ürün” deneyin."
@@ -11618,6 +11662,10 @@
 "مراجع": [
 "Reviewer",
 "İnceleyici"
+],
+"مراجع خارجية (XREF)": [
+"External references (XREF)",
+"Dış referanslar (XREF)"
 ],
 "مراوح": [
 "Fans",
