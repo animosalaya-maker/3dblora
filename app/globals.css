@@ -842,7 +842,7 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-sheet-form small { color: #8b98a3; font-size: 11px; }
 .cad-sheet-warn { margin: 0; padding: 7px 9px; border-radius: 6px; background: rgba(220,90,70,.14); color: #f0a79a; font-size: 12px; }
 .cad-sheet-preview { min-height: 0; padding: 14px; display: grid; place-items: center; background: #1a2026; overflow: hidden; }
-.cad-sheet-preview svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 18px rgba(0,0,0,.5)); }
+.cad-sheet-preview > svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 18px rgba(0,0,0,.5)); }
 .cad-sheet-preview text { font-family: "Noto Sans Arabic", Arial, sans-serif; }
 @media (max-width: 760px) { .cad-sheet-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .cad-sheet-form { border-inline-end: 0; max-height: 45vh; } }
 
@@ -851,3 +851,26 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-osnap-modes label { display: inline-flex; gap: 4px; align-items: center; white-space: nowrap; }
 .cad-osnap-modes svg { color: #ffd34d; flex: none; }
 .cad-osnap-marker text { font-family: inherit; paint-order: stroke; stroke: rgba(0,0,0,.7); stroke-width: 3px; }
+.cad-sheet-tabs { display: flex; gap: 4px; align-items: center; overflow-x: auto; max-width: 60%; }
+.cad-sheet-tabs button, .cad-vp-list button { border: 1px solid rgba(255,255,255,.12); background: rgba(255,255,255,.04); color: #c8d1d8; border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.cad-sheet-tabs button.active, .cad-vp-list button.active { border-color: rgba(231,196,107,.6); color: #f2d68c; background: rgba(231,196,107,.12); }
+.cad-sheet-tabs button:disabled, .cad-vp-list button:disabled { opacity: .4; }
+.cad-sheet-dialog > header > span { margin-inline-start: auto; }
+.cad-sheet-dialog > header > button { margin-inline-start: 0; }
+.cad-vp-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.cad-vp-box { display: grid !important; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.cad-vp-box label { display: grid !important; grid-template-columns: 1fr !important; gap: 2px !important; font-size: 10px !important; }
+.cad-sheet-form details { font-size: 12px; color: #aab4bd; }
+.cad-sheet-form details label { display: flex; gap: 6px; padding: 2px 0; }
+.cad-sheet-row { display: flex; gap: 6px; }
+.cad-sheet-row button, .cad-sheet-danger { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #c8d1d8; cursor: pointer; }
+.cad-sheet-danger { color: #f0a79a; border-color: rgba(220,90,70,.35); }
+.cad-sheet-preview { position: relative; }
+.cad-sheet-mode { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; gap: 4px; z-index: 1; }
+.cad-sheet-mode button { display: inline-flex; gap: 4px; align-items: center; font-size: 12px; padding: 4px 9px; border-radius: 6px; border: 1px solid rgba(255,255,255,.14); background: rgba(15,20,24,.85); color: #c8d1d8; cursor: pointer; }
+.cad-sheet-mode button[aria-pressed=true] { color: #f2d68c; border-color: rgba(231,196,107,.6); }
+.cad-sheet-preview > svg { touch-action: none; }
+.cad-vp-hit { stroke: rgba(40,120,220,.35); stroke-width: .3; stroke-dasharray: 2 1.5; }
+.cad-vp-hit.active { stroke: #1e7be0; stroke-width: .5; }
+.cad-vp-handle { fill: #1e7be0; cursor: nwse-resize; }
+@media print { .cad-vp-hit, .cad-vp-handle { display: none; } }

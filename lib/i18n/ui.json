@@ -103,6 +103,14 @@
 "PCB, parts and wiring",
 "PCB, parçalar ve bağlantılar"
 ],
+"PDF كل الأوراق": [
+"PDF of all sheets",
+"Tüm paftalar PDF"
+],
+"PDF هالورقة بس": [
+"PDF of this sheet",
+"Sadece bu pafta PDF"
+],
 "SIDE · الجانب": [
 "SIDE",
 "YAN"
@@ -2691,6 +2699,10 @@
 "Drawing",
 "Teknik resim"
 ],
+"الرسمة أكبر من المنظر بهالمقياس. صغّر المقياس أو كبّر المنظر.": [
+"The drawing is larger than the viewport at this scale. Use a smaller scale or a bigger viewport.",
+"Çizim bu ölçekte görünümden büyük. Ölçeği küçültün veya görünümü büyütün."
+],
 "الرفع الكلي": [
 "Total head",
 "Toplam basma yüksekliği"
@@ -2943,6 +2955,10 @@
 "Power and services",
 "Enerji ve hizmetler"
 ],
+"الطبقات الظاهرة بهالمنظر": [
+"Layers shown in this viewport",
+"Bu görünümde görünen katmanlar"
+],
 "الطبقات:": [
 "Layers:",
 "Katmanlar:"
@@ -3130,6 +3146,10 @@
 "العنصر لا يحتوي على نقاط كافية.": [
 "The item doesn't have enough points.",
 "Öğede yeterli nokta yok."
+],
+"العنوان": [
+"Title",
+"Başlık"
 ],
 "العودة إلى الرئيسية": [
 "Back to home",
@@ -3866,6 +3886,10 @@
 "الملف ليس STEP أو STL صالحاً.": [
 "The file is not a valid STEP or STL.",
 "Dosya geçerli bir STEP veya STL değil."
+],
+"المناظر": [
+"Viewports",
+"Görünüm pencereleri"
 ],
 "المنتج الظاهر": [
 "Visible product",
@@ -4903,9 +4927,17 @@
 "Move",
 "Taşı"
 ],
+"تحريك الرسمة جوّاه": [
+"Pan inside",
+"İçeride kaydır"
+],
 "تحريك العرض": [
 "Pan view",
 "Görünümü kaydır"
+],
+"تحريك المنظر": [
+"Move viewport",
+"Görünümü taşı"
 ],
 "تحريك: اسحب الأسهم لتحريك المكوّن (W)": [
 "Move: drag the arrows to move the component (W)",
@@ -6643,6 +6675,10 @@
 "Optimised sheet layout DXF (with rotation)",
 "Optimize plaka yerleşimi DXF (döndürmeli)"
 ],
+"توسيط": [
+"Center",
+"Ortala"
+],
 "توقف الطلب قبل اكتماله.": [
 "The request stopped before finishing.",
 "İstek tamamlanmadan durdu."
@@ -7231,6 +7267,10 @@
 "Delete the selected component (Delete)",
 "Seçili bileşeni sil (Delete)"
 ],
+"حذف المنظر": [
+"Delete viewport",
+"Görünümü sil"
+],
 "حذف عنصر رسم": [
 "Delete drawing item",
 "Çizim öğesini sil"
@@ -7242,6 +7282,10 @@
 "حذف مكوّن": [
 "Delete component",
 "Bileşeni sil"
+],
+"حذف هالورقة": [
+"Delete this sheet",
+"Bu paftayı sil"
 ],
 "حرف.": [
 "character.",
@@ -9802,6 +9846,10 @@
 "فلنجة": [
 "Flange",
 "Flanş"
+],
+"فوق": [
+"Top",
+"Üst"
 ],
 "فولاذ": [
 "Steel",
@@ -12539,6 +12587,10 @@
 "Side view",
 "Yan görünüş"
 ],
+"منظر جديد": [
+"New viewport",
+"Yeni görünüm"
+],
 "منظر علوي": [
 "Top view",
 "Üst görünüş"
@@ -12834,6 +12886,10 @@
 "نسخ المكوّن المحدد (Ctrl+D)": [
 "Copy the selected component (Ctrl+D)",
 "Seçili bileşeni kopyala (Ctrl+D)"
+],
+"نسخ الورقة": [
+"Duplicate sheet",
+"Paftayı kopyala"
 ],
 "نسخ بنقطة": [
 "Copy",
@@ -13335,6 +13391,10 @@
 "Plot sheet",
 "Çizim paftası"
 ],
+"ورقة جديدة": [
+"New sheet",
+"Yeni pafta"
+],
 "ورقة وطباعة": [
 "Sheet & plot",
 "Pafta ve çıktı"
@@ -13430,6 +13490,10 @@
 "يرجى مراجعة القيم": [
 "Please review the values",
 "Lütfen değerleri gözden geçirin"
+],
+"يسار": [
+"Left",
+"Sol"
 ],
 "يستخدم الموقع مكونات ومحتوى مفتوحاً وفق تراخيصها:": [
 "This site uses open components and content under their licences:",
