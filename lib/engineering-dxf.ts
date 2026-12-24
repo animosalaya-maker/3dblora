@@ -86,7 +86,7 @@ export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): strin
  out.push(...pair(0,"ENDTAB"),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"ENTITIES"));
  for(const entity of entities) out.push(...entity);
  if(model.cadDrawing?.shapes.length){
-  const drawingDxf=buildCadDrawingDxf(model.cadDrawing.shapes);
+  const drawingDxf=buildCadDrawingDxf(model.cadDrawing.shapes,{layerStyles:model.cadDrawing.layerStyles,dimStyle:model.cadDrawing.dimStyle});
   const entityStart="0\r\nSECTION\r\n2\r\nENTITIES\r\n";
   const entityEnd="0\r\nENDSEC\r\n0\r\nEOF\r\n";
   const start=drawingDxf.indexOf(entityStart);

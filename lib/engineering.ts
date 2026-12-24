@@ -2,6 +2,13 @@ import { electronicsDesignSchema, validateElectronicsDesign } from "./electronic
 import { z } from "zod";
 import { solidsSchema } from "./solid-model";
 
+/** Line type, line weight and colour of a 2D object or layer (missing = ByLayer). */
+const cadStyleFields = {
+  linetype: z.enum(["continuous", "dashed", "hidden", "center", "phantom", "dot", "dashdot"]).optional(),
+  lineweight: z.number().min(0.05).max(2.11).optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional()
+};
+
 export const engineeringCategorySchema = z.enum(["electronics", "wheelchair", "mechanical", "hydraulic-seat", "bicycle", "scooter", "cup", "bus-model", "caravan", "electric-heater", "microwave", "custom-product"]);
 
 const pointRefSchema = z.object({ id: z.number().int().safe(), i: z.number().int().min(0).max(9999) }).strict();
@@ -42,14 +49,31 @@ export const engineeringProjectModelSchema = z.object({
         y: z.number().finite().min(-10000000).max(10000000)
       }).strict()).min(2).max(10000),
       text: z.string().min(1).max(500).refine((value) => !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value)).optional(),
-      layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))
+      layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
+      ...cadStyleFields,
+      /** block instance this object belongs to */
+      group: z.number().int().safe().optional()
     }).strict()).max(5000),
     layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))).max(100),
     layerStyles: z.record(
       z.string().trim().min(1).max(255),
-      z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), locked: z.boolean().optional() }).strict()
+      z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), locked: z.boolean().optional(), linetype: cadStyleFields.linetype, lineweight: cadStyleFields.lineweight }).strict()
     ).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.").optional(),
-    constraints: z.array(cadConstraintSchema).max(500).optional()
+    constraints: z.array(cadConstraintSchema).max(500).optional(),
+    /** block definitions (shapes relative to the base point) */
+    blocks: z.array(z.object({
+      name: z.string().trim().min(1).max(60),
+      base: z.object({ x: z.number().finite(), y: z.number().finite() }).strict(),
+      shapes: z.array(z.object({
+        id: z.number().int().safe(),
+        type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]),
+        points: z.array(z.object({ x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000) }).strict()).min(2).max(10000),
+        text: z.string().min(1).max(500).optional(),
+        layer: z.string().trim().min(1).max(255),
+        ...cadStyleFields
+      }).strict()).min(1).max(2000)
+    }).strict()).max(200).optional(),
+    dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional()
   }).strict().optional(),
   /** Parametric B-rep solids (lib/solid-model.ts). */
   solids: solidsSchema.optional(),

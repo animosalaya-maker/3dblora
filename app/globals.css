@@ -808,3 +808,16 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .belora-cad .cad-titlebar .cad-command-search{flex:0 1 220px;min-width:120px}
 .belora-cad .cad-titlebar .cad-view-toggles{flex:none}
 .belora-cad.panels-hidden .cad-titlebar .cad-ribbon-tabs{display:flex}
+
+/* CAD: object/layer line style (inspector), blocks panel, dimension style */
+.cad-style-fields { display: grid; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+.cad-style-fields > strong { font-size: 13px; color: #e7c46b; }
+.cad-style-fields label { display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 8px; font-size: 12px; color: #aab4bd; }
+.cad-style-fields select { width: 100%; min-height: 30px; }
+.cad-style-fields input[type=color] { width: 44px; height: 28px; padding: 0; border: 1px solid rgba(255,255,255,.15); background: none; }
+.cad-style-fields .cad-inline { display: flex; gap: 6px; align-items: center; }
+.cad-style-fields .cad-inline button { font-size: 11px; padding: 4px 8px; }
+.cad-blocks .cad-rb-form { display: grid; gap: 4px; min-width: 170px; }
+.cad-blocks .cad-inline, .cad-rb-form.cad-inline { display: flex; gap: 8px; align-items: center; }
+.cad-blocks .cad-inline input { width: 64px; }
+.cad-check { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
