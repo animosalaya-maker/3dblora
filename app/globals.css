@@ -885,3 +885,4 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-xref-picker li button:hover { border-color: rgba(231,196,107,.5); }
 .cad-xref-picker li span { color: #8b98a3; font-size: 12px; }
 .cad-xref-picker small { color: #8b98a3; font-size: 11px; }
+.cad-link-button { background: none; border: 0; padding: 0; color: #e7c46b; text-decoration: underline; cursor: pointer; font-size: 11px; }

@@ -1,5 +1,5 @@
 import { cadTextCorners, cadTextFrame } from "./cad-text";
-import { DEFAULT_DIM_STYLE, LINETYPES, LINETYPE_DXF, effectiveStyle, formatDimension, type CadDimStyle, type CadLayerStyle, type CadLinetype } from "./cad-styles";
+import { DEFAULT_DIM_STYLE, effectiveStyle, formatDimension, linetypeDef, type CadDimStyle, type CadLayerStyle, type CadLinetype, type CadLinetypeDef } from "./cad-styles";
 export type CadExportShape = {
   id: number;
   type: "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text";
@@ -11,7 +11,7 @@ export type CadExportShape = {
   color?: string;
   group?: number;
 };
-export type CadExportStyles = { layerStyles?: Record<string, CadLayerStyle>; dimStyle?: CadDimStyle };
+export type CadExportStyles = { layerStyles?: Record<string, CadLayerStyle>; dimStyle?: CadDimStyle; linetypes?: CadLinetypeDef[] };
 
 /** DXF R2000 strings are code-page text; non-ASCII characters (Arabic, Ø, °) are written as \U+XXXX escapes. */
 const dxfString = (value: string) => value.replace(/[^\x20-\x7e]/g, (char) => "\\U+" + char.charCodeAt(0).toString(16).toUpperCase().padStart(4, "0"));
@@ -36,15 +36,18 @@ export function buildCadDrawingDxf(shapes: CadExportShape[], styles: CadExportSt
   const usedTypes = new Set<CadLinetype>(["continuous", ...shapes.flatMap(s => s.linetype ? [s.linetype] : []), ...Object.values(layerStyles).flatMap(l => l.linetype ? [l.linetype] : [])]);
   const out = ["0", "SECTION", "2", "HEADER", "9", "$ACADVER", "1", "AC1015", "9", "$INSUNITS", "70", "4", "9", "$LWDISPLAY", "290", "1", "0", "ENDSEC",
     "0", "SECTION", "2", "TABLES", "0", "TABLE", "2", "LTYPE", "70", String(usedTypes.size)];
-  for (const type of LINETYPES.filter(t => usedTypes.has(t))) {
-    const def = LINETYPE_DXF[type], total = def.pattern.reduce((sum, v) => sum + Math.abs(v), 0);
-    out.push("0", "LTYPE", "2", def.name, "70", "0", "3", def.text, "72", "65", "73", String(def.pattern.length), "40", String(total));
+  const custom = styles.linetypes ?? [];
+  const defs = [...new Map([...usedTypes].map(t => linetypeDef(t, custom)).map(d => [d.name, d])).values()];
+  out.splice(out.indexOf("LTYPE") + 2, 1, String(defs.length));
+  for (const def of defs) {
+    const total = def.pattern.reduce((sum, v) => sum + Math.abs(v), 0);
+    out.push("0", "LTYPE", "2", dxfString(def.name), "70", "0", "3", dxfString(def.text), "72", "65", "73", String(def.pattern.length), "40", String(total));
     for (const v of def.pattern) out.push("49", String(v), "74", "0");
   }
   out.push("0", "ENDTAB", "0", "TABLE", "2", "LAYER", "70", String(layerNames.length));
   for (const name of layerNames) {
     const ls = styleOfLayer(name);
-    out.push("0", "LAYER", "2", name, "70", "0", "62", "7", "6", LINETYPE_DXF[ls.linetype ?? "continuous"].name);
+    out.push("0", "LAYER", "2", name, "70", "0", "62", "7", "6", linetypeDef(ls.linetype, custom).name);
     if (ls.lineweight) out.push("370", String(Math.round(ls.lineweight * 100)));
     if (ls.color) out.push("420", trueColor(ls.color));
   }
@@ -54,7 +57,7 @@ export function buildCadDrawingDxf(shapes: CadExportShape[], styles: CadExportSt
     const startIndex = out.length;
     emitShape(shape);
     // the object's own line type / weight / colour after each entity's layer (group 8); none means ByLayer
-    const extra = [...(shape.linetype ? ["6", LINETYPE_DXF[shape.linetype].name] : []), ...(shape.lineweight ? ["370", String(Math.round(shape.lineweight * 100))] : []), ...(shape.color ? ["420", trueColor(shape.color)] : [])];
+    const extra = [...(shape.linetype ? ["6", linetypeDef(shape.linetype, custom).name] : []), ...(shape.lineweight ? ["370", String(Math.round(shape.lineweight * 100))] : []), ...(shape.color ? ["420", trueColor(shape.color)] : [])];
     if (extra.length) for (let i = out.length - 2; i >= startIndex; i -= 2) if (out[i] === "8" && out[i - 2] === "0") out.splice(i + 2, 0, ...extra);
   }
   out.push("0", "ENDSEC", "0", "EOF");
@@ -99,7 +102,7 @@ export function buildCadDrawingSvg(shapes: CadExportShape[], styles: CadExportSt
   const dimStyle = styles.dimStyle ?? DEFAULT_DIM_STYLE;
   const elements = shapes.filter(validPoints).map((shape) => {
     const [a, b] = [shape.points[0], shape.points[shape.points.length - 1]];
-    const st = effectiveStyle(shape, styles.layerStyles?.[shape.layer], "#000000");
+    const st = effectiveStyle(shape, styles.layerStyles?.[shape.layer], "#000000", styles.linetypes);
     const stroke = '" stroke="' + (shape.color ?? styles.layerStyles?.[shape.layer]?.color ?? "black") + '"' + (st.lineweight ? ' stroke-width="' + st.lineweight + '"' : "") + (st.dash && shape.type !== "dimension" ? ' stroke-dasharray="' + st.dash + '"' : "") + '/>';
     if (shape.type === "text") {
       const { anchor, height, rotation } = cadTextFrame(shape.points);

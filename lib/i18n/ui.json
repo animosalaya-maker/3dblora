@@ -715,9 +715,17 @@
 "Braking systems",
 "Fren sistemleri"
 ],
+"أنماط جاهزة": [
+"Built-in patterns",
+"Hazır desenler"
+],
 "أنواع": [
 "types",
 "tür"
+],
+"أنواع الخطوط والتظليل": [
+"Linetypes & hatches",
+"Çizgi tipleri ve taramalar"
 ],
 "أنواع قطع": [
 "Part types",
@@ -4019,6 +4027,10 @@
 "The second point is the same as the first.",
 "İkinci nokta birinciyle aynı."
 ],
+"النمط": [
+"Pattern",
+"Desen"
+],
 "النموذج وقائمة القص تقدير هندسي أولي. لا تتضمن هذه النسخة تحليل الأحمال أو اعتماد الوصلات أو مسارات CNC.": [
 "The model and cut list are a preliminary engineering estimate. This version doesn't include load analysis, joint approval or CNC paths.",
 "Model ve kesim listesi ön mühendislik tahminidir. Bu sürüm yük analizi, bağlantı onayı veya CNC yolları içermez."
@@ -4978,6 +4990,14 @@
 "تحميل أحدث نسخة؟ ستفقد التعديلات غير المحفوظة في هذه الصفحة.": [
 "Load the latest version? You'll lose unsaved changes on this page.",
 "En son sürüm yüklensin mi? Bu sayfadaki kaydedilmemiş değişiklikler kaybolacak."
+],
+"تحميل أنماط تظليل (.pat)": [
+"Load hatch patterns (.pat)",
+".pat tarama desenleri yükle"
+],
+"تحميل أنواع خطوط (.lin)": [
+"Load linetypes (.lin)",
+".lin çizgi tipleri yükle"
 ],
 "تحويل": [
 "Transform",
@@ -7719,6 +7739,10 @@
 "Another member's step",
 "Başka bir üyenin adımı"
 ],
+"خطوط 45° بسيطة": [
+"Simple 45° lines",
+"Basit 45° çizgiler"
+],
 "خطوط البخش ومناطق التمديد والقواطع وفحص الضغط وخطوات العمل بالترتيب": [
 "Chase lines, installation zones, breakers, pressure test and the order of work",
 "Kanal hatları, tesisat bölgeleri, sigortalar, basınç testi ve iş sırası"
@@ -8170,6 +8194,10 @@
 "زاوية V (درجة)": [
 "V angle (degrees)",
 "V açısı (derece)"
+],
+"زاوية النمط°": [
+"Pattern angle°",
+"Desen açısı°"
 ],
 "زاوية بثلاث نقاط": [
 "Three-point angle",
@@ -8670,6 +8698,10 @@
 "شي تاني": [
 "Something else",
 "Başka bir şey"
+],
+"شيل غير المستعمل": [
+"Purge unused",
+"Kullanılmayanları temizle"
 ],
 "صامولة (ISO 4032)": [
 "Nut (ISO 4032)",
@@ -12363,6 +12395,10 @@
 "Scale (# for inch files)",
 "Ölçek (inç dosyası için #)"
 ],
+"مقياس النمط": [
+"Pattern scale",
+"Desen ölçeği"
+],
 "مكاتب": [
 "Desks",
 "Çalışma masaları"
@@ -12578,6 +12614,14 @@
 "من خط أساس": [
 "Baseline",
 "Taban çizgisi"
+],
+"من ملف .lin": [
+"From .lin file",
+".lin dosyasından"
+],
+"من ملف .pat": [
+"From .pat file",
+".pat dosyasından"
 ],
 "منتج جديد من الصفر": [
 "New product from scratch",
