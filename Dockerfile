@@ -32,6 +32,24 @@ RUN git init -q . && git remote add origin https://github.com/KiCad/kicad-packag
 COPY scripts/build-parts-library.mjs /build-parts-library.mjs
 RUN node /build-parts-library.mjs /parts --freecad /src/freecad --kicad /src/kicad
 
+# DWG import: GNU LibreDWG (GPL-3.0) dwg2dxf converter, built from the pinned release tarball and run by the
+# server as separate programs (lib/dwg-convert.ts). Waits for the parts stage so heavy steps never overlap on the server.
+FROM node:20-bookworm-slim AS dwgtools
+COPY --from=parts /parts/index.json /tmp/parts-ready.json
+RUN apt-get update && apt-get install -y --no-install-recommends build-essential ca-certificates curl xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+ARG LIBREDWG_VERSION=0.13.3
+ARG LIBREDWG_SHA256=83f1f6e78a744777a481ff4520e4cef3f8ac4b2c1c25671077ca12fe81e8816e
+WORKDIR /src
+RUN curl -fsSL -o libredwg.tar.xz "https://github.com/LibreDWG/libredwg/releases/download/${LIBREDWG_VERSION}/libredwg-${LIBREDWG_VERSION}.tar.xz" \
+    && echo "${LIBREDWG_SHA256}  libredwg.tar.xz" | sha256sum -c - \
+    && tar xf libredwg.tar.xz && cd "libredwg-${LIBREDWG_VERSION}" \
+    && ./configure --disable-bindings --disable-python --disable-shared --enable-static >/dev/null \
+    && make -j2 -C src >/dev/null && make -j2 -C programs dwg2dxf >/dev/null \
+    && mkdir -p /out && cp programs/dwg2dxf /out/ && strip /out/dwg2dxf \
+    && cp COPYING /out/LIBREDWG-COPYING \
+    && /out/dwg2dxf --version
+
 FROM base AS builder
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -41,6 +59,8 @@ ENV BELORA_SKIP_BUILD_CHECKS=1
 RUN npx prisma generate
 # Wait for the parts library stage first, so the two heavy steps never run at the same time on the server.
 COPY --from=parts /parts/index.json /tmp/parts-ready.json
+# ...and for the DWG tools, so their compile never runs at the same time as the Next.js build.
+COPY --from=dwgtools /out/LIBREDWG-COPYING /tmp/dwg-ready
 RUN npm run build
 # Bundle the first-admin script so it runs with plain Node in production (no tsx needed).
 RUN npx esbuild scripts/promote-admin.ts --bundle --platform=node --target=node20 \
@@ -71,5 +91,7 @@ COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/scripts/healthcheck.mjs ./scripts/healthcheck.mjs
 COPY --from=builder /app/dist-scripts ./dist-scripts
 COPY --from=migrator /migrate/node_modules /migrate/node_modules
+COPY --from=dwgtools /out/dwg2dxf /usr/local/bin/
+COPY --from=dwgtools /out/LIBREDWG-COPYING /usr/local/share/doc/libredwg/COPYING
 EXPOSE 3000
 CMD ["sh", "-c", "node /migrate/node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma && node server.js"]

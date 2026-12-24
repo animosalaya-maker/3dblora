@@ -18,7 +18,8 @@ import { ELECTRICAL_LAYERS, HEATING_LAYERS, MEP_KINDS, MEP_LAYER_COLORS, PLUMBIN
 import { MepView3D } from "./MepView3D";
 import { CONSTRAINT_LABELS, pruneConstraints, solveConstraints, type CadConstraint, type NewCadConstraint } from "@/lib/cad-constraints";
 import { ARCH_LAYER_COLORS, archScheduleCsv, archSummary, columnAt, insertOpening, roomFromCorners, stairFromCorners, wallAt, wallFromAxis } from "@/lib/cad-architecture";
-import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { buildCadDrawingDxfFull } from "@/lib/cad-dxf-full";
 import { createCadLibraryShapes, type CadLibraryKind } from "@/lib/cad-library";
 import { CAD_TEXT_DEFAULT_HEIGHT, cadTextFrame, cadTextPoints, sanitizeCadText } from "@/lib/cad-text";
 import { angleAt, angularDimension, arraySelection, cleanDrawing, closedOutline, closedShapeAt, cornerShape, diameterDimension, ellipseFromBox, explodeShape, extendLine, hatchLines, leaderShapes, pointMarker, polygonArea, polygonPerimeter, scaleSelection, tableShapes } from "@/lib/cad-drawing-tools";
@@ -342,17 +343,25 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const importProject=async(file:File)=>{
   try{
    if(file.size>60*1024*1024)throw new Error("Drawing file is too large");
-   const isDxf=file.name.toLowerCase().endsWith(".dxf");
-   const content=await file.text();const parsed=isDxf?parseCadDxfImport(content):parseCadDrawingImport(JSON.parse(content) as unknown);
+   const lower=file.name.toLowerCase(),isDwg=lower.endsWith(".dwg"),isDxf=isDwg||lower.endsWith(".dxf");
+   // DWG is converted to DXF on the server (GNU LibreDWG), then imported like any DXF
+   let content:string;
+   if(isDwg){
+    if(typeof navigator!=="undefined"&&!navigator.onLine)throw new Error("فتح ملفات DWG بيحتاج إنترنت. افتح ملف DXF بدون إنترنت.");
+    setModifyNotice("عم يحوّل ملف DWG…");
+    const r=await fetch("/api/cad/dwg?to=dxf",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/octet-stream"},body:file});
+    if(!r.ok){const e=await r.json().catch(()=>null) as {error?:string}|null;throw new Error(e?.error??"ما قدرت حوّل ملف DWG.");}
+    content=await r.text();
+   }else content=await file.text();const parsed=isDxf?parseCadDxfImport(content):parseCadDrawingImport(JSON.parse(content) as unknown);
    if(!parsed)throw new Error("تعذر قراءة الملف. تأكد من صحة تنسيق BLORA CAD JSON أو ASCII DXF.");
    if(!parsed.shapes.length)throw new Error(parsed.warnings?.join("\n")||"لم يتم العثور على عناصر هندسية مدعومة في الملف.");
    setPast(v=>[...v,shapes]);setFuture([]);setShapes(parsed.shapes);setLayers(parsed.layers);
    setLayer(parsed.layers.includes(layer)?layer:parsed.layers[0]);setSelectedIds([]);setDraft(null);setActive(null);
    if(parsed.warnings?.length)window.alert("تم استيراد "+parsed.shapes.length+" عنصر، لكن توجد ملاحظات مهمة:\n\n"+parsed.warnings.join("\n"));
-  }catch(error){window.alert(error instanceof Error?error.message:"تعذر فتح الملف. تأكد من صحة الملف وألا يتجاوز حجمه 5 MB.");}
+  }catch(error){window.alert(error instanceof Error?error.message:"تعذر فتح الملف. تأكد من صحة الملف وألا يتجاوز حجمه 60 MB.");}
  }
  const downloadDrawing=(content:string,mime:string,filename:string)=>{const url=URL.createObjectURL(new Blob([content],{type:mime}));const a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);};
- const exportDxf=()=>downloadDrawing(buildCadDrawingDxf([...shapes,...xrefDisplay],{layerStyles:{...xrefLayerStyles(xrefs),...layerStyles},dimStyle,linetypes:customLinetypes}),"application/dxf","belora-drawing.dxf");
+ const exportDxf=()=>downloadDrawing(buildCadDrawingDxfFull([...shapes,...xrefDisplay],{layerStyles:{...xrefLayerStyles(xrefs),...layerStyles},dimStyle,linetypes:customLinetypes}),"application/dxf","belora-drawing.dxf");
  const exportSvg=()=>downloadDrawing(buildCadDrawingSvg([...shapes,...xrefDisplay],{layerStyles:{...xrefLayerStyles(xrefs),...layerStyles},dimStyle,linetypes:customLinetypes}),"image/svg+xml","belora-drawing.svg");
  // canvas layer: redraw when the drawing, the view or the selection changes (one frame at a time)
  useEffect(()=>{if(!canvasMode)return;const c=raster.current,host=c?.parentElement;if(!c||!host)return;const ro=new ResizeObserver(()=>setRasterTick(t=>t+1));ro.observe(host);return()=>ro.disconnect();},[canvasMode]);
@@ -389,7 +398,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const commandCatalog:Array<[string,()=>void]>=[["خط",()=>selectTool("line")],["مستطيل",()=>selectTool("rect")],["دائرة",()=>selectTool("circle")],["قوس",()=>selectTool("arc")],["جدار",()=>selectTool("wall")],["غرفة",()=>selectTool("room")],["باب",()=>selectTool("door")],["نافذة",()=>selectTool("window")],["عمود",()=>selectTool("column")],["درج",()=>selectTool("stair")],["مضلّع",()=>selectTool("poly")],["قطع ناقص",()=>selectTool("ellipse")],["تهشير",()=>selectTool("hatch")],["نقطة",()=>selectTool("point")],["قلم حر",()=>selectTool("pen")],["نص",()=>selectTool("text")],["قياس",()=>selectTool("dimension")],["بُعد زاوي",()=>selectTool("angdim")],["قطر",()=>selectTool("diadim")],["سهم توضيحي",()=>selectTool("leader")],["جدول",()=>selectTool("table")],["تحديد",()=>selectTool("select")],["إزاحة موازية",()=>selectTool("offset")],["قص",()=>selectTool("trim")],["تمديد",()=>selectTool("extend")],["شطف",()=>selectTool("chamfer")],["تدوير الزوايا",()=>selectTool("fillet")],["تفجير",()=>selectTool("explode")],["ممحاة",()=>selectTool("erase")],["مسافة",()=>selectTool("mdist")],["مساحة",()=>selectTool("marea")],["زاوية",()=>selectTool("mangle")],["حجم",()=>selectTool("mvolume")],["تحجيم",scaleSelected],["صفّ",arraySelected],["تراجع",undo],["إعادة",redo],["ملاءمة",fitDrawing],["تصدير DXF",exportDxf],["تنظيف الرسم",cleanUp]];
  const quickTools:Array<[Tool,string,LucideIcon]>=[["select","تحديد",MousePointer2],["line","خط",Minus],["rect","مستطيل",Square],["circle","دائرة",Circle],["text","نص",Type],["dimension","قياس",Ruler],["trim","قص",Scissors],["erase","ممحاة",Eraser]];
  return <section className={"belora-cad"+(fullscreen?" is-fullscreen":"")+(inspectorOpen?"":" inspector-closed")+(panelsHidden?" panels-hidden":"")} aria-label="مساحة الرسم Draft">
-  <input ref={fileInput} type="file" accept=".json,.dxf,application/json,text/plain" hidden onChange={e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)void importProject(file);input.value="";}}/>
+  <input ref={fileInput} type="file" accept=".json,.dxf,.dwg,application/json,text/plain" hidden onChange={e=>{const input=e.currentTarget;const file=input.files?.[0];if(file)void importProject(file);input.value="";}}/>
   <header className="cad-titlebar">
    <nav className="cad-ribbon-tabs" role="tablist" aria-label="أقسام شريط الأدوات">{([["home","الرئيسية"],["arch","عمارة"],["mep","تمديدات"],["insert","إدراج"],["annotate","تعليقات وأبعاد"],["params","معلمات"],["view","عرض"],["manage","إدارة"],["output","إخراج"],["library","المكتبة"],["ai","الذكاء"]] as Array<[typeof ribbonTab,string]>).map(([id,label])=><button key={id} type="button" role="tab" aria-selected={ribbonTab===id} onClick={()=>setRibbonTab(id)}>{label}</button>)}</nav>
    <div className="cad-quick" role="toolbar" aria-label="الوصول السريع">
@@ -473,7 +482,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
     <div className="cad-rb-smalls">{rbAction("تكبير",ZoomIn,()=>zoomCenter(.8),"تكبير العرض (عجلة الفأرة)")}{rbAction("تصغير",ZoomOut,()=>zoomCenter(1.25),"تصغير العرض (عجلة الفأرة)")}{rbAction("شاشة كاملة",Expand,()=>setFullscreen(v=>!v),"ملء الشاشة / تصغير (Ctrl+Shift+F)")}</div>
    </div><footer>عرض</footer></section>
   </>}{ribbonTab==="insert"&&<>
-   <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("فتح ملف DXF",FolderOpen,()=>fileInput.current?.click(),"استيراد مخطط DXF أو CAD JSON",false,true)}{rbTool("table","جدول",Table,"انقر لإدراج جدول",true)}{rbTool("point","نقطة",Dot,"نقطة مرجعية",true)}</div><footer>إدراج</footer></section>
+   <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("فتح DXF / DWG",FolderOpen,()=>fileInput.current?.click(),"استيراد مخطط DXF أو DWG (أوتوكاد) أو CAD JSON",false,true)}{rbTool("table","جدول",Table,"انقر لإدراج جدول",true)}{rbTool("point","نقطة",Dot,"نقطة مرجعية",true)}</div><footer>إدراج</footer></section>
    <section className="cad-rb-panel cad-blocks"><div className="cad-rb-row"><div className="cad-rb-form">
     <label>اسم بلوك جديد<input value={blockName} maxLength={60} onChange={e=>setBlockName(e.target.value)} placeholder="مثلاً: باب 90"/></label>
     <div className="cad-rb-smalls">{rbTool("blockdef","إنشاء بلوك",Box,"حدد العناصر واكتب الاسم ثم انقر نقطة الأساس (BLOCK)")}{rbAction("تفكيك البلوك",Bomb,explodeBlocks,"البلوك المحدد يرجع عناصر عادية (EXPLODE)",!shapes.some(sh=>selSet.has(sh.id)&&sh.group!==undefined))}</div>
