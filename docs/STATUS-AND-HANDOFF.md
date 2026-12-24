@@ -413,3 +413,10 @@ These are requirements, not claims that implementation has begun:
 ## 2026-12-24 — أدوات أوتوكاد، الدفعة 1 (branch cad/autocad-1)
 - `lib/cad-autocad-tools.ts` (+ tests): PLINE، SPLINE، XLINE، RAY، DONUT، REVCLOUD، MOVE/COPY بنقطة أساس، STRETCH، BREAK، JOIN، LENGTHEN، ALIGN، ARRAYPOLAR، ARRAYPATH، MATCHPROP، DIVIDE، MEASURE، DIMRADIUS، DIMLINEAR، DIMCONTINUE، DIMBASELINE، DIMARC.
 - لوحة 2D: لوحات «رسم +» و«تعديل +» بالرئيسية و«أبعاد +» بتعليقات وأبعاد؛ معاينة النقاط؛ دبل كليك/Enter لإنهاء الخط المتصل والمنحنى؛ حقول الأرقام تظهر حسب الأداة. جُرّبت بالمتصفح (رسم، كسر، تحريك، تطويل، صفّ دائري).
+
+## 2026-12-24 — أدوات أوتوكاد، الدفعة 2 (branch cad/autocad-2)
+- `lib/cad-styles.ts` (+ `tests/cad-styles.test.ts`): أنواع الخطوط (متصل، متقطع، مخفي، محوري، شبح، منقّط، شرطة ونقطة)، سماكات ISO من 0.05 حتى 2.11 mm، لون لكل عنصر أو لكل طبقة («حسب الطبقة» افتراضياً).
+- البلوكات: BLOCK (اسم + نقطة أساس)، INSERT (مقياس، دوران، خصائص `{{اسم}}` بالنص)، EXPLODE؛ تحديد جزء يحدد البلوك كله. محفوظة في `cadDrawing.blocks` (حتى 200).
+- نمط الأبعاد: أرقام عشرية، الوحدة، حجم النص، شرطات الأطراف — `cadDrawing.dimStyle`.
+- التصدير: DXF فيه جدول LTYPE والسماكة (370) واللون (420) لكل طبقة وعنصر؛ SVG فيه التقطيع والسماكة واللون ودقة الأبعاد.
+- حقول اختيارية بالـ schema بس، ما في migration. غير منشور.

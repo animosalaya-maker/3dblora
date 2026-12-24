@@ -467,6 +467,10 @@
 "We've sent many messages recently. Wait a little and try again.",
 "Son zamanlarda çok fazla mesaj gönderdik. Biraz bekleyip tekrar deneyin."
 ],
+"أرقام عشرية": [
+"Decimal places",
+"Ondalık basamak"
+],
 "أزال عضواً": [
 "removed a member",
 "bir üyeyi çıkardı"
@@ -846,6 +850,10 @@
 "إدراج": [
 "Insert",
 "Ekle"
+],
+"إدراج بلوك": [
+"Insert block",
+"Blok ekle"
 ],
 "إدراج في Studio": [
 "Insert into Studio",
@@ -1238,6 +1246,10 @@
 "إنشاء الحساب": [
 "Create account",
 "Hesap oluştur"
+],
+"إنشاء بلوك": [
+"Create block",
+"Blok oluştur"
 ],
 "إنشاء حساب": [
 "Create an account",
@@ -1723,6 +1735,10 @@
 "Product name \"",
 "Ürün adı \""
 ],
+"اسم بلوك جديد": [
+"New block name",
+"Yeni blok adı"
+],
 "اسمح بالنوافذ المنبثقة للطباعة.": [
 "Allow pop-ups to print.",
 "Yazdırmak için açılır pencerelere izin verin."
@@ -1822,6 +1838,10 @@
 "اكتب أمراً لتعديل المنتج الحالي...": [
 "Type a command to change the current product...",
 "Mevcut ürünü değiştirmek için bir komut yazın..."
+],
+"اكتب اسم البلوك أولاً.": [
+"Type the block name first.",
+"Önce blok adını yazın."
 ],
 "اكتب اسم المشروع للتأكيد": [
 "Type the project name to confirm",
@@ -2106,6 +2126,10 @@
 "البلور": [
 "Glass",
 "Cam"
+],
+"البلوك": [
+"Block",
+"Blok"
 ],
 "البند": [
 "Item",
@@ -4211,6 +4235,10 @@
 "Click where to put #.",
 "# için yere tıklayın."
 ],
+"انقر مكان إدراج البلوك.": [
+"Click where to insert the block.",
+"Bloğun ekleneceği yere tıklayın."
+],
 "انقر مكان الزاوية العلوية للجدول.": [
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
@@ -4222,6 +4250,10 @@
 "انقر مكان النقطة.": [
 "Click where the point goes.",
 "Noktanın yerine tıklayın."
+],
+"انقر نقطة الأساس للبلوك.": [
+"Click the block base point.",
+"Blok taban noktasına tıklayın."
 ],
 "انقر نقطة على الضلع الأول.": [
 "Click a point on the first side.",
@@ -4322,6 +4354,10 @@
 "بداية التدفئة الجدارية بالملليمتر": [
 "Wall heating start in millimetres",
 "Duvar ısıtma başlangıcı (mm)"
+],
+"بدون": [
+"None",
+"Yok"
 ],
 "بدون إنترنت — شغلك بينحفظ على الجهاز وبيتزامن لما يرجع الاتصال. المساعد بدو إنترنت.": [
 "Offline — your work is kept on this device and syncs when the connection is back. The assistant needs internet.",
@@ -5855,6 +5891,10 @@
 "Explode",
 "Patlat"
 ],
+"تفكيك البلوك": [
+"Explode block",
+"Bloğu patlat"
+],
 "تفكيك القطع": [
 "Explode parts",
 "Parçaları ayır"
@@ -6254,6 +6294,10 @@
 "تم تفعيل الحساب.": [
 "Account enabled.",
 "Hesap etkinleştirildi."
+],
+"تم تفكيك البلوك لعناصر عادية.": [
+"Block exploded into plain objects.",
+"Blok normal nesnelere ayrıldı."
 ],
 "تم تمديد الخط.": [
 "Line extended.",
@@ -6931,6 +6975,10 @@
 "Cup volume, diameter, height, wall thickness, base and handle.",
 "Bardak hacmi, çapı, yüksekliği, duvar kalınlığı, tabanı ve kulpu."
 ],
+"حجم النص": [
+"Text height",
+"Yazı yüksekliği"
+],
 "حجم بيانات التصميم أكبر من الحد المسموح.": [
 "The design data is larger than allowed.",
 "Tasarım verisi izin verilenden büyük."
@@ -7002,6 +7050,10 @@
 "حدث خطأ.": [
 "An error occurred.",
 "Bir hata oluştu."
+],
+"حدد بلوك مُدرج أولاً.": [
+"Select an inserted block first.",
+"Önce eklenmiş bir blok seçin."
 ],
 "حدد خطاً أو خطين أو دائرة أو مستطيلاً ثم اختر قيداً.": [
 "Select a line, two lines, a circle or a rectangle, then pick a constraint.",
@@ -7186,6 +7238,10 @@
 "حساسات": [
 "Sensors",
 "Sensörler"
+],
+"حسب الطبقة": [
+"ByLayer",
+"Katmana göre"
 ],
 "حشوة مصمتة": [
 "Solid panel",
@@ -7666,6 +7722,10 @@
 "دوران مقطع": [
 "Revolve profile",
 "Profil döndürme"
+],
+"دوران°": [
+"Rotation°",
+"Döndürme°"
 ],
 "دوش": [
 "Shower",
@@ -8363,6 +8423,10 @@
 "Tilt & turn window",
 "Vasistas ve açılır pencere"
 ],
+"شبح": [
+"Phantom",
+"Hayalet"
+],
 "شبك أمامي": [
 "Front grille",
 "Ön ızgara"
@@ -8386,6 +8450,14 @@
 "شرح قبل إعادة التصميم للقيم الافتراضية": [
 "Explanation before resetting the design to defaults",
 "Tasarımı varsayılanlara sıfırlamadan önce açıklama"
+],
+"شرطات الأطراف": [
+"End ticks",
+"Uç işaretleri"
+],
+"شرطة ونقطة": [
+"Dash-dot",
+"Çizgi-nokta"
 ],
 "شروط الاستخدام": [
 "Terms of use",
@@ -8842,6 +8914,10 @@
 "طول قوس": [
 "Arc length",
 "Yay uzunluğu"
+],
+"عادية": [
+"Default",
+"Varsayılan"
 ],
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
@@ -9622,6 +9698,10 @@
 "في المحرر. احفظها لتثبيت التغييرات.": [
 "in the editor. Save it to keep the changes.",
 "düzenleyicide. Değişiklikleri korumak için kaydedin."
+],
+"في بلوك بنفس الاسم. اختار اسم تاني.": [
+"A block with this name exists. Choose another name.",
+"Bu adda bir blok var. Başka bir ad seçin."
 ],
 "في منتصف الرسم": [
 "in the middle of the drawing",
@@ -11067,6 +11147,14 @@
 "Your browser doesn't support voice input. Try Chrome or Edge.",
 "Tarayıcınız sesli girişi desteklemiyor. Chrome veya Edge'i deneyin."
 ],
+"متصل": [
+"Continuous",
+"Sürekli"
+],
+"متقطع": [
+"Dashed",
+"Kesikli"
+],
 "متوقف حتى تحفظ يدوياً": [
 "Paused until you save manually",
 "Elle kaydedene kadar duraklatıldı"
@@ -11251,6 +11339,10 @@
 "Front wheel axle and mounting",
 "Ön tekerlek aksı ve bağlantısı"
 ],
+"محوري": [
+"Center",
+"Eksen"
+],
 "محيط العجلة": [
 "Wheel circumference",
 "Tekerlek çevresi"
@@ -11318,6 +11410,10 @@
 "مخططات القص DXF": [
 "DXF cutting plans",
 "DXF kesim planları"
+],
+"مخفي": [
+"Hidden",
+"Gizli"
 ],
 "مد أنابيب الذهاب والرجوع من الموزع إلى كل حلقة": [
 "Run flow and return pipes from the manifold to every loop",
@@ -12039,6 +12135,10 @@
 "Locked by the project owner; read only.",
 "Proje sahibi tarafından kilitlendi; salt okunur."
 ],
+"مقياس": [
+"Scale",
+"Ölçek"
+],
 "مقياس (# لملف بالإنش)": [
 "Scale (# for inch files)",
 "Ölçek (inç dosyası için #)"
@@ -12350,6 +12450,10 @@
 "منفذ دبابيس (Pin header)": [
 "Pin header",
 "Pin header"
+],
+"منقّط": [
+"Dotted",
+"Noktalı"
 ],
 "مواتير": [
 "Motors",
@@ -12771,6 +12875,10 @@
 "3D modeling on the same project data · mm",
 "Aynı proje verisinde 3D modelleme · mm"
 ],
+"نمط الأبعاد": [
+"Dimension style",
+"Ölçü stili"
+],
 "نموذج الذكاء الاصطناعي المحدد غير متاح حالياً. يمكنك متابعة التصميم يدوياً.": [
 "The selected AI model isn't available right now. You can keep designing manually.",
 "Seçilen yapay zekâ modeli şu anda kullanılamıyor. Elle tasarlamaya devam edebilirsiniz."
@@ -12802,6 +12910,10 @@
 "نوع الحساب": [
 "Account type",
 "Hesap türü"
+],
+"نوع الخط": [
+"Linetype",
+"Çizgi tipi"
 ],
 "نوع الصورة لا يطابق محتوى الملف.": [
 "The image type doesn't match the file content.",
@@ -13282,6 +13394,10 @@
 "— للقراءة فقط، لا يمكنك حفظ تعديلات.": [
 "— read only, you can't save changes.",
 "— salt okunur, değişiklik kaydedemezsiniz."
+],
+"— ما في بلوكات —": [
+"— no blocks —",
+"— blok yok —"
 ],
 "⊞ برنامج ويندوز": [
 "⊞ Windows app",
