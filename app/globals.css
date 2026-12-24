@@ -821,3 +821,27 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-blocks .cad-inline, .cad-rb-form.cad-inline { display: flex; gap: 8px; align-items: center; }
 .cad-blocks .cad-inline input { width: 64px; }
 .cad-check { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+
+/* CAD: layout / plot sheet dialog */
+.cad-sheet-overlay { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: rgba(3,6,9,.72); padding: 16px; }
+.cad-sheet-dialog { width: min(1280px, 100%); height: min(860px, 100%); display: flex; flex-direction: column; background: #0f1418; border: 1px solid rgba(231,196,107,.25); border-radius: 12px; overflow: hidden; color: #dfe6ec; }
+.cad-sheet-dialog > header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid rgba(255,255,255,.08); }
+.cad-sheet-dialog > header strong { color: #e7c46b; font-size: 15px; }
+.cad-sheet-dialog > header span { color: #8b98a3; font-size: 12px; direction: ltr; }
+.cad-sheet-dialog > header button { margin-inline-start: auto; background: none; border: 0; color: #aab4bd; cursor: pointer; padding: 4px; }
+.cad-sheet-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px 1fr; }
+.cad-sheet-form { overflow: auto; padding: 12px 14px; display: grid; gap: 10px; align-content: start; border-inline-end: 1px solid rgba(255,255,255,.08); }
+.cad-sheet-form fieldset { border: 1px solid rgba(255,255,255,.08); border-radius: 8px; padding: 8px 10px 10px; display: grid; gap: 7px; margin: 0; }
+.cad-sheet-form legend { color: #e7c46b; font-size: 12px; padding: 0 4px; }
+.cad-sheet-form label { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 8px; font-size: 12px; color: #aab4bd; }
+.cad-sheet-form label.cad-check { display: flex; }
+.cad-sheet-form input:not([type=checkbox]), .cad-sheet-form select { width: 100%; min-height: 30px; }
+.cad-sheet-actions { display: flex; gap: 8px; }
+.cad-sheet-actions button { flex: 1; display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; border: 1px solid rgba(231,196,107,.45); background: rgba(231,196,107,.12); color: #f2d68c; cursor: pointer; font-weight: 600; }
+.cad-sheet-actions button:disabled { opacity: .5; cursor: wait; }
+.cad-sheet-form small { color: #8b98a3; font-size: 11px; }
+.cad-sheet-warn { margin: 0; padding: 7px 9px; border-radius: 6px; background: rgba(220,90,70,.14); color: #f0a79a; font-size: 12px; }
+.cad-sheet-preview { min-height: 0; padding: 14px; display: grid; place-items: center; background: #1a2026; overflow: hidden; }
+.cad-sheet-preview svg { width: 100%; height: 100%; filter: drop-shadow(0 4px 18px rgba(0,0,0,.5)); }
+.cad-sheet-preview text { font-family: "Noto Sans Arabic", Arial, sans-serif; }
+@media (max-width: 760px) { .cad-sheet-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .cad-sheet-form { border-inline-end: 0; max-height: 45vh; } }

@@ -73,7 +73,8 @@ export const engineeringProjectModelSchema = z.object({
         ...cadStyleFields
       }).strict()).min(1).max(2000)
     }).strict()).max(200).optional(),
-    dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional()
+    dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional(),
+    sheet: z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean() }).strict().optional()
   }).strict().optional(),
   /** Parametric B-rep solids (lib/solid-model.ts). */
   solids: solidsSchema.optional(),

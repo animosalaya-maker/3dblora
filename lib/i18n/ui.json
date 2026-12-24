@@ -507,6 +507,10 @@
 "Matte black",
 "Mat siyah"
 ],
+"أسود وأبيض": [
+"Black & white",
+"Siyah beyaz"
+],
 "أصلح القياسات لعرض قائمة القطع.": [
 "Fix the dimensions to show the cut list.",
 "Kesim listesini görmek için ölçüleri düzeltin."
@@ -1771,6 +1775,10 @@
 "Click any value to edit it directly",
 "Doğrudan düzenlemek için herhangi bir değere tıklayın"
 ],
+"اطبع بحجم «الحجم الفعلي 100%» لحتى يطلع المقياس صحيح.": [
+"Print at “Actual size 100%” so the scale stays true.",
+"Ölçeğin doğru çıkması için «Gerçek boyut %100» ile yazdırın."
+],
 "اطلب بالكلام أو بالصوت، وبيعرض التعديلات قبل ما تنطبق": [
 "Ask by text or voice; changes are shown before they apply",
 "Yazarak veya sesle iste; değişiklikler uygulanmadan önce gösterilir"
@@ -2038,6 +2046,10 @@
 "الإكسسوارات": [
 "Hardware",
 "Aksesuarlar"
+],
+"الاتجاه": [
+"Orientation",
+"Yön"
 ],
 "الارتفاع": [
 "Height",
@@ -2383,6 +2395,10 @@
 "Device",
 "Cihaz"
 ],
+"الجهة": [
+"Company",
+"Firma"
+],
 "الجهد (V)": [
 "Voltage (V)",
 "Gerilim (V)"
@@ -2643,9 +2659,17 @@
 "2D drawing",
 "2D çizim"
 ],
+"الرسم أكبر من الورقة بهالمقياس. اختار مقياس أصغر أو ورقة أكبر.": [
+"The drawing is larger than the sheet at this scale. Pick a smaller scale or a bigger sheet.",
+"Çizim bu ölçekte kağıttan büyük. Daha küçük ölçek veya daha büyük kağıt seçin."
+],
 "الرسم تخطيطي فقط وليس نموذجاً تصنيعياً أو طبياً معتمداً. لا تستخدم أبعاد أو رسومات الكرسي المتحرك لاتخاذ قرار تصنيع أو استخدام قبل التحليل والاختبارات ومراجعة مهندس مختص.": [
 "The drawing is schematic only, not a certified manufacturing or medical model. Don't use the wheelchair dimensions or drawings to decide on manufacture or use before analysis, testing and review by a qualified engineer.",
 "Çizim yalnızca şematiktir; onaylı bir üretim veya tıbbi model değildir. Analiz, test ve uzman mühendis incelemesinden önce tekerlekli sandalye ölçülerini veya çizimlerini üretim ya da kullanım kararı için kullanmayın."
+],
+"الرسم فاضي.": [
+"The drawing is empty.",
+"Çizim boş."
 ],
 "الرسم نظيف: لا توجد عناصر فارغة أو طبقات غير مستخدمة.": [
 "The drawing is clean: no empty items or unused layers.",
@@ -3763,6 +3787,10 @@
 "Seat",
 "Oturak"
 ],
+"المقياس": [
+"Scale",
+"Ölçek"
+],
 "المكان": [
 "Position",
 "Konum"
@@ -3994,6 +4022,10 @@
 "الوحدة": [
 "Unit",
 "Birim"
+],
+"الورقة": [
+"Paper",
+"Kağıt"
 ],
 "الوزن الكلي (kg)": [
 "Total mass (kg)",
@@ -4918,6 +4950,10 @@
 "تدفئة جدارية": [
 "Wall heating",
 "Duvardan ısıtma"
+],
+"تدقيق": [
+"Checked",
+"Kontrol"
 ],
 "تدور حول محور": [
 "Turns about an axis",
@@ -5971,6 +6007,10 @@
 "Automatic",
 "Otomatik"
 ],
+"تلقائي (يملا الورقة)": [
+"Auto (fill the sheet)",
+"Otomatik (sayfayı doldur)"
+],
 "تم إدراج «": [
 "Inserted \"",
 "Eklendi: \""
@@ -6515,6 +6555,10 @@
 "Download DXF",
 "DXF indir"
 ],
+"تنزيل PDF": [
+"Download PDF",
+"PDF indir"
+],
 "تنزيل SVG": [
 "Download SVG",
 "SVG indir"
@@ -6830,6 +6874,10 @@
 "جدول الأبعاد التفصيلية": [
 "Detailed dimensions table",
 "Ayrıntılı ölçü tablosu"
+],
+"جدول العنوان": [
+"Title block",
+"Antet"
 ],
 "جدول الكميات والكلفة": [
 "Quantities and cost",
@@ -7931,6 +7979,10 @@
 "Wall shelves",
 "Duvar rafları"
 ],
+"رقم الرسم": [
+"Drawing no.",
+"Çizim no."
+],
 "رقم الرولمان": [
 "Bearing number",
 "Rulman numarası"
@@ -8915,6 +8967,10 @@
 "Arc length",
 "Yay uzunluğu"
 ],
+"طولي": [
+"Portrait",
+"Dikey"
+],
 "عادية": [
 "Default",
 "Varsayılan"
@@ -9275,6 +9331,10 @@
 "Shelf unit width",
 "Raf ünitesi genişliği"
 ],
+"عرضي": [
+"Landscape",
+"Yatay"
+],
 "عزم الخرج": [
 "Output torque",
 "Çıkış torku"
@@ -9358,6 +9418,10 @@
 "عم حوّل صوتك لكتابة…": [
 "Turning your voice into text…",
 "Sesin yazıya çevriliyor…"
+],
+"عم يجهّز…": [
+"Preparing…",
+"Hazırlanıyor…"
 ],
 "عم يفكّر بطلبك…": [
 "Thinking about your request…",
@@ -9494,6 +9558,10 @@
 "عنصر، لكن توجد ملاحظات مهمة:\\n\\n": [
 "items, but there are important notes:",
 "öğe, ancak önemli notlar var:"
+],
+"عنوان الرسم": [
+"Drawing title",
+"Çizim başlığı"
 ],
 "عنوان الموقع العام غير مهيأ (APP_ORIGIN).": [
 "The public site address isn't set (APP_ORIGIN).",
@@ -13194,6 +13262,14 @@
 "وردة مسطحة": [
 "Flat washer",
 "Düz pul"
+],
+"ورقة الطباعة": [
+"Plot sheet",
+"Çizim paftası"
+],
+"ورقة وطباعة": [
+"Sheet & plot",
+"Pafta ve çıktı"
 ],
 "وزن الماء عند الامتلاء": [
 "Water weight when full",
