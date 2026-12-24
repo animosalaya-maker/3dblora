@@ -39,6 +39,10 @@
 "+ Add a step…",
 "+ Adım ekle…"
 ],
+"+ مقاس": [
+"+ Size",
+"+ Ölçü"
+],
 ". احفظ لتثبيت الدمج.": [
 ". Save to keep the merge.",
 ". Birleştirmeyi korumak için kaydedin."
@@ -3455,6 +3459,10 @@
 "All (#)",
 "Tümü (#)"
 ],
+"الكل ظاهر": [
+"All visible",
+"Tümü görünür"
+],
 "الكميات المحسوبة للألواح دقيقة وفق نموذج القص الحالي. أعداد المفصلات والبراغي وحوامل الرفوف تقديرية وتحتاج تأكيد نوع القطع قبل الشراء.": [
 "Calculated sheet quantities are exact for the current cutting model. Hinge, screw and shelf-support counts are estimates and need the part type confirmed before purchase.",
 "Hesaplanan plaka miktarları mevcut kesim modeline göre kesindir. Menteşe, vida ve raf pimi sayıları tahminidir; satın almadan önce parça türünün onaylanması gerekir."
@@ -4630,6 +4638,10 @@
 "بلوط طبيعي": [
 "Natural oak",
 "Doğal meşe"
+],
+"بلوكات ذكية واستخراج البيانات": [
+"Dynamic blocks & data extraction",
+"Dinamik bloklar ve veri çıkarma"
 ],
 "بنزين": [
 "Petrol",
@@ -6683,6 +6695,10 @@
 "Download codes",
 "Kodları indir"
 ],
+"تنزيل بيانات البلوكات": [
+"Download block data",
+"Blok verilerini indir"
+],
 "تنزيل جدول الكميات والكلفة": [
 "Download the quantities and cost table",
 "Miktar ve maliyet tablosunu indir"
@@ -6979,6 +6995,10 @@
 "Detailed dimensions table",
 "Ayrıntılı ölçü tablosu"
 ],
+"جدول البيانات": [
+"Data table",
+"Veri tablosu"
+],
 "جدول العنوان": [
 "Title block",
 "Antet"
@@ -7066,6 +7086,10 @@
 "جيدة": [
 "Good",
 "İyi"
+],
+"حالات الظهور": [
+"Visibility states",
+"Görünürlük durumları"
 ],
 "حالة الحساب المطلوبة غير صالحة.": [
 "Invalid account status requested.",
@@ -7206,6 +7230,10 @@
 "حدد بلوك مُدرج أولاً.": [
 "Select an inserted block first.",
 "Önce eklenmiş bir blok seçin."
+],
+"حدد بلوك مُدرج لتغيّر مقاساته وحالته وقلبه وخصائصه.": [
+"Select an inserted block to change its sizes, state, flip and attributes.",
+"Ölçülerini, durumunu ve özniteliklerini değiştirmek için eklenmiş bir blok seçin."
 ],
 "حدد خطاً أو خطين أو دائرة أو مستطيلاً ثم اختر قيداً.": [
 "Select a line, two lines, a circle or a rectangle, then pick a constraint.",
@@ -7430,6 +7458,10 @@
 "حفظ التغييرات": [
 "Save changes",
 "Değişiklikleri kaydet"
+],
+"حفظ الحالة": [
+"Save state",
+"Durumu kaydet"
 ],
 "حفظ القسم": [
 "Save section",
@@ -10506,6 +10538,14 @@
 "قفل القطعة": [
 "Lock part",
 "Parçayı kilitle"
+],
+"قلب أفقي": [
+"Flip horizontally",
+"Yatay çevir"
+],
+"قلب عمودي": [
+"Flip vertically",
+"Dikey çevir"
 ],
 "قلم حر": [
 "Freehand",

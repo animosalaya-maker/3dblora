@@ -82,8 +82,13 @@ export const engineeringProjectModelSchema = z.object({
         text: z.string().min(1).max(500).optional(),
         layer: z.string().trim().min(1).max(255),
         ...cadStyleFields
-      }).strict()).min(1).max(2000)
+      }).strict()).min(1).max(2000),
+      /** dynamic block parameters (lib/cad-dynamic-blocks.ts) */
+      stretches: z.array(z.object({ name: z.string().trim().min(1).max(40), axis: z.enum(["x", "y"]), at: z.number().finite(), size: z.number().positive().max(10000000) }).strict()).max(8).optional(),
+      states: z.array(z.object({ name: z.string().trim().min(1).max(40), hidden: z.array(z.number().int().min(0).max(2000)).max(2000) }).strict()).max(12).optional()
     }).strict()).max(200).optional(),
+    /** every inserted block, so it can be changed later and its data extracted */
+    blockInstances: z.array(z.object({ group: z.number().int().safe(), block: z.string().trim().min(1).max(60), x: z.number().finite(), y: z.number().finite(), scale: z.number().positive().max(100000), rotation: z.number().finite().min(-3600).max(3600), flipX: z.boolean().optional(), flipY: z.boolean().optional(), values: z.record(z.string().max(40), z.string().max(200)).optional(), sizes: z.record(z.string().max(40), z.number().positive().max(10000000)).optional(), state: z.string().max(40).optional() }).strict()).max(5000).optional(),
     dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional(),
     sheet: z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean() }).strict().optional(),
     sheets: z.array(z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean(), id: z.number().int(), name: z.string().max(40), viewports: z.array(z.object({ id: z.number().int(), title: z.string().max(60), x: z.number().finite().min(-2000).max(2000), y: z.number().finite().min(-2000).max(2000), w: z.number().finite().min(1).max(2000), h: z.number().finite().min(1).max(2000), scale: z.number().min(0).max(100000), cx: z.number().finite().min(-10000000).max(10000000).optional(), cy: z.number().finite().min(-10000000).max(10000000).optional(), hiddenLayers: z.array(z.string().max(255)).max(200) }).strict()).max(12) }).strict()).max(20).optional(),

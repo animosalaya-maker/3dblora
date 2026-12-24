@@ -477,3 +477,9 @@ These are requirements, not claims that implementation has begun:
 - قيود جديدة (`lib/cad-constraints.ts`): على استقامة، نفس المركز، تساوي نصف القطر، مماس (خط/دائرة)، زاوية بين خطين، مسافة بين نقطتين، تناظر حول محور. Schema: `cadConstraintSchema` + حقل `assoc` بالأشكال (اختياري).
 - إصلاح: نص الأبعاد كان ينقلب («mm 300.0») بالصفحة العربية.
 - Tests: `tests/cad-constraints-more.test.ts`، وتجربة associations بـ `tests/cad-osnap.test.ts`. غير منشور.
+
+## 2026-12-25 — بلوكات ذكية واستخراج البيانات (المرحلة 4) (branch cad/dynblocks)
+- `lib/cad-dynamic-blocks.ts` (+ tests): مقاسات (STRETCH: كل نقطة بعد نص البلوك بتتحرك بفرق المقاس، متل عرض الباب)، حالات ظهور، قلب أفقي/عمودي، وسجل لكل بلوك مُدرج (`cadDrawing.blockInstances`) لحتى ينعدّل بعدين.
+- تبويب «إدراج» ← «بلوكات ذكية»: تعريف المقاسات والحالات للبلوك المختار، وتغيير مقاسات/حالة/قلب/خصائص البلوك المحدد (بيتولّد من جديد بنفس المجموعة).
+- استخراج البيانات (DATAEXTRACTION): CSV بعدد كل بلوك وخصائصه ومقاساته (محمي من حقن الصيغ)، أو جدول مرسوم بالرسمة.
+- Schema: `stretches`/`states` بالبلوكات و`blockInstances` (اختياريين). غير منشور.
