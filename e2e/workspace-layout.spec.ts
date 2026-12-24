@@ -44,3 +44,37 @@ test("view switcher shows all dimensions and the all-in-one view", async ({ page
   await expect(page.locator(".view-all .blora-studio-viewport")).toBeVisible();
   await expect(page.locator(".view-all .dimensions-view")).toBeVisible();
 });
+
+test("workspace fits small and very large screens; wheel over the drawing zooms without scrolling anything", async ({ page }, testInfo) => {
+  const register = await page.request.post("/api/auth/register", { headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.7" }, data: { email: "fit-e2e@example.com", password: "Harbor-Willow-Lantern-67", displayName: "Fit" } });
+  expect(register.status(), await register.text()).toBe(201);
+  const created = await page.request.post("/api/projects", { headers: { Origin: ORIGIN, "X-Forwarded-For": "10.93.0.8" }, data: { name: "Fit", category: "mechanical", model: { schemaVersion: 1, domain: "engineering", kind: "mechanical", units: "mm", productName: "Fit", dimensions: { width: 100, height: 100, depth: 100 }, customParts: [], notes: "" } } });
+  expect(created.status(), await created.text()).toBe(201);
+  const url = "/engineering/workspace?project=" + (await created.json()).project.id;
+  for (const [width, height] of [[1366, 768], [2560, 1271]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(url);
+    await expect(page.getByRole("button", { name: /حفظ المشروع/ })).toBeEnabled();
+    await page.getByRole("tab", { name: /^Draft/ }).click();
+    const svg = page.locator(".belora-cad-canvas svg");
+    await expect(svg).toBeVisible();
+    const measure = () => page.evaluate(() => {
+      const area = document.querySelector(".engineering-editor-area")!;
+      return { page: document.scrollingElement!.scrollHeight - window.innerHeight, area: area.scrollHeight - area.clientHeight, areaTop: area.scrollTop, bottom: document.querySelector(".belora-cad")!.getBoundingClientRect().bottom };
+    });
+    const before = await measure();
+    expect(before.page, "page must not scroll").toBeLessThanOrEqual(2);
+    expect(before.area, "editor must not scroll").toBeLessThanOrEqual(2);
+    expect(before.bottom).toBeLessThanOrEqual(height + 1);
+    const box = (await svg.boundingBox())!;
+    expect(box.height).toBeGreaterThan(height > 1000 ? 500 : 180);
+    const viewBox = await svg.getAttribute("viewBox");
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, 400);
+    await expect.poll(() => svg.getAttribute("viewBox")).not.toBe(viewBox);
+    const after = await measure();
+    expect(after.areaTop).toBe(0);
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    await page.screenshot({ path: testInfo.outputPath(`workspace-${width}.png`) });
+  }
+});
