@@ -571,6 +571,10 @@
 "Linear",
 "Doğrusal"
 ],
+"أقرب نقطة": [
+"Nearest",
+"En yakın"
+],
 "أقسام اللوحة الجانبية": [
 "Side panel sections",
 "Yan panel bölümleri"
@@ -1082,6 +1086,10 @@
 "إظهار اللوحة الجانبية": [
 "Show side panel",
 "Yan paneli göster"
+],
+"إظهار كل الطبقات": [
+"Show all layers",
+"Tüm katmanları göster"
 ],
 "إظهار لوحة الإعدادات": [
 "Show settings panel",
@@ -2286,6 +2294,10 @@
 "التقاط الشبكة": [
 "Grid snap",
 "Izgara yakalama"
+],
+"التقاط الكائنات (OSNAP)": [
+"Object snap (OSNAP)",
+"Nesne yakalama (OSNAP)"
 ],
 "التقاط النهايات والمنتصف والمركز": [
 "Snap to endpoints, midpoints and centres",
@@ -4871,6 +4883,10 @@
 "Select component",
 "Bileşeni seç"
 ],
+"تحديد سريع": [
+"Quick select",
+"Hızlı seçim"
+],
 "تحديد.": [
 "Select.",
 "Seç."
@@ -7407,6 +7423,10 @@
 "Sink, hob, fridge, water and electrical connections depending on the fit-out",
 "Donanıma göre lavabo, ocak, buzdolabı, su ve elektrik bağlantıları"
 ],
+"حول دائرة": [
+"Circumscribed",
+"Dış teğet"
+],
 "حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.": [
 "Turn your ideas into precise furniture designs ready to build.",
 "Fikirlerinizi üretime hazır, hassas mobilya tasarımlarına dönüştürün."
@@ -7683,6 +7703,14 @@
 "Circle: enter a point on the circumference or the radius as a number.",
 "Daire: çevre üzerinde bir nokta veya yarıçapı sayı olarak girin."
 ],
+"داخل دائرة": [
+"Inscribed",
+"İç teğet"
+],
+"داخل/حول دائرة": [
+"Inscribed/circumscribed",
+"İç/dış teğet"
+],
 "دارة كهرباء": [
 "electrical circuits",
 "elektrik devresi"
@@ -7854,6 +7882,10 @@
 "راكب؛ توزيع المقاعد أولي": [
 "passengers; seat layout is preliminary",
 "yolcu; koltuk yerleşimi ön niteliktedir"
+],
+"ربع الدائرة": [
+"Quadrant",
+"Çeyrek"
 ],
 "رجوع": [
 "Undo",
@@ -9335,6 +9367,18 @@
 "Landscape",
 "Yatay"
 ],
+"عزل الطبقات": [
+"Layer isolation",
+"Katman yalıtımı"
+],
+"عزل الطبقة": [
+"Isolate layer",
+"Katmanı yalıt"
+],
+"عزل طبقة المحدد": [
+"Isolate selection layers",
+"Seçimin katmanlarını yalıt"
+],
 "عزم الخرج": [
 "Output torque",
 "Çıkış torku"
@@ -10503,6 +10547,10 @@
 "All accounts",
 "Tüm hesaplar"
 ],
+"كل الطبقات ظاهرة.": [
+"All layers are visible.",
+"Tüm katmanlar görünür."
+],
 "كل الفريق": [
 "Whole team",
 "Tüm ekip"
@@ -11147,6 +11195,10 @@
 "Nothing to redo.",
 "Yinelenecek bir şey yok."
 ],
+"ما في عناصر بهالمواصفات.": [
+"No objects match.",
+"Eşleşen nesne yok."
+],
 "ما في مجسمات بعد. صمّم بالـ 3D وبيطلع رسمها هون لحاله.": [
 "No solids yet. Design in 3D and the drawing appears here.",
 "Henüz katı yok. 3D tasarlayın, çizimi burada çıkar."
@@ -11546,6 +11598,10 @@
 "مرحباً،": [
 "Hello,",
 "Merhaba,"
+],
+"مركز": [
+"Center",
+"Merkez"
 ],
 "مركز X": [
 "Centre X",
@@ -12383,6 +12439,10 @@
 "mm.",
 "mm."
 ],
+"مماس": [
+"Tangent",
+"Teğet"
+],
 "ممحاة": [
 "Eraser",
 "Silgi"
@@ -12442,6 +12502,10 @@
 "منتج من الصفر": [
 "Product from scratch",
 "Sıfırdan ürün"
+],
+"منتصف": [
+"Midpoint",
+"Orta nokta"
 ],
 "منحنى": [
 "Spline",
@@ -12966,6 +13030,10 @@
 "نموذج ثلاثي الأبعاد تفاعلي": [
 "Interactive 3D model",
 "Etkileşimli 3D model"
+],
+"نهاية": [
+"Endpoint",
+"Uç nokta"
 ],
 "نهاية التدفئة الجدارية بالملليمتر": [
 "Wall heating end in millimetres",
