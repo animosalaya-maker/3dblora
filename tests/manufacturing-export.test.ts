@@ -24,8 +24,8 @@ const model: EngineeringProjectModel = {
 
 test("manufacturing DXF exports outer and inner cut profiles with material notes", () => {
   const dxf = buildManufacturingDxf(model, { ...defaultManufacturingOptions, materialName: "Steel", kerfMm: 1.5 });
-  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nCUT_OUTER"));
-  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nCUT_INNER"));
+  assert.match(dxf, /\r\nAcDbLayerTableRecord\r\n2\r\nCUT_OUTER\r\n/);
+  assert.match(dxf, /\r\nAcDbLayerTableRecord\r\n2\r\nCUT_INNER\r\n/);
   assert.ok(dxf.includes("PLATE-01 QTY 2"));
   assert.ok(dxf.includes("KERF: 1.5 MM"));
   assert.ok(dxf.includes("NOT NESTED"));

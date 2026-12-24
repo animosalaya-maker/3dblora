@@ -462,3 +462,12 @@ These are requirements, not claims that implementation has begun:
 - الحفظ: الموديلات الكبيرة بتنبعت gzip (`lib/json-body.ts`)، والسيرفر بيقبل `Content-Encoding: gzip` (6MB مضغوط / 24MB نص) بـ `readModelRequestText` على مسارات المشاريع والأقسام والنسخ.
 - ⚠️ ملاحظة للمالك: كل حفظ بيعمل نسخة كاملة من الموديل بقاعدة البيانات؛ رسمة 100k (~10MB) × حفظات كتير بتكبّر القاعدة. بيلزم قرار (مثلاً الاحتفاظ بآخر N نسخة كاملة) — ما عملت شي لأنه حذف بيانات بيحتاج موافقة. المسودات بدون إنترنت (localStorage) ما بتنحفظ للرسومات الكبيرة.
 - Tests: `tests/cad-big-drawings.test.ts`. غير منشور.
+
+## 2026-12-25 — فتح ملفات DWG + DXF كامل متوافق مع أوتوكاد (المرحلة 2) (branch cad/dwg)
+- فتح DWG: الملف بيروح لـ `POST /api/cad/dwg?to=dxf` والسيرفر بيحوّله بـ `dwg2dxf` من GNU LibreDWG 0.13.3 (GPL-3.0، برنامج منفصل) وبعدين بينفتح متل أي DXF. جُرّب على ملفات اختبار DWG 2000 و2018.
+- الحماية (الملف من المستخدم ولـ LibreDWG مشاكل أمنية معروفة): مجلد مؤقت لكل تحويل، بدون shell، حد 60 ثانية، `prlimit` (ذاكرة 2GB، CPU 60s، حجم ملف)، مستخدم غير root (uid 10001) لما السيرفر شغال root، حد 40MB، تسجيل دخول وrate limit. ⚠️ للمالك: هاد بيضيف كود C بيقرأ ملفات من الناس على السيرفر — الحدود فوق بتقلل الخطر بس ما بتلغيه.
+- Dockerfile: مرحلة `dwgtools` بتبني dwg2dxf من tarball مثبّت بالـ sha256 (حوالي 6 دقايق أول مرة، وبعدين cache)، بعد مرحلة parts وقبل build لحتى ما يشتغلوا مع بعض.
+- كتابة DWG ما انعملت: كاتب LibreDWG تجريبي وضيّع عناصر بالتجارب. بدالها:
+- `lib/cad-dxf-full.ts`: DXF AutoCAD 2000 كامل (handles، owners، subclass markers، جداول، model/paper space، dictionaries). تحقق بـ ezdxf: 0 أخطاء. الـ DXF القديم (`buildCadDrawingDxf`) كان بيفشل بالقراءة الصارمة (LWPOLYLINE بدون AcDbPolyline). صار التصدير من لوحة الرسم، صفحة المكتبة، DXF التصنيع وDXF الخزائن بالشكل الكامل. (`lib/engineering-dxf.ts` لسا بالشكل القديم.)
+- حدود استيراد DXF: 64MB و3 مليون زوج.
+- Tests: `tests/cad-dxf-full.test.ts`، `e2e/dwg-import.spec.ts` (على صورة Docker). غير منشور.

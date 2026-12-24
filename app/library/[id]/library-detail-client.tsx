@@ -4,7 +4,8 @@ import Link from "next/link";
 import { ArrowRight, Download, ExternalLink, Ruler, ShieldCheck } from "lucide-react";
 import { libraryItemToStudioPart, type LibraryItem } from "@/lib/library";
 import { libraryCadFileName, libraryPartDrawing } from "@/lib/library-cad";
-import { buildCadDrawingDxf, buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { buildCadDrawingSvg } from "@/lib/cad-drawing-export";
+import { buildCadDrawingDxfFull as buildCadDrawingDxf } from "@/lib/cad-dxf-full";
 type Item={id:string;code:string;name:string;studioShape:string|null;description:string;specialty:{name:string};type:{name:string};material:{name:string}|null;standard:{code:string;title:string}|null;source:{name:string;url:string};license:{name:string;termsUrl:string|null};accuracy:{label:string;note:string};measurements:{id:string;name:string;value:string|number;unit:{symbol:string;label:string}}[]};
 export default function LibraryDetailClient({id}:{id:string}){
  const [item,setItem]=useState<Item|null>(null);const [error,setError]=useState("");

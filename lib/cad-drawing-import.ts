@@ -161,12 +161,12 @@ const dxfNumber = (pairs: DxfPair[], code: number): number | null => {
 
 /** Imports common ASCII DXF entities (including SPLINE, DIMENSION and INSERT blocks) emitted by BLORA CAD and external CAD tools. */
 export function parseCadDxfImport(source: string): CadDrawingImport | null {
-  if (typeof source !== "string" || source.length > 5 * 1024 * 1024 || source.includes("\u0000")) return null;
+  if (typeof source !== "string" || source.length > 64 * 1024 * 1024 || source.includes("\u0000")) return null;
   const lines = source.replace(/^\uFEFF/, "").split(/\r\n|\n|\r/);
   while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
   // Keep pair/record allocation bounded even when a small DXF contains a huge
   // number of unsupported or empty entities.
-  if (lines.length < 4 || lines.length % 2 !== 0 || lines.length / 2 > 100_000) return null;
+  if (lines.length < 4 || lines.length % 2 !== 0 || lines.length / 2 > 3_000_000) return null;
 
   const pairs: DxfPair[] = [];
   for (let index = 0; index < lines.length; index += 2) {

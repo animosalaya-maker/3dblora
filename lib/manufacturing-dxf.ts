@@ -1,5 +1,7 @@
 import type { EngineeringProjectModel } from "./engineering";
-import { buildCadDrawingDxf, type CadExportShape } from "./cad-drawing-export";
+import { type CadExportShape } from "./cad-drawing-export";
+import { buildCadDrawingDxfFull } from "./cad-dxf-full";
+import { cadTextPoints } from "./cad-text";
 import { buildManufacturingCutList, type ManufacturingOptions, defaultManufacturingOptions } from "./manufacturing";
 
 const safeLabel = (value: string, max = 64) => {
@@ -24,8 +26,10 @@ const safeLabel = (value: string, max = 64) => {
   return output;
 };
 
-function textEntity(x: number, y: number, value: string): string[] {
-  return ["0", "TEXT", "8", "0", "10", String(x), "20", String(-y), "30", "0", "40", "10", "1", safeLabel(value)];
+let annotationId = -1;
+/** A note as a drawing text (y down, as the shapes); written into the DXF with the drawing. */
+function textEntity(x: number, y: number, value: string): CadExportShape {
+  return { id: annotationId--, type: "text", layer: "0", text: safeLabel(value) || "-", points: cadTextPoints({ x, y }, 10) };
 }
 
 /** Flat nominal profiles only. Kerf is documented, not compensated or auto-nested. */
@@ -35,7 +39,7 @@ export function buildManufacturingDxf(
 ): string {
   const items = buildManufacturingCutList(model, options);
   const shapes: CadExportShape[] = [];
-  const annotations: string[][] = [];
+  const annotations: CadExportShape[] = [];
   const layoutWidth = 5000;
   const gap = 40;
   let cursorX = 0;
@@ -118,9 +122,6 @@ export function buildManufacturingDxf(
   annotations.push(textEntity(0, cursorY + rowHeight + 80, "BLORA CAD MANUFACTURING PROFILE LAYOUT - NOMINAL SIZES IN MM"));
   annotations.push(textEntity(0, cursorY + rowHeight + 60, "MATERIAL: " + options.materialName + " | KERF: " + options.kerfMm + " MM | WASTE: " + options.wastePercent + "%"));
   annotations.push(textEntity(0, cursorY + rowHeight + 40, "NOT NESTED. NO KERF COMPENSATION. VERIFY STOCK, TOOLPATH, TOLERANCES AND FIXTURES."));
-  const dxf = buildCadDrawingDxf(shapes);
-  const end = "0\r\nENDSEC\r\n0\r\nEOF\r\n";
-  const index = dxf.lastIndexOf(end);
-  if (index < 0) throw new Error("Unable to assemble manufacturing DXF sections.");
-  return dxf.slice(0, index) + annotations.flat().join("\r\n") + "\r\n" + dxf.slice(index);
+  // complete AutoCAD 2000 DXF (handles, subclass markers): the light writer is not accepted by strict readers
+  return buildCadDrawingDxfFull([...shapes, ...annotations]);
 }
