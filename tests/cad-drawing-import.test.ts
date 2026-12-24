@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCadDrawingImport } from "../lib/cad-drawing-import";
+import { CAD_MAX_SHAPES, parseCadDrawingImport } from "../lib/cad-drawing-import";
 
 const validPayload = () => ({
   format: "BELORA-CAD",
@@ -41,14 +41,14 @@ test("CAD import enforces shape, point, and layer resource limits", () => {
   assert.equal(parseCadDrawingImport(tooManyLayers), null);
 
   const tooManyPoints = validPayload();
-  tooManyPoints.shapes = Array.from({ length: 3 }, (_, shapeIndex) => ({ ...tooManyPoints.shapes[0], id: shapeIndex, points: Array.from({ length: 7000 }, (_, index) => ({ x: index, y: shapeIndex })) }));
-  assert.equal(parseCadDrawingImport(tooManyPoints), null);
+  tooManyPoints.shapes = [{ ...tooManyPoints.shapes[0], id: 1, points: Array.from({ length: 10001 }, (_, index) => ({ x: index, y: 0 })) }];
+  assert.ok(parseCadDrawingImport(tooManyPoints) === null);
 
   const tooManyShapes = validPayload();
-  tooManyShapes.shapes = Array.from({ length: 5001 }, (_, index) => ({
+  tooManyShapes.shapes = Array.from({ length: CAD_MAX_SHAPES + 1 }, (_, index) => ({
     id: index, type: "line", layer: "0", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }]
   }));
-  assert.equal(parseCadDrawingImport(tooManyShapes), null);
+  assert.ok(parseCadDrawingImport(tooManyShapes) === null);
 });
 
 test("CAD import rejects malformed layer names and unsupported payloads", () => {

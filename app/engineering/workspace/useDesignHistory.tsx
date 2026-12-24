@@ -33,7 +33,7 @@ export function useDesignHistory<T extends object>({ projectId, section, model, 
     void fetch("/api/projects/" + encodeURIComponent(id) + "/history", {
       method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin", keepalive,
       body: JSON.stringify({ section: key, ops })
-    }).then(r => { if (!r.ok && r.status !== 400 && r.status !== 403) queue.current.unshift(...ops); }).catch(() => { queue.current.unshift(...ops); });
+    }).then(r => { if (!r.ok && (r.status >= 500 || r.status === 429)) queue.current.unshift(...ops); /* 4xx (invalid, forbidden, too big) would fail again */ }).catch(() => { queue.current.unshift(...ops); });
   }, []);
 
   /** Turns whatever changed since the last step into a new step. */

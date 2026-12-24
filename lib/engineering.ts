@@ -58,7 +58,7 @@ export const engineeringProjectModelSchema = z.object({
   customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), shape: z.enum(["box", "cylinder", "ring"]).default("box"), dimensions: z.object({ width: z.number().positive().max(10000).default(40), height: z.number().positive().max(10000).default(40), depth: z.number().positive().max(10000).default(40) }).strict().default({ width: 40, height: 40, depth: 40 }), position: z.object({ x: z.number().finite().min(-10000).max(10000), y: z.number().finite().min(-10000).max(10000), z: z.number().finite().min(-10000).max(10000) }).strict().optional(), rotation: z.object({ x: z.number().finite().min(-360).max(360), y: z.number().finite().min(-360).max(360), z: z.number().finite().min(-360).max(360) }).strict().optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), material: z.string().trim().min(1).max(80).optional(), specification: z.string().trim().max(300).default(""), locked: z.boolean().optional() }).strict()).max(100).default([]),
   electronicsDesign: electronicsDesignSchema.optional(),
   cadDrawing: z.object({
-    shapes: z.array(cadShapeSchema).max(5000),
+    shapes: z.array(cadShapeSchema).max(100000),
     layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))).max(100),
     layerStyles: cadLayerStylesSchema.optional(),
     constraints: z.array(cadConstraintSchema).max(500).optional(),
@@ -107,7 +107,7 @@ export const engineeringProjectModelSchema = z.object({
         ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes", index, "layer"], message: "Every CAD shape must reference a declared layer." });
       }
     });
-    if (pointCount > 20000) {
+    if (pointCount > 2_000_000) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["cadDrawing", "shapes"], message: "CAD drawing contains too many points to save." });
     }
   }

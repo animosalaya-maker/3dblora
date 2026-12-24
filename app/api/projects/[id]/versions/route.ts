@@ -2,7 +2,7 @@ import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
-import { readRequestTextLimited } from "@/lib/request-body";
+import { readModelRequestText } from "@/lib/request-body";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getProjectAccess } from "@/lib/project-access-server";
@@ -47,7 +47,8 @@ export async function POST(request: NextRequest, context: Context) {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
 
-    const rawBody = await readRequestTextLimited(request, 1_000_000);
+    let rawBody: string | null;
+    try { rawBody = await readModelRequestText(request); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     if (rawBody === null) return NextResponse.json({ error: "حجم بيانات التصميم أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try {

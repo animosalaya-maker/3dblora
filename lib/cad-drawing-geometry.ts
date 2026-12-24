@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import { cadTextCorners } from "./cad-text";
 export type CadPoint = { x: number; y: number };
 
@@ -174,10 +175,10 @@ export function rotateCadSelection(
   if (!selected.length) return shapes;
   const allPoints = selected.flatMap(shape => shape.type === "rect" ? rectangleCorners(shape) : shape.points);
   if (!allPoints.length) return shapes;
-  const minX = Math.min(...allPoints.map(point => point.x));
-  const maxX = Math.max(...allPoints.map(point => point.x));
-  const minY = Math.min(...allPoints.map(point => point.y));
-  const maxY = Math.max(...allPoints.map(point => point.y));
+  const minX = minOf(allPoints.map(point => point.x));
+  const maxX = maxOf(allPoints.map(point => point.x));
+  const minY = minOf(allPoints.map(point => point.y));
+  const maxY = maxOf(allPoints.map(point => point.y));
   const center = { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
   const radians = degrees * Math.PI / 180;
   const cos = Math.cos(radians);
@@ -222,7 +223,7 @@ export function updateCadShapeProperty<T extends CadEditableShape>(
   if (property === "x" || property === "y") {
     const current = shape.type === "text"
       ? (property === "x" ? points[0].x : points[0].y)
-      : Math.min(...points.map(point => property === "x" ? point.x : point.y));
+      : minOf(points.map(point => property === "x" ? point.x : point.y));
     const delta = value - current;
     return { ...shape, points: assertCadCoordinatesSupported(points.map(point => property === "x"
       ? { ...point, x: point.x + delta }

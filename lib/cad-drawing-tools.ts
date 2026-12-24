@@ -4,6 +4,7 @@
  * Pure functions on screen coordinates (mm, Y down). Every result is ordinary Draft geometry
  * (lines, polylines, polygons, circles, dimensions, text) so it saves, exports and edits like the rest.
  */
+import { maxOf, minOf } from "./array-bounds";
 import type { CadEditableShape, CadPoint } from "./cad-drawing-geometry";
 import { CadModifyError } from "./cad-drawing-modify";
 
@@ -87,7 +88,7 @@ export function hatchLines(outline: CadPoint[], spacing: number, angleDegrees = 
   const angle = angleDegrees * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle);
   // Rotate the outline so hatch lines become horizontal scanlines.
   const rotated = outline.map(p => ({ x: p.x * cos + p.y * sin, y: -p.x * sin + p.y * cos }));
-  const minY = Math.min(...rotated.map(p => p.y)), maxY = Math.max(...rotated.map(p => p.y));
+  const minY = minOf(rotated.map(p => p.y)), maxY = maxOf(rotated.map(p => p.y));
   if ((maxY - minY) / spacing > 2000) throw new CadModifyError("مسافة التهشير صغيرة جداً لهذا الشكل.");
   const lines: Array<[CadPoint, CadPoint]> = [];
   for (let y = minY + spacing / 2; y < maxY; y += spacing) {
@@ -140,7 +141,7 @@ export function extendLine(line: Shape, near: CadPoint, others: Shape[]): CadPoi
 function selectionCenter(shapes: Shape[]): CadPoint {
   const pts = shapes.flatMap(shape => shape.type === "circle" ? (() => { const c = shape.points[0], r = dist(c, shape.points[shape.points.length - 1]); return [pt(c.x - r, c.y - r), pt(c.x + r, c.y + r)]; })() : shape.points);
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-  return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
+  return { x: (minOf(xs) + maxOf(xs)) / 2, y: (minOf(ys) + maxOf(ys)) / 2 };
 }
 
 /** Uniform scale of the selected shapes about their common centre. */
@@ -159,7 +160,7 @@ export function arraySelection(shapes: Shape[], ids: number[], rows: number, col
   }
   const selected = shapes.filter(shape => ids.includes(shape.id));
   if (!selected.length) throw new CadModifyError("حدد عنصراً أولاً.");
-  if (selected.length * rows * columns > 5000) throw new CadModifyError("الصف ينتج عناصر أكثر من الحد المسموح.");
+  if (selected.length * rows * columns > 20000) throw new CadModifyError("الصف ينتج عناصر أكثر من الحد المسموح.");
   const copies: Shape[] = [];
   for (let r = 0; r < rows; r++) for (let c = 0; c < columns; c++) {
     if (r === 0 && c === 0) continue;

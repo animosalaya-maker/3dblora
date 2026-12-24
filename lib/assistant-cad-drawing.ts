@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CAD_MAX_SHAPES } from "./cad-drawing-import";
 import { roomFromCorners, type ArchShape } from "./cad-architecture";
 import { MEP_APPLIANCE_KINDS, MEP_POINT_KINDS, decodeRun, floorHeatingAt, mepPoint, routeElectrical, routeHeating, routePlumbing, wallHeatingAt, type MepKind } from "./cad-mep";
 
@@ -176,7 +177,7 @@ export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCa
       });
       continue;
     }
-    if (shapes.length >= 5000) throw new Error("Maximum CAD shape count reached.");
+    if (shapes.length >= CAD_MAX_SHAPES) throw new Error("Maximum CAD shape count reached.");
     const layer = command.layer ?? layers[0] ?? "0";
     if (!layers.includes(layer)) {
       if (layers.length >= 100) throw new Error("Maximum CAD layer count reached.");
@@ -187,7 +188,7 @@ export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCa
   }
   const pointCount = shapes.reduce((sum, shape) => sum + shape.points.length, 0);
   if (pointCount > 20000) throw new Error("CAD drawing contains too many points.");
-  if (shapes.length > 5000) throw new Error("Maximum CAD shape count reached.");
+  if (shapes.length > CAD_MAX_SHAPES) throw new Error("Maximum CAD shape count reached.");
   // Keep everything else on the drawing (layer styles, constraints) untouched.
   return { ...(current ?? {}), shapes, layers } as T;
 }
