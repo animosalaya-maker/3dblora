@@ -409,3 +409,7 @@ These are requirements, not claims that implementation has begun:
 ## 2026-12-24 — ترتيب الواجهة (branch ui/compact)
 - الصف العلوي: عنوان صغير + القسم + زر «⚙ الإعدادات» (يخفي/يظهر اللوحة ويتذكّر الاختيار) + تصدير ▾ + المساعد + الأعضاء + حفظ + حفظ تلقائي، كلها بنفس الحجم وبسطر واحد.
 - لوحة 2D: تبويبات الشريط والأدوات السريعة بسطر واحد؛ فتح/تنزيل/طباعة داخل «ملف ▾»؛ ملء الشاشة/الخصائص/تركيز أيقونات؛ أُزيل مبدّل Draft/Studio المكرر؛ الرسم يملأ صندوقه بالكامل (viewBox بنفس نسب الصندوق).
+
+## 2026-12-24 — أدوات أوتوكاد، الدفعة 1 (branch cad/autocad-1)
+- `lib/cad-autocad-tools.ts` (+ tests): PLINE، SPLINE، XLINE، RAY، DONUT، REVCLOUD، MOVE/COPY بنقطة أساس، STRETCH، BREAK، JOIN، LENGTHEN، ALIGN، ARRAYPOLAR، ARRAYPATH، MATCHPROP، DIVIDE، MEASURE، DIMRADIUS، DIMLINEAR، DIMCONTINUE، DIMBASELINE، DIMARC.
+- لوحة 2D: لوحات «رسم +» و«تعديل +» بالرئيسية و«أبعاد +» بتعليقات وأبعاد؛ معاينة النقاط؛ دبل كليك/Enter لإنهاء الخط المتصل والمنحنى؛ حقول الأرقام تظهر حسب الأداة. جُرّبت بالمتصفح (رسم، كسر، تحريك، تطويل، صفّ دائري).
