@@ -47,3 +47,17 @@ export function shapeArabicText(value:string):string {
     return runs.reverse().map(run=>HAS_ARABIC.test(run)?shapeArabicRun(run):run).join("");
   }).join("");
 }
+
+const RUNS = new RegExp(ARABIC_BLOCK + "+|[^\\u0600-\\u06ff\\u0750-\\u077f\\u08a0-\\u08ff\\ufb50-\\ufdff\\ufe70-\\ufeff]+", "g");
+export const hasArabicText = (value: string) => HAS_ARABIC.test(value);
+
+/**
+ * A line split into runs in left-to-right drawing order. Arabic runs stay in logical order:
+ * pdf-lib's fontkit embedding shapes them (joining forms, ligatures) and lays them out right to left itself.
+ * In a line with Arabic the runs go right to left; spaces and · - : at the edges of a Latin run follow the line.
+ */
+export function pdfVisualRuns(value: string): string[] {
+  const runs = value.match(RUNS) ?? [];
+  if (!HAS_ARABIC.test(value)) return runs.length ? [value] : [];
+  return runs.flatMap(run => HAS_ARABIC.test(run) ? [run] : (run.match(/^([\s\u00b7:\-–]*)(.*?)([\s\u00b7:\-–]*)$/) ?? [run, "", run, ""]).slice(1).filter(Boolean)).reverse();
+}

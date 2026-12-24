@@ -2,6 +2,7 @@ import type { PDFFont, PDFPage } from "pdf-lib";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
 import { DEFAULT_DIM_STYLE, LINETYPE_DXF, effectiveStyle, formatDimension } from "./cad-styles";
 import type { CadExportShape, CadExportStyles } from "./cad-drawing-export";
+import { pdfVisualRuns } from "./pdf-arabic";
 
 // ------------------------------------------------------------------------------------------------ sheet (paper space)
 export const PAPER_SIZES = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594], A0: [1189, 841] } as const;
@@ -169,14 +170,11 @@ export async function buildCadSheetPdf(shapes: CadExportShape[], styles: CadExpo
   const path = (p: PDFPage, d: string, width: number, color = black, dash?: number[]) => p.drawSvgPath(d, { x: 0, y: plan.height * MM, scale: MM, borderWidth: width, borderColor: color, borderDashArray: dash, borderLineCap: dash ? 1 : 0 });
   // Mixed Arabic/Latin: fontkit shapes and orders each Arabic run itself (GSUB), so runs stay logical;
   // in a right-to-left line the runs are laid out from right to left, i.e. drawn in reverse order.
-  const ARABIC_RUN = /[\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]+|[^\u0600-\u06ff\u0750-\u077f\ufb50-\ufdff\ufe70-\ufeff]+/g;
   const latinSafe = (v: string) => v.replace(/[^\x20-\x7e\u00b0\u00b1\u00b2\u00b3\u00b5\u00b7\u00d7\u00d8\u00f8]/g, "?");
   const text = (t: string, x: number, y: number, size: number, opts: { bold?: boolean; rotation?: number; color?: ReturnType<typeof rgb>; align?: "left" | "right" | "center" } = {}) => {
     if (!t) return;
-    const pt = size * MM, rtl = Boolean(arabic) && hasArabic(t);
-    // neutral characters at the edge of a Latin run (spaces, · - :) take the line's right-to-left direction
-    const logical = (t.match(ARABIC_RUN) ?? []).flatMap(run => rtl && !hasArabic(run) ? (run.match(/^([\s\u00b7:\-–]*)(.*?)([\s\u00b7:\-–]*)$/) ?? [run, "", run, ""]).slice(1).filter(Boolean) : [run]);
-    const runs = (rtl ? logical.reverse() : logical).map(run => {
+    const pt = size * MM;
+    const runs = (arabic ? pdfVisualRuns(t) : [t]).map(run => {
       const isAr = Boolean(arabic) && hasArabic(run);
       const font = isAr ? (opts.bold ? arabicBold! : arabic!) : (opts.bold ? latinBold : latin);
       const value = isAr ? run : latinSafe(run);

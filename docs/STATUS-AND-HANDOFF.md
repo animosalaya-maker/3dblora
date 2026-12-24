@@ -426,3 +426,8 @@ These are requirements, not claims that implementation has begun:
 - PDF متجه بالمتصفح (pdf-lib + fontkit) — العربي بيتشكّل صح عن طريق fontkit (النص بيتمرر منطقي، مش مقلوب). `lib/pdf-arabic.ts` انفصل عن `pdf-fonts.ts` لأنه هداك فيه node:fs.
 - `CadSheetDialog.tsx`: تبويب «إخراج» ← «ورقة الطباعة»: معاينة حيّة، تنزيل PDF، طباعة. إعدادات الورقة محفوظة بـ `cadDrawing.sheet` (حقل اختياري، ما في migration). غير منشور.
 - ملاحظة: `lib/engineering-pdf.ts` لسا بيستعمل التشكيل اليدوي القديم (الحروف بتطلع منفصلة) — ممكن نصلحه بنفس طريقة fontkit لاحقاً.
+
+## 2026-12-24 — إصلاح النص بملفات PDF (branch pdf/arabic-shaping)
+- مشكلة قديمة: `embedArabicPdfFonts` بيرجع Noto Sans Arabic، وهالخط ما فيه حروف لاتينية، فكل النص الإنكليزي بـ PDF التصنيع والخزائن (CUT LIST، العناوين، الوحدات) كان يطلع مربعات، والعربي كان يطلع حروف منفصلة.
+- `drawPdfText` صار يقسم السطر لمقاطع: العربي بخط Noto (fontkit بيشكّله صح)، واللاتيني بـ Helvetica، والسطر المختلط بيترتب من اليمين لليسار (`pdfVisualRuns` بـ `lib/pdf-arabic.ts`). ورقة الطباعة بتستعمل نفس الدالة.
+- `tests/pdf-arabic.test.ts`. تم التحقق بصرياً بـ pdftoppm (قبل: مربعات، بعد: نص صحيح). غير منشور.
