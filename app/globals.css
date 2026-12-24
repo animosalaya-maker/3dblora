@@ -737,3 +737,46 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .update-notice{position:fixed;top:12px;right:14px;z-index:9999}
 .update-notice button,.update-notice span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:1px solid #e0c47e;border-radius:999px;background:#c5a66b;color:#17140e;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer}
 .update-notice span{cursor:default;background:#2a2619;color:#f2e3bd}
+/* ---- Desktop: the whole workspace fits the window; only panels scroll inside, never the page or the editor ---- */
+@media(min-width:801px){
+.engineering-app .engineering-editor-area{display:flex;flex-direction:column;overflow:hidden}
+.engineering-app .engineering-editor-area>*{flex:none}
+.engineering-app .engineering-editor-area>:last-child{flex:1 1 auto;min-height:0}
+.engineering-app .engineering-editor-area>.blora-mode-switch,.engineering-app .engineering-editor-area>.design-history{margin-top:0;margin-bottom:6px}
+.engineering-app .belora-cad:not(.is-fullscreen){display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.engineering-app .belora-cad:not(.is-fullscreen)>*{flex:none}
+.engineering-app .belora-cad:not(.is-fullscreen)>.cad-workspace{flex:1 1 auto;min-height:0}
+.engineering-app .belora-cad:not(.is-fullscreen) .belora-cad-canvas{height:100%;min-height:0}
+.engineering-app .belora-cad .cad-property-inspector{overflow-y:auto;min-height:0}
+.engineering-app .cad-vbar{overflow-y:auto;min-height:0;scrollbar-width:none}
+.engineering-app .solid-designer{min-height:0;height:100%;grid-template-rows:minmax(0,1fr)}
+.engineering-app .solid-designer>*{min-height:0}
+.engineering-app .solid-tree{max-height:none;overflow-y:auto}
+.engineering-app .solid-view{min-height:0}
+.engineering-app .solid-canvas{min-height:0}
+.engineering-app .solid-stage{min-height:0}
+.engineering-app .solid-2d-wrap{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.engineering-app .blora-studio-body,.engineering-app .blora-studio-viewport{min-height:0}
+.engineering-app .view-all{overflow:auto;min-height:0}
+.engineering-app .dimensions-view{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.engineering-app .dimensions-scroll{max-height:none;flex:1;min-height:0}
+}
+.editor-toprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
+.editor-toprow>.blora-mode-switch,.editor-toprow>.design-history{margin:0}
+@media(min-width:801px){
+/* tool rows stay one line each (scroll sideways when narrow) so the drawing keeps the height */
+.engineering-app .belora-cad:not(.is-fullscreen) .cad-transform,.engineering-app .belora-cad:not(.is-fullscreen) .cad-layer-visibility{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;white-space:nowrap}
+.engineering-app .belora-cad:not(.is-fullscreen) .cad-transform>*{flex:none}
+}
+@media(min-width:801px){
+.engineering-app .blora-studio:not(.is-fullscreen){margin:0;min-height:0}
+.engineering-app .blora-studio:not(.is-fullscreen)>*{flex:none}
+.engineering-app .blora-studio:not(.is-fullscreen)>.blora-studio-body{flex:1 1 auto;grid-template-rows:minmax(0,1fr)}
+.engineering-app .blora-studio-tree,.engineering-app .blora-studio-props{overflow-y:auto;min-height:0}
+}
+/* short desktop screens: the brand bar goes, and the rotate/offset/array row shows only when something is selected or a tool needs it */
+@media(min-width:801px) and (max-height:860px){
+.engineering-app>.engineering-header{display:none}
+.engineering-app .engineering-work-head{margin:4px 0}
+.engineering-app .belora-cad:not(.is-fullscreen) .cad-transform-idle{display:none}
+}
