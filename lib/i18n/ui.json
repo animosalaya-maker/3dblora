@@ -235,6 +235,10 @@
 "Dimensions",
 "Ölçüler"
 ],
+"أبعاد +": [
+"Dimensions +",
+"Ölçüler +"
+],
 "أبعاد DIMENSION من نوع ( ) استُوردت كخطوط وأقواس عادية بدون قيمة قياس قابلة للتعديل.": [
 "DIMENSION dimensions of type ( ) were imported as ordinary lines and arcs without an editable measurement value.",
 "( ) türündeki DIMENSION ölçüleri, düzenlenebilir ölçü değeri olmadan sıradan çizgi ve yaylar olarak içe aktarıldı."
@@ -554,6 +558,10 @@
 "أفقي": [
 "Horizontal",
 "Yatay"
+],
+"أفقي/عمودي": [
+"Linear",
+"Doğrusal"
 ],
 "أقسام اللوحة الجانبية": [
 "Side panel sections",
@@ -4619,6 +4627,10 @@
 "Angular dimension",
 "Açı ölçüsü"
 ],
+"بُعد متتالي": [
+"Continue",
+"Devam"
+],
 "تأكد أن الهوامش أقل من نصف أبعاد اللوح وأن إعدادات اللوح ضمن الحدود.": [
 "Make sure the margins are less than half the sheet size and the sheet settings are within limits.",
 "Kenar paylarının plaka ölçüsünün yarısından az olduğundan ve plaka ayarlarının sınırlar içinde olduğundan emin olun."
@@ -5239,6 +5251,10 @@
 "Apply changes",
 "Değişiklikleri uygula"
 ],
+"تطويل": [
+"Lengthen",
+"Uzat"
+],
 "تظهر القطع في قائمة المواد والتصدير والمعاينة ثلاثية الأبعاد بشكل تصوري. تعرض المعاينة حتى 8 نسخ لكل مكوّن، بينما تحتفظ قائمة المواد بالكمية الكاملة.": [
 "Parts appear conceptually in the bill of materials, exports and 3D preview. The preview shows up to 8 copies per component, while the bill of materials keeps the full quantity.",
 "Parçalar malzeme listesinde, dışa aktarımlarda ve 3D önizlemede kavramsal olarak görünür. Önizleme bileşen başına en fazla 8 kopya gösterir; malzeme listesi tam miktarı korur."
@@ -5258,6 +5274,10 @@
 "تعديل": [
 "Modify",
 "Değiştir"
+],
+"تعديل +": [
+"Modify +",
+"Düzenle +"
 ],
 "تعديل العناصر متاح للأدمن فقط.": [
 "Only admins can edit items.",
@@ -5870,6 +5890,10 @@
 "تقديري": [
 "Estimated",
 "Tahmini"
+],
+"تقسيم": [
+"Divide",
+"Böl"
 ],
 "تكبير": [
 "Zoom in",
@@ -7435,6 +7459,10 @@
 "32 A line with 6 mm² cable",
 "6 mm² kablolu 32 A hat"
 ],
+"خط بناء": [
+"Construction line",
+"Yapı çizgisi"
+],
 "خط حر": [
 "Freehand",
 "Serbest çizgi"
@@ -7442,6 +7470,10 @@
 "خط كهرباء خاص، مي باردة وصرف": [
 "Own electrical line, cold water and drain",
 "Ayrı elektrik hattı, soğuk su ve gider"
+],
+"خط متصل": [
+"Polyline",
+"Çoklu çizgi"
 ],
 "خط مستقيم بين نقطتين (L)": [
 "Straight line between two points (L)",
@@ -7619,6 +7651,10 @@
 "Installation guide",
 "Montaj kılavuzu"
 ],
+"دمج": [
+"Join",
+"Birleştir"
+],
 "دمج تعديلاتي مع أحدث نسخة": [
 "Merge my changes with the latest version",
 "Değişikliklerimi en son sürümle birleştir"
@@ -7774,6 +7810,10 @@
 "رسم": [
 "Draw",
 "Çiz"
+],
+"رسم +": [
+"Draw +",
+"Çizim +"
 ],
 "رسم Draft": [
 "Draft drawing",
@@ -8371,6 +8411,10 @@
 "Chamfer edges",
 "Kenar pahı"
 ],
+"شعاع": [
+"Ray",
+"Işın"
+],
 "شفافية الجدران": [
 "Wall transparency",
 "Duvar şeffaflığı"
@@ -8462,6 +8506,14 @@
 "صفّ": [
 "Array",
 "Dizi"
+],
+"صفّ دائري": [
+"Polar array",
+"Dairesel dizi"
+],
+"صفّ على مسار": [
+"Path array",
+"Yol dizisi"
 ],
 "صلاحية": [
 "Role",
@@ -8786,6 +8838,10 @@
 "طول الموتور (mm)": [
 "Motor length (mm)",
 "Motor uzunluğu (mm)"
+],
+"طول قوس": [
+"Arc length",
+"Yay uzunluğu"
 ],
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
@@ -9442,6 +9498,10 @@
 "غير محددة": [
 "Not specified",
 "Belirtilmedi"
+],
+"غيمة تعديل": [
+"Revision cloud",
+"Revizyon bulutu"
 ],
 "غيّر صلاحية عضو": [
 "changed a member's role",
@@ -10275,6 +10335,10 @@
 "Crank and pedals",
 "Aynakol ve pedallar"
 ],
+"كسر": [
+"Break",
+"Kır"
+],
 "كفاءة الطرمبة (0–1)": [
 "Pump efficiency (0–1)",
 "Pompa verimi (0–1)"
@@ -11107,6 +11171,10 @@
 "Your chat and changes stay visible while you work",
 "Sohbetiniz ve değişiklikleriniz çalışırken görünür kalır"
 ],
+"محاذاة": [
+"Align",
+"Hizala"
+],
 "محاور وتروس ووصلات وتجميعات": [
 "Shafts, gears, couplings and assemblies",
 "Miller, dişliler, kaplinler ve montajlar"
@@ -11739,6 +11807,10 @@
 "Kitchen",
 "Mutfak"
 ],
+"مطّ": [
+"Stretch",
+"Esnet"
+],
 "مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.": [
 "with its saved version history. This can't be undone.",
 "kayıtlı sürüm geçmişiyle birlikte. Bu işlem geri alınamaz."
@@ -12179,6 +12251,10 @@
 "From temperature (°C)",
 "Başlangıç sıcaklığı (°C)"
 ],
+"من خط أساس": [
+"Baseline",
+"Taban çizgisi"
+],
 "منتج جديد من الصفر": [
 "New product from scratch",
 "Sıfırdan yeni ürün"
@@ -12198,6 +12274,10 @@
 "منتج من الصفر": [
 "Product from scratch",
 "Sıfırdan ürün"
+],
+"منحنى": [
+"Spline",
+"Eğri"
 ],
 "منشن لي": [
 "Mentions me",
@@ -12503,6 +12583,10 @@
 "Copy",
 "Kopyala"
 ],
+"نسخ الخصائص": [
+"Match properties",
+"Özellik eşle"
+],
 "نسخ العناصر المحددة (Ctrl+D)": [
 "Copy selected items (Ctrl+D)",
 "Seçili öğeleri kopyala (Ctrl+D)"
@@ -12514,6 +12598,10 @@
 "نسخ المكوّن المحدد (Ctrl+D)": [
 "Copy the selected component (Ctrl+D)",
 "Seçili bileşeni kopyala (Ctrl+D)"
+],
+"نسخ بنقطة": [
+"Copy",
+"Kopyala"
 ],
 "نسخة": [
 "Version",
@@ -12626,6 +12714,10 @@
 "نقاط المقطع (x,y بكل سطر)": [
 "Profile points (x,y per line)",
 "Profil noktaları (satır başına x,y)"
+],
+"نقاط كل مسافة": [
+"Measure",
+"Ölç"
 ],
 "نقاط. أدخل نقطة أخرى، أو Enter للإغلاق.": [
 "points. Enter another point, or Enter to close.",
