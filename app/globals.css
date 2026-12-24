@@ -774,3 +774,9 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .engineering-app .blora-studio:not(.is-fullscreen)>.blora-studio-body{flex:1 1 auto;grid-template-rows:minmax(0,1fr)}
 .engineering-app .blora-studio-tree,.engineering-app .blora-studio-props{overflow-y:auto;min-height:0}
 }
+/* short desktop screens: the brand bar goes, and the rotate/offset/array row shows only when something is selected or a tool needs it */
+@media(min-width:801px) and (max-height:860px){
+.engineering-app>.engineering-header{display:none}
+.engineering-app .engineering-work-head{margin:4px 0}
+.engineering-app .belora-cad:not(.is-fullscreen) .cad-transform-idle{display:none}
+}
