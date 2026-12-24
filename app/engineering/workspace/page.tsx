@@ -1,5 +1,6 @@
 "use client";
 
+import { jsonRequestBody } from "@/lib/json-body";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Save, ShieldAlert, Download, Sparkles, X, Plus, Settings2 } from "lucide-react";
@@ -318,7 +319,7 @@ export default function EngineeringWorkspace() {
     if(!projectId||!canEdit||creatingSection||!newSectionName.trim())return;
     setCreatingSection(true);setError("");setMessage("");
     try{
-      const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name:newSectionName.trim(),discipline:newSectionDiscipline,model})});
+      const response=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections",{method:"POST",...(await jsonRequestBody({name:newSectionName.trim(),discipline:newSectionDiscipline,model})),credentials:"same-origin"});
       const data=await response.json();if(!response.ok)throw new Error(data.error||"تعذر إنشاء القسم.");
       const section=data.section as {id:string;name:string;discipline:string;model:Record<string,unknown>;latestVersion:number};
       setSections(current=>[...current,section]);setSelectedSectionId(section.id);setNewSectionName("");
@@ -335,7 +336,7 @@ export default function EngineeringWorkspace() {
     setSaving(true);setError("");
     try{
       const local=loadLocalProject(localId);
-      const response=await fetch("/api/projects",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({name:name.trim()||local?.name||"مشروع جديد",category:local?.category??"custom-product",model})});
+      const response=await fetch("/api/projects",{method:"POST",...(await jsonRequestBody({name:name.trim()||local?.name||"مشروع جديد",category:local?.category??"custom-product",model})),credentials:"same-origin"});
       const data=await response.json();
       if(!response.ok)throw new Error(data.error||"تعذر رفع المشروع.");
       removeLocalProject(localId);clearOfflineDraft(localId);
@@ -356,7 +357,7 @@ export default function EngineeringWorkspace() {
       const data=await r.json();
       if(!r.ok)throw new Error(data.error||"تعذر حفظ اسم المشروع.");
       if(!selectedSectionId)throw new Error("اختر قسماً هندسياً قبل الحفظ.");
-      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections/"+encodeURIComponent(selectedSectionId)+"/versions",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",body:JSON.stringify({model,note,baseVersion:sectionBaseVersion})});
+      const v=await fetch("/api/projects/"+encodeURIComponent(projectId)+"/sections/"+encodeURIComponent(selectedSectionId)+"/versions",{method:"POST",...(await jsonRequestBody({model,note,baseVersion:sectionBaseVersion})),credentials:"same-origin"});
       const saved=await v.json();
       if(!v.ok)throw new Error(saved.error||"تعذر حفظ نسخة القسم.");
       setSectionBaseVersion(saved.version.version);

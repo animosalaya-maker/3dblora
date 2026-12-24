@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
 import { DEFAULT_DIM_STYLE, effectiveStyle, formatDimension, linetypeDef, type CadDimStyle, type CadLayerStyle, type CadLinetype, type CadLinetypeDef } from "./cad-styles";
 export type CadExportShape = {
@@ -125,10 +126,10 @@ export function buildCadDrawingSvg(shapes: CadExportShape[], styles: CadExportSt
   }).join("");
   const points = shapes.filter(validPoints).flatMap(shape => shape.type === "text" ? cadTextCorners(shape.points, shape.text ?? "") : shape.points);
   if (!points.length) return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 620">' + elements + "</svg>";
-  const minX = Math.min(...points.map(point => point.x));
-  const maxX = Math.max(...points.map(point => point.x));
-  const minY = Math.min(...points.map(point => point.y));
-  const maxY = Math.max(...points.map(point => point.y));
+  const minX = minOf(points.map(point => point.x));
+  const maxX = maxOf(points.map(point => point.x));
+  const minY = minOf(points.map(point => point.y));
+  const maxY = maxOf(points.map(point => point.y));
   const width = Math.max(1, maxX - minX);
   const height = Math.max(1, maxY - minY);
   const padding = Math.max(10, Math.max(width, height) * 0.05);

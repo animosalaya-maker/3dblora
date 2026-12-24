@@ -6,7 +6,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-access-server";
 import { projectCan } from "@/lib/project-access";
 import { hasTrustedOrigin } from "@/lib/request-security";
-import { readRequestTextLimited } from "@/lib/request-body";
+import { readModelRequestText } from "@/lib/request-body";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isSectionModelValid } from "@/lib/project-model";
 
@@ -50,7 +50,8 @@ export async function POST(request: NextRequest, context: Context) {
     const role = await getProjectAccess(user.id, id);
     if (!role) return NextResponse.json({ error: "المشروع غير موجود." }, { status: 404 });
     if (!projectCan(role, "edit")) return NextResponse.json({ error: "صلاحيتك لا تسمح بإضافة قسم." }, { status: 403 });
-    const raw = await readRequestTextLimited(request, 1_000_000);
+    let raw: string | null;
+    try { raw = await readModelRequestText(request); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     if (raw === null) return NextResponse.json({ error: "حجم بيانات القسم أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }

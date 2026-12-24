@@ -19,12 +19,17 @@ const validLayerName = (value: unknown): value is string =>
   value.length <= 255 &&
   !/[\u0000-\u001f\u007f]/.test(value);
 
+/** Most objects one 2D drawing may hold (same as the project schema). */
+export const CAD_MAX_SHAPES = 100_000;
+/** Most points in one drawing import. */
+export const CAD_MAX_POINTS = 2_000_000;
+
 /** Validates a BELORA CAD JSON payload against the workspace's persistence limits. */
 export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const data = value as Record<string, unknown>;
   if (data.format !== "BELORA-CAD" || data.version !== 1 || !Array.isArray(data.shapes)) return null;
-  if (data.shapes.length > 5000) return null;
+  if (data.shapes.length > CAD_MAX_SHAPES) return null;
 
   const sourceLayers = data.layers ?? [];
   if (!Array.isArray(sourceLayers) || sourceLayers.length > 100 || !sourceLayers.every(validLayerName)) return null;
@@ -66,7 +71,7 @@ export function parseCadDrawingImport(value: unknown): CadDrawingImport | null {
     const text = shape.type === "text" ? sanitizeCadText(shape.text) : null;
     if (shape.type === "text" && (text === null || points.length !== 2)) return null;
     pointCount += points.length;
-    if (pointCount > 20000) return null;
+    if (pointCount > CAD_MAX_POINTS) return null;
     ids.add(shape.id as number);
     shapes.push({
       id: shape.id as number,
@@ -280,7 +285,7 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   let processedRecords = 0;
   let stopped = false;
   const addShape = (type: CadDrawingImportShape["type"], points: {x:number;y:number}[], layer: string, text?: string): boolean => {
-    if (points.length < 2 || shapes.length >= 5000 || points.some(point =>
+    if (points.length < 2 || shapes.length >= CAD_MAX_SHAPES || points.some(point =>
       !Number.isFinite(point.x) || !Number.isFinite(point.y) ||
       Math.abs(point.x) > 10000000 || Math.abs(point.y) > 10000000
     )) return false;
@@ -499,8 +504,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
   const processRecords = (list: DxfRecord[], depth: number, blockStack: string[]): void => {
   for (let recordIndex = 0; recordIndex < list.length && !stopped; recordIndex++) {
     const record = list[recordIndex];
-    if (++processedRecords > 200_000) {
-      addWarning("تم إيقاف توسيع البلوكات بعد معالجة 200,000 عنصر لحماية المتصفح.");
+    if (++processedRecords > 1_000_000) {
+      addWarning("تم إيقاف توسيع البلوكات بعد معالجة مليون عنصر لحماية المتصفح.");
       stopped = true;
       break;
     }
@@ -756,8 +761,8 @@ export function parseCadDxfImport(source: string): CadDrawingImport | null {
     } else if (record.type !== "SEQEND" && record.type !== "ENDSEC") {
       unsupported.set(record.type, (unsupported.get(record.type) ?? 0) + 1);
     }
-    if (shapes.length >= 5000) {
-      addWarning("تم الوصول إلى الحد الأقصى البالغ 5,000 عنصر؛ لم تتم معالجة بقية الملف.");
+    if (shapes.length >= CAD_MAX_SHAPES) {
+      addWarning("تم الوصول إلى الحد الأقصى البالغ 100,000 عنصر؛ لم تتم معالجة بقية الملف.");
       stopped = true;
       break;
     }

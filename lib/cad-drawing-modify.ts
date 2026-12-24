@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import type { CadEditableShape, CadPoint } from "./cad-drawing-geometry";
 import { cadTextCorners, cadTextFrame, cadTextPoints, cadTextWidth } from "./cad-text";
 
@@ -44,8 +45,8 @@ export function mirrorCadSelection(
   if (!selected.length) return { shapes, resultIds: [] };
   const all = selected.flatMap(shape => shape.type === "rect" ? rectCorners(shape) : shape.type === "circle" ? circleBounds(shape)
     : shape.type === "text" ? cadTextCorners(shape.points, shape.text ?? "") : shape.points);
-  const minX = Math.min(...all.map(p => p.x)), maxX = Math.max(...all.map(p => p.x));
-  const minY = Math.min(...all.map(p => p.y)), maxY = Math.max(...all.map(p => p.y));
+  const minX = minOf(all.map(p => p.x)), maxX = maxOf(all.map(p => p.x));
+  const minY = minOf(all.map(p => p.y)), maxY = maxOf(all.map(p => p.y));
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
   const reflect = (p: CadPoint): CadPoint => axis === "vertical" ? { x: 2 * cx - p.x, y: p.y } : { x: p.x, y: 2 * cy - p.y };
   const mirrored = selected.map((shape, index) => ({
@@ -299,7 +300,7 @@ export function trimCadShape(
   if (!interior.length) throw new CadModifyError("لا يوجد عنصر يقطع هذا الخط، فلا يوجد جزء لقصّه.");
   const lower = Math.max(0, ...interior.filter(c => c < pickAt - tolerance));
   const upperCandidates = interior.filter(c => c > pickAt + tolerance);
-  const upper = upperCandidates.length ? Math.min(...upperCandidates) : total;
+  const upper = upperCandidates.length ? minOf(upperCandidates) : total;
 
   const pointAt = (distance: number): CadPoint => {
     for (let i = 0; i < lengths.length; i++) {

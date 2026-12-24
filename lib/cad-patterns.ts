@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import type { CadPoint } from "./cad-text";
 
 /**
@@ -102,7 +103,7 @@ export function patternHatchLines(outline: CadPoint[], pattern: CadHatchPattern,
     // line k passes through origin + k*step; its offset along the normal is o0 + k*perp
     const o0 = origin.x * nrm.x + origin.y * nrm.y, s0 = origin.x * dir.x + origin.y * dir.y;
     const offs = poly.map(p => p.x * nrm.x + p.y * nrm.y);
-    let k0 = Math.ceil((Math.min(...offs) - o0) / perp), k1 = Math.floor((Math.max(...offs) - o0) / perp);
+    let k0 = Math.ceil((minOf(offs) - o0) / perp), k1 = Math.floor((maxOf(offs) - o0) / perp);
     if (k0 > k1) [k0, k1] = [k1, k0];
     if (k1 - k0 > 4000) throw new Error("النمط ناعم كتير لهالشكل. كبّر المقياس.");
     const dashes = fam.dashes.map(d => d * scale), period = dashes.reduce((s, d) => s + Math.abs(d), 0);

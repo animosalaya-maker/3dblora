@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import { allXrefShapes, type CadXref } from "./cad-xref";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
@@ -134,10 +135,10 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
     });
 
     const positionedParts = buildEngineeringAssemblyTopViewLayout(model.customParts);
-    const minX = Math.min(...positionedParts.map(part => part.originX));
-    const minZ = Math.min(...positionedParts.map(part => part.originZ));
-    const maxX = Math.max(...positionedParts.map(part => part.originX + part.topViewWidthMm));
-    const maxZ = Math.max(...positionedParts.map(part => part.originZ + part.topViewDepthMm));
+    const minX = minOf(positionedParts.map(part => part.originX));
+    const minZ = minOf(positionedParts.map(part => part.originZ));
+    const maxX = maxOf(positionedParts.map(part => part.originX + part.topViewWidthMm));
+    const maxZ = maxOf(positionedParts.map(part => part.originZ + part.topViewDepthMm));
     const scale = Math.min(690 / Math.max(1, maxX - minX), 300 / Math.max(1, maxZ - minZ));
     const layoutWidth = (maxX - minX) * scale;
     const layoutDepth = (maxZ - minZ) * scale;
@@ -189,10 +190,10 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
     // Drawing text may be Arabic; the Noto Sans Arabic font is embedded only when needed.
     const textFont = validShapes.some(shape => shape.type === "text") ? (await embedArabicPdfFonts(pdf)).regular : null;
     if (allPoints.length) {
-      const minX = Math.min(...allPoints.map(point => point.x));
-      const maxX = Math.max(...allPoints.map(point => point.x));
-      const minY = Math.min(...allPoints.map(point => point.y));
-      const maxY = Math.max(...allPoints.map(point => point.y));
+      const minX = minOf(allPoints.map(point => point.x));
+      const maxX = maxOf(allPoints.map(point => point.x));
+      const minY = minOf(allPoints.map(point => point.y));
+      const maxY = maxOf(allPoints.map(point => point.y));
       const scale = Math.min(700 / Math.max(1, maxX - minX), 340 / Math.max(1, maxY - minY));
       const mapPoint = (point: { x: number; y: number }) => ({
         x: 71 + (point.x - minX) * scale,

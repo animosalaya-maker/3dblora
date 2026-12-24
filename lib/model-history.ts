@@ -35,13 +35,14 @@ function walk(a: unknown, b: unknown, path: PathKey[], ops: HistoryOp[]) {
   if (Array.isArray(a) && Array.isArray(b) && (a.length || b.length)) {
     const ia = keyed(a), ib = keyed(b);
     if (ia && ib) {
-      const inA = new Set(ia), inB = new Set(ib);
+      const inB = new Set(ib), posA = new Map(ia.map((id, i) => [id, i]));
       a.forEach((item, i) => { if (!inB.has(ia[i])) ops.push({ path: [...path, { id: ia[i] }], before: item, index: i }); });
       b.forEach((item, i) => {
-        if (!inA.has(ib[i])) ops.push({ path: [...path, { id: ib[i] }], after: item, index: i });
-        else walk(a[ia.indexOf(ib[i])], item, [...path, { id: ib[i] }], ops);
+        const at = posA.get(ib[i]);
+        if (at === undefined) ops.push({ path: [...path, { id: ib[i] }], after: item, index: i });
+        else walk(a[at], item, [...path, { id: ib[i] }], ops);
       });
-      const ka = ia.filter(id => inB.has(id)), kb = ib.filter(id => inA.has(id));
+      const ka = ia.filter(id => inB.has(id)), kb = ib.filter(id => posA.has(id));
       if (ka.some((id, i) => id !== kb[i])) ops.push({ path, order: { before: ia, after: ib } });
       return;
     }
@@ -56,6 +57,18 @@ export function diffModels(before: unknown, after: unknown): HistoryPatch {
   return ops;
 }
 
+/** id → index of keyed arrays, so applying a patch of n steps to an array of n objects stays linear. */
+const idIndex = new WeakMap<unknown[], Map<unknown, number>>();
+function indexById(arr: unknown[], id: unknown): number {
+  let map = idIndex.get(arr);
+  if (!map) { map = new Map(); arr.forEach((v, i) => { const k = idOf(v); if (k !== undefined && !map!.has(k)) map!.set(k, i); }); idIndex.set(arr, map); }
+  const at = map.get(id);
+  if (at !== undefined && idOf(arr[at]) === id) return at;
+  // stale cache (the array changed outside): rebuild once
+  idIndex.delete(arr);
+  return arr.findIndex(v => idOf(v) === id);
+}
+
 const clone = <T>(v: T): T => v === undefined ? v : JSON.parse(JSON.stringify(v));
 
 function setAt(root: Obj, path: PathKey[], value: unknown, index?: number) {
@@ -64,7 +77,7 @@ function setAt(root: Obj, path: PathKey[], value: unknown, index?: number) {
   for (let i = 0; i < path.length - 1; i++) {
     const key = path[i];
     let next: unknown;
-    if (typeof key === "object") next = Array.isArray(node) ? node.find(v => idOf(v) === key.id) : undefined;
+    if (typeof key === "object") next = Array.isArray(node) ? node[indexById(node, key.id)] : undefined;
     else next = (node as Obj)[key as string];
     if (next === undefined || next === null) {
       if (value === undefined || typeof key === "object") return; // the parent was removed since: nothing to change
@@ -76,10 +89,10 @@ function setAt(root: Obj, path: PathKey[], value: unknown, index?: number) {
   const last = path[path.length - 1];
   if (typeof last === "object") {
     if (!Array.isArray(node)) return;
-    const at = node.findIndex(v => idOf(v) === last.id);
-    if (value === undefined) { if (at >= 0) node.splice(at, 1); }
+    const at = indexById(node, last.id);
+    if (value === undefined) { if (at >= 0) { node.splice(at, 1); idIndex.delete(node); } }
     else if (at >= 0) node[at] = clone(value);
-    else node.splice(Math.min(index ?? node.length, node.length), 0, clone(value));
+    else { node.splice(Math.min(index ?? node.length, node.length), 0, clone(value)); idIndex.delete(node); }
   } else if (Array.isArray(node) && typeof last === "number") {
     node[last] = clone(value);
   } else if (isObj(node)) {
@@ -92,7 +105,7 @@ function getAt(root: unknown, path: PathKey[]): unknown {
   let node = root;
   for (const key of path) {
     if (node === undefined || node === null) return undefined;
-    node = typeof key === "object" ? (Array.isArray(node) ? node.find(v => idOf(v) === key.id) : undefined) : (node as Obj)[key as string];
+    node = typeof key === "object" ? (Array.isArray(node) ? node[indexById(node, key.id)] : undefined) : (node as Obj)[key as string];
   }
   return node;
 }

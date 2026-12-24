@@ -1,3 +1,4 @@
+import { maxOf, minOf } from "./array-bounds";
 import type { PDFFont, PDFPage } from "pdf-lib";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
 import { DEFAULT_DIM_STYLE, effectiveStyle, formatDimension, linetypeDef } from "./cad-styles";
@@ -49,8 +50,8 @@ export function drawingBounds(shapes: CadExportShape[]): Box | null {
   });
   if (!pts.length) return null;
   const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
-  const x = Math.min(...xs), y = Math.min(...ys);
-  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+  const x = minOf(xs), y = minOf(ys);
+  return { x, y, w: maxOf(xs) - x, h: maxOf(ys) - y };
 }
 
 /** Largest standard scale (smallest N) at which the drawing fits the viewport. */

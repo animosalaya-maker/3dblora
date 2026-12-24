@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { getProjectAccess } from "@/lib/project-access-server";
 import { projectCan } from "@/lib/project-access";
 import { hasTrustedOrigin } from "@/lib/request-security";
-import { readRequestTextLimited } from "@/lib/request-body";
+import { readModelRequestText } from "@/lib/request-body";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { isSectionModelValid } from "@/lib/project-model";
 
@@ -44,7 +44,8 @@ export async function POST(request: NextRequest, context: Context) {
   try {
     const limit = await enforceRateLimit(user.id, "projects");
     if (!limit.success) return NextResponse.json({ error: "طلبات كثيرة، حاول لاحقاً." }, { status: 429 });
-    const raw = await readRequestTextLimited(request, 1_000_000);
+    let raw: string | null;
+    try { raw = await readModelRequestText(request); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
     if (raw === null) return NextResponse.json({ error: "حجم بيانات التصميم أكبر من الحد المسموح." }, { status: 413 });
     let body: unknown;
     try { body = JSON.parse(raw); } catch { return NextResponse.json({ error: "صيغة البيانات غير صالحة." }, { status: 400 }); }
