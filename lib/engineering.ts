@@ -25,6 +25,23 @@ export const cadConstraintSchema = z.discriminatedUnion("type", [
   z.object({ id: constraintId, type: z.enum(["width", "height"]), rect: z.number().int().safe(), value: constraintValue }).strict()
 ]);
 
+export const cadShapeSchema = z.object({
+  id: z.number().int().safe(),
+  type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]),
+  points: z.array(z.object({
+    x: z.number().finite().min(-10000000).max(10000000),
+    y: z.number().finite().min(-10000000).max(10000000)
+  }).strict()).min(2).max(10000),
+  text: z.string().min(1).max(500).refine((value) => !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value)).optional(),
+  layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
+  ...cadStyleFields,
+  /** block instance this object belongs to */
+  group: z.number().int().safe().optional()
+}).strict();
+export const cadLayerStylesSchema = z.record(
+  z.string().trim().min(1).max(255),
+  z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), locked: z.boolean().optional(), linetype: cadStyleFields.linetype, lineweight: cadStyleFields.lineweight }).strict()
+).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.");
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
   domain: z.literal("engineering"),
@@ -41,24 +58,9 @@ export const engineeringProjectModelSchema = z.object({
   customParts: z.array(z.object({ code: z.string().trim().regex(/^[A-Z0-9_-]{2,24}$/), name: z.string().trim().min(1).max(100), quantity: z.number().int().min(0).max(100000), shape: z.enum(["box", "cylinder", "ring"]).default("box"), dimensions: z.object({ width: z.number().positive().max(10000).default(40), height: z.number().positive().max(10000).default(40), depth: z.number().positive().max(10000).default(40) }).strict().default({ width: 40, height: 40, depth: 40 }), position: z.object({ x: z.number().finite().min(-10000).max(10000), y: z.number().finite().min(-10000).max(10000), z: z.number().finite().min(-10000).max(10000) }).strict().optional(), rotation: z.object({ x: z.number().finite().min(-360).max(360), y: z.number().finite().min(-360).max(360), z: z.number().finite().min(-360).max(360) }).strict().optional(), color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), material: z.string().trim().min(1).max(80).optional(), specification: z.string().trim().max(300).default(""), locked: z.boolean().optional() }).strict()).max(100).default([]),
   electronicsDesign: electronicsDesignSchema.optional(),
   cadDrawing: z.object({
-    shapes: z.array(z.object({
-      id: z.number().int().safe(),
-      type: z.enum(["pen", "line", "rect", "circle", "arc", "dimension", "poly", "text"]),
-      points: z.array(z.object({
-        x: z.number().finite().min(-10000000).max(10000000),
-        y: z.number().finite().min(-10000000).max(10000000)
-      }).strict()).min(2).max(10000),
-      text: z.string().min(1).max(500).refine((value) => !/[\u0000-\u0009\u000b-\u001f\u007f]/.test(value)).optional(),
-      layer: z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value)),
-      ...cadStyleFields,
-      /** block instance this object belongs to */
-      group: z.number().int().safe().optional()
-    }).strict()).max(5000),
+    shapes: z.array(cadShapeSchema).max(5000),
     layers: z.array(z.string().trim().min(1).max(255).refine((value) => !/[\u0000-\u001f\u007f]/.test(value))).max(100),
-    layerStyles: z.record(
-      z.string().trim().min(1).max(255),
-      z.object({ color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), locked: z.boolean().optional(), linetype: cadStyleFields.linetype, lineweight: cadStyleFields.lineweight }).strict()
-    ).refine((styles) => Object.keys(styles).length <= 100, "Too many layer styles.").optional(),
+    layerStyles: cadLayerStylesSchema.optional(),
     constraints: z.array(cadConstraintSchema).max(500).optional(),
     /** block definitions (shapes relative to the base point) */
     blocks: z.array(z.object({
@@ -75,7 +77,8 @@ export const engineeringProjectModelSchema = z.object({
     }).strict()).max(200).optional(),
     dimStyle: z.object({ precision: z.number().int().min(0).max(4), suffix: z.string().max(8), textHeight: z.number().positive().max(1000), ticks: z.boolean() }).strict().optional(),
     sheet: z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean() }).strict().optional(),
-    sheets: z.array(z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean(), id: z.number().int(), name: z.string().max(40), viewports: z.array(z.object({ id: z.number().int(), title: z.string().max(60), x: z.number().finite().min(-2000).max(2000), y: z.number().finite().min(-2000).max(2000), w: z.number().finite().min(1).max(2000), h: z.number().finite().min(1).max(2000), scale: z.number().min(0).max(100000), cx: z.number().finite().min(-10000000).max(10000000).optional(), cy: z.number().finite().min(-10000000).max(10000000).optional(), hiddenLayers: z.array(z.string().max(255)).max(200) }).strict()).max(12) }).strict()).max(20).optional()
+    sheets: z.array(z.object({ paper: z.enum(["A4", "A3", "A2", "A1", "A0"]), orientation: z.enum(["landscape", "portrait"]), scale: z.number().min(0).max(100000), title: z.string().max(80), drawingNo: z.string().max(40), company: z.string().max(80), drawnBy: z.string().max(60), checkedBy: z.string().max(60), date: z.string().max(20), material: z.string().max(60), monochrome: z.boolean(), id: z.number().int(), name: z.string().max(40), viewports: z.array(z.object({ id: z.number().int(), title: z.string().max(60), x: z.number().finite().min(-2000).max(2000), y: z.number().finite().min(-2000).max(2000), w: z.number().finite().min(1).max(2000), h: z.number().finite().min(1).max(2000), scale: z.number().min(0).max(100000), cx: z.number().finite().min(-10000000).max(10000000).optional(), cy: z.number().finite().min(-10000000).max(10000000).optional(), hiddenLayers: z.array(z.string().max(255)).max(200) }).strict()).max(12) }).strict()).max(20).optional(),
+    xrefs: z.array(z.object({ id: z.number().int(), projectId: z.string().min(1).max(64), name: z.string().min(1).max(60), x: z.number().finite().min(-10000000).max(10000000), y: z.number().finite().min(-10000000).max(10000000), scale: z.number().positive().max(1000000), rotation: z.number().finite().min(-3600).max(3600), visible: z.boolean(), fade: z.boolean(), cache: z.object({ shapes: z.array(cadShapeSchema).max(5000), layerStyles: cadLayerStylesSchema.optional(), loadedAt: z.string().max(40) }).strict() }).strict()).max(20).optional()
   }).strict().optional(),
   /** Parametric B-rep solids (lib/solid-model.ts). */
   solids: solidsSchema.optional(),

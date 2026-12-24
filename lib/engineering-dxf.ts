@@ -1,3 +1,4 @@
+import { allXrefShapes, xrefLayerStyles, type CadXref } from "./cad-xref";
 import { calculateMechanicalHolePattern, type EngineeringProjectModel } from "./engineering";
 import { buildCadDrawingDxf, sanitizeCadLayerName } from "./cad-drawing-export";
 import { convertEngineeringModelUnits } from "./engineering-units";
@@ -79,14 +80,15 @@ export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): strin
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
  const drawingLayers=(model.cadDrawing?.layers??[]).map(sanitizeCadLayerName);
- const shapeLayers=(model.cadDrawing?.shapes??[]).map(shape=>sanitizeCadLayerName(shape.layer));
+ const withRefs=[...(model.cadDrawing?.shapes??[]),...allXrefShapes(model.cadDrawing?.xrefs as CadXref[]|undefined)];
+ const shapeLayers=withRefs.map(shape=>sanitizeCadLayerName(shape.layer));
  const layers=[...new Set(["0","OUTLINE","COMPONENTS","ANNOTATION",...drawingLayers,...shapeLayers])];
  const out=[...pair(0,"SECTION"),...pair(2,"HEADER"),...pair(9,"$ACADVER"),...pair(1,"AC1015"),...pair(9,"$INSUNITS"),...pair(70,4),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"TABLES"),...pair(0,"TABLE"),...pair(2,"LAYER"),...pair(70,layers.length)];
  for(const name of layers) out.push(...pair(0,"LAYER"),...pair(2,name),...pair(70,0),...pair(62,name==="ANNOTATION"?3:7),...pair(6,"CONTINUOUS"));
  out.push(...pair(0,"ENDTAB"),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"ENTITIES"));
  for(const entity of entities) out.push(...entity);
- if(model.cadDrawing?.shapes.length){
-  const drawingDxf=buildCadDrawingDxf(model.cadDrawing.shapes,{layerStyles:model.cadDrawing.layerStyles,dimStyle:model.cadDrawing.dimStyle});
+ if(model.cadDrawing&&withRefs.length){
+  const drawingDxf=buildCadDrawingDxf(withRefs,{layerStyles:{...xrefLayerStyles(model.cadDrawing.xrefs as CadXref[]|undefined),...model.cadDrawing.layerStyles},dimStyle:model.cadDrawing.dimStyle});
   const entityStart="0\r\nSECTION\r\n2\r\nENTITIES\r\n";
   const entityEnd="0\r\nENDSEC\r\n0\r\nEOF\r\n";
   const start=drawingDxf.indexOf(entityStart);

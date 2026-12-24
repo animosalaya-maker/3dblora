@@ -874,3 +874,14 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-vp-hit.active { stroke: #1e7be0; stroke-width: .5; }
 .cad-vp-handle { fill: #1e7be0; cursor: nwse-resize; }
 @media print { .cad-vp-hit, .cad-vp-handle { display: none; } }
+
+/* CAD: external reference picker */
+.cad-xref-picker { width: min(460px, 100%); max-height: min(560px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #0f1418; border: 1px solid rgba(231,196,107,.25); border-radius: 12px; color: #dfe6ec; }
+.cad-xref-picker header { display: flex; align-items: center; justify-content: space-between; }
+.cad-xref-picker header strong { color: #e7c46b; }
+.cad-xref-picker header button { background: none; border: 0; color: #aab4bd; cursor: pointer; }
+.cad-xref-picker ul { list-style: none; margin: 0; padding: 0; overflow: auto; display: grid; gap: 6px; }
+.cad-xref-picker li button { width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 9px 11px; border-radius: 8px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); color: inherit; cursor: pointer; text-align: start; }
+.cad-xref-picker li button:hover { border-color: rgba(231,196,107,.5); }
+.cad-xref-picker li span { color: #8b98a3; font-size: 12px; }
+.cad-xref-picker small { color: #8b98a3; font-size: 11px; }

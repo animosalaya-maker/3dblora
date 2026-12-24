@@ -1,3 +1,4 @@
+import { allXrefShapes, type CadXref } from "./cad-xref";
 import { PDFDocument, StandardFonts, degrees, rgb } from "pdf-lib";
 import { cadTextCorners, cadTextFrame } from "./cad-text";
 import { drawPdfText, embedArabicPdfFonts } from "./pdf-fonts";
@@ -181,7 +182,7 @@ export async function buildEngineeringPdf(sourceModel: EngineeringProjectModel, 
     drawingPage.drawText("2D GEOMETRY  |  UNITS: " + model.units.toUpperCase() + "  |  " + model.cadDrawing.shapes.length + " SHAPES", {
       x: 40, y: 472, size: 8, font: regular, color: muted
     });
-    const validShapes = model.cadDrawing.shapes.filter(shape =>
+    const validShapes = [...model.cadDrawing.shapes, ...allXrefShapes(model.cadDrawing.xrefs as CadXref[] | undefined)].filter(shape =>
       shape.points.length >= 2 && shape.points.every(point => Number.isFinite(point.x) && Number.isFinite(point.y))
     );
     const allPoints = validShapes.flatMap(shape => shape.type === "text" ? cadTextCorners(shape.points, shape.text ?? "") : shape.points);
