@@ -1,4 +1,5 @@
 import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
+import { PRUNE_EVERY, pruneVersions } from "@/lib/version-retention";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { hasTrustedOrigin } from "@/lib/request-security";
@@ -144,6 +145,11 @@ export async function POST(request: NextRequest, context: Context) {
         { error: projectSaveConflictMessage(result.conflict), code: "VERSION_CONFLICT", latestVersion: result.conflict },
         { status: 409, headers: { "Cache-Control": "no-store" } }
       );
+    }
+    // old autosaves are thinned out now and then (owner-approved retention, lib/version-retention.ts)
+    if (result.version % PRUNE_EVERY === 0) {
+      await pruneVersions(db, { projectId: id });
+      for (const section of await db.projectSection.findMany({ where: { projectId: id }, select: { id: true } }).catch(() => [])) await pruneVersions(db, { sectionId: section.id });
     }
     return NextResponse.json({ version: result }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {

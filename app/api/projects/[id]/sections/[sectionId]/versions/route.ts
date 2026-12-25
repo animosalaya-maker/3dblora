@@ -1,4 +1,5 @@
 import { LOCK_ERROR, lockViolations } from "@/lib/element-locks";
+import { PRUNE_EVERY, pruneVersions } from "@/lib/version-retention";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
@@ -132,6 +133,9 @@ export async function POST(request: NextRequest, context: Context) {
       code: "VERSION_CONFLICT",
       latestVersion: result.latestVersion
     }, { status: 409, headers: { "Cache-Control": "no-store" } });
+    // old autosaves are thinned out now and then (owner-approved retention, lib/version-retention.ts)
+    if (result.version.version % PRUNE_EVERY === 0) await pruneVersions(db, { sectionId });
+    if (result.projectVersion && result.projectVersion.version % PRUNE_EVERY === 0) await pruneVersions(db, { projectId: id });
     return NextResponse.json({ version: result.version, projectVersion: result.projectVersion }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof Error && error.message === "RATE_LIMIT_NOT_CONFIGURED") {

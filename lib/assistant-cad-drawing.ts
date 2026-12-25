@@ -1,3 +1,4 @@
+import { runCadScript } from "./cad-script";
 import { z } from "zod";
 import { CAD_MAX_SHAPES } from "./cad-drawing-import";
 import { roomFromCorners, type ArchShape } from "./cad-architecture";
@@ -191,4 +192,25 @@ export function applyAssistantCadDrawingCommands<T extends { shapes: AssistantCa
   if (shapes.length > CAD_MAX_SHAPES) throw new Error("Maximum CAD shape count reached.");
   // Keep everything else on the drawing (layer styles, constraints) untouched.
   return { ...(current ?? {}), shapes, layers } as T;
+}
+
+export const MAX_ASSISTANT_SCRIPT_CHARS = 12_000, MAX_ASSISTANT_SCRIPT_SHAPES = 3_000;
+
+/**
+ * Runs an AutoCAD script (.scr) the assistant wrote and adds what it draws to the drawing. The script is
+ * parsed by the same reader as a user's .scr file, so the assistant can only use the commands BLORA reads.
+ */
+export function applyAssistantScript<T extends { shapes: AssistantCadShape[]; layers: string[] }>(current: T | undefined, script: string): { drawing: T; added: number; commands: number; errors: string[] } {
+  if (script.length > MAX_ASSISTANT_SCRIPT_CHARS) throw new Error("Script too long.");
+  const result = runCadScript(script);
+  if (result.shapes.length > MAX_ASSISTANT_SCRIPT_SHAPES) throw new Error("Script draws too many objects.");
+  const base = (current ?? { shapes: [], layers: ["0", "Construction", "Dimensions"] }) as T;
+  const layers = [...new Set(base.layers?.length ? base.layers : ["0", "Construction", "Dimensions"])];
+  for (const layer of result.layers) if (!layers.includes(layer)) {
+    if (layers.length >= 100) throw new Error("Maximum CAD layer count reached.");
+    layers.push(layer);
+  }
+  let next = base.shapes.reduce((max, shape) => Math.max(max, shape.id), -1) + 1;
+  const added = result.shapes.map(shape => ({ id: next++, type: shape.type, points: shape.points, layer: shape.layer, ...(shape.text !== undefined ? { text: shape.text } : {}) })) as AssistantCadShape[];
+  return { drawing: { ...base, shapes: [...base.shapes, ...added], layers }, added: added.length, commands: result.commands, errors: result.errors };
 }

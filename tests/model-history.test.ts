@@ -43,3 +43,24 @@ test("dimension and drawing changes get plain labels", () => {
   const next = copy(base); next.dimensions.width = 200; next.notes = "x";
   assert.equal(describePatch(diffModels(base, next), base, next), "تغيير الأبعاد + تعديل الملاحظات");
 });
+
+test("big drawings: one change is found and undone quickly, without touching the input", () => {
+  const shapes = Array.from({ length: 100_000 }, (_, i) => ({ id: i + 1, type: "line", layer: "0", points: [{ x: i, y: 0 }, { x: i, y: 10 }] }));
+  const before = { dimensions: { width: 1 }, cadDrawing: { shapes, layers: ["0"] } };
+  // the previous step already indexed the current list, as happens while drawing
+  diffModels({ ...before, cadDrawing: { ...before.cadDrawing, shapes: shapes.slice(1) } }, before);
+  const changed = shapes.slice(); changed[500] = { ...changed[500], layer: "1" };
+  const after = { ...before, cadDrawing: { ...before.cadDrawing, shapes: changed } };
+  let t = performance.now();
+  const patch = diffModels(before, after);
+  const diffMs = performance.now() - t;
+  assert.equal(patch.length, 1);
+  t = performance.now();
+  const undone = applyPatch(after, patch, "undo");
+  const undoMs = performance.now() - t;
+  assert.equal(undone.cadDrawing.shapes[500].layer, "0");
+  assert.equal(after.cadDrawing.shapes[500].layer, "1");
+  assert.ok(undone.cadDrawing.shapes[0] === after.cadDrawing.shapes[0]);
+  assert.ok(undone.dimensions === after.dimensions);
+  assert.ok(diffMs < 50 && undoMs < 100, diffMs.toFixed(1) + " / " + undoMs.toFixed(1));
+});

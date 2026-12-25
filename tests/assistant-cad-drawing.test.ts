@@ -4,7 +4,8 @@ import {
   applyAssistantCadDrawingCommands,
   assistantCadDrawingCommandSchema,
   getEffectiveAssistantCadDrawingCommands,
-  MAX_ASSISTANT_DRAWING_COMMANDS
+  MAX_ASSISTANT_DRAWING_COMMANDS,
+  applyAssistantScript
 } from "../lib/assistant-cad-drawing";
 
 test("assistant adds multiple CAD shapes and layers with stable unique IDs", () => {
@@ -98,4 +99,15 @@ test("assistant can lay out a kitchen and route services inside the walls", () =
   assert.equal(again.shapes.filter(shape => shape.text?.startsWith("mep-run|")).length, runs.length);
   const cleared = applyAssistantCadDrawingCommands(again, [assistantCadDrawingCommandSchema.parse({ type: "clear_mep_runs" })]);
   assert.equal(cleared.shapes.filter(shape => shape.text?.startsWith("mep-run|")).length, 0);
+});
+
+test("assistant AutoCAD script is run and added to the drawing", () => {
+  const current = { shapes: [{ id: 7, type: "line" as const, points: [{ x: 0, y: 0 }, { x: 10, y: 0 }], layer: "0" }], layers: ["0"] };
+  const out = applyAssistantScript(current, "-LAYER M Walls\n\nRECTANG 0,0 4000,3000\nCIRCLE 2000,1500 300\nFOO 1\n");
+  assert.equal(out.added, 2);
+  assert.deepEqual(out.drawing.shapes.slice(1).map(s => [s.id, s.type, s.layer]), [[8, "rect", "Walls"], [9, "circle", "Walls"]]);
+  assert.deepEqual(out.drawing.layers, ["0", "Walls"]);
+  assert.equal(out.errors.length, 1);
+  assert.equal(current.shapes.length, 1);
+  assert.throws(() => applyAssistantScript(current, "x".repeat(20_000)));
 });
