@@ -9,7 +9,14 @@ import { HGH, guidePillar, ejectorPin, hghBlock, hgrRail, isoBore, nema34, railS
 
 type Params = Record<string, number>;
 type Field = { key: string; label: string; min: number; max: number; step?: number; options?: { value: number; label: string }[] };
-export type MachineTemplate = { id: string; category: string; label: string; fields: Field[]; defaults: Params; build: (p: Params, id: (name: string) => string) => Solid[] };
+export type MachineTemplate = {
+  id: string; category: string; label: string; fields: Field[]; defaults: Params; build: (p: Params, id: (name: string) => string) => Solid[];
+  /** Fills in values left at 0 ("work it out") before the design is built and stored, so later rebuilds keep them. */
+  resolve?: (p: Params) => Params;
+  /** Engineering checks shown with the design (forces, capacity) and the warnings to show. */
+  checks?: (p: Params) => MachineCheck;
+};
+export type MachineCheck = { lines: string[]; warnings: string[] };
 type P3 = { x: number; y: number; z: number };
 type Axis = "x" | "y" | "z";
 
@@ -395,8 +402,12 @@ function coilWinder(p: Params, id: (n: string) => string): Solid[] {
   return solids;
 }
 
+/** Height of the press bed (bolster top) above the floor. */
+const PRESS_BED_Z = 950;
+
+/** p.dies = 0 leaves out the press's own dies (a machine that brings its own tooling); p.daylight overrides the opening. */
 function hydraulicPress(p: Params, id: (n: string) => string): Solid[] {
-  const T = p.tons, B = p.bed, col = r1(40 + T * 0.12), stroke = p.stroke, bz = 700, daylight = stroke + 400, cz = bz + 250 + daylight, base = id("base"), slide = id("slide");
+  const T = p.tons, B = p.bed, col = r1(40 + T * 0.12), stroke = p.stroke, bz = PRESS_BED_Z - 250, daylight = p.daylight > 0 ? p.daylight : stroke + 400, cz = bz + 250 + daylight, base = id("base"), slide = id("slide");
   const bore = r1(Math.sqrt(T * 9810 / (Math.PI / 4 * 25)) * 1.05);
   const solids: Solid[] = [];
   solids.push(solid(base, "القاعدة والطاولة (Bolster)", "حديد صب", "#a23b2c", [box(pt(0, 0, 0), B + 4 * col, B * 0.75 + 4 * col, bz), box(pt(0, 0, bz), B, B * 0.7, 250), ...ring(4, i => [box(pt(-B / 2 + 80 + i * (B - 160) / 3, 0, bz + 220), 30, B * 0.7, 32, "cut")])]));
@@ -406,8 +417,8 @@ function hydraulicPress(p: Params, id: (n: string) => string): Solid[] {
     { parent: base, joint: { type: "slider", axis: "z", min: r1(-stroke), max: 0, speed: 4 } }));
   solids.push(solid(id("cyl"), `أسطوانة رئيسية Ø${bore}` + BOUGHT, "فولاذ", "#2c5878", [cyl(bore * 0.62, stroke + 400, pt(0, 0, cz + 350)), cyl(bore * 0.72, 60, pt(0, 0, cz + 350 + stroke + 340))], { parent: id("crown") }));
   solids.push(solid(id("ram"), "ذراع المكبس", "فولاذ", "#c9ced4", [cyl(bore * 0.45, stroke + 320, pt(0, 0, cz - 40))], { parent: slide }));
-  solids.push(solid(id("upper"), "القالب العلوي (Punch)", "فولاذ عدة", "#8a6e4b", [box(pt(0, 0, cz - 300 - 180), B * 0.6, B * 0.45, 180), box(pt(0, 0, cz - 300 - 240), B * 0.4, B * 0.3, 60)], { parent: slide }));
-  solids.push(solid(id("lower"), "القالب السفلي (Die)", "فولاذ عدة", "#a07f55", [box(pt(0, 0, bz + 250), B * 0.6, B * 0.45, 200), box(pt(0, 0, bz + 400), B * 0.42, B * 0.32, 52, "cut")], { parent: base }));
+  if (p.dies !== 0) solids.push(solid(id("upper"), "القالب العلوي (Punch)", "فولاذ عدة", "#8a6e4b", [box(pt(0, 0, cz - 300 - 180), B * 0.6, B * 0.45, 180), box(pt(0, 0, cz - 300 - 240), B * 0.4, B * 0.3, 60)], { parent: slide }));
+  if (p.dies !== 0) solids.push(solid(id("lower"), "القالب السفلي (Die)", "فولاذ عدة", "#a07f55", [box(pt(0, 0, bz + 250), B * 0.6, B * 0.45, 200), box(pt(0, 0, bz + 400), B * 0.42, B * 0.32, 52, "cut")], { parent: base }));
   solids.push(solid(id("power"), "وحدة الطاقة الهيدروليكية (خزان + مضخة + موتور)" + BOUGHT, "فولاذ", "#556270", [box(pt(B / 2 + 4 * col + 500, 0, 0), 800, 700, 700), cyl(150, 500, pt(B / 2 + 4 * col + 250, 0, 850), "x")], { parent: base }));
   solids.push(controlCabinet(id("cab"), pt(-B / 2 - 4 * col - 400, -B * 0.4, 0), 600, 400, 1800, base));
   solids.push(solid(id("light"), "ستارة ضوئية للأمان (2)" + BOUGHT, "ألمنيوم", "#f0b429", [-1, 1].map(sx => box(pt(sx * (B / 2 + col * 2.2), -(B * 0.35 + col * 1.6), bz + 200), 40, 40, daylight + 100)), { parent: base }));
@@ -441,7 +452,221 @@ function conveyor(p: Params, id: (n: string) => string): Solid[] {
   return solids;
 }
 
+// ------------------------------ machines from a description ------------------------------
+// The assistant turns a description into these numbers; the site builds the machine from the modules below.
+// Values left at 0 are worked out (press size from the force, bed from the mould). The press is sized once and
+// kept: changing the part later changes the mould only, and the checks warn if the press is no longer enough.
+
+/** Brake-pad style outline (arc segment), rectangle or circle, centred on the origin, as points. */
+export function partOutline(shape: number, L: number, W: number): { x: number; y: number }[] {
+  if (shape === 1) return Array.from({ length: 48 }, (_, i) => ({ x: r1(L / 2 * Math.cos(i * Math.PI / 24)), y: r1(L / 2 * Math.sin(i * Math.PI / 24)) }));
+  if (shape === 2) {
+    // a pad between two concentric arcs; the outer arc spans L, the pad is W deep, the ends are rounded
+    const Ro = L * 0.95, Ri = Ro - W, half = Math.asin(Math.min(0.99, L / 2 / Ro)), cy = -Ro + W / 2;
+    const pts: { x: number; y: number }[] = [];
+    for (let i = 0; i <= 20; i++) { const a = -half + 2 * half * i / 20; pts.push({ x: r1(Ro * Math.sin(a)), y: r1(cy + Ro * Math.cos(a)) }); }
+    const halfIn = half * 0.92;
+    for (let i = 20; i >= 0; i--) { const a = -halfIn + 2 * halfIn * i / 20; pts.push({ x: r1(Ri * Math.sin(a)), y: r1(cy + Ri * Math.cos(a)) }); }
+    return pts;
+  }
+  const r = Math.min(L, W) * 0.12, pts: { x: number; y: number }[] = [];
+  for (const [cx, cy, a0] of [[L / 2 - r, W / 2 - r, 0], [-L / 2 + r, W / 2 - r, 90], [-L / 2 + r, -W / 2 + r, 180], [L / 2 - r, -W / 2 + r, 270]] as const)
+    for (let i = 0; i <= 4; i++) { const a = (a0 + i * 22.5) * Math.PI / 180; pts.push({ x: r1(cx + r * Math.cos(a)), y: r1(cy + r * Math.sin(a)) }); }
+  return pts;
+}
+
+/** Area of an outline (mm²). */
+export function outlineArea(points: { x: number; y: number }[]): number {
+  let a = 0;
+  for (let i = 0; i < points.length; i++) { const p = points[i], q = points[(i + 1) % points.length]; a += p.x * q.y - q.x * p.y; }
+  return Math.abs(a) / 2;
+}
+
+const STANDARD_TONS = [20, 30, 50, 80, 100, 150, 200, 250, 315, 400, 500, 630, 800, 1000];
+const STANDARD_BEDS = [400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500];
+const PNEUMATIC_BORES = [32, 40, 50, 63, 80, 100, 125, 160, 200];
+const MOLD_GAP = 40, MOLD_EDGE = 60, MOLD_SHUT = 160, MOLD_LOWER = 60, MOLD_UPPER = 50, TABLE_H = 50, INSUL_H = 20, PLATEN_H = 60;
+
+function moldLayout(p: Params) {
+  const n = Math.max(1, Math.round(p.cavities)), cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+  const L = p.partL, W = p.partW;
+  const spanX = p.shape === 1 ? L : L, spanY = p.shape === 1 ? L : W;
+  const moldX = cols * spanX + (cols - 1) * MOLD_GAP + 2 * MOLD_EDGE, moldY = rows * spanY + (rows - 1) * MOLD_GAP + 2 * MOLD_EDGE;
+  const centres = Array.from({ length: n }, (_, i) => ({ x: r1(-moldX / 2 + MOLD_EDGE + spanX / 2 + (i % cols) * (spanX + MOLD_GAP)), y: r1(-moldY / 2 + MOLD_EDGE + spanY / 2 + Math.floor(i / cols) * (spanY + MOLD_GAP)) }));
+  const outline = partOutline(p.shape, L, W);
+  return { n, moldX: r1(moldX), moldY: r1(moldY), centres, outline, area: outlineArea(outline) };
+}
+
+/** Forces and fits for a composed machine. */
+export function composedMachineChecks(p: Params): MachineCheck {
+  const { n, moldX, moldY, area } = moldLayout(p);
+  const forceKN = p.pressure * area * n / 1000, tonnes = forceKN / 9.81;
+  const lines = [
+    `مساحة القطعة: ${r1(area / 100)} سم² × ${n} = ${r1(area * n / 100)} سم²`,
+    `ضغط الكبس: ${p.pressure} MPa (قيمة نموذجية، راجعها مع مورّد المادة)`,
+    `القوة المطلوبة: ${r1(forceKN)} kN ≈ ${r1(tonnes)} طن`,
+    `القالب: ${moldX} × ${moldY} mm، ارتفاعه المغلق ${MOLD_SHUT} mm`
+  ];
+  const warnings: string[] = [];
+  if (p.kind === 1) {
+    const bore = Math.sqrt(4 * forceKN * 1000 / (Math.PI * 0.6));
+    const pick = PNEUMATIC_BORES.find(b => b >= bore);
+    lines.push(`أسطوانة هوائية على 6 bar: قطر ${pick ?? "أكبر من 200"} mm (المطلوب ${r1(bore)})`);
+    if (!pick) warnings.push("القوة أكبر من أسطوانة هوائية عادية؛ استعمل أسطوانة هيدروليك أو صغّر مساحة الختم.");
+    if (moldX > p.width - 20) warnings.push("رأس الختم أعرض من السير.");
+  } else {
+    const capacity = p.tons * 9.81;
+    lines.push(`قدرة المكبس: ${p.tons} طن (${r1(capacity)} kN)، الاستعمال ${Math.round(forceKN / capacity * 100)}%`);
+    if (forceKN > capacity) warnings.push(`القالب بدو ${r1(tonnes)} طن وهو أكبر من قدرة المكبس (${p.tons} طن): كبّر المكبس أو قلّل عدد القطع.`);
+    else if (forceKN > capacity * 0.8) warnings.push("القالب بيستعمل أكتر من 80% من قدرة المكبس؛ الأفضل يكون في هامش.");
+    const platenX = r1(p.bed * 0.8), platenY = r1(p.bed * 0.6);
+    if (moldX > platenX || moldY > platenY) warnings.push(`القالب (${moldX}×${moldY}) أكبر من لوح التسخين وطاولة المكبس (${platenX}×${platenY}).`);
+    if (p.heatTop || p.heatBottom) lines.push(`ألواح التسخين: ${platenX}×${platenY} mm، حرارة ${p.tempC}°C`);
+  }
+  const fill = MOLD_SHUT - MOLD_LOWER - MOLD_UPPER;
+  if (p.partT * 2.5 > fill) warnings.push(`سماكة القطعة ${p.partT} mm بتحتاج حشوة أعلى من الإطار الأوسط (${fill} mm).`);
+  return { lines, warnings };
+}
+
+/** Works out the press size and bed from the force and the mould, when they were left at 0. */
+export function resolveComposedMachine(p: Params): Params {
+  const out = { ...p };
+  const { n, moldX, moldY, area } = moldLayout(out);
+  if (out.kind !== 1) {
+    if (!(out.bed > 0)) out.bed = STANDARD_BEDS.find(b => b * 0.8 >= moldX + 100 && b * 0.6 >= moldY + 100) ?? 2500;
+    if (!(out.tons > 0)) { const need = out.pressure * area * n / 1000 / 9.81 / 0.75; out.tons = STANDARD_TONS.find(t => t >= need) ?? 1000; }
+  }
+  return out;
+}
+
+/** Heater plate: drilled for cartridge heaters across its width and a thermocouple; insulation board under or over it. */
+function heaterPlaten(id: (n: string) => string, key: string, X: number, Y: number, z: number, up: boolean, parentId: string | undefined, label: string): Solid[] {
+  const parent = parentId;
+  const at = (extra: Partial<Solid> = {}): Partial<Solid> => ({ ...(parent ? { parent } : {}), ...extra });
+  const holes = Math.max(2, Math.floor((Y - 60) / 70)), len = r1(X - 40);
+  const plateZ = up ? z + INSUL_H : z, insulZ = up ? z : z + PLATEN_H;
+  const pitch = (Y - 60) / Math.max(1, holes - 1);
+  return [
+    solid(id(key + "insul"), `عازل حراري ${label}`, "عازل حراري", "#e8e1c8", [box(pt(0, 0, insulZ), X, Y, INSUL_H)], at()),
+    solid(id(key + "plate"), `لوح تسخين ${label} (فيه ${holes} سخانات وحساس حرارة)`, "فولاذ", "#8c3b2e", [
+      box(pt(0, 0, plateZ), X, Y, PLATEN_H),
+      ...Array.from({ length: holes }, (_, i) => cyl(8.2, len + 25, pt(-X / 2 - 5, -Y / 2 + 30 + i * pitch, plateZ + PLATEN_H / 2), "x", "cut")),
+      cyl(3.2, X * 0.5, pt(X / 2 + 5 - X * 0.5, 0, plateZ + PLATEN_H * 0.3), "x", "cut")
+    ], at()),
+    solid(id(key + "cart"), `سخان خرطوشة Ø16×${len} mm` + BOUGHT, "ستانلس", "#c06a3a",
+      Array.from({ length: holes }, (_, i) => cyl(8, len, pt(-X / 2 + 20, -Y / 2 + 30 + i * pitch, plateZ + PLATEN_H / 2), "x")), at({ quantity: holes })),
+    solid(id(key + "tc"), "حساس حرارة K (Thermocouple)" + BOUGHT, "ستانلس", "#d8c06a", [cyl(3, X * 0.5, pt(X / 2 - X * 0.5, 0, plateZ + PLATEN_H * 0.3), "x"), cyl(6, 30, pt(X / 2, 0, plateZ + PLATEN_H * 0.3), "x")], at())
+  ];
+}
+
+/** Changeable mould (lower with punches, middle cavity frame, upper) for any outline, plus the metal inserts. */
+function changeableMold(p: Params, id: (n: string) => string, z0: number, lowerId: string | undefined, upperId: string | undefined, upperZ: number): Solid[] {
+  const lowerParent = lowerId ? { parent: lowerId } : {}, upperParent = upperId ? { parent: upperId } : {};
+  const { moldX, moldY, centres, outline } = moldLayout(p);
+  const fill = MOLD_SHUT - MOLD_LOWER - MOLD_UPPER;
+  const shape = (dz: number, h: number, mode: "add" | "cut", grow = 0) => centres.map(c => ({ op: "extrude" as const, profile: { kind: "points" as const, points: outline.map(q => ({ x: r1(q.x * (1 + grow) + c.x), y: r1(q.y * (1 + grow) + c.y) })) }, h: r1(h), mode, at: pt(0, 0, dz) }));
+  const name = `${p.partL}×${p.partW}`;
+  const solids: Solid[] = [
+    solid(id("moldlow"), `القالب السفلي مع الزقّاقات (${name})`, "فولاذ عدة", "#7d6a52", [box(pt(0, 0, z0), moldX, moldY, MOLD_LOWER), ...shape(z0 + MOLD_LOWER, 12, "add", -0.01)], lowerParent),
+    solid(id("moldmid"), `القالب الأوسط (إطار التجاويف ×${centres.length})`, "فولاذ عدة", "#9a805f", [box(pt(0, 0, z0 + MOLD_LOWER), moldX, moldY, fill), ...shape(z0 + MOLD_LOWER - 1, fill + 2, "cut")], lowerParent),
+    solid(id("moldup"), `القالب العلوي (${name})`, "فولاذ عدة", "#8a6e4b", [box(pt(0, 0, upperZ), moldX, moldY, MOLD_UPPER), ...(p.backing ? shape(upperZ - 1, p.backingT + 1, "cut", 0.02) : [])], upperParent)
+  ];
+  if (p.backing) centres.forEach((c, i) => solids.push(solid(id("back" + i), `الصفيحة المعدنية ${name}×${p.backingT}`, "فولاذ", "#5e6670",
+    [{ op: "extrude", profile: { kind: "points", points: outline.map(q => ({ x: r1(q.x * 1.02 + c.x), y: r1(q.y * 1.02 + c.y) })) }, h: r1(p.backingT), mode: "add", at: pt(0, 0, upperZ) }, { op: "hole", x: r1(c.x - p.partL * 0.25), y: r1(c.y), r: 4 }, { op: "hole", x: r1(c.x + p.partL * 0.25), y: r1(c.y), r: 4 }], upperParent)));
+  return solids;
+}
+
+/** Hydraulic quick mould clamps (bought), two each side. */
+function quickClamps(id: (n: string) => string, key: string, X: number, z: number, parent?: string): Solid {
+  return solid(id(key + "clamp"), "مثبّت قالب سريع هيدروليكي" + BOUGHT, "فولاذ", "#2f6f4f",
+    [-1, 1].flatMap(sx => [-1, 1].map(sy => box(pt(sx * (X / 2 + 45), sy * 80, z), 70, 90, 45))), { ...(parent ? { parent } : {}), quantity: 4 });
+}
+
+/** Table on rails that runs out to the front (-y) for loading, with a front support; `depth` is how far it sits inside. */
+function slidingTable(id: (n: string) => string, X: number, Y: number, depth: number, z: number, parent?: string): Solid[] {
+  const travel = r1(Y + 150), railL = r1(depth + travel), par = parent ? { parent } : {};
+  return [
+    solid(id("rails"), `سكك الطاولة المنزلقة مع حامل أمامي (${railL} mm)`, "فولاذ", "#5b6168", [
+      ...[-1, 1].map(sx => box(pt(sx * X * 0.35, -railL / 2 + depth / 2, z - 30), 40, railL, 30)),
+      ...[-1, 1].map(sx => box(pt(sx * X * 0.35, -depth / 2 - travel + 40, 0), 60, 60, z - 30)),
+      box(pt(0, -depth / 2 - travel + 40, z - 90), X * 0.7 + 60, 60, 60)
+    ], par),
+    solid(id("table"), "الطاولة المنزلقة (لتعبئة القالب)", "فولاذ", "#6f7a86", [box(pt(0, 0, z), X, Y, TABLE_H), box(pt(0, -Y / 2 - 20, z + 10), 220, 40, 30)],
+      { ...par, joint: { type: "slider", axis: "y", min: -travel, max: 0, speed: 4, phase: 180 } })
+  ];
+}
+
+function composedPress(p: Params, id: (n: string) => string): Solid[] {
+  const B = p.bed, platenX = r1(B * 0.8), platenY = r1(B * 0.6);
+  const bottomStack = (p.table ? TABLE_H : 0) + (p.heatBottom ? INSUL_H + PLATEN_H : 0);
+  const topStack = p.heatTop ? INSUL_H + PLATEN_H : 0;
+  const daylight = bottomStack + MOLD_SHUT + topStack + p.stroke + 300;
+  const solids = hydraulicPress({ tons: p.tons, bed: B, stroke: p.stroke, dies: 0, daylight }, id);
+  const base = id("base"), slide = id("slide");
+  // sliding table: runs out to the front (-y) on rails for loading the mould
+  let lower = base, z = PRESS_BED_Z;
+  if (p.table) {
+    solids.push(...slidingTable(id, platenX, platenY, B * 0.7, z, base));
+    lower = id("table"); z += TABLE_H;
+  }
+  if (p.heatBottom) { solids.push(...heaterPlaten(id, "hb", platenX, platenY, z, true, lower, "سفلي")); z += INSUL_H + PLATEN_H; }
+  const slideBottom = PRESS_BED_Z + daylight - 300;
+  let top = slideBottom;
+  if (p.heatTop) { solids.push(...heaterPlaten(id, "ht", platenX, platenY, top - INSUL_H - PLATEN_H, false, slide, "علوي")); top -= INSUL_H + PLATEN_H; }
+  solids.push(...changeableMold(p, id, z, lower, slide, top - MOLD_UPPER));
+  if (p.clamp) {
+    const { moldX } = moldLayout(p);
+    solids.push(quickClamps(id, "l", moldX, z, lower), quickClamps(id, "u", moldX, top - 45, slide));
+  }
+  return solids;
+}
+
+/** Heat-sealing station over a conveyor: a gantry with an air cylinder pushing a heated sealing head. */
+function composedSealer(p: Params, id: (n: string) => string): Solid[] {
+  const H = p.height, W = p.width, solids = conveyor({ length: p.length, width: W, height: H, kw: 0.75 }, id), frame = id("frame");
+  const { moldX, moldY, area, n } = moldLayout(p);
+  const forceKN = p.pressure * area * n / 1000, bore = PNEUMATIC_BORES.find(b => b >= Math.sqrt(4 * forceKN * 1000 / (Math.PI * 0.6))) ?? 200;
+  const top = H + 180 + p.stroke + 220;
+  solids.push(...[-1, 1].map(sy => aluMember(id("post" + (sy + 1)), 40, top, pt(0, sy * (W / 2 + 70), 0), "z", { parent: frame })));
+  solids.push(aluMember(id("beam"), 80, W + 180, pt(0, -(W + 180) / 2, top - 80), "y", { parent: frame }));
+  solids.push(solid(id("aircyl"), `أسطوانة هوائية Ø${bore} شوط ${p.stroke}` + BOUGHT, "ألمنيوم", "#9aa7b4", [cyl(bore / 2 + 8, p.stroke + 90, pt(0, 0, top - 80 - p.stroke - 90 + 80)), box(pt(0, 0, top - 30), bore + 40, bore + 40, 20)], { parent: frame }));
+  const head = id("head"), headZ = top - 80 - p.stroke - 140;
+  solids.push(solid(head, "رأس الختم (لوح حامل)", "فولاذ", "#6f7a86", [box(pt(0, 0, headZ + 60), moldX + 60, moldY + 60, 20), cyl(bore * 0.25, p.stroke + 60, pt(0, 0, headZ + 80))],
+    { parent: frame, joint: { type: "slider", axis: "z", min: -p.stroke, max: 0, speed: 12 } }));
+  if (p.heatTop) solids.push(...heaterPlaten(id, "ht", moldX + 40, moldY + 40, headZ - 20, false, head, "للختم"));
+  const dieZ = (p.heatTop ? headZ - 20 : headZ + 60) - 30;
+  solids.push(solid(id("sealdie"), `قالب الختم (${p.partL}×${p.partW})`, "ألمنيوم", "#a48c64", [box(pt(0, 0, dieZ + 10), moldX, moldY, 20), ...moldLayout(p).centres.map(c => ({ op: "extrude" as const, profile: { kind: "points" as const, points: moldLayout(p).outline.map(q => ({ x: r1(q.x + c.x), y: r1(q.y + c.y) })) }, h: 10, mode: "add" as const, at: pt(0, 0, dieZ) }))], { parent: head }));
+  if (p.cabinet) solids.push(controlCabinet(id("cab"), pt(-p.length / 2 - 400, 0, 0), 500, 300, 1200, frame));
+  return solids;
+}
+
+function composedMachine(p: Params, id: (n: string) => string): Solid[] {
+  return p.kind === 1 ? composedSealer(p, id) : composedPress(p, id);
+}
+
+export const COMPOSED_MACHINE_ID = "machine-composed";
+
 export const MACHINE_TEMPLATES: MachineTemplate[] = [
+  {
+    id: COMPOSED_MACHINE_ID, category: MACHINES, label: "آلة من الوصف (مكبس أو محطة على سير)",
+    fields: [
+      { key: "kind", label: "نوع الآلة", min: 0, max: 1, options: opts([[0, "مكبس هيدروليك 4 أعمدة"], [1, "محطة ختم/كبس فوق سير نقل"]]) },
+      { key: "shape", label: "شكل القطعة", min: 0, max: 2, options: opts([[2, "فحمة فرامل (قوس)"], [0, "مستطيل"], [1, "دائري"]]) },
+      { key: "partL", label: "طول القطعة (mm)", min: 10, max: 1200 }, { key: "partW", label: "عرض القطعة (mm)", min: 5, max: 1200 },
+      { key: "partT", label: "سماكة القطعة (mm)", min: 1, max: 40 }, { key: "cavities", label: "عدد القطع بالقالب", min: 1, max: 12, step: 1 },
+      { key: "backing", label: "صفيحة معدنية", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) }, { key: "backingT", label: "سماكة الصفيحة (mm)", min: 1, max: 15 },
+      { key: "pressure", label: "ضغط الكبس (MPa)", min: 0.1, max: 200, step: 0.1 },
+      { key: "tons", label: "قدرة المكبس (طن، 0 = احسبها)", min: 0, max: 1000 }, { key: "bed", label: "عرض طاولة المكبس (mm، 0 = احسبها)", min: 0, max: 2500 },
+      { key: "stroke", label: "الشوط (mm)", min: 50, max: 1000 },
+      { key: "heatTop", label: "تسخين علوي", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) }, { key: "heatBottom", label: "تسخين سفلي", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) },
+      { key: "tempC", label: "الحرارة (°C)", min: 20, max: 400 },
+      { key: "table", label: "طاولة منزلقة للتعبئة", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) }, { key: "clamp", label: "تثبيت قالب سريع", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) },
+      { key: "length", label: "طول السير (mm)", min: 800, max: 12000 }, { key: "width", label: "عرض السير (mm)", min: 150, max: 1600 }, { key: "height", label: "ارتفاع السير (mm)", min: 400, max: 1500 },
+      { key: "cabinet", label: "خزانة كهرباء", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) }
+    ],
+    defaults: { kind: 0, shape: 0, partL: 100, partW: 60, partT: 12, cavities: 1, backing: 0, backingT: 5, pressure: 20, tons: 0, bed: 0, stroke: 300, heatTop: 1, heatBottom: 1, tempC: 160, table: 1, clamp: 1, length: 3000, width: 600, height: 850, cabinet: 1 },
+    build: composedMachine, resolve: resolveComposedMachine, checks: composedMachineChecks
+  },
   {
     id: "machine-3d-printer", category: MACHINES, label: "طابعة 3D صناعية كبيرة (بمساحة طباعة على كيفك)",
     fields: [{ key: "x", label: "عرض الطباعة X (mm)", min: 200, max: 2000 }, { key: "y", label: "عمق الطباعة Y (mm)", min: 200, max: 2000 }, { key: "z", label: "ارتفاع الطباعة Z (mm)", min: 200, max: 2000 },
@@ -476,7 +701,7 @@ export const MACHINE_TEMPLATES: MachineTemplate[] = [
   {
     id: "machine-hydraulic-press", category: MACHINES, label: "مكبس هيدروليك 4 أعمدة (كبس وتشكيل)",
     fields: [{ key: "tons", label: "القوة (طن)", min: 20, max: 1000 }, { key: "bed", label: "عرض الطاولة (mm)", min: 400, max: 2500 }, { key: "stroke", label: "الشوط (mm)", min: 100, max: 1000 }],
-    defaults: { tons: 200, bed: 1000, stroke: 400 }, build: hydraulicPress
+    defaults: { tons: 200, bed: 1000, stroke: 400, dies: 1, daylight: 0 }, build: hydraulicPress
   },
   {
     id: "machine-conveyor", category: MACHINES, label: "سير نقل (Conveyor)",
@@ -525,6 +750,27 @@ export const MACHINE_TEMPLATES: MachineTemplate[] = [
     id: "module-cabinet", category: MODULES, label: "خزانة كهرباء وتحكم مع شاشة",
     fields: [{ key: "w", label: "العرض (mm)", min: 300, max: 1200 }, { key: "h", label: "الارتفاع (mm)", min: 400, max: 2200 }],
     defaults: { w: 600, h: 1800 }, build: (p, id) => [controlCabinet(id("cabinet"), pt(0, 0, 0), p.w, 400, p.h)]
+  },
+  {
+    id: "module-heater-platen", category: MODULES, label: "لوح تسخين مع سخانات وحساس حرارة",
+    fields: [{ key: "x", label: "الطول (mm)", min: 150, max: 2500 }, { key: "y", label: "العرض (mm)", min: 150, max: 2000 }],
+    defaults: { x: 600, y: 400 }, build: (p, id) => heaterPlaten(id, "", p.x, p.y, 0, true, undefined, "")
+  },
+  {
+    id: "module-mold", category: MODULES, label: "قالب بيتبدّل (علوي ووسط وسفلي) حسب القطعة",
+    fields: [{ key: "shape", label: "شكل القطعة", min: 0, max: 2, options: opts([[2, "فحمة فرامل (قوس)"], [0, "مستطيل"], [1, "دائري"]]) }, { key: "partL", label: "طول القطعة (mm)", min: 10, max: 1200 }, { key: "partW", label: "عرض القطعة (mm)", min: 5, max: 1200 },
+      { key: "partT", label: "سماكة القطعة (mm)", min: 1, max: 40 }, { key: "cavities", label: "عدد القطع", min: 1, max: 12, step: 1 }, { key: "backing", label: "صفيحة معدنية", min: 0, max: 1, options: opts([[1, "نعم"], [0, "لا"]]) }, { key: "backingT", label: "سماكة الصفيحة (mm)", min: 1, max: 15 }],
+    defaults: { shape: 0, partL: 100, partW: 60, partT: 12, cavities: 2, backing: 1, backingT: 5 }, build: (p, id) => changeableMold(p, id, 0, undefined, undefined, MOLD_SHUT - MOLD_UPPER)
+  },
+  {
+    id: "module-sliding-table", category: MODULES, label: "طاولة منزلقة بتطلع لبرا للتعبئة",
+    fields: [{ key: "x", label: "العرض (mm)", min: 200, max: 2500 }, { key: "y", label: "العمق (mm)", min: 200, max: 2000 }],
+    defaults: { x: 640, y: 480 }, build: (p, id) => slidingTable(id, p.x, p.y, p.y * 1.2, PRESS_BED_Z)
+  },
+  {
+    id: "module-quick-clamp", category: MODULES, label: "تثبيت قالب سريع (4 مثبّتات)",
+    fields: [{ key: "x", label: "عرض القالب (mm)", min: 100, max: 2500 }],
+    defaults: { x: 400 }, build: (p, id) => [quickClamps(id, "", p.x, 0)]
   },
   {
     id: "module-hopper", category: MODULES, label: "قمع مواد (Hopper)",

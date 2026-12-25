@@ -204,3 +204,32 @@ test("sweep, loft, slice and 3D pattern", () => {
   const ring = evaluateSolid(R, solid([{ op: "box", w: 10, d: 10, h: 10, at: { x: 50, y: 0, z: 0 } }, { op: "pattern", kind: "polar", count: 6 }]));
   assert.ok(Math.abs(ring.volume! - 6000) < 2, String(ring.volume));
 });
+
+test("machines composed from a description: every part of the brake-pad press and the sealer builds", async () => {
+  const { buildDeviceTemplate } = await import("../lib/device-templates");
+  for (const params of [
+    { shape: 2, partL: 130, partW: 50, partT: 12, cavities: 4, backing: 1, backingT: 5, pressure: 25 },
+    { kind: 1, shape: 0, partL: 120, partW: 90, partT: 2, cavities: 2, pressure: 0.3, stroke: 120 }
+  ]) {
+    const made = buildDeviceTemplate("machine-composed", params, "mc");
+    for (const part of made) {
+      if (part.features.some(f => f.op === "library")) continue; // library parts load from the parts store
+      const result = evaluateSolid(R, part);
+      assert.equal(result.error, undefined, part.name + ": " + result.error);
+      assert.ok((result.volume ?? 0) > 0, part.name);
+    }
+  }
+});
+
+test("brake-pad press production package: a plan and drawing per made part, bought parts listed, engineer review note", async () => {
+  const { buildDeviceTemplate } = await import("../lib/device-templates");
+  const { productionPlan, productionSheetText } = await import("../lib/production-package");
+  const made = buildDeviceTemplate("machine-composed", { shape: 2, partL: 130, partW: 50, partT: 12, cavities: 2, backing: 1, backingT: 5, pressure: 25 }, "pk").filter(s => !s.features.some(f => f.op === "library"));
+  const { parts, assembly } = productionPlan(R, made);
+  assert.equal(parts.length, made.length);
+  const mold = parts.find(p => p.name.startsWith("القالب الأوسط"))!;
+  assert.ok(mold.drawingSvg && mold.drawingSvg.includes("<svg"), mold.drawingError);
+  assert.ok(parts.some(p => p.process === "bought"));
+  assert.ok(assembly.length > 0);
+  assert.ok(productionSheetText(parts, assembly).includes("راجعه مع مهندس"));
+});

@@ -11,6 +11,7 @@ export function TemplateSpec({ solids, root, onChange, disabled }: { solids: Sol
   const [values, setValues] = useState(t.params);
   useEffect(() => setValues(t.params), [t]);
   if (!def) return null;
+  const check = def.checks ? def.checks({ ...def.defaults, ...t.params }) : null;
   const changed = def.fields.some(f => values[f.key] !== t.params[f.key]);
   return <div className="solid-standard-spec">
     <b><SlidersHorizontal size={13}/> مقاسات التصميم — {def.label}</b>
@@ -21,6 +22,11 @@ export function TemplateSpec({ solids, root, onChange, disabled }: { solids: Sol
         : <label key={f.key}>{f.label}<input type="number" lang="en" min={f.min} max={f.max} step={(f as { step?: number }).step ?? "any"} value={values[f.key] ?? ""} disabled={disabled} onChange={e => { const n = Number(e.target.value); if (e.target.value !== "" && Number.isFinite(n)) setValues(v => ({ ...v, [f.key]: n })); }}/><small>{f.min} – {f.max}</small></label>;
     })}
     <button type="button" disabled={disabled || !changed} onClick={() => onChange(rebuildTemplate(solids, root.id, values))}>طبّق وارسم من جديد</button>
+    {check && <div className="solid-machine-check" aria-label="حسابات الآلة">
+      {check.lines.map(line => <small key={line}>{line}</small>)}
+      {check.warnings.map(w => <small key={w} className="warn" role="alert">⚠ {w}</small>)}
+      <small className="solid-hint">ملفات التصنيع مبدئية وبدها مراجعة مهندس قبل التنفيذ.</small>
+    </div>}
     <small className="solid-hint">التعديلات اليدوية على قطع هالتصميم بترجع للحساب الجديد.</small>
   </div>;
 }

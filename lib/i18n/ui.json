@@ -267,6 +267,10 @@
 "Coil winding machine (car coils and transformers)",
 "Bobin sarma makinesi (oto bobinleri ve trafolar)"
 ],
+"آلة من الوصف (مكبس أو محطة على سير)": [
+"Machine from a description (press or conveyor station)",
+"Açıklamadan makine (pres veya konveyör istasyonu)"
+],
 "أبعاد": [
 "Dimensions",
 "Ölçüler"
@@ -790,6 +794,10 @@
 "أو أدخل المفتاح يدوياً:": [
 "Or enter the key by hand:",
 "Veya anahtarı elle girin:"
+],
+"أو ابدأ من فاضي": [
+"Or start blank",
+"Ya da boş başlayın"
 ],
 "أوراق الطباعة": [
 "Print sheets",
@@ -1463,6 +1471,10 @@
 "Search: #, M#, motor, door…",
 "Ara: #, M#, motor, door…"
 ],
+"ابحث: مطبخ، شباك، بيت…": [
+"Search: kitchen, window, house…",
+"Ara: mutfak, pencere, ev…"
+],
 "ابحث: مطبخ، محرك، دراجة…": [
 "Search: kitchen, engine, bike…",
 "Ara: mutfak, motor, bisiklet…"
@@ -1654,6 +1666,10 @@
 "ارتفاع السحّاب": [
 "Drawer height",
 "Çekmece yüksekliği"
+],
+"ارتفاع السير (mm)": [
+"Belt height (mm)",
+"Bant yüksekliği (mm)"
 ],
 "ارتفاع الطاولة": [
 "Table height",
@@ -1986,6 +2002,10 @@
 "اكتب النص ثم انقر مكان إدراجه.": [
 "Type the text, then click where to place it.",
 "Metni yazın, ardından yerleştirileceği yere tıklayın."
+],
+"اكتب الوصف أو اختر بداية فاضية": [
+"Write a description or pick a blank start",
+"Açıklama yazın veya boş başlangıç seçin"
 ],
 "اكتب ردّك… بيوصل للزبون على إيميله وبيبيّن عنده بصفحة الدعم": [
 "Write your reply… it is emailed to the customer and shown on their support page",
@@ -2579,6 +2599,10 @@
 "Limit per account",
 "Hesap başına sınır"
 ],
+"الحرارة (°C)": [
+"Temperature (°C)",
+"Sıcaklık (°C)"
+],
 "الحركة": [
 "Motion",
 "Hareket"
@@ -3079,6 +3103,10 @@
 "Power and services",
 "Enerji ve hizmetler"
 ],
+"الطاولة المنزلقة (لتعبئة القالب)": [
+"Sliding table (for loading the mould)",
+"Kayar tabla (kalıp yükleme için)"
+],
 "الطبقات الظاهرة بهالمنظر": [
 "Layers shown in this viewport",
 "Bu görünümde görünen katmanlar"
@@ -3346,6 +3374,10 @@
 "القالب · PRO": [
 "Mould · PRO",
 "Kalıp · PRO"
+],
+"القالب الأوسط (إطار التجاويف ×#)": [
+"Middle mould (cavity frame ×#)",
+"Orta kalıp (boşluk çerçevesi ×#)"
 ],
 "القدرة (W)": [
 "Power (W)",
@@ -4503,6 +4535,10 @@
 "Click the end of the wall. Keep clicking to draw connected walls, Esc to finish.",
 "Duvarın bitişine tıklayın. Bağlı duvarlar için tıklamaya devam edin, bitirmek için Esc."
 ],
+"اوصف شو بدك تصمم، والمساعد بيبنيه قطعة قطعة": [
+"Describe what you want to design and the assistant builds it part by part",
+"Ne tasarlamak istediğinizi anlatın, asistan parça parça kursun"
+],
 "باب": [
 "Door",
 "Kapı"
@@ -5047,6 +5083,14 @@
 "Fix the back in a groove or from behind once the system is chosen.",
 "Sistem seçildikten sonra arkalığı bir kanala veya arkadan sabitleyin."
 ],
+"تثبيت قالب سريع": [
+"Quick mould clamping",
+"Hızlı kalıp bağlama"
+],
+"تثبيت قالب سريع (4 مثبّتات)": [
+"Quick mould clamping (4 clamps)",
+"Hızlı kalıp bağlama (4 bağlayıcı)"
+],
 "تثبيت نقطة": [
 "Fixed point",
 "Sabit nokta"
@@ -5411,6 +5455,14 @@
 "Sign in",
 "Giriş yap"
 ],
+"تسخين سفلي": [
+"Bottom heating",
+"Alt ısıtma"
+],
+"تسخين علوي": [
+"Top heating",
+"Üst ısıtma"
+],
 "تشغيل": [
 "Run",
 "Çalıştır"
@@ -5586,6 +5638,10 @@
 "تصميم صوبة كهربائية جديدة": [
 "New electric heater design",
 "Yeni elektrikli soba tasarımı"
+],
+"تصميم عام": [
+"General design",
+"Genel tasarım"
 ],
 "تصميم كاسة جديدة": [
 "New cup design",
@@ -7239,6 +7295,10 @@
 "Walls",
 "Duvarlar"
 ],
+"جدران وأبواب وكهرباء ومي وتدفئة": [
+"Walls, doors, electricity, water and heating",
+"Duvarlar, kapılar, elektrik, su ve ısıtma"
+],
 "جدول": [
 "Table",
 "Tablo"
@@ -7671,6 +7731,10 @@
 "Move the mouse away from the marked point.",
 "Fareyi işaretli noktadan uzaklaştırın."
 ],
+"حسابات الآلة": [
+"Machine calculations",
+"Makine hesapları"
+],
 "حسابات تقريبية بمعادلات قياسية؛ راجعها مع مهندس مختص قبل التصنيع.": [
 "Approximate figures from standard formulas; have a qualified engineer check them before manufacturing.",
 "Standart formüllerle yaklaşık değerler; üretimden önce bir mühendise kontrol ettirin."
@@ -7698,6 +7762,10 @@
 "حسابي": [
 "My account",
 "Hesabım"
+],
+"حساس حرارة K (Thermocouple) (جاهز)": [
+"Type K thermocouple (bought)",
+"K tipi termokupl (hazır)"
 ],
 "حساسات": [
 "Sensors",
@@ -7959,6 +8027,10 @@
 "New cabinet",
 "Yeni dolap"
 ],
+"خزانة كهرباء": [
+"Electrical cabinet",
+"Elektrik panosu"
+],
 "خزانة كهرباء وتحكم مع شاشة": [
 "Electrical control cabinet with screen",
 "Ekranlı elektrik kumanda panosu"
@@ -8143,6 +8215,10 @@
 "Circle: enter a point on the circumference or the radius as a number.",
 "Daire: çevre üzerinde bir nokta veya yarıçapı sayı olarak girin."
 ],
+"دائري": [
+"Round",
+"Yuvarlak"
+],
 "داخل دائرة": [
 "Inscribed",
 "İç teğet"
@@ -8274,6 +8350,10 @@
 "ديزل": [
 "Diesel",
 "Dizel"
+],
+"رأس الختم (لوح حامل)": [
+"Sealing head (carrier plate)",
+"Mühürleme kafası (taşıyıcı plaka)"
 ],
 "رابط إعادة التعيين غير صالح أو انتهت صلاحيته. اطلب رابطاً جديداً.": [
 "The reset link is invalid or has expired. Request a new link.",
@@ -8899,9 +8979,17 @@
 "Top thickness",
 "Tabla kalınlığı"
 ],
+"سماكة الصفيحة (mm)": [
+"Backing plate thickness (mm)",
+"Sırt plakası kalınlığı (mm)"
+],
 "سماكة الظهر": [
 "Back thickness",
 "Arkalık kalınlığı"
+],
+"سماكة القطعة (mm)": [
+"Part thickness (mm)",
+"Parça kalınlığı (mm)"
 ],
 "سماكة اللوح": [
 "Sheet thickness",
@@ -9107,6 +9195,10 @@
 "Line style (#)",
 "Çizgi stili (#)"
 ],
+"شكل القطعة": [
+"Part shape",
+"Parça şekli"
+],
 "شكل المكوّن": [
 "Component shape",
 "Bileşen şekli"
@@ -9203,6 +9295,10 @@
 "Page # of #",
 "Sayfa # / #"
 ],
+"صفيحة معدنية": [
+"Metal backing plate",
+"Metal sırt plakası"
+],
 "صفّ": [
 "Array",
 "Dizi"
@@ -9291,6 +9387,10 @@
 "Design a towable caravan or motorhome with the interior layout, sleeping areas, kitchen, bathroom, storage and power.",
 "İç yerleşim, uyku alanları, mutfak, banyo, depolama ve enerjiyle çekme karavan veya motokaravan tasarlayın."
 ],
+"صمّم من الوصف": [
+"Design from the description",
+"Açıklamadan tasarla"
+],
 "صندوق": [
 "Box",
 "Kutu"
@@ -9367,6 +9467,10 @@
 "Place the appliances and the electrical and water points, then press «Route all».",
 "Cihazları, elektrik ve su noktalarını koyun, sonra «Hepsini çek»e basın."
 ],
+"ضغط الكبس (MPa)": [
+"Pressing pressure (MPa)",
+"Presleme basıncı (MPa)"
+],
 "ضغط مطلوب بالنهاية (bar)": [
 "Pressure needed at the outlet (bar)",
 "Çıkışta gereken basınç (bar)"
@@ -9394,6 +9498,14 @@
 "طاولة مكتب وأدراج": [
 "Desk and drawers",
 "Çalışma masası ve çekmeceler"
+],
+"طاولة منزلقة بتطلع لبرا للتعبئة": [
+"Sliding table that runs out for loading",
+"Yükleme için dışarı çıkan kayar tabla"
+],
+"طاولة منزلقة للتعبئة": [
+"Sliding loading table",
+"Kayar yükleme tablası"
 ],
 "طباعة": [
 "Print",
@@ -9535,9 +9647,17 @@
 "Suggested runner length",
 "Önerilen ray uzunluğu"
 ],
+"طول السير (mm)": [
+"Belt length (mm)",
+"Bant uzunluğu (mm)"
+],
 "طول العنصر صفر.": [
 "The item has zero length.",
 "Öğenin uzunluğu sıfır."
+],
+"طول القطعة (mm)": [
+"Part length (mm)",
+"Parça uzunluğu (mm)"
 ],
 "طول القوس (DIMARC)": [
 "Arc length (DIMARC)",
@@ -9570,6 +9690,14 @@
 "عادية": [
 "Default",
 "Varsayılan"
+],
+"عازل حراري سفلي": [
+"Bottom insulation board",
+"Alt ısı yalıtım plakası"
+],
+"عازل حراري علوي": [
+"Top insulation board",
+"Üst ısı yalıtım plakası"
 ],
 "عازل حراري للأرضية (ألواح)": [
 "Floor insulation boards",
@@ -9719,6 +9847,10 @@
 "Number of parts",
 "Parça sayısı"
 ],
+"عدد القطع بالقالب": [
+"Parts per mould",
+"Kalıptaki parça sayısı"
+],
 "عدد اللفات": [
 "Number of turns",
 "Sarım sayısı"
@@ -9855,9 +9987,17 @@
 "Opening width must be between 300 and 6000 mm.",
 "Açıklık genişliği 300 ile 6000 mm arasında olmalıdır."
 ],
+"عرض القالب (mm)": [
+"Mould width (mm)",
+"Kalıp genişliği (mm)"
+],
 "عرض القطع المفقود من المنشار Kerf (mm)": [
 "Saw kerf width (mm)",
 "Testere payı genişliği (mm)"
+],
+"عرض القطعة (mm)": [
+"Part width (mm)",
+"Parça genişliği (mm)"
 ],
 "عرض الكرسي": [
 "Chair width",
@@ -9910,6 +10050,10 @@
 "عرض صندوق السحاب التقريبي": [
 "Approximate drawer box width",
 "Yaklaşık çekmece kutusu genişliği"
+],
+"عرض طاولة المكبس (mm، 0 = احسبها)": [
+"Press bed width (mm, 0 = work it out)",
+"Pres tablası genişliği (mm, 0 = hesapla)"
 ],
 "عرض كل باب تقريباً": [
 "Approx. width of each door",
@@ -10058,6 +10202,14 @@
 "عمارة": [
 "Architecture",
 "Mimari"
+],
+"عمارة وبناء": [
+"Architecture & building",
+"Mimari ve yapı"
+],
+"عمارة وموبيليا": [
+"Architecture & furniture",
+"Mimari ve mobilya"
 ],
 "عمق الدرجة (mm)": [
 "Tread depth (mm)",
@@ -10371,6 +10523,10 @@
 "Check squareness, flatness, clearances and opening of doors and drawers.",
 "Gönye, düzlük, boşluklar ile kapı ve çekmecelerin açılışını kontrol edin."
 ],
+"فحمة فرامل (قوس)": [
+"Brake pad (arc)",
+"Fren balatası (yay)"
+],
 "فرامل": [
 "Brakes",
 "Frenler"
@@ -10579,6 +10735,10 @@
 "Device template",
 "Cihaz şablonu"
 ],
+"قالب بيتبدّل (علوي ووسط وسفلي) حسب القطعة": [
+"Changeable mould (top, middle, bottom) for the part",
+"Parçaya göre değiştirilebilir kalıp (üst, orta, alt)"
+],
 "قالب حقن بلاستيك": [
 "Plastic injection mold",
 "Plastik enjeksiyon kalıbı"
@@ -10651,6 +10811,10 @@
 "Motor power (W)",
 "Motor gücü (W)"
 ],
+"قدرة المكبس (طن، 0 = احسبها)": [
+"Press capacity (t, 0 = work it out)",
+"Pres kapasitesi (ton, 0 = hesapla)"
+],
 "قدرة الموتور (kW)": [
 "Motor power (kW)",
 "Motor gücü (kW)"
@@ -10691,6 +10855,14 @@
 "Read only",
 "Salt okunur"
 ],
+"قسم المشاريع": [
+"Projects area",
+"Proje alanı"
+],
+"قسم المشروع": [
+"Project area",
+"Proje alanı"
+],
 "قسم المشروع غير موجود.": [
 "Project section not found.",
 "Proje bölümü bulunamadı."
@@ -10718,6 +10890,10 @@
 "قسم مستقل لتصميم وسائل التنقل ومقاعد الرفع الهيدروليكية والمنتجات والقطع الميكانيكية بتخصصات منفصلة.": [
 "A separate section for mobility designs, hydraulic lift seats, products and mechanical parts, in separate disciplines.",
 "Ayrı disiplinlerde hareketlilik tasarımları, hidrolik kaldırma koltukları, ürünler ve mekanik parçalar için ayrı bir bölüm."
+],
+"قسمين: تصميم عام لأي آلة أو قطعة أو جهاز، وعمارة وموبيليا.": [
+"Two areas: general design for any machine, part or device, and architecture & furniture.",
+"İki alan: her makine, parça veya cihaz için genel tasarım ve mimari ve mobilya."
 ],
 "قص": [
 "Trim",
@@ -11363,6 +11539,10 @@
 "To turn it off you can also type one of your recovery codes.",
 "Kapatmak için kurtarma kodlarınızdan birini de yazabilirsiniz."
 ],
+"لا": [
+"No",
+"Hayır"
+],
 "لا تستخدم اسمك داخل كلمة المرور.": [
 "Don't use your name in the password.",
 "Şifrede adınızı kullanmayın."
@@ -11743,6 +11923,18 @@
 "Mounting plate",
 "Montaj plakası"
 ],
+"لوح تسخين سفلي (فيه # سخانات وحساس حرارة)": [
+"Bottom heater platen (# heaters and a temperature sensor)",
+"Alt ısıtma plakası (# ısıtıcı ve sıcaklık sensörü)"
+],
+"لوح تسخين علوي (فيه # سخانات وحساس حرارة)": [
+"Top heater platen (# heaters and a temperature sensor)",
+"Üst ısıtma plakası (# ısıtıcı ve sıcaklık sensörü)"
+],
+"لوح تسخين مع سخانات وحساس حرارة": [
+"Heater platen with heaters and temperature sensor",
+"Isıtıcılı ve sıcaklık sensörlü ısıtma plakası"
+],
 "لوح صاج مسطح فوق الأنثى": [
 "Flat sheet over the die",
 "Dişi kalıp üzerinde düz sac"
@@ -11879,6 +12071,10 @@
 "No other projects with a 2D drawing.",
 "2B çizimi olan başka proje yok."
 ],
+"ما في نتائج.": [
+"No results.",
+"Sonuç yok."
+],
 "ما في نتائج. جرّب «منتج من الصفر».": [
 "No results. Try “product from scratch”.",
 "Sonuç yok. “Sıfırdan ürün” deneyin."
@@ -11967,6 +12163,10 @@
 "Fasteners",
 "Bağlantı elemanları"
 ],
+"مثبّت قالب سريع هيدروليكي (جاهز)": [
+"Hydraulic quick mould clamp (bought)",
+"Hidrolik hızlı kalıp bağlayıcı (hazır)"
+],
 "مثلاً": [
 "e.g.",
 "örn."
@@ -11978,6 +12178,10 @@
 "مثلاً 8": [
 "e.g. 8",
 "örn. 8"
+],
+"مثلاً: بدي مكبس حراري لفحمات فرامل السيارة، مقاس الفحمة 13×5 سم، والقالب بيتبدل": [
+"e.g. I want a heat press for car brake pads, pad size 13×5 cm, with a changeable mould",
+"örn. araç fren balatası için sıcak pres istiyorum, balata 13×5 cm, kalıp değiştirilebilir"
 ],
 "مثلاً: حامل محمل": [
 "e.g.: bearing holder",
@@ -12123,6 +12327,10 @@
 "Calculated",
 "Hesaplandı"
 ],
+"محطة ختم/كبس فوق سير نقل": [
+"Sealing/pressing station over a conveyor",
+"Konveyör üstü mühürleme/pres istasyonu"
+],
 "محفوظ": [
 "Saved",
 "Kaydedildi"
@@ -12190,6 +12398,10 @@
 "مخطط الواجهة الأمامية بالأبعاد": [
 "Dimensioned front elevation",
 "Ölçülü ön görünüş"
+],
+"مخطط بيت أو مبنى": [
+"House or building plan",
+"Ev veya bina planı"
 ],
 "مخطط خطّي بالأبعاد فقط، دون خامات أو منظور ثلاثي الأبعاد. الأبعاد الداخلية تقديرية حسب نموذج الخزانة الحالي.": [
 "A line drawing with dimensions only, without materials or 3D perspective. Inner dimensions are estimates based on the current cabinet model.",
@@ -13003,6 +13215,10 @@
 "Tire curing press",
 "Lastik pişirme presi"
 ],
+"مكبس هيدروليك 4 أعمدة": [
+"4-column hydraulic press",
+"4 kolonlu hidrolik pres"
+],
 "مكبس هيدروليك 4 أعمدة (كبس وتشكيل)": [
 "4-column hydraulic press (pressing and forming)",
 "4 kolonlu hidrolik pres (presleme ve şekillendirme)"
@@ -13158,6 +13374,10 @@
 "ملفات CAD": [
 "CAD files",
 "CAD dosyaları"
+],
+"ملفات التصنيع مبدئية وبدها مراجعة مهندس قبل التنفيذ.": [
+"Manufacturing files are preliminary and need an engineer's review before use.",
+"Üretim dosyaları ön çalışmadır, uygulamadan önce bir mühendis incelemelidir."
 ],
 "ملفات الثابت (Stator)": [
 "Stator windings",
@@ -13727,6 +13947,10 @@
 "Overview of accounts, projects and platform activity.",
 "Hesaplar, projeler ve platform etkinliğine genel bakış."
 ],
+"نعم": [
+"Yes",
+"Evet"
+],
 "نعم، إعادة الضبط": [
 "Yes, reset",
 "Evet, sıfırla"
@@ -13842,6 +14066,10 @@
 "نوافذ": [
 "Windows",
 "Pencereler"
+],
+"نوع الآلة": [
+"Machine type",
+"Makine tipi"
 ],
 "نوع الحساب": [
 "Account type",
@@ -14150,6 +14378,10 @@
 "وزن الماء عند الامتلاء": [
 "Water weight when full",
 "Dolu haldeki su ağırlığı"
+],
+"وصف التصميم": [
+"Design description",
+"Tasarım açıklaması"
 ],
 "وصل التدفئة": [
 "Connect heating",
