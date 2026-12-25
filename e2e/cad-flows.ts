@@ -8,11 +8,15 @@ export type CadKit = ReturnType<typeof cadKit>;
 export function cadKit(page: Page) {
   const board = page.locator(".belora-cad");
   const canvas = board.locator(".belora-cad-canvas svg");
+  // Fractions are taken of the canvas size when the first point is asked for. The board keeps the top-left
+  // of the view still when a tool's option row resizes the canvas, so the same fraction stays on the same spot.
+  let size: { width: number; height: number } | null = null;
   const at = async (fx: number, fy: number) => {
     await canvas.scrollIntoViewIfNeeded();
     const box = await canvas.boundingBox();
     if (!box) throw new Error("drawing canvas not visible");
-    return { x: box.x + box.width * fx, y: box.y + box.height * fy };
+    size ??= { width: box.width, height: box.height };
+    return { x: box.x + size.width * fx, y: box.y + size.height * fy };
   };
   const click = async (fx: number, fy: number, modifiers?: Array<"Shift">) => {
     const p = await at(fx, fy);
@@ -95,6 +99,7 @@ export async function flowLinetypesAndPatterns(k: CadKit, files: { lin: string; 
   await expect(k.notice()).toContainText("HONEY");
   await expect.poll(k.shapeCount).toBeGreaterThan(before + 1);
   await k.quickSelect(); await k.click(0.45, 0.8);
+  await expect(k.board.locator(".cad-property-inspector")).toContainText("خط");
   await k.board.locator(".cad-style-fields select").first().selectOption("lt:BORDER");
 }
 
@@ -102,6 +107,7 @@ export async function flowLinetypesAndPatterns(k: CadKit, files: { lin: string; 
 export async function flowAssociativeDimension(k: CadKit) {
   await k.tool("مستطيل"); await k.drag([0.2, 0.2], [0.5, 0.5]);
   await k.tool("قياس"); await k.drag([0.2, 0.2], [0.5, 0.2]);
+  await expect(k.notice()).toContainText("مربوط");
   const dimText = () => k.canvas.locator("text").filter({ hasText: / mm$/ }).first();
   const first = await dimText().textContent();
   expect(first).toMatch(/ mm$/);
