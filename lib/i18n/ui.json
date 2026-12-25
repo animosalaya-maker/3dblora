@@ -2751,6 +2751,10 @@
 "Angle",
 "Açı"
 ],
+"الزاوية الكلية°": [
+"Total angle°",
+"Toplam açı°"
+],
 "الزاوية بين ثقوب البراغي": [
 "Angle between bolt holes",
 "Cıvata delikleri arasındaki açı"
@@ -3511,6 +3515,10 @@
 "Colour / material",
 "Renk / malzeme"
 ],
+"اللي بيضل": [
+"Keep",
+"Kalan taraf"
+],
 "المادة": [
 "Material",
 "Malzeme"
@@ -4110,6 +4118,10 @@
 "امسح التمديدات": [
 "Clear runs",
 "Tesisatı sil"
+],
+"انتقال بين مقاطع": [
+"Loft",
+"Loft"
 ],
 "انتهت جلسة تسجيل Google. حاول مرة ثانية.": [
 "The Google sign-in session expired. Please try again.",
@@ -7567,6 +7579,10 @@
 "Circumscribed",
 "Dış teğet"
 ],
+"حول محور Z": [
+"Around Z",
+"Z ekseni etrafında"
+],
 "حوّل أفكارك إلى تصاميم أثاث دقيقة وجاهزة للتنفيذ.": [
 "Turn your ideas into precise furniture designs ready to build.",
 "Fikirlerinizi üretime hazır, hassas mobilya tasarımlarına dönüştürün."
@@ -8818,6 +8834,14 @@
 "صرف": [
 "Drain",
 "Gider"
+],
+"صف ثلاثي الأبعاد": [
+"3D array",
+"3B dizi"
+],
+"صف مستقيم": [
+"Linear",
+"Doğrusal"
 ],
 "صفحة": [
 "Page",
@@ -10310,6 +10334,10 @@
 "قص الجزء بين خطين متقاطعين (TR)": [
 "Trim the part between two intersecting lines (TR)",
 "Kesişen iki çizgi arasındaki parçayı kırp (TR)"
+],
+"قص بمستوى": [
+"Slice",
+"Dilimle"
 ],
 "قص وتشطيب": [
 "Cutting and finishing",
@@ -12075,6 +12103,10 @@
 "Rectangle: enter the opposite corner, e.g. @600,400.",
 "Dikdörtgen: karşı köşeyi girin, örn. @600,400."
 ],
+"مستوى المسار": [
+"Path plane",
+"Yol düzlemi"
+],
 "مستويات التسخين": [
 "Heat levels",
 "Isı kademeleri"
@@ -12082,6 +12114,10 @@
 "مسح": [
 "Clear",
 "Temizle"
+],
+"مسح على مسار": [
+"Sweep",
+"Süpürme"
 ],
 "مسكات": [
 "handles",
@@ -12490,6 +12526,10 @@
 "مكاتب": [
 "Desks",
 "Çalışma masaları"
+],
+"مكان المستوى (mm)": [
+"Plane position (mm)",
+"Düzlem konumu (mm)"
 ],
 "مكتب": [
 "Desk",

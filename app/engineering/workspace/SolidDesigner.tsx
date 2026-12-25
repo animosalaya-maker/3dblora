@@ -22,8 +22,8 @@ import { BEARINGS, IEC_FRAMES, METRIC_SIZES, STANDARD_PART_LABELS, standardPartS
 import { MATERIAL_DENSITY, SOLID_FEATURE_LABELS, isBodyFeature, jointAxis, jointValue, solidDensity, solidFeatureSchema, solidsBom, solidsBomCsv, type Interference, type Solid, type SolidFeature, type SolidJoint, type SolidResult } from "@/lib/solid-model";
 
 type Op = SolidFeature["op"];
-const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "thread"];
-const MODIFIER_OPS: Op[] = ["hole", "holeCircle", "fillet", "chamfer", "shell", "mirror", "move", "rotate"];
+const BODY_OPS: Op[] = ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "sweep", "loft", "spring", "thread"];
+const MODIFIER_OPS: Op[] = ["hole", "holeCircle", "fillet", "chamfer", "shell", "mirror", "move", "rotate", "slice", "pattern"];
 
 /** Starting values for a new feature (mm). */
 const DEFAULTS: Record<Op, SolidFeature> = {
@@ -45,11 +45,15 @@ const DEFAULTS: Record<Op, SolidFeature> = {
   shell: { op: "shell", t: 2 },
   mirror: { op: "mirror", plane: "YZ", keep: true },
   move: { op: "move", by: { x: 0, y: 0, z: 10 } },
-  rotate: { op: "rotate", axis: "z", angle: 90 }
+  rotate: { op: "rotate", axis: "z", angle: 90 },
+  sweep: { op: "sweep", profile: { kind: "circle", r: 8 }, path: [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 80, y: 160 }], plane: "XZ", mode: "add" },
+  loft: { op: "loft", sections: [{ profile: { kind: "rect", w: 80, h: 80 }, z: 0 }, { profile: { kind: "circle", r: 25 }, z: 100 }], mode: "add" },
+  slice: { op: "slice", plane: "XY", offset: 10, keep: "negative" },
+  pattern: { op: "pattern", kind: "linear", count: 3, by: { x: 120, y: 0, z: 0 } }
 };
 
 const FIELD_LABELS: Record<string, string> = {
-  w: "العرض", d: "العمق", h: "الارتفاع", r: "نصف القطر", ro: "نصف القطر الخارجي", ri: "نصف القطر الداخلي", r1: "نصف قطر القاعدة", r2: "نصف قطر الرأس",
+  offset: "مكان المستوى (mm)", w: "العرض", d: "العمق", h: "الارتفاع", r: "نصف القطر", ro: "نصف القطر الخارجي", ri: "نصف القطر الداخلي", r1: "نصف قطر القاعدة", r2: "نصف قطر الرأس",
   length: "طول السن", scale: "مقياس (25.4 لملف بالإنش)", D: "قطر اللفة", pitch: "الخطوة", turns: "عدد اللفات", x: "X", y: "Y", count: "العدد", pitchR: "نصف قطر الدائرة", depth: "العمق (فارغ = نافذ)", t: "سماكة الجدار", angle: "الزاوية°", sides: "عدد الأضلاع", cx: "مركز X", cy: "مركز Y"
 };
 
@@ -546,6 +550,22 @@ function FeatureFields({ feature, onChange, disabled }: { feature: SolidFeature;
       {feature.profile.kind !== "points" && Object.entries(feature.profile).filter(([key]) => key !== "kind").map(([key, value]) => <NumberField key={key} name={key} value={value as number} disabled={disabled} onChange={next => set({ profile: { ...feature.profile, [key]: next ?? 0 } })}/>)}
       {feature.profile.kind === "points" && <label className="wide">نقاط المقطع (x,y بكل سطر)<textarea rows={4} disabled={disabled} defaultValue={pointsText(feature.profile.points)} onBlur={e => { const points = parsePoints(e.target.value); if (points.length >= 3) set({ profile: { kind: "points", points } }); }}/></label>}
     </>}
+    {feature.op === "sweep" && <>
+      <label>المقطع<select value={feature.profile.kind} disabled={disabled} onChange={e => { const kind = e.target.value; set({ profile: kind === "rect" ? { kind, w: 20, h: 10 } : kind === "ring" ? { kind, ro: 10, ri: 7 } : kind === "polygon" ? { kind, sides: 6, r: 10 } : { kind: "circle", r: 8 } }); }}><option value="circle">دائرة</option><option value="ring">أنبوب (حلقة)</option><option value="rect">مستطيل</option><option value="polygon">مضلع منتظم</option></select></label>
+      {feature.profile.kind !== "points" && Object.entries(feature.profile).filter(([key]) => key !== "kind").map(([key, value]) => <NumberField key={key} name={key} value={value as number} disabled={disabled} onChange={next => set({ profile: { ...feature.profile, [key]: next ?? 0 } })}/>)}
+      <label>مستوى المسار<select value={feature.plane} disabled={disabled} onChange={e => set({ plane: e.target.value })}><option value="XZ">XZ (عمودي)</option><option value="XY">XY (أرضي)</option><option value="YZ">YZ</option></select></label>
+      <label className="wide">نقاط المسار (x,y بكل سطر)<textarea rows={4} disabled={disabled} defaultValue={pointsText(feature.path)} onBlur={e => { const path = parsePoints(e.target.value); if (path.length >= 2) set({ path }); }}/></label>
+    </>}
+    {feature.op === "loft" && <label className="wide">المقاطع: بكل سطر «الارتفاع: مستطيل عرض×طول» أو «الارتفاع: دائرة نصف قطر»<textarea rows={4} disabled={disabled} defaultValue={feature.sections.map(sec => sec.z + ": " + (sec.profile.kind === "rect" ? "مستطيل " + sec.profile.w + "×" + sec.profile.h : sec.profile.kind === "circle" ? "دائرة " + sec.profile.r : sec.profile.kind === "polygon" ? "مضلع " + sec.profile.sides + " " + sec.profile.r : "دائرة 10")).join("\n")} onBlur={e => {
+      const sections = e.target.value.split(/\n+/).map(line => { const m = line.match(/^\s*([-\d.]+)\s*:\s*(\S+)\s+([\d.]+)(?:\s*[×x*]\s*([\d.]+)|\s+([\d.]+))?/); if (!m) return null; const z = Number(m[1]), a = Number(m[3]), b = Number(m[4] ?? m[5]);
+        const profile = /مستطيل|rect/i.test(m[2]) && b > 0 ? { kind: "rect" as const, w: a, h: b } : /مضلع|poly/i.test(m[2]) && b > 0 ? { kind: "polygon" as const, sides: Math.round(a), r: b } : { kind: "circle" as const, r: a };
+        return Number.isFinite(z) && a > 0 ? { profile, z } : null; }).filter((x): x is NonNullable<typeof x> => Boolean(x));
+      if (sections.length >= 2) set({ sections: sections.slice(0, 10) }); }}/></label>}
+    {feature.op === "slice" && <><label>المستوى<select value={feature.plane} disabled={disabled} onChange={e => set({ plane: e.target.value })}><option value="XY">XY (أفقي)</option><option value="XZ">XZ</option><option value="YZ">YZ</option></select></label>
+      <label>اللي بيضل<select value={feature.keep} disabled={disabled} onChange={e => set({ keep: e.target.value })}><option value="negative">تحت / قبل المستوى</option><option value="positive">فوق / بعد المستوى</option></select></label></>}
+    {feature.op === "pattern" && <><label>النوع<select value={feature.kind} disabled={disabled} onChange={e => set(e.target.value === "polar" ? { kind: "polar", angle: 360, by: undefined } : { kind: "linear", by: feature.by ?? { x: 120, y: 0, z: 0 }, angle: undefined })}><option value="linear">صف مستقيم</option><option value="polar">حول محور Z</option></select></label>
+      {feature.kind === "linear" && (["x", "y", "z"] as const).map(axis => <NumberField key={axis} name={"الخطوة " + axis.toUpperCase()} value={feature.by?.[axis] ?? 0} disabled={disabled} onChange={value => set({ by: { x: 0, y: 0, z: 0, ...feature.by, [axis]: value ?? 0 } })}/>)}
+      {feature.kind === "polar" && <NumberField name="angle" label="الزاوية الكلية°" value={feature.angle ?? 360} disabled={disabled} onChange={value => set({ angle: value })}/>}</>}
     {feature.op === "revolve" && <label className="wide">مقطع الدوران (نصف القطر,الارتفاع بكل سطر)<textarea rows={5} disabled={disabled} defaultValue={pointsText(feature.points)} onBlur={e => { const points = parsePoints(e.target.value); if (points.length >= 3) set({ points }); }}/></label>}
     {feature.op === "mirror" && <><label>المستوى<select value={feature.plane} disabled={disabled} onChange={e => set({ plane: e.target.value })}><option value="YZ">YZ (يمين/يسار)</option><option value="XZ">XZ (أمام/خلف)</option><option value="XY">XY (فوق/تحت)</option></select></label>
       <label className="check"><input type="checkbox" checked={feature.keep} disabled={disabled} onChange={e => set({ keep: e.target.checked })}/>احتفظ بالأصل</label></>}

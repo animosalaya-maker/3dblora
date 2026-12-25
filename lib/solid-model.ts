@@ -54,6 +54,14 @@ export const solidFeatureSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("shell"), t: len(0.01, 2000) }).strict(),
   z.object({ op: z.literal("mirror"), plane: z.enum(["YZ", "XZ", "XY"]), keep: z.boolean().default(true) }).strict(),
   z.object({ op: z.literal("move"), by: vec }).strict(),
+  /** SWEEP: a profile carried along a path drawn in one plane (path points in that plane's 2D coordinates). */
+  z.object({ op: z.literal("sweep"), profile: profileSchema, path: z.array(point2).min(2).max(500), plane: z.enum(["XY", "XZ", "YZ"]).default("XZ"), ...placement }).strict(),
+  /** LOFT: a smooth body through 2–10 profiles stacked along Z (each at its own height). */
+  z.object({ op: z.literal("loft"), sections: z.array(z.object({ profile: profileSchema, z: coord }).strict()).min(2).max(10), ruled: z.boolean().optional(), ...placement }).strict(),
+  /** SLICE: cut the part with a plane and keep one side. */
+  z.object({ op: z.literal("slice"), plane: z.enum(["XY", "XZ", "YZ"]), offset: coord.default(0), keep: z.enum(["positive", "negative"]).default("positive") }).strict(),
+  /** 3DARRAY: copies of the part in a row (step vector) or around the Z axis, joined into one body. */
+  z.object({ op: z.literal("pattern"), kind: z.enum(["linear", "polar"]), count: z.number().int().min(2).max(100), by: vec.optional(), angle: z.number().finite().min(1).max(360).optional(), center: vec.optional() }).strict(),
   z.object({ op: z.literal("rotate"), axis: z.enum(["x", "y", "z"]), angle }).strict()
 ]).superRefine((feature, ctx) => {
   if (feature.op === "tube" && feature.ri >= feature.ro) ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Inner radius must be smaller." });
@@ -127,7 +135,8 @@ export type SolidProfile = z.infer<typeof profileSchema>;
 
 export const SOLID_FEATURE_LABELS: Record<SolidFeature["op"], string> = {
   spring: "نابض", thread: "سن قلاووظ", import: "ملف مستورد", library: "قطعة من المكتبة", box: "صندوق", cylinder: "أسطوانة", tube: "أنبوب", sphere: "كرة", cone: "مخروط", extrude: "بثق مقطع", revolve: "دوران مقطع",
-  hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير"
+  hole: "ثقب", holeCircle: "ثقوب على دائرة", fillet: "تدوير الحواف", chamfer: "شطف الحواف", shell: "تجويف", mirror: "انعكاس", move: "إزاحة", rotate: "تدوير",
+  sweep: "مسح على مسار", loft: "انتقال بين مقاطع", slice: "قص بمستوى", pattern: "صف ثلاثي الأبعاد"
 };
 
 /** Densities in kg/m³ for common materials (used when a solid has no explicit density). */
@@ -143,7 +152,7 @@ export function solidDensity(solid: Pick<Solid, "density" | "material">): number
 }
 
 export const isBodyFeature = (feature: SolidFeature): feature is Extract<SolidFeature, { mode?: unknown }> =>
-  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "thread", "import", "library"].includes(feature.op);
+  ["box", "cylinder", "tube", "sphere", "cone", "extrude", "revolve", "spring", "thread", "import", "library", "sweep", "loft"].includes(feature.op);
 
 // ---------- Geometry (replicad) ----------
 
@@ -199,6 +208,16 @@ function bodyOf(R: Replicad, feature: SolidFeature, ctx: SolidContext): Shape {
       // 45° chamfer of one pitch at the start so the thread enters cleanly
       const envelope = R.draw([0, 0]).lineTo([d / 2 - P, 0]).lineTo([d / 2, P]).lineTo([d / 2, L]).lineTo([0, L]).close().sketchOnPlane("XZ").revolve();
       return R.makeCylinder(root + 0.01, L).fuse(ridge).intersect(envelope);
+    }
+    case "sweep": {
+      const [first, ...rest] = feature.path;
+      let path = R.draw([first.x, first.y]);
+      for (const p of rest) path = path.lineTo([p.x, p.y]);
+      return path.done().sketchOnPlane(feature.plane).sweepSketch((plane: any, origin: any) => profileDrawing(R, feature.profile).sketchOnPlane(plane, origin), { transitionMode: "round" });
+    }
+    case "loft": {
+      const [base, ...others] = [...feature.sections].sort((a, b) => a.z - b.z).map(sec => profileDrawing(R, sec.profile).sketchOnPlane("XY", sec.z));
+      return base.loftWith(others, { ruled: Boolean(feature.ruled) });
     }
     case "revolve": {
       let pen = R.draw([feature.points[0].x, feature.points[0].y]);
@@ -265,6 +284,27 @@ export function buildSolidShape(R: Replicad, solid: Solid, ctx: SolidContext = {
           break;
         }
         case "move": shape = shape.translate([feature.by.x, feature.by.y, feature.by.z]); break;
+        case "slice": {
+          // a big box on the kept side of the plane, intersected with the part
+          const [lo, hi] = box.bounds as [number[], number[]], span = Math.max(...hi.map((v: number, i: number) => v - lo[i])) * 4 + 100;
+          const axis = feature.plane === "XY" ? 2 : feature.plane === "XZ" ? 1 : 0, sign = feature.keep === "positive" ? 1 : -1;
+          const min = [lo[0] - span, lo[1] - span, lo[2] - span], max = [hi[0] + span, hi[1] + span, hi[2] + span];
+          if (sign > 0) min[axis] = feature.offset; else max[axis] = feature.offset;
+          if (max[axis] - min[axis] <= 0.001) fail("المستوى برّا القطعة.");
+          shape = shape.intersect(R.makeBox(min, max));
+          break;
+        }
+        case "pattern": {
+          const base = shape;
+          let result = base;
+          for (let i = 1; i < feature.count; i++) {
+            const copy = base.clone();
+            if (feature.kind === "linear") { const by = feature.by ?? { x: 100, y: 0, z: 0 }; result = result.fuse(copy.translate([by.x * i, by.y * i, by.z * i])); }
+            else { const c = feature.center ?? { x: 0, y: 0, z: 0 }, step = (feature.angle ?? 360) / (feature.angle && feature.angle < 360 ? feature.count - 1 : feature.count); result = result.fuse(copy.rotate(step * i, [c.x, c.y, c.z], [0, 0, 1])); }
+          }
+          shape = result;
+          break;
+        }
         case "rotate": shape = shape.rotate(feature.angle, [0, 0, 0], feature.axis === "x" ? [1, 0, 0] : feature.axis === "y" ? [0, 1, 0] : [0, 0, 1]); break;
       }
     } catch (error) {

@@ -487,3 +487,6 @@ These are requirements, not claims that implementation has begun:
 ## 2026-12-25 — ملفات أوامر أوتوكاد .scr (المرحلة 5) (branch cad/dynblocks، commit تاني)
 - `lib/cad-script.ts` (+ tests): تشغيل سكربت أوتوكاد: LINE، PLINE، RECTANG، CIRCLE (نصف قطر/قطر/نقطة)، ARC (3 نقاط)، POLYGON، TEXT/DTEXT (النص لآخر السطر)، POINT، DIMLINEAR/DIMALIGNED، -LAYER (M/S/N)، والأوامر اللي بس للعرض (ZOOM، REGEN، OSNAP…) بتتجاهل. إحداثيات أوتوكاد (Y لفوق) مطلقة ونسبية @ وقطبية <. خطأ بأمر ما بيوقف الباقي (لحد 50 خطأ)، وحد 50,000 عنصر و2MB.
 - تبويب «إدارة» ← «سكربت أوامر»: فتح ملف .scr أو كتابة سكربت؛ كل التشغيل خطوة تراجع وحدة. غير منشور.
+
+## 2026-12-25 — تقوية الـ 3D (المرحلة 6) (branch cad/dynblocks، commit تالت)
+- `lib/solid-model.ts`: عمليات جديدة بالـ B-rep الحقيقي: SWEEP (مقطع على مسار بمستوى)، LOFT (انتقال بين 2–10 مقاطع، ناعم أو مستقيم)، SLICE (قص بمستوى والاحتفاظ بجهة)، 3DARRAY (صف مستقيم أو حول محور Z). محررات بـ `SolidDesigner.tsx`. Tests بأحجام حقيقية بـ `tests/solid-model.test.ts`. غير منشور.
