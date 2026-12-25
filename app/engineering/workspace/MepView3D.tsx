@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { applyStudioLook } from "@/lib/three-studio";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { X } from "lucide-react";
@@ -26,7 +27,7 @@ export function MepView3D({ shapes, onClose }: { shapes: MepShape[]; onClose: ()
     if (!element) return;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#111418");
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });applyStudioLook(renderer,scene);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     element.appendChild(renderer.domElement);
     const camera = new THREE.PerspectiveCamera(45, 1, 10, 200000);

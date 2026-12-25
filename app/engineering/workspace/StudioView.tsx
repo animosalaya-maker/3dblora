@@ -1,6 +1,7 @@
 "use client";
 import { lockViolations } from "@/lib/element-locks";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { applyStudioLook } from "@/lib/three-studio";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
@@ -81,7 +82,7 @@ export default function StudioView({ kind, dimensions, parameters, customParts, 
     scene.background = new THREE.Color("#0f1311");
     const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 200);
     camera.position.set(2.4, 1.8, 2.8);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });applyStudioLook(renderer,scene);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
