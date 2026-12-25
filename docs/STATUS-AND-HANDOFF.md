@@ -477,3 +477,16 @@ These are requirements, not claims that implementation has begun:
 - قيود جديدة (`lib/cad-constraints.ts`): على استقامة، نفس المركز، تساوي نصف القطر، مماس (خط/دائرة)، زاوية بين خطين، مسافة بين نقطتين، تناظر حول محور. Schema: `cadConstraintSchema` + حقل `assoc` بالأشكال (اختياري).
 - إصلاح: نص الأبعاد كان ينقلب («mm 300.0») بالصفحة العربية.
 - Tests: `tests/cad-constraints-more.test.ts`، وتجربة associations بـ `tests/cad-osnap.test.ts`. غير منشور.
+
+## 2026-12-25 — بلوكات ذكية واستخراج البيانات (المرحلة 4) (branch cad/dynblocks)
+- `lib/cad-dynamic-blocks.ts` (+ tests): مقاسات (STRETCH: كل نقطة بعد نص البلوك بتتحرك بفرق المقاس، متل عرض الباب)، حالات ظهور، قلب أفقي/عمودي، وسجل لكل بلوك مُدرج (`cadDrawing.blockInstances`) لحتى ينعدّل بعدين.
+- تبويب «إدراج» ← «بلوكات ذكية»: تعريف المقاسات والحالات للبلوك المختار، وتغيير مقاسات/حالة/قلب/خصائص البلوك المحدد (بيتولّد من جديد بنفس المجموعة).
+- استخراج البيانات (DATAEXTRACTION): CSV بعدد كل بلوك وخصائصه ومقاساته (محمي من حقن الصيغ)، أو جدول مرسوم بالرسمة.
+- Schema: `stretches`/`states` بالبلوكات و`blockInstances` (اختياريين). غير منشور.
+
+## 2026-12-25 — ملفات أوامر أوتوكاد .scr (المرحلة 5) (branch cad/dynblocks، commit تاني)
+- `lib/cad-script.ts` (+ tests): تشغيل سكربت أوتوكاد: LINE، PLINE، RECTANG، CIRCLE (نصف قطر/قطر/نقطة)، ARC (3 نقاط)، POLYGON، TEXT/DTEXT (النص لآخر السطر)، POINT، DIMLINEAR/DIMALIGNED، -LAYER (M/S/N)، والأوامر اللي بس للعرض (ZOOM، REGEN، OSNAP…) بتتجاهل. إحداثيات أوتوكاد (Y لفوق) مطلقة ونسبية @ وقطبية <. خطأ بأمر ما بيوقف الباقي (لحد 50 خطأ)، وحد 50,000 عنصر و2MB.
+- تبويب «إدارة» ← «سكربت أوامر»: فتح ملف .scr أو كتابة سكربت؛ كل التشغيل خطوة تراجع وحدة. غير منشور.
+
+## 2026-12-25 — تقوية الـ 3D (المرحلة 6) (branch cad/dynblocks، commit تالت)
+- `lib/solid-model.ts`: عمليات جديدة بالـ B-rep الحقيقي: SWEEP (مقطع على مسار بمستوى)، LOFT (انتقال بين 2–10 مقاطع، ناعم أو مستقيم)، SLICE (قص بمستوى والاحتفاظ بجهة)، 3DARRAY (صف مستقيم أو حول محور Z). محررات بـ `SolidDesigner.tsx`. Tests بأحجام حقيقية بـ `tests/solid-model.test.ts`. غير منشور.

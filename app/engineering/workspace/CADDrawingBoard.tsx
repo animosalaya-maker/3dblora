@@ -4,6 +4,8 @@ import CadSheetDialog from "./CadSheetDialog";
 import { maxOf, minOf } from "@/lib/array-bounds";
 import { drawCadShapes } from "./cadCanvas";
 import { CadSpatialIndex } from "@/lib/cad-spatial";
+import { MAX_INSTANCES, MAX_STATES, MAX_STRETCHES, blockDataCsv, blockDataTable, extractBlockData, instanceShapes, newStretch, type CadBlockInstance, type CadDynamicBlock } from "@/lib/cad-dynamic-blocks";
+import { MAX_SCRIPT_BYTES, runCadScript } from "@/lib/cad-script";
 import { BUILTIN_HATCHES, MAX_CUSTOM_LINETYPES, MAX_HATCH_PATTERNS, MAX_PATTERN_FILE, parseLin, parsePat, patternHatchLines, type CadHatchPattern } from "@/lib/cad-patterns";
 import { MAX_XREFS, MAX_XREF_CACHE_BYTES, MAX_XREF_TOTAL_BYTES, xrefCacheBytes, allXrefShapes, bindXref, drawingFromProject, xrefLayerStyles, xrefName, xrefShapes, type CadXref } from "@/lib/cad-xref";
 import { DEFAULT_OSNAP, OSNAP_GLYPH, OSNAP_LABELS, OSNAP_MODES, applyDimAssociations, findCadOsnap, quickSelect, regularPolygon, type CadDimAssoc, type CadOsnapMode, type CadOsnapResult, type CadSnapRef } from "@/lib/cad-osnap";
@@ -30,15 +32,15 @@ import { mirrorCadSelection, offsetCadShape, trimCadShape, CadModifyError } from
 import { parseCadCommand, pointTowards } from "@/lib/cad-command-line";
 import { constrainCadAngle, constrainCadPoint, findCadShapeAtPoint, getCadShapeMetrics, rotateCadSelection, snapCadPoint, updateCadShapeProperty } from "@/lib/cad-drawing-geometry";
 
-type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text" | "offset" | "trim" | "erase" | "ellipse" | "point" | "hatch" | "extend" | "chamfer" | "fillet" | "explode" | "angdim" | "diadim" | "leader" | "table" | "mdist" | "marea" | "mangle" | "mvolume" | "wall" | "door" | "window" | "room" | "column" | "stair" | "mep" | "heatfloor" | "heatwall" | "pline" | "spline" | "xline" | "ray" | "donut" | "cloud" | "movebp" | "copybp" | "stretch" | "break" | "lengthen" | "align" | "polar" | "parray" | "matchprop" | "divide" | "measure" | "raddim" | "dimlin" | "dimcont" | "dimbase" | "arclen" | "blockdef" | "blockins" | "ngon" | "qselect" | "xref";
+type Tool = "select" | "pen" | "line" | "rect" | "circle" | "arc" | "dimension" | "poly" | "text" | "offset" | "trim" | "erase" | "ellipse" | "point" | "hatch" | "extend" | "chamfer" | "fillet" | "explode" | "angdim" | "diadim" | "leader" | "table" | "mdist" | "marea" | "mangle" | "mvolume" | "wall" | "door" | "window" | "room" | "column" | "stair" | "mep" | "heatfloor" | "heatwall" | "pline" | "spline" | "xline" | "ray" | "donut" | "cloud" | "movebp" | "copybp" | "stretch" | "break" | "lengthen" | "align" | "polar" | "parray" | "matchprop" | "divide" | "measure" | "raddim" | "dimlin" | "dimcont" | "dimbase" | "arclen" | "blockdef" | "blockins" | "ngon" | "qselect" | "xref" | "datatable";
 // AutoCAD-style commands handled by acadPick (see lib/cad-autocad-tools.ts)
 const SHAPE_TYPE_LABELS:Record<string,string>={line:"خط",rect:"مستطيل",circle:"دائرة",arc:"قوس",poly:"مضلع",pen:"خط حر / متصل",dimension:"بُعد",text:"نص"};
-const ACAD_TOOLS: Tool[] = ["xref","ngon","blockdef","blockins","pline","spline","xline","ray","donut","cloud","movebp","copybp","stretch","break","lengthen","align","polar","parray","matchprop","divide","measure","raddim","dimlin","dimcont","dimbase","arclen"];
+const ACAD_TOOLS: Tool[] = ["datatable","xref","ngon","blockdef","blockins","pline","spline","xline","ray","donut","cloud","movebp","copybp","stretch","break","lengthen","align","polar","parray","matchprop","divide","measure","raddim","dimlin","dimcont","dimbase","arclen"];
 const MULTI_TOOLS: Tool[] = ["pline","spline"];
 const PICK_TOOLS: Tool[] = [...ACAD_TOOLS,"mep","heatfloor","heatwall","wall","door","window","column","point","hatch","extend","chamfer","fillet","explode","angdim","diadim","leader","table","mdist","marea","mangle","mvolume"];
 type Shape = { id:number; type:"pen"|"line"|"rect"|"circle"|"arc"|"dimension"|"poly"|"text"; points:{x:number;y:number}[]; layer:string; text?:string; linetype?:CadLinetype; lineweight?:number; color?:string; group?:number; assoc?:CadDimAssoc };
 type LayerStyles = Record<string,{color?:string;locked?:boolean;linetype?:CadLinetype;lineweight?:number}>;
-export type CadDrawingMeta = { blocks?: CadBlock[]; dimStyle?: CadDimStyle; sheet?: CadSheet; sheets?: CadLayoutSheet[]; xrefs?: CadXref[]; linetypes?: CadLinetypeDef[]; hatchPatterns?: CadHatchPattern[] };
+export type CadDrawingMeta = { blocks?: CadDynamicBlock[]; blockInstances?: CadBlockInstance[]; dimStyle?: CadDimStyle; sheet?: CadSheet; sheets?: CadLayoutSheet[]; xrefs?: CadXref[]; linetypes?: CadLinetypeDef[]; hatchPatterns?: CadHatchPattern[] };
 const DEFAULT_STROKE="#d7e0e7";
 /** above this many objects the board draws on a canvas instead of SVG elements */
 const CANVAS_THRESHOLD=3000;
@@ -76,7 +78,8 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const [panelsHidden,setPanelsHidden]=useState(false);
  useEffect(()=>{if(!fullscreen)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";return()=>{document.body.style.overflow=previous;};},[fullscreen]);
  const [layerStyles,setLayerStyles]=useState<LayerStyles>(initialLayerStyles);
- const [blocks,setBlocks]=useState<CadBlock[]>(initialMeta.blocks??[]);
+ const [blocks,setBlocks]=useState<CadDynamicBlock[]>(initialMeta.blocks??[]);
+ const [instances,setInstances]=useState<CadBlockInstance[]>(initialMeta.blockInstances??[]);
  const [dimStyle,setDimStyle]=useState<CadDimStyle>(initialMeta.dimStyle??DEFAULT_DIM_STYLE);
  const [customLinetypes,setCustomLinetypes]=useState<CadLinetypeDef[]>(initialMeta.linetypes??[]);
  const [hatchPatterns,setHatchPatterns]=useState<CadHatchPattern[]>(initialMeta.hatchPatterns??[]);
@@ -146,7 +149,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const selectedShape=useMemo(()=>shapes.find(shape=>selSet.has(shape.id))??null,[shapes,selectedIds]);
  const selectedMetrics=useMemo(()=>selectedShape?getCadShapeMetrics(selectedShape):{},[selectedShape]);
  const selectedOrigin=useMemo(()=>selectedShape?{x:minOf(selectedShape.points.map(p=>p.x)),y:minOf(selectedShape.points.map(p=>p.y))}:null,[selectedShape]);
- useEffect(()=>{onDrawingChange?.(shapes,layers,layerStyles,pruneConstraints(constraints,shapes),{...(blocks.length?{blocks}:{}),...(dimStyle!==DEFAULT_DIM_STYLE?{dimStyle}:{}),...(sheets?{sheets}:{}),...(xrefs.length?{xrefs}:{}),...(customLinetypes.length?{linetypes:customLinetypes}:{}),...(hatchPatterns.length?{hatchPatterns}:{})});},[shapes,layers,layerStyles,constraints,blocks,dimStyle,sheets,xrefs,customLinetypes,hatchPatterns,onDrawingChange]);
+ useEffect(()=>{onDrawingChange?.(shapes,layers,layerStyles,pruneConstraints(constraints,shapes),{...(blocks.length?{blocks}:{}),...(instances.length?{blockInstances:instances}:{}),...(dimStyle!==DEFAULT_DIM_STYLE?{dimStyle}:{}),...(sheets?{sheets}:{}),...(xrefs.length?{xrefs}:{}),...(customLinetypes.length?{linetypes:customLinetypes}:{}),...(hatchPatterns.length?{hatchPatterns}:{})});},[shapes,layers,layerStyles,constraints,blocks,instances,dimStyle,sheets,xrefs,customLinetypes,hatchPatterns,onDrawingChange]);
  const lockedLayers=useMemo(()=>layers.filter(name=>layerStyles[name]?.locked),[layers,layerStyles]);
  const blockedLayers=useMemo(()=>[...hiddenLayers,...lockedLayers],[hiddenLayers,lockedLayers]);
  const point=(e:React.PointerEvent<SVGSVGElement>,applySnap=true)=>{const p=svg.current!.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const m=svg.current!.getScreenCTM();if(!m)return{x:0,y:0};const q=p.matrixTransform(m.inverse()),raw={x:q.x,y:q.y};if(!applySnap)return raw;lastSnap.current=null;if(objectSnap){const rect=svg.current!.getBoundingClientRect(),tolerance=rect.width?10*viewBox.width/rect.width:10,matched=findCadOsnap(spatial.near(raw,tolerance*1.5),raw,tolerance,{modes:osnapModes,hiddenLayers,from:draft?.points[0]??picks[picks.length-1]??null});lastSnap.current=matched;if(matched)return matched.point;}else lastSnap.current=null;return snap?snapCadPoint(raw,gridSize):raw;};
@@ -167,7 +170,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  const runTool=(fn:()=>void)=>{try{fn();}catch(error){setModifyNotice(error instanceof CadModifyError?error.message:"تعذر تنفيذ الأداة.");}};
  const visibleShapes=()=>shapes.filter(shape=>!blockedLayers.includes(shape.layer));
  const ACAD_HINTS:Partial<Record<Tool,string[]>>={
-  xref:["انقر مكان إدراج الرسمة المرتبطة."],ngon:["انقر مركز المضلع.","انقر رأس المضلع (أو منتصف ضلعه إذا اخترت «حول دائرة»)."],blockdef:["انقر نقطة الأساس للبلوك."],blockins:["انقر مكان إدراج البلوك."],
+  datatable:["انقر مكان الزاوية العليا لجدول البيانات."],xref:["انقر مكان إدراج الرسمة المرتبطة."],ngon:["انقر مركز المضلع.","انقر رأس المضلع (أو منتصف ضلعه إذا اخترت «حول دائرة»)."],blockdef:["انقر نقطة الأساس للبلوك."],blockins:["انقر مكان إدراج البلوك."],
   pline:["انقر النقاط بالترتيب. دبل كليك أو Enter للإنهاء، وارجع لأول نقطة لتسكّره."],spline:["انقر النقاط اللي بدك المنحنى يمر فيها. دبل كليك أو Enter للإنهاء."],
   xline:["انقر نقطة على الخط.","انقر نقطة تانية تحدد الاتجاه."],ray:["انقر نقطة البداية.","انقر نقطة تحدد الاتجاه."],donut:["انقر المركز.","انقر على المحيط الخارجي."],cloud:["انقر زاوية المنطقة.","انقر الزاوية المقابلة."],
   movebp:["انقر نقطة الأساس.","انقر مكان الوصول."],copybp:["انقر نقطة الأساس.","انقر مكان النسخة."],stretch:["انقر زاوية مستطيل المطّ.","انقر الزاوية المقابلة.","انقر نقطة الأساس.","انقر مكان الوصول."],
@@ -177,12 +180,17 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  };
  const NEED_SELECTION:Tool[]=["movebp","copybp","align","polar","parray","blockdef"];
  const [blockName,setBlockName]=useState("");
+ const scrFile=useRef<HTMLInputElement>(null);const [scriptText,setScriptText]=useState("");
+ const runScript=(text:string,label:string)=>runTool(()=>{const r=runCadScript(text,layer);if(!r.shapes.length&&r.errors.length)throw new CadModifyError(r.errors.slice(0,3).join(" · "));
+  const added=r.shapes.map(sh=>({...sh,id:nextShapeId()})) as Shape[];const missing=r.layers.filter(name=>!layers.includes(name));if(missing.length)setLayers(v=>[...v,...missing.filter(name=>!v.includes(name))]);
+  replaceShapes([...shapes,...added],"شغّلت "+label+": "+r.commands+" أمر، "+added.length+" عنصر"+(r.errors.length?". أخطاء: "+r.errors.slice(0,3).join(" · ")+(r.errors.length>3?" …":""):"."),added.map(sh=>sh.id));});
+ const [stretchAxis,setStretchAxis]=useState<"x"|"y">("x");const [stretchName,setStretchName]=useState("");const [stateName,setStateName]=useState("");const [stateHidden,setStateHidden]=useState<number[]>([]);
  const [blockChoice,setBlockChoice]=useState("");
  const [blockValues,setBlockValues]=useState<Record<string,string>>({});
  const [blockScale,setBlockScale]=useState(1);
  const [blockRotation,setBlockRotation]=useState(0);
  const chosenBlock=blocks.find(b=>b.name===blockChoice)??blocks[0];
- const explodeBlocks=()=>runTool(()=>{const groups=[...new Set(shapes.filter(sh=>selSet.has(sh.id)&&sh.group!==undefined).map(sh=>sh.group as number))];if(!groups.length)throw new CadModifyError("حدد بلوك مُدرج أولاً.");replaceShapes(groups.reduce((acc,g)=>explodeGroup(acc,g) as Shape[],shapes),"تم تفكيك البلوك لعناصر عادية.",selectedIds);});
+ const explodeBlocks=()=>runTool(()=>{const groups=[...new Set(shapes.filter(sh=>selSet.has(sh.id)&&sh.group!==undefined).map(sh=>sh.group as number))];if(!groups.length)throw new CadModifyError("حدد بلوك مُدرج أولاً.");setInstances(v=>v.filter(i=>!groups.includes(i.group)));replaceShapes(groups.reduce((acc,g)=>explodeGroup(acc,g) as Shape[],shapes),"تم تفكيك البلوك لعناصر عادية.",selectedIds);});
  const acadPick=(p:{x:number;y:number},raw:{x:number;y:number},hit:()=>Shape|null)=>{
   const next=[...picks,p],hints=ACAD_HINTS[tool]??[""],need=MULTI_TOOLS.includes(tool)?Infinity:hints.length;
   const target=()=>{const h=hit();if(!h)throw new CadModifyError("ما في عنصر هون. انقر على العنصر نفسه.");return h;};
@@ -196,6 +204,7 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
   const v=(k:string)=>toolValues[k];
   switch(tool){
    case "xline":case "ray":add([{id:nextShapeId(),type:"line",points:constructionLine(next[0],next[1],tool==="ray"),layer:tool==="xline"&&layers.includes("Construction")?"Construction":layer}],tool==="xline"?"تم رسم خط بناء.":"تم رسم شعاع.");return;
+   case "datatable":{const data=extractBlockData(instances,new Set(shapes.flatMap(sh=>sh.group!==undefined?[sh.group]:[])));if(!data.rows.length)throw new CadModifyError("ما في بلوكات مُدرجة بالرسمة.");add(blockDataTable(data,next[0],layer,nextShapeId,Math.max(4,textHeight/2)) as Shape[],"تم إدراج جدول بيانات البلوكات ("+data.rows.length+" صف).");setTool("select");return;}
    case "xref":{if(!pendingXref)throw new CadModifyError("اختار المشروع أولاً من «ربط رسمة».");if(xrefs.length>=MAX_XREFS)throw new CadModifyError("وصلت لحد "+MAX_XREFS+" مراجع.");const id=Math.max(0,...xrefs.map(x=>x.id))+1;setXrefs(v=>[...v,{id,projectId:pendingXref.projectId,name:pendingXref.name,x:next[0].x,y:next[0].y,scale:xrefScale>0?xrefScale:1,rotation:xrefRotation,visible:true,fade:true,cache:pendingXref.cache}]);setXrefStatus(v=>({...v,[id]:"ok"}));setXrefChoice(id);setPendingXref(null);setTool("select");setModifyNotice("تم ربط «"+pendingXref.name+"». أي تعديل بمشروعها بيبيّن هون لما تحدّث المرجع.");return;}
    case "ngon":add([{id:nextShapeId(),type:"poly",points:regularPolygon(next[0],next[1],v("ngon"),ngonMode),layer}],"تم رسم مضلع منتظم بـ "+Math.round(Math.max(3,v("ngon")))+" أضلاع.");return;
    case "donut":add(donutShapes(next[0],next[1],v("donut")/100,layer,nextShapeId) as Shape[],"تم رسم حلقة.");return;
@@ -214,8 +223,8 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    case "dimlin":add(linearDimension(next[0],next[1],next[2],dimLayer(),nextShapeId) as Shape[],"تمت إضافة بُعد أفقي/عمودي.");return;
    case "dimcont":case "dimbase":{const last=[...shapes].reverse().find(sh=>sh.type==="dimension");if(!last)throw new CadModifyError("ارسم بُعد أول، وبعدين كمّل منه.");add(chainedDimension(last,next[0],tool==="dimbase",dimLayer(),nextShapeId) as Shape[],"تمت إضافة البُعد التالي.");setPicks([]);return;}
    case "arclen":add([arcLengthLabel(target(),dimLayer(),nextShapeId) as Shape],"تمت كتابة الطول.");return;
-   case "blockdef":{if(blocks.some(b=>b.name===blockName.trim()))throw new CadModifyError("في بلوك بنفس الاسم. اختار اسم تاني.");if(blocks.length>=200)throw new CadModifyError("وصلت لحد 200 بلوك.");const r=createBlock(shapes,selectedIds,blockName,next[0],nextShapeId());setBlocks(v=>[...v,r.block]);setBlockChoice(r.block.name);replaceShapes(r.shapes as Shape[],"تم إنشاء البلوك «"+r.block.name+"» ("+r.block.shapes.length+" عنصر).",selectedIds);setTool("select");return;}
-   case "blockins":{if(!chosenBlock)throw new CadModifyError("ما في بلوكات. اعمل بلوك أول.");const added=insertBlock(chosenBlock,next[0],nextShapeId,nextShapeId(),{scale:blockScale,rotation:blockRotation,values:blockValues}) as Shape[];replaceShapes([...shapes,...added],"تم إدراج «"+chosenBlock.name+"». انقر لإدراج نسخة تانية أو Esc.",added.map(sh=>sh.id));return;}
+   case "blockdef":{if(blocks.some(b=>b.name===blockName.trim()))throw new CadModifyError("في بلوك بنفس الاسم. اختار اسم تاني.");if(blocks.length>=200)throw new CadModifyError("وصلت لحد 200 بلوك.");const group=nextShapeId(),r=createBlock(shapes,selectedIds,blockName,next[0],group);setBlocks(v=>[...v,r.block]);setInstances(v=>[...v,{group,block:r.block.name,x:next[0].x,y:next[0].y,scale:1,rotation:0}].slice(-MAX_INSTANCES));setBlockChoice(r.block.name);replaceShapes(r.shapes as Shape[],"تم إنشاء البلوك «"+r.block.name+"» ("+r.block.shapes.length+" عنصر).",selectedIds);setTool("select");return;}
+   case "blockins":{if(!chosenBlock)throw new CadModifyError("ما في بلوكات. اعمل بلوك أول.");const inst:CadBlockInstance={group:nextShapeId(),block:chosenBlock.name,x:next[0].x,y:next[0].y,scale:blockScale>0?blockScale:1,rotation:blockRotation,...(Object.keys(blockValues).length?{values:blockValues}:{})};const added=instanceShapes(chosenBlock,inst,nextShapeId) as Shape[];setInstances(v=>[...v,inst].slice(-MAX_INSTANCES));replaceShapes([...shapes,...added],"تم إدراج «"+chosenBlock.name+"». انقر لإدراج نسخة تانية أو Esc.",added.map(sh=>sh.id));return;}
   }
  };
  const dimLayer=()=>layers.includes("Dimensions")?"Dimensions":layer;
@@ -493,6 +502,27 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
     {chosenBlock&&blockAttributes(chosenBlock).map(key=><label key={key}>{key}<input value={blockValues[key]??""} onChange={e=>setBlockValues(v=>({...v,[key]:e.target.value}))}/></label>)}
     {rbTool("blockins","إدراج بلوك",Library,"انقر مكان البلوك المختار (INSERT)")}
    </div></div><footer>بلوكات (اكتب {"{{اسم}}"} بنص البلوك ليصير خاصية)</footer></section>
+   {(()=>{const groupsSel=new Set(shapes.filter(sh=>selSet.has(sh.id)&&sh.group!==undefined).map(sh=>sh.group as number));const inst=instances.find(i=>groupsSel.has(i.group));const iblock=inst?blocks.find(b=>b.name===inst.block):undefined;const def=chosenBlock;
+    const applyInstance=(next:CadBlockInstance)=>runTool(()=>{const block=blocks.find(b=>b.name===next.block);if(!block)throw new CadModifyError("تعريف البلوك مش موجود.");const fresh=instanceShapes(block,next,nextShapeId) as Shape[];setInstances(v=>v.map(i=>i.group===next.group?next:i));replaceShapes([...shapes.filter(sh=>sh.group!==next.group),...fresh],"تم تحديث البلوك «"+block.name+"».",fresh.map(sh=>sh.id));});
+    const updateDef=(patch:Partial<CadDynamicBlock>)=>def&&setBlocks(v=>v.map(b=>b.name===def.name?{...b,...patch}:b));
+    return <section className="cad-rb-panel cad-blocks cad-dynblocks"><div className="cad-rb-row">
+    {def&&<div className="cad-rb-form"><strong className="cad-mini-title">تعريف «{def.name}»</strong>
+     <span className="cad-inline"><select aria-label="اتجاه المقاس" value={stretchAxis} onChange={e=>setStretchAxis(e.target.value as "x"|"y")}><option value="x">أفقي</option><option value="y">عمودي</option></select><input aria-label="اسم المقاس" value={stretchName} maxLength={40} placeholder="العرض" onChange={e=>setStretchName(e.target.value)}/><button type="button" disabled={(def.stretches?.length??0)>=MAX_STRETCHES} onClick={()=>runTool(()=>{const st=newStretch(def,stretchAxis,stretchName||(stretchAxis==="x"?"العرض":"الارتفاع"));if(def.stretches?.some(x=>x.name===st.name))throw new CadModifyError("في مقاس بنفس الاسم.");updateDef({stretches:[...(def.stretches??[]),st]});setModifyNotice("صار للبلوك مقاس «"+st.name+"» = "+st.size+" mm. اللي بعد نصّه بيتمدد لما تغيّره.");})}>+ مقاس</button></span>
+     {(def.stretches??[]).map(st=><span key={st.name} className="cad-chip">{st.name}: {st.size} ({st.axis==="x"?"أفقي":"عمودي"})<button type="button" aria-label={"حذف "+st.name} onClick={()=>updateDef({stretches:def.stretches!.filter(x=>x!==st)})}>×</button></span>)}
+     <details><summary>حالات الظهور ({def.states?.length??0})</summary>
+      <span className="cad-inline"><input aria-label="اسم الحالة" value={stateName} maxLength={40} placeholder="مفتوح" onChange={e=>setStateName(e.target.value)}/><button type="button" disabled={!stateName.trim()||(def.states?.length??0)>=MAX_STATES} onClick={()=>{const name=stateName.trim();updateDef({states:[...(def.states??[]).filter(x=>x.name!==name),{name,hidden:stateHidden}]});setModifyNotice("انحفظت الحالة «"+name+"».");}}>حفظ الحالة</button></span>
+      <div className="cad-state-list">{def.shapes.slice(0,60).map((sh,i)=><label key={i} className="cad-check"><input type="checkbox" checked={!stateHidden.includes(i)} onChange={e=>setStateHidden(v=>e.target.checked?v.filter(x=>x!==i):[...v,i])}/>{i+1}. {SHAPE_TYPE_LABELS[sh.type]??sh.type}{sh.text?" «"+sh.text.slice(0,12)+"»":""}</label>)}</div>
+      {(def.states??[]).map(st=><span key={st.name} className="cad-chip">{st.name} ({st.hidden.length} مخفي)<button type="button" aria-label={"حذف "+st.name} onClick={()=>updateDef({states:def.states!.filter(x=>x!==st)})}>×</button></span>)}
+     </details>
+    </div>}
+    {inst&&iblock?<div className="cad-rb-form"><strong className="cad-mini-title">البلوك المحدد «{inst.block}»</strong>
+     {(iblock.stretches??[]).map(st=><label key={st.name}>{st.name}<input type="number" lang="en" min="0.1" step="10" defaultValue={inst.sizes?.[st.name]??st.size} key={inst.group+st.name+(inst.sizes?.[st.name]??st.size)} onBlur={e=>{const n=Number(e.target.value);if(n>0&&n!==(inst.sizes?.[st.name]??st.size))applyInstance({...inst,sizes:{...inst.sizes,[st.name]:n}});}} onKeyDown={e=>{if(e.key==="Enter")(e.target as HTMLInputElement).blur();}}/></label>)}
+     {(iblock.states?.length??0)>0&&<label>الحالة<select value={inst.state??""} onChange={e=>applyInstance({...inst,state:e.target.value||undefined})}><option value="">الكل ظاهر</option>{iblock.states!.map(st=><option key={st.name} value={st.name}>{st.name}</option>)}</select></label>}
+     <span className="cad-inline"><label className="cad-check"><input type="checkbox" checked={Boolean(inst.flipX)} onChange={e=>applyInstance({...inst,flipX:e.target.checked})}/> قلب أفقي</label><label className="cad-check"><input type="checkbox" checked={Boolean(inst.flipY)} onChange={e=>applyInstance({...inst,flipY:e.target.checked})}/> قلب عمودي</label></span>
+     {blockAttributes(iblock).map(key=><label key={key}>{key}<input defaultValue={inst.values?.[key]??""} key={inst.group+key+(inst.values?.[key]??"")} maxLength={200} onBlur={e=>{if(e.target.value!==(inst.values?.[key]??""))applyInstance({...inst,values:{...inst.values,[key]:e.target.value}});}}/></label>)}
+    </div>:<div className="cad-rb-stats">حدد بلوك مُدرج لتغيّر مقاساته وحالته وقلبه وخصائصه.</div>}
+    <div className="cad-rb-smalls">{rbAction("تنزيل بيانات البلوكات",FileDown,()=>{const data=extractBlockData(instances,new Set(shapes.flatMap(sh=>sh.group!==undefined?[sh.group]:[])));if(!data.rows.length){setModifyNotice("ما في بلوكات مُدرجة بالرسمة.");return;}downloadDrawing(blockDataCsv(data),"text/csv;charset=utf-8","blora-blocks.csv");},"عدد كل بلوك وخصائصه ومقاساته كملف CSV (DATAEXTRACTION)",!instances.length)}{rbTool("datatable","جدول البيانات",Table,"جدول بالرسمة فيه عدد البلوكات وخصائصها")}</div>
+   </div><footer>بلوكات ذكية واستخراج البيانات</footer></section>;})()}
    <section className="cad-rb-panel cad-blocks"><div className="cad-rb-row"><div className="cad-rb-form">
     <div className="cad-rb-smalls">{rbAction("ربط رسمة",Link2,()=>void openXrefPicker(),"ربط رسمة 2D من مشروع تاني (XREF). التعديل بالمشروع الأصلي بيبيّن هون.",xrefs.length>=MAX_XREFS)}{rbAction("تحديث المراجع",RefreshCw,()=>void reloadXrefs(),"جيب آخر نسخة من كل المشاريع المرتبطة (RELOAD)",!xrefs.length)}</div>
    </div>{xrefs.length>0&&(()=>{const x=xrefs.find(r=>r.id===xrefChoice)??xrefs[0];const upd=(patch:Partial<CadXref>)=>setXrefs(v=>v.map(r=>r.id===x.id?{...r,...patch}:r));return <div className="cad-rb-form">
@@ -660,6 +690,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("ملاءمة",Maximize,fitDrawing,"إظهار الرسم كاملاً",false,true)}{rbAction("تكبير",ZoomIn,()=>zoomCenter(.8),"تكبير العرض",false,true)}{rbAction("تصغير",ZoomOut,()=>zoomCenter(1.25),"تصغير العرض",false,true)}{rbInfo("تحريك العرض",Hand,"اسحب بزر الفأرة الأوسط لتحريك العرض")}</div><footer>تكبير</footer></section>
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("الشبكة",Grid3x3,()=>setGrid(v=>!v),"إظهار/إخفاء الشبكة",false,true)}{rbAction("تركيز",Focus,()=>setPanelsHidden(v=>!v),"إخفاء الأشرطة الإضافية",false,true)}</div><footer>عرض</footer></section>
   </>}{ribbonTab==="manage"&&<>
+   <section className="cad-rb-panel"><div className="cad-rb-row"><div className="cad-rb-smalls">{rbAction("تشغيل سكربت (.scr)",TerminalSquare,()=>scrFile.current?.click(),"تشغيل ملف أوامر أوتوكاد (SCRIPT): LINE، PLINE، RECTANG، CIRCLE، ARC، POLYGON، TEXT، DIMLINEAR، -LAYER")}</div>
+    <details className="cad-script-box"><summary>اكتب سكربت</summary><textarea dir="ltr" aria-label="نص السكربت" rows={5} value={scriptText} onChange={e=>setScriptText(e.target.value)} placeholder={"-LAYER M Walls\n\nLINE 0,0 5000,0 @0,4000 @-5000,0 c\nCIRCLE 2500,2000 300\nTEXT 100,100 200 0 Kitchen"}/><button type="button" disabled={!scriptText.trim()} onClick={()=>runScript(scriptText,"السكربت")}>تشغيل</button></details>
+    <input ref={scrFile} type="file" accept=".scr,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f){if(f.size>MAX_SCRIPT_BYTES){setModifyNotice("ملف السكربت أكبر من 2MB.");return;}void f.text().then(t=>runScript(t,"«"+f.name+"»"));}}}/>
+   </div><footer>سكربت أوامر</footer></section>
    <section className="cad-rb-panel"><div className="cad-rb-row"><div className="cad-rb-smalls">{rbAction("تحميل أنواع خطوط (.lin)",FileDown,()=>linFile.current?.click(),"تحميل ملف أنواع خطوط تبع أوتوكاد (acad.lin أو acadiso.lin)")}{rbAction("تحميل أنماط تظليل (.pat)",FileDown,()=>patFile.current?.click(),"تحميل ملف أنماط تظليل تبع أوتوكاد (acad.pat أو acadiso.pat)")}</div><div className="cad-rb-stats">{customLinetypes.length} نوع خط محمّل<br/>{hatchPatterns.length} نمط تظليل محمّل{(customLinetypes.length>0||hatchPatterns.length>0)&&<><br/><button type="button" className="cad-link-button" onClick={()=>{const used=new Set([...shapes.map(sh=>sh.linetype),...Object.values(layerStyles).map(l=>l.linetype)]);setCustomLinetypes(v=>v.filter(l=>used.has(("lt:"+l.name) as CadLinetype)));setHatchPatterns([]);setHatchPattern("");setModifyNotice("انشالت الأنواع والأنماط غير المستعملة.");}}>شيل غير المستعمل</button></>}</div>
     <input ref={linFile} type="file" accept=".lin,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void loadPatternFile(f,"lin");}}/><input ref={patFile} type="file" accept=".pat,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void loadPatternFile(f,"pat");}}/>
    </div><footer>أنواع الخطوط والتظليل</footer></section>

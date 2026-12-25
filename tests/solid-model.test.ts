@@ -179,3 +179,28 @@ test("hide, show, isolate and groups", async () => {
   const { solids: back } = applyAssistantSolidCommands(out, [assistantSolidCommandSchema.parse({ type: "show_all" })], "t");
   assert.ok(back.every(s => !s.hidden));
 });
+
+test("sweep, loft, slice and 3D pattern", () => {
+  // a 10 mm round bar swept 100 mm straight up: a cylinder
+  const bar = evaluateSolid(R, solid([{ op: "sweep", profile: { kind: "circle", r: 5 }, path: [{ x: 0, y: 0 }, { x: 0, y: 100 }], plane: "XZ" }]));
+  assert.equal(bar.error, undefined);
+  assert.ok(Math.abs(bar.volume! - Math.PI * 25 * 100) / (Math.PI * 25 * 100) < 0.01, String(bar.volume));
+  const bent = evaluateSolid(R, solid([{ op: "sweep", profile: { kind: "circle", r: 5 }, path: [{ x: 0, y: 0 }, { x: 0, y: 100 }, { x: 80, y: 160 }], plane: "XZ" }]));
+  assert.equal(bent.error, undefined);
+  assert.ok(bent.volume! > Math.PI * 25 * 190);
+  // a loft between two equal squares is a box
+  const loft = evaluateSolid(R, solid([{ op: "loft", sections: [{ profile: { kind: "rect", w: 40, h: 40 }, z: 0 }, { profile: { kind: "rect", w: 40, h: 40 }, z: 50 }], ruled: true }]));
+  assert.equal(loft.error, undefined);
+  assert.ok(Math.abs(loft.volume! - 40 * 40 * 50) < 1, String(loft.volume));
+  const frustum = evaluateSolid(R, solid([{ op: "loft", sections: [{ profile: { kind: "rect", w: 80, h: 80 }, z: 0 }, { profile: { kind: "circle", r: 25 }, z: 100 }] }]));
+  assert.equal(frustum.error, undefined);
+  // slicing a 100 high box at z = 30, keeping the lower side
+  const sliced = evaluateSolid(R, solid([{ op: "box", w: 10, d: 10, h: 100 }, { op: "slice", plane: "XY", offset: 30, keep: "negative" }]));
+  assert.ok(Math.abs(sliced.volume! - 10 * 10 * 30) < 1, String(sliced.volume));
+  assert.equal(Math.round(sliced.bbox![5]), 30);
+  // three boxes in a row, and six around Z
+  const row = evaluateSolid(R, solid([{ op: "box", w: 10, d: 10, h: 10 }, { op: "pattern", kind: "linear", count: 3, by: { x: 20, y: 0, z: 0 } }]));
+  assert.ok(Math.abs(row.volume! - 3000) < 1 && Math.round(row.bbox![3]) === 45, String(row.bbox));
+  const ring = evaluateSolid(R, solid([{ op: "box", w: 10, d: 10, h: 10, at: { x: 50, y: 0, z: 0 } }, { op: "pattern", kind: "polar", count: 6 }]));
+  assert.ok(Math.abs(ring.volume! - 6000) < 2, String(ring.volume));
+});
