@@ -42,3 +42,13 @@ test("data extraction groups identical instances and exports CSV and a table", (
   assert.ok(table.some(s => s.type === "text" && s.text === "شباك"));
   assert.equal(blockDataCsv({ columns: [], rows: [{ block: "=cmd", count: 1, values: {}, sizes: {} }] }).includes("\"'=cmd\""), true);
 });
+
+test("data extraction fills a never-resized instance with the block's own size", () => {
+  const blocks = [{ name: "خزانة", base: { x: 0, y: 0 }, shapes: [], stretches: [{ name: "العرض", axis: "x" as const, at: 100, size: 200 }] }];
+  const instances = [
+    { group: 1, block: "خزانة", x: 0, y: 0, scale: 1, rotation: 0 },
+    { group: 2, block: "خزانة", x: 0, y: 0, scale: 1, rotation: 0, sizes: { "العرض": 200 } },
+    { group: 3, block: "خزانة", x: 0, y: 0, scale: 1, rotation: 0, sizes: { "العرض": 400 } }];
+  const data = extractBlockData(instances, undefined, blocks);
+  assert.deepEqual(data.rows.map(r => [r.count, r.sizes["العرض"]]), [[2, 200], [1, 400]]);
+});

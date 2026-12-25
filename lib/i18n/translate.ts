@@ -44,6 +44,8 @@ export function translateText(text: string, dict: Dictionary): string | null {
   const lead = normalized.match(/^\s*/)?.[0] ?? "";
   const trail = normalized.match(/\s*$/)?.[0] ?? "";
   if (whole !== null) return lead + whole + trail;
+  const compound = translateParts(normalized.trim(), dict);
+  if (compound !== null) return lead + compound + trail;
   const match = EDGE.exec(normalized);
   if (!match) return null;
   const [, before, core, after] = match;
@@ -51,6 +53,43 @@ export function translateText(text: string, dict: Dictionary): string | null {
   const translated = lookup(core, dict);
   if (translated === null) return null;
   return latinPunctuation(before) + translated + latinPunctuation(after);
+}
+
+const STAR_CACHE = new WeakMap<Dictionary, [RegExp, string][]>();
+function starPatterns(dict: Dictionary): [RegExp, string][] {
+  let list = STAR_CACHE.get(dict);
+  if (!list) {
+    const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    list = Object.keys(dict).filter(key => key.includes("*") && key.trim() !== "*")
+      .sort((a, b) => b.length - a.length)
+      .map(key => [new RegExp("^" + key.split("*").map(escape).join("(.+)") + "$"), dict[key]] as [RegExp, string]);
+    STAR_CACHE.set(dict, list);
+  }
+  return list;
+}
+
+/**
+ * Compound labels ("tool: what it does", "A · B", "Hide <name>") are translated part by part when the
+ * whole has no entry; parts without Arabic (names, codes, numbers) stay as they are.
+ */
+function translateParts(core: string, dict: Dictionary): string | null {
+  const parts = core.split(/(: | · | — )/);
+  if (parts.length > 1) {
+    let any = false;
+    const out = parts.map((part, i) => {
+      if (i % 2 === 1 || !ARABIC.test(part)) return part;
+      const t = translateText(part, dict);
+      if (t !== null) any = true;
+      return t;
+    });
+    if (any && out.every(part => part !== null)) return out.join("");
+  }
+  // "Hide <name>", "Insert <part> at the centre": entries with a "*" keep or translate the matched part
+  for (const [pattern, translation] of starPatterns(dict)) {
+    const match = pattern.exec(core);
+    if (match) { const rest = match[1]; return translation.replace("*", translateText(rest, dict)?.trim() ?? latinPunctuation(rest)); }
+  }
+  return null;
 }
 
 /** Reads the locale from a Cookie header value or document.cookie. */

@@ -900,3 +900,15 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-script-box summary { cursor: pointer; color: #aab4bd; }
 .cad-script-box textarea { width: 100%; min-width: 240px; font-family: ui-monospace, monospace; font-size: 11px; background: #0e1418; color: #dfe6ec; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px; }
 .cad-script-box button { margin-top: 3px; }
+/* Ribbon: arrows at the edges when a tab has more tools than fit */
+.belora-cad .cad-ribbon-wrap{position:relative;display:flex;align-items:stretch;min-width:0}
+.belora-cad .cad-ribbon-wrap>.cad-ribbon{flex:1;min-width:0;scrollbar-width:thin}
+.belora-cad .cad-ribbon-scroll{position:absolute;top:0;bottom:0;z-index:3;width:26px;border:0;padding:0;background:linear-gradient(var(--fade-dir,to left),rgba(20,28,31,0),#141c1f 55%);color:#e9d39c;font-size:22px;line-height:1;cursor:pointer}
+.belora-cad .cad-ribbon-scroll[hidden]{display:none}
+.belora-cad .cad-ribbon-scroll.is-start{inset-inline-start:0;--fade-dir:to left}
+.belora-cad .cad-ribbon-scroll.is-end{inset-inline-end:0;--fade-dir:to right}
+[dir=rtl] .belora-cad .cad-ribbon-scroll.is-start{--fade-dir:to right}
+[dir=rtl] .belora-cad .cad-ribbon-scroll.is-end{--fade-dir:to left}
+.belora-cad .cad-ribbon-scroll:hover{color:#fff}
+[dir=rtl] .belora-cad .cad-ribbon-scroll svg{transform:scaleX(-1)}
+.belora-cad .cad-ribbon-scroll svg{vertical-align:middle}

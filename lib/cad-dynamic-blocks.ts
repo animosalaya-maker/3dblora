@@ -65,12 +65,14 @@ export function instanceShapes(block: CadDynamicBlock, inst: CadBlockInstance, n
 export type BlockDataRow = { block: string; count: number; values: Record<string, string>; sizes: Record<string, number> };
 
 /** One row per block and distinct set of attribute values / sizes, with how many there are. */
-export function extractBlockData(instances: CadBlockInstance[], groupsInDrawing?: Set<number>): { columns: string[]; rows: BlockDataRow[] } {
+export function extractBlockData(instances: CadBlockInstance[], groupsInDrawing?: Set<number>, blocks: CadDynamicBlock[] = []): { columns: string[]; rows: BlockDataRow[] } {
+  // an instance that was never resized has the block's own size for each stretch parameter
+  const defaults = new Map(blocks.map(b => [b.name, Object.fromEntries((b.stretches ?? []).map(st => [st.name, st.size]))]));
   const live = groupsInDrawing ? instances.filter(i => groupsInDrawing.has(i.group)) : instances;
   const map = new Map<string, BlockDataRow>();
   for (const i of live) {
     const values = Object.fromEntries(Object.entries(i.values ?? {}).filter(([, v]) => v.trim()).sort());
-    const sizes = Object.fromEntries(Object.entries(i.sizes ?? {}).sort());
+    const sizes = Object.fromEntries(Object.entries({ ...defaults.get(i.block), ...i.sizes }).sort());
     const key = JSON.stringify([i.block, values, sizes, i.state ?? ""]);
     const row = map.get(key);
     if (row) row.count++; else map.set(key, { block: i.block + (i.state ? " (" + i.state + ")" : ""), count: 1, values, sizes });

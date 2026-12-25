@@ -1,0 +1,4 @@
+*BORDER,Border __ __ . __ __ .
+A,.5,-.25,.5,-.25,0,-.25
+*GAS_LINE,Gas line ----GAS----
+A,.5,-.2,["GAS",STANDARD,S=.1,U=0.0,X=-0.1,Y=-.05],-.25

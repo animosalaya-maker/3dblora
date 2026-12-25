@@ -1,12 +1,17 @@
 import { allXrefShapes, xrefLayerStyles, type CadXref } from "./cad-xref";
 import { calculateMechanicalHolePattern, type EngineeringProjectModel } from "./engineering";
-import { buildCadDrawingDxf, sanitizeCadLayerName } from "./cad-drawing-export";
+import { type CadExportShape } from "./cad-drawing-export";
+import { buildCadDrawingDxfFull } from "./cad-dxf-full";
+import { cadTextPoints } from "./cad-text";
 import { convertEngineeringModelUnits } from "./engineering-units";
-type Entity = string[];
-const pair = (code: number, value: string | number) => [String(code), String(value)];
-function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [...pair(0,"LINE"),...pair(8,layer),...pair(10,x1),...pair(20,y1),...pair(30,0),...pair(11,x2),...pair(21,y2),...pair(31,0)]; }
-function circle(x:number,y:number,r:number,layer="OUTLINE"):Entity { return [...pair(0,"CIRCLE"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,r)]; }
-function label(x:number,y:number,value:string,height=12,layer="ANNOTATION"):Entity { return [...pair(0,"TEXT"),...pair(8,layer),...pair(10,x),...pair(20,y),...pair(30,0),...pair(40,height),...pair(1,value.replace(/[^\x20-\x7E]/g,"?"))]; }
+// The concept drawing is written as drawing objects (Y up here, flipped to the board's Y-down convention)
+// and saved through the complete AutoCAD 2000 DXF writer, together with the project's own 2D drawing.
+type Entity = CadExportShape[];
+let nextId = -1;
+const P = (x: number, y: number) => ({ x, y: -y });
+function line(x1:number,y1:number,x2:number,y2:number,layer="OUTLINE"):Entity { return [{ id: nextId--, type: "line", points: [P(x1,y1),P(x2,y2)], layer }]; }
+function circle(x:number,y:number,r:number,layer="OUTLINE"):Entity { return [{ id: nextId--, type: "circle", points: [P(x,y),P(x+r,y)], layer }]; }
+function label(x:number,y:number,value:string,height=12,layer="ANNOTATION"):Entity { return [{ id: nextId--, type: "text", text: value.replace(/[^\x20-\x7E]/g,"?") || "-", points: cadTextPoints(P(x,y),height), layer }]; }
 function rect(x:number,y:number,w:number,h:number,layer="OUTLINE"):Entity { return [line(x,y,x+w,y,layer),line(x+w,y,x+w,y+h,layer),line(x+w,y+h,x,y+h,layer),line(x,y+h,x,y,layer)].flat(); }
 function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text:string):Entity[] {
  const tick=4, arrow=7;
@@ -21,6 +26,7 @@ function horizontalDimension(x1:number,x2:number,y:number,referenceY:number,text
 export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): string {
  const model = sourceModel.units === "mm" ? sourceModel : convertEngineeringModelUnits(sourceModel, "mm");
  const entities:Entity[]=[];
+ nextId=-1;
  entities.push(label(0,model.dimensions.height+80,"BLORA CAD ENGINEERING - "+model.kind.toUpperCase()));
  entities.push(label(0,model.dimensions.height+55,"UNITS: "+model.units.toUpperCase()+" | CONCEPT ONLY"));
  if(model.kind==="wheelchair"){
@@ -79,25 +85,7 @@ export function buildEngineeringDxf(sourceModel: EngineeringProjectModel): strin
   if(part.position?.z!==undefined) entities.push(label(originX,originY-52,"ASSEMBLY Z: "+part.position.z+" mm",7));
  }); 
  entities.push(label(0,-100,"PRELIMINARY CONCEPT DRAWING - NOT FOR MANUFACTURE",8));
- const drawingLayers=(model.cadDrawing?.layers??[]).map(sanitizeCadLayerName);
- const withRefs=[...(model.cadDrawing?.shapes??[]),...allXrefShapes(model.cadDrawing?.xrefs as CadXref[]|undefined)];
- const shapeLayers=withRefs.map(shape=>sanitizeCadLayerName(shape.layer));
- const layers=[...new Set(["0","OUTLINE","COMPONENTS","ANNOTATION",...drawingLayers,...shapeLayers])];
- const out=[...pair(0,"SECTION"),...pair(2,"HEADER"),...pair(9,"$ACADVER"),...pair(1,"AC1015"),...pair(9,"$INSUNITS"),...pair(70,4),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"TABLES"),...pair(0,"TABLE"),...pair(2,"LAYER"),...pair(70,layers.length)];
- for(const name of layers) out.push(...pair(0,"LAYER"),...pair(2,name),...pair(70,0),...pair(62,name==="ANNOTATION"?3:7),...pair(6,"CONTINUOUS"));
- out.push(...pair(0,"ENDTAB"),...pair(0,"ENDSEC"),...pair(0,"SECTION"),...pair(2,"ENTITIES"));
- for(const entity of entities) out.push(...entity);
- if(model.cadDrawing&&withRefs.length){
-  const drawingDxf=buildCadDrawingDxf(withRefs,{layerStyles:{...xrefLayerStyles(model.cadDrawing.xrefs as CadXref[]|undefined),...model.cadDrawing.layerStyles},dimStyle:model.cadDrawing.dimStyle,linetypes:model.cadDrawing.linetypes});
-  const entityStart="0\r\nSECTION\r\n2\r\nENTITIES\r\n";
-  const entityEnd="0\r\nENDSEC\r\n0\r\nEOF\r\n";
-  const start=drawingDxf.indexOf(entityStart);
-  const end=drawingDxf.lastIndexOf(entityEnd);
-  if(start>=0&&end>start){
-   const drawingEntities=drawingDxf.slice(start+entityStart.length,end).split(/\r?\n/).filter(Boolean);
-   out.push(...drawingEntities);
-  }
- }
- out.push(...pair(0,"ENDSEC"),...pair(0,"EOF"));
- return out.join("\r\n")+"\r\n";
+ const withRefs=[...(model.cadDrawing?.shapes??[]),...allXrefShapes(model.cadDrawing?.xrefs as CadXref[]|undefined)] as CadExportShape[];
+ const layerStyles:Record<string,{color?:string}>={OUTLINE:{},COMPONENTS:{},ANNOTATION:{color:"#00ff00"},...Object.fromEntries((model.cadDrawing?.layers??[]).map(name=>[name,{}])),...xrefLayerStyles(model.cadDrawing?.xrefs as CadXref[]|undefined),...model.cadDrawing?.layerStyles};
+ return buildCadDrawingDxfFull([...entities.flat(),...withRefs],{layerStyles,dimStyle:model.cadDrawing?.dimStyle,linetypes:model.cadDrawing?.linetypes});
 }
