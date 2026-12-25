@@ -227,6 +227,29 @@ export const DEVICE_TEMPLATES: DeviceTemplate[] = [
     }
   },
   {
+    id: "gamingChair", label: "كرسي كيمنك / مكتب بمكبس غاز",
+    fields: [
+      { key: "seatWidth", label: "عرض المقعد (mm)", min: 460, max: 620 }, { key: "seatDepth", label: "عمق المقعد (mm)", min: 460, max: 580 },
+      { key: "backHeight", label: "ارتفاع الظهر (mm)", min: 650, max: 1000 }, { key: "stroke", label: "شوط مكبس الغاز (mm)", min: 75, max: 150, step: 5 },
+      { key: "recline", label: "أقصى إمالة للظهر (°)", min: 100, max: 165 }, { key: "arms", label: "مساند اليدين", min: 0, max: 1, options: [{ value: 1, label: "نعم (4D)" }, { value: 0, label: "لا" }] }
+    ],
+    defaults: { seatWidth: 540, seatDepth: 520, backHeight: 850, stroke: 120, recline: 155, arms: 1 },
+    build: (p, id) => gamingChair(p, id),
+    checks: p => {
+      const g = gamingChairGeometry(p);
+      const lines = [
+        `ارتفاع المقعد: ${g.seatLow}–${g.seatHigh} mm (شوط ${p.stroke})`,
+        `الارتفاع الكلي: ${g.totalLow}–${g.totalHigh} mm`,
+        `القاعدة: Ø711 (28")، 5 عجلات Ø60 بساق 11×22`,
+        `مكبس الغاز: Class 4، الأنبوب Ø50، الذراع Ø28، الطول ${g.liftLen}/${g.liftLen + p.stroke} mm`,
+        `إمالة الظهر: من 90° لـ ${p.recline}°`
+      ];
+      const warnings: string[] = [];
+      if (g.seatLow > 520) warnings.push("أوطى ارتفاع للمقعد أعلى من 520 mm؛ ناس كتير ما رح توصل رجليها للأرض. اختار مكبس شوطه أقصر.");
+      return { lines, warnings };
+    }
+  },
+  {
     id: "clipper", label: "ماكينة حلاقة",
     fields: [{ key: "length", label: "الطول (mm)", min: 120, max: 220 }, { key: "bladeWidth", label: "عرض الشفرة (mm)", min: 30, max: 50 }],
     defaults: { length: 165, bladeWidth: 45 },
@@ -314,6 +337,89 @@ export function buildDeviceTemplate(templateId: string, params: Params, prefix: 
   const made = template.build(values, name => (clean + "-" + name).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40));
   if (made.length) made[0] = { ...made[0], template: { id: templateId, prefix: clean, params: values } };
   return made;
+}
+
+
+// ------------------------------------------------------------------------------- gaming / office chair
+// Standard parts: 28" (711 mm) five-star base with 11 × 22 mm caster sockets, Ø60 casters, Class 4 gas lift
+// (Ø50 outer tube, Ø28 piston, compressed length 148 mm + stroke, e.g. 268/388 for a 120 mm stroke).
+const CASTER_H = 72, BASE_R = 355.5, LIFT_TUBE_R = 25, LIFT_ROD_R = 14, MECH_H = 60, SEAT_H = 110;
+
+export function gamingChairGeometry(p: Params) {
+  const liftLen = 148 + p.stroke, hubBottom = CASTER_H, tubeBottom = hubBottom + 10, rodTop = tubeBottom + liftLen;
+  const seatBottom = rodTop + MECH_H, seatLow = Math.round(seatBottom + SEAT_H - 25), seatHigh = seatLow + p.stroke;
+  const totalLow = Math.round(seatBottom + SEAT_H * 0.4 + p.backHeight + 40);
+  return { liftLen, hubBottom, tubeBottom, rodTop, seatBottom, seatLow, seatHigh, totalLow, totalHigh: totalLow + p.stroke };
+}
+
+function gamingChair(p: Params, id: (name: string) => string): Solid[] {
+  const g = gamingChairGeometry(p), W = p.seatWidth, D = p.seatDepth, H = p.backHeight;
+  const base = id("base"), tube = id("lift"), rod = id("rod"), mech = id("mech"), back = id("back");
+  const angles = [0, 72, 144, 216, 288].map(a => (a + 90) % 360);
+  const legEnd = (a: number, r: number) => ({ x: Math.round(r * Math.cos(a * Math.PI / 180) * 10) / 10, y: Math.round(r * Math.sin(a * Math.PI / 180) * 10) / 10 });
+  const pivot = { x: 0, y: D / 2 - 40, z: g.seatBottom + 50 };
+  const solids: Solid[] = [
+    { id: base, name: "قاعدة خماسية ألمنيوم Ø711 (28\")", material: "ألمنيوم", color: "#2b2d31", features: [
+      { op: "cylinder", r: 37, h: 95, mode: "new", at: { x: 0, y: 0, z: g.hubBottom - 15 } },
+      ...angles.map(a => { const c = legEnd(a, 180); return { op: "box", w: 310, d: 52, h: 38, mode: "add", rotate: { x: 0, y: 0, z: a }, at: { x: c.x, y: c.y, z: g.hubBottom } } as SolidFeature; }),
+      ...angles.map(a => { const c = legEnd(a, BASE_R - 25); return { op: "cylinder", r: 17, h: 38, mode: "add", at: { x: c.x, y: c.y, z: g.hubBottom } } as SolidFeature; }),
+      // gas lift bore (Ø50 taper) and the 11 × 22 caster sockets
+      { op: "cylinder", r: LIFT_TUBE_R + 0.2, h: 100, mode: "cut", at: { x: 0, y: 0, z: g.tubeBottom } },
+      ...angles.map(a => { const c = legEnd(a, BASE_R - 25); return { op: "cylinder", r: 5.5, h: 22, mode: "cut", at: { x: c.x, y: c.y, z: g.hubBottom - 0.01 } } as SolidFeature; })
+    ] },
+    { id: id("casters"), name: "عجلة Ø60 بساق 11×22 mm (جاهز)", material: "نايلون", color: "#1a1a1a", parent: base, quantity: 5, features: angles.flatMap(a => {
+      const c = legEnd(a, BASE_R - 25), w = legEnd(a, BASE_R - 5);
+      return [
+        { op: "cylinder", r: 5.4, h: 22, mode: a === angles[0] ? "new" : "add", at: { x: c.x, y: c.y, z: g.hubBottom } } as SolidFeature,
+        { op: "box", w: 44, d: 50, h: 22, mode: "add", rotate: { x: 0, y: 0, z: a }, at: { x: c.x, y: c.y, z: g.hubBottom - 22 } } as SolidFeature,
+        { op: "cylinder", r: 30, h: 40, mode: "add", rotate: { x: 0, y: 90, z: a }, at: { x: w.x, y: w.y, z: 30 } } as SolidFeature
+      ];
+    }) },
+    { id: tube, name: `مكبس غاز Class 4 (أنبوب Ø50، شوط ${p.stroke}، طول ${g.liftLen}/${g.liftLen + p.stroke}) (جاهز)`, material: "فولاذ", color: "#3a3d42", parent: base, features: [
+      { op: "cylinder", r: LIFT_TUBE_R, h: g.liftLen - 45, mode: "new", at: { x: 0, y: 0, z: g.tubeBottom } },
+      { op: "tube", ro: 33, ri: LIFT_TUBE_R, h: 120, mode: "add", at: { x: 0, y: 0, z: g.tubeBottom + 95 } }
+    ] },
+    { id: rod, name: "ذراع مكبس الغاز Ø28 (جزء من المكبس)", material: "فولاذ", color: "#c9ced4", parent: tube, joint: { type: "slider", axis: "z", min: 0, max: p.stroke, speed: 5 }, features: [
+      { op: "cylinder", r: LIFT_ROD_R, h: 75, mode: "new", at: { x: 0, y: 0, z: g.rodTop - 75 } }
+    ] },
+    { id: mech, name: "آلية إمالة (Tilt) مع ذراع رفع وقفل (جاهز)", material: "فولاذ", color: "#202124", parent: rod, joint: { type: "revolute", axis: "z", min: -40, max: 40, speed: 2, phase: 90 }, features: [
+      { op: "box", w: 240, d: 260, h: MECH_H - 10, mode: "new", at: { x: 0, y: 0, z: g.rodTop } },
+      { op: "box", w: 250, d: 270, h: 10, mode: "add", at: { x: 0, y: 0, z: g.rodTop + MECH_H - 10 } },
+      { op: "cylinder", r: LIFT_ROD_R + 0.2, h: 30, mode: "cut", at: { x: 0, y: 0, z: g.rodTop - 0.01 } },
+      { op: "box", w: 160, d: 16, h: 16, mode: "add", at: { x: 200, y: -60, z: g.rodTop + 15 } },
+      { op: "sphere", r: 14, mode: "add", at: { x: 282, y: -60, z: g.rodTop + 23 } }
+    ] },
+    { id: id("seat"), name: `المقعد (خشب معاكس 15 mm مع إسفنج وجوانب) ${W}×${D}`, material: "خشب", color: "#1d1f24", parent: mech, features: [
+      { op: "box", w: W, d: D, h: SEAT_H * 0.55, mode: "new", at: { x: 0, y: 0, z: g.seatBottom } },
+      { op: "fillet", r: 18 },
+      { op: "box", w: 70, d: D - 60, h: SEAT_H, mode: "add", at: { x: -W / 2 + 35, y: -10, z: g.seatBottom } },
+      { op: "box", w: 70, d: D - 60, h: SEAT_H, mode: "add", at: { x: W / 2 - 35, y: -10, z: g.seatBottom } }
+    ] },
+    { id: back, name: `الظهر (هيكل فولاذ مع إسفنج وأجنحة جانبية) ارتفاع ${H}`, material: "فولاذ", color: "#1d1f24", parent: mech,
+      joint: { type: "revolute", axis: "x", origin: pivot, min: -(p.recline - 90), max: 0, speed: 2, phase: 180 }, features: [
+      { op: "box", w: W - 30, d: 95, h: H, mode: "new", at: { x: 0, y: D / 2 - 20, z: g.seatBottom + SEAT_H * 0.4 } },
+      { op: "box", w: 60, d: 120, h: H * 0.55, mode: "add", at: { x: -(W - 30) / 2 + 20, y: D / 2 - 40, z: g.seatBottom + SEAT_H * 0.4 + H * 0.35 } },
+      { op: "box", w: 60, d: 120, h: H * 0.55, mode: "add", at: { x: (W - 30) / 2 - 20, y: D / 2 - 40, z: g.seatBottom + SEAT_H * 0.4 + H * 0.35 } },
+      // slots for the harness / headrest strap
+      { op: "box", w: 50, d: 120, h: 70, mode: "cut", at: { x: -W * 0.2, y: D / 2 - 20, z: g.seatBottom + SEAT_H * 0.4 + H - 150 } },
+      { op: "box", w: 50, d: 120, h: 70, mode: "cut", at: { x: W * 0.2, y: D / 2 - 20, z: g.seatBottom + SEAT_H * 0.4 + H - 150 } }
+    ] },
+    { id: id("pillows"), name: "مخدة راس ومخدة ظهر (جاهز)", material: "قماش", color: "#b3262d", parent: back, features: [
+      { op: "box", w: W * 0.45, d: 80, h: 140, mode: "new", at: { x: 0, y: D / 2 - 85, z: g.seatBottom + SEAT_H * 0.4 + H - 230 } }, { op: "fillet", r: 25 },
+      { op: "box", w: W * 0.55, d: 90, h: 170, mode: "add", at: { x: 0, y: D / 2 - 85, z: g.seatBottom + SEAT_H * 0.4 + 120 } }
+    ] },
+    { id: id("backplates"), name: "وصلات الظهر الجانبية (فولاذ 8 mm)", material: "فولاذ", color: "#2a2c30", parent: mech, features: [
+      { op: "box", w: 8, d: 260, h: 60, mode: "new", at: { x: -W / 2 - 6, y: D / 2 - 120, z: g.seatBottom + 20 } },
+      { op: "box", w: 8, d: 260, h: 60, mode: "add", at: { x: W / 2 + 6, y: D / 2 - 120, z: g.seatBottom + 20 } }
+    ] }
+  ];
+  if (p.arms) solids.push({ id: id("arms"), name: "مسند يد 4D قابل للتعديل (جاهز)", material: "بلاستيك PU", color: "#2a2c30", parent: mech, quantity: 2,
+    joint: { type: "slider", axis: "z", min: 0, max: 80, speed: 3 }, features: [-1, 1].flatMap(side => [
+      { op: "box", w: 40, d: 60, h: 230, mode: side < 0 ? "new" : "add", at: { x: side * (W / 2 + 30), y: 20, z: g.seatBottom + 10 } } as SolidFeature,
+      { op: "box", w: 90, d: 260, h: 30, mode: "add", at: { x: side * (W / 2 + 30), y: 0, z: g.seatBottom + 240 } } as SolidFeature,
+      { op: "box", w: 60, d: 120, h: 16, mode: "add", at: { x: side * (W / 2 + 30), y: 40, z: g.seatBottom + 30 } } as SolidFeature
+    ]) });
+  return solids;
 }
 
 /** Engineering checks of a generated design (forces, capacity), when its template has them. */

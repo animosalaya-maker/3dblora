@@ -271,6 +271,10 @@
 "Machine from a description (press or conveyor station)",
 "Açıklamadan makine (pres veya konveyör istasyonu)"
 ],
+"آلية إمالة (Tilt) مع ذراع رفع وقفل (جاهز)": [
+"Tilt mechanism with lift lever and lock (bought)",
+"Kaldırma kollu ve kilitli tilt mekanizması (hazır)"
+],
 "أبعاد": [
 "Dimensions",
 "Ölçüler"
@@ -638,6 +642,10 @@
 "أقسام شريط الأدوات": [
 "Toolbar sections",
 "Araç çubuğu bölümleri"
+],
+"أقصى إمالة للظهر (°)": [
+"Maximum backrest recline (°)",
+"Maksimum sırtlık yatma açısı (°)"
 ],
 "أقفال أمان": [
 "Safety locks",
@@ -1678,6 +1686,10 @@
 "ارتفاع الطاولة": [
 "Table height",
 "Masa yüksekliği"
+],
+"ارتفاع الظهر (mm)": [
+"Backrest height (mm)",
+"Sırtlık yüksekliği (mm)"
 ],
 "ارتفاع القاعدة": [
 "Base height",
@@ -8371,6 +8383,10 @@
 "Diesel",
 "Dizel"
 ],
+"ذراع مكبس الغاز Ø28 (جزء من المكبس)": [
+"Gas lift piston Ø28 (part of the lift)",
+"Gaz pistonu mili Ø28 (pistonun parçası)"
+],
 "رأس الختم (لوح حامل)": [
 "Sealing head (carrier plate)",
 "Mühürleme kafası (taşıyıcı plaka)"
@@ -9239,6 +9255,10 @@
 "Hydraulic cylinder stroke",
 "Hidrolik silindir stroku"
 ],
+"شوط مكبس الغاز (mm)": [
+"Gas lift stroke (mm)",
+"Gaz pistonu stroku (mm)"
+],
 "شوكة أمامية": [
 "Front fork",
 "Ön çatal"
@@ -9738,6 +9758,10 @@
 "عجلة": [
 "Wheel",
 "Tekerlek"
+],
+"عجلة Ø60 بساق 11×22 mm (جاهز)": [
+"Ø60 caster with 11×22 mm stem (bought)",
+"Ø60 tekerlek, 11×22 mm pim (hazır)"
 ],
 "عجلة أمامية دوارة": [
 "Front swivel wheel",
@@ -10271,6 +10295,10 @@
 "Chair depth",
 "Sandalye derinliği"
 ],
+"عمق المقعد (mm)": [
+"Seat depth (mm)",
+"Oturak derinliği (mm)"
+],
 "عمق المكوّن": [
 "Component depth",
 "Bileşen derinliği"
@@ -10742,6 +10770,10 @@
 "قاعدة تثبيت دائرية": [
 "Round mounting base",
 "Yuvarlak montaj tabanı"
+],
+"قاعدة خماسية ألمنيوم Ø711 (28\")": [
+"Aluminium five-star base Ø711 (28\")",
+"Alüminyum beş kollu ayak Ø711 (28\")"
 ],
 "قاعدة دائرية": [
 "Round base",
@@ -11366,6 +11398,10 @@
 "كرسي خشب": [
 "Wooden chair",
 "Ahşap sandalye"
+],
+"كرسي كيمنك / مكتب بمكبس غاز": [
+"Gaming / office chair with gas lift",
+"Gaz pistonlu oyuncu / ofis koltuğu"
 ],
 "كرسي متحرك": [
 "Wheelchair",
@@ -12387,6 +12423,10 @@
 "Wheel circumference",
 "Tekerlek çevresi"
 ],
+"مخدة راس ومخدة ظهر (جاهز)": [
+"Head and lumbar pillows (bought)",
+"Baş ve bel yastığı (hazır)"
+],
 "مخرج #¼ إنش": [
 "#¼ inch outlet",
 "#¼ inç çıkış"
@@ -12822,6 +12862,10 @@
 "مسند قدم": [
 "Footrest",
 "Ayak desteği"
+],
+"مسند يد 4D قابل للتعديل (جاهز)": [
+"Adjustable 4D armrest (bought)",
+"Ayarlanabilir 4D kolçak (hazır)"
 ],
 "مسودة": [
 "Draft",
@@ -13979,6 +14023,10 @@
 "Yes",
 "Evet"
 ],
+"نعم (4D)": [
+"Yes (4D)",
+"Evet (4D)"
+],
 "نعم، إعادة الضبط": [
 "Yes, reset",
 "Evet, sıfırla"
@@ -14422,6 +14470,10 @@
 "وصل المشروع إلى الحد الأقصى وهو 30 قسماً.": [
 "The project has reached the maximum of 30 sections.",
 "Proje en fazla 30 bölüm sınırına ulaştı."
+],
+"وصلات الظهر الجانبية (فولاذ 8 mm)": [
+"Backrest side plates (8 mm steel)",
+"Sırtlık yan plakaları (8 mm çelik)"
 ],
 "وصلت إلى الحد اليومي لطلبات المساعد (# طلب). يتجدد الحد غداً.": [
 "You've reached the daily assistant limit (# requests). It resets tomorrow.",

@@ -16,6 +16,7 @@ const SEALER = "بدي آلة ختم حراري لعلب بلاستيك على �
 
 function commandsFor(message: string, solids: Solid[]): AssistantSolidCommand[] {
   const root = solids.find(s => s.template?.id === COMPOSED_MACHINE_ID);
+  if (message.includes("كيمنك")) return [{ type: "add_template", template: "gamingChair", replace: true, params: { stroke: 120, recline: 155, arms: 1 } }];
   if (message.includes("فرامل")) return [{ type: "add_template", template: COMPOSED_MACHINE_ID, replace: true, params: { kind: 0, shape: 2, partL: 130, partW: 50, partT: 12, cavities: 4, backing: 1, backingT: 5, pressure: 25, heatTop: 1, heatBottom: 1, tempC: 160, table: 1, clamp: 1, tons: 0, bed: 0 } }];
   if (message.includes("ختم")) return [{ type: "add_template", template: COMPOSED_MACHINE_ID, replace: true, params: { kind: 1, shape: 0, partL: 120, partW: 90, partT: 2, cavities: 2, pressure: 0.3, heatTop: 1, heatBottom: 0, stroke: 120, length: 3000, width: 600, height: 850 } }];
   if (message.includes("15×6")) return [{ type: "update_template", solid: root!.id, params: { partL: 150, partW: 60 } }];
@@ -146,4 +147,19 @@ test("projects page: two areas, old projects still listed in their area", async 
   await expect(grid).toContainText("مطبخ قديم");
   await grid.locator("a.project-preview").first().click();
   await expect(page).toHaveURL(/editor/);
+});
+
+test("a gaming chair with a gas lift from a description", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  await fakeGemini(page, []);
+  const register = await page.request.post("/api/auth/register", { headers: { Origin: ORIGIN, "X-Forwarded-For": "10.95.4.11" }, data: { email: "gaming-chair@example.com", password: "Granite-Lantern-Orchard-48", displayName: "Chair" } });
+  expect(register.status(), await register.text()).toBe(201);
+  await startFromDescription(page, "صمم كرسي كيمنك هيدروليك");
+  const names = (await partNames(page)).join(" | ");
+  for (const part of ["قاعدة خماسية ألمنيوم Ø711", "عجلة Ø60 بساق 11×22", "مكبس غاز Class 4", "آلية إمالة", "مسند يد 4D"]) expect(names, part).toContain(part);
+  await expect(page.locator(".solid-list em")).toHaveCount(0, { timeout: 120_000 });
+  await pick(page, "المقعد");
+  await expect(page.getByLabel("حسابات الآلة")).toContainText("ارتفاع المقعد");
+  expect(errors).toEqual([]);
 });
