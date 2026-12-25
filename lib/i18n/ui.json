@@ -1927,6 +1927,10 @@
 "Type your question or attach an image of a drawing or product. This chat won't change the design automatically.",
 "Sorunuzu yazın veya bir çizim ya da ürün görseli ekleyin. Bu sohbet tasarımı otomatik olarak değiştirmez."
 ],
+"اكتب سكربت": [
+"Write a script",
+"Betik yaz"
+],
 "اكتب طلباً واضحاً وأرسل نموذجاً صالحاً.": [
 "Write a clear request and send a valid model.",
 "Net bir istek yazın ve geçerli bir model gönderin."
@@ -5183,6 +5187,10 @@
 "Sign in",
 "Giriş yap"
 ],
+"تشغيل": [
+"Run",
+"Çalıştır"
+],
 "تشغيل الحركة": [
 "Play motion",
 "Hareketi oynat"
@@ -5190,6 +5198,10 @@
 "تشغيل الضوء": [
 "Lights on",
 "Işığı aç"
+],
+"تشغيل سكربت (.scr)": [
+"Run script (.scr)",
+"Betik çalıştır (.scr)"
 ],
 "تشمل الحجم المفقود من القطع وسماحية الهدر": [
 "Includes the volume lost from parts and the waste allowance",
@@ -8462,6 +8474,10 @@
 "سعر الوحدة": [
 "Unit price",
 "Birim fiyat"
+],
+"سكربت أوامر": [
+"Command scripts",
+"Komut betikleri"
 ],
 "سكك انزلاق جانبية": [
 "Side slide rails",

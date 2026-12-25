@@ -5,6 +5,7 @@ import { maxOf, minOf } from "@/lib/array-bounds";
 import { drawCadShapes } from "./cadCanvas";
 import { CadSpatialIndex } from "@/lib/cad-spatial";
 import { MAX_INSTANCES, MAX_STATES, MAX_STRETCHES, blockDataCsv, blockDataTable, extractBlockData, instanceShapes, newStretch, type CadBlockInstance, type CadDynamicBlock } from "@/lib/cad-dynamic-blocks";
+import { MAX_SCRIPT_BYTES, runCadScript } from "@/lib/cad-script";
 import { BUILTIN_HATCHES, MAX_CUSTOM_LINETYPES, MAX_HATCH_PATTERNS, MAX_PATTERN_FILE, parseLin, parsePat, patternHatchLines, type CadHatchPattern } from "@/lib/cad-patterns";
 import { MAX_XREFS, MAX_XREF_CACHE_BYTES, MAX_XREF_TOTAL_BYTES, xrefCacheBytes, allXrefShapes, bindXref, drawingFromProject, xrefLayerStyles, xrefName, xrefShapes, type CadXref } from "@/lib/cad-xref";
 import { DEFAULT_OSNAP, OSNAP_GLYPH, OSNAP_LABELS, OSNAP_MODES, applyDimAssociations, findCadOsnap, quickSelect, regularPolygon, type CadDimAssoc, type CadOsnapMode, type CadOsnapResult, type CadSnapRef } from "@/lib/cad-osnap";
@@ -179,6 +180,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
  };
  const NEED_SELECTION:Tool[]=["movebp","copybp","align","polar","parray","blockdef"];
  const [blockName,setBlockName]=useState("");
+ const scrFile=useRef<HTMLInputElement>(null);const [scriptText,setScriptText]=useState("");
+ const runScript=(text:string,label:string)=>runTool(()=>{const r=runCadScript(text,layer);if(!r.shapes.length&&r.errors.length)throw new CadModifyError(r.errors.slice(0,3).join(" · "));
+  const added=r.shapes.map(sh=>({...sh,id:nextShapeId()})) as Shape[];const missing=r.layers.filter(name=>!layers.includes(name));if(missing.length)setLayers(v=>[...v,...missing.filter(name=>!v.includes(name))]);
+  replaceShapes([...shapes,...added],"شغّلت "+label+": "+r.commands+" أمر، "+added.length+" عنصر"+(r.errors.length?". أخطاء: "+r.errors.slice(0,3).join(" · ")+(r.errors.length>3?" …":""):"."),added.map(sh=>sh.id));});
  const [stretchAxis,setStretchAxis]=useState<"x"|"y">("x");const [stretchName,setStretchName]=useState("");const [stateName,setStateName]=useState("");const [stateHidden,setStateHidden]=useState<number[]>([]);
  const [blockChoice,setBlockChoice]=useState("");
  const [blockValues,setBlockValues]=useState<Record<string,string>>({});
@@ -685,6 +690,10 @@ export default function CADDrawingBoard({initialShapes=[],initialLayers=["0","Co
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("ملاءمة",Maximize,fitDrawing,"إظهار الرسم كاملاً",false,true)}{rbAction("تكبير",ZoomIn,()=>zoomCenter(.8),"تكبير العرض",false,true)}{rbAction("تصغير",ZoomOut,()=>zoomCenter(1.25),"تصغير العرض",false,true)}{rbInfo("تحريك العرض",Hand,"اسحب بزر الفأرة الأوسط لتحريك العرض")}</div><footer>تكبير</footer></section>
    <section className="cad-rb-panel"><div className="cad-rb-row">{rbAction("الشبكة",Grid3x3,()=>setGrid(v=>!v),"إظهار/إخفاء الشبكة",false,true)}{rbAction("تركيز",Focus,()=>setPanelsHidden(v=>!v),"إخفاء الأشرطة الإضافية",false,true)}</div><footer>عرض</footer></section>
   </>}{ribbonTab==="manage"&&<>
+   <section className="cad-rb-panel"><div className="cad-rb-row"><div className="cad-rb-smalls">{rbAction("تشغيل سكربت (.scr)",TerminalSquare,()=>scrFile.current?.click(),"تشغيل ملف أوامر أوتوكاد (SCRIPT): LINE، PLINE، RECTANG، CIRCLE، ARC، POLYGON، TEXT، DIMLINEAR، -LAYER")}</div>
+    <details className="cad-script-box"><summary>اكتب سكربت</summary><textarea dir="ltr" aria-label="نص السكربت" rows={5} value={scriptText} onChange={e=>setScriptText(e.target.value)} placeholder={"-LAYER M Walls\n\nLINE 0,0 5000,0 @0,4000 @-5000,0 c\nCIRCLE 2500,2000 300\nTEXT 100,100 200 0 Kitchen"}/><button type="button" disabled={!scriptText.trim()} onClick={()=>runScript(scriptText,"السكربت")}>تشغيل</button></details>
+    <input ref={scrFile} type="file" accept=".scr,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f){if(f.size>MAX_SCRIPT_BYTES){setModifyNotice("ملف السكربت أكبر من 2MB.");return;}void f.text().then(t=>runScript(t,"«"+f.name+"»"));}}}/>
+   </div><footer>سكربت أوامر</footer></section>
    <section className="cad-rb-panel"><div className="cad-rb-row"><div className="cad-rb-smalls">{rbAction("تحميل أنواع خطوط (.lin)",FileDown,()=>linFile.current?.click(),"تحميل ملف أنواع خطوط تبع أوتوكاد (acad.lin أو acadiso.lin)")}{rbAction("تحميل أنماط تظليل (.pat)",FileDown,()=>patFile.current?.click(),"تحميل ملف أنماط تظليل تبع أوتوكاد (acad.pat أو acadiso.pat)")}</div><div className="cad-rb-stats">{customLinetypes.length} نوع خط محمّل<br/>{hatchPatterns.length} نمط تظليل محمّل{(customLinetypes.length>0||hatchPatterns.length>0)&&<><br/><button type="button" className="cad-link-button" onClick={()=>{const used=new Set([...shapes.map(sh=>sh.linetype),...Object.values(layerStyles).map(l=>l.linetype)]);setCustomLinetypes(v=>v.filter(l=>used.has(("lt:"+l.name) as CadLinetype)));setHatchPatterns([]);setHatchPattern("");setModifyNotice("انشالت الأنواع والأنماط غير المستعملة.");}}>شيل غير المستعمل</button></>}</div>
     <input ref={linFile} type="file" accept=".lin,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void loadPatternFile(f,"lin");}}/><input ref={patFile} type="file" accept=".pat,text/plain" hidden onChange={e=>{const f=e.target.files?.[0];e.target.value="";if(f)void loadPatternFile(f,"pat");}}/>
    </div><footer>أنواع الخطوط والتظليل</footer></section>

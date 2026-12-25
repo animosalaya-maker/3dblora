@@ -896,3 +896,7 @@ input[type=number]{font-variant-numeric:lining-nums tabular-nums}
 .cad-chip button { background: none; border: 0; color: #f0a79a; cursor: pointer; padding: 0 2px; }
 .cad-state-list { max-height: 110px; overflow: auto; display: grid; gap: 1px; font-size: 11px; }
 .cad-dynblocks details summary { font-size: 11px; cursor: pointer; color: #aab4bd; }
+.cad-script-box { font-size: 11px; min-width: 220px; }
+.cad-script-box summary { cursor: pointer; color: #aab4bd; }
+.cad-script-box textarea { width: 100%; min-width: 240px; font-family: ui-monospace, monospace; font-size: 11px; background: #0e1418; color: #dfe6ec; border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 4px; }
+.cad-script-box button { margin-top: 3px; }
