@@ -35,6 +35,10 @@
 "(version)",
 "(sürüm)"
 ],
+"+ أضف القطعة": [
+"+ Add part",
+"+ Parça ekle"
+],
 "+ إضافة خطوة…": [
 "+ Add a step…",
 "+ Adım ekle…"
@@ -102,6 +106,10 @@
 "FRONT ELEVATION · الواجهة الأمامية": [
 "FRONT ELEVATION",
 "ÖN GÖRÜNÜŞ"
+],
+"LINE، PLINE، RECTANG، CIRCLE، ARC، POLYGON، TEXT، DIMLINEAR، -LAYER": [
+"LINE, PLINE, RECTANG, CIRCLE, ARC, POLYGON, TEXT, DIMLINEAR, -LAYER",
+"LINE, PLINE, RECTANG, CIRCLE, ARC, POLYGON, TEXT, DIMLINEAR, -LAYER"
 ],
 "PCB وقطع وتوصيلات": [
 "PCB, parts and wiring",
@@ -199,6 +207,10 @@
 "m²) · perimeter",
 "m²) · çevre"
 ],
+"{{اسم}}": [
+"{{name}}",
+"{{ad}}"
+],
 "· لا يعني ذلك عدد أو مواصفات البراغي المطلوبة": [
 "· this doesn't mean the number or specification of bolts required",
 "· bu, gereken cıvata sayısı veya özelliği anlamına gelmez"
@@ -242,6 +254,18 @@
 "آلات ومكائن تصنيع": [
 "Production machines",
 "Üretim makineleri"
+],
+"آلة بناء الإطارات (Tire Building Machine)": [
+"Tire building machine",
+"Lastik yapım makinesi"
+],
+"آلة حقن بلاستيك مع القالب (كراسي، سطول، صناديق)": [
+"Plastic injection machine with mould (chairs, buckets, boxes)",
+"Kalıplı plastik enjeksiyon makinesi (sandalye, kova, kasa)"
+],
+"آلة لف الكويلات (كويلات السيارة والمحولات)": [
+"Coil winding machine (car coils and transformers)",
+"Bobin sarma makinesi (oto bobinleri ve trafolar)"
 ],
 "أبعاد": [
 "Dimensions",
@@ -503,6 +527,10 @@
 "Cylinder from drawing #",
 "Çizimden silindir #"
 ],
+"أسطوانة هيدروليك": [
+"Hydraulic cylinder",
+"Hidrolik silindir"
+],
 "أسطوانة هيدروليكية": [
 "Hydraulic cylinder",
 "Hidrolik silindir"
@@ -635,6 +663,10 @@
 "Aluminium",
 "Alüminyum"
 ],
+"ألمنيوم (#)": [
+"Aluminium (#)",
+"Alüminyum (#)"
+],
 "ألواح خام حسب توزيع الصفوف": [
 "Raw sheets by row layout",
 "Satır yerleşimine göre ham plakalar"
@@ -759,6 +791,10 @@
 "Or enter the key by hand:",
 "Veya anahtarı elle girin:"
 ],
+"أوراق الطباعة": [
+"Print sheets",
+"Baskı sayfaları"
+],
 "أي حفظ منك الآن سيُرفض حتى تحمّل أحدث نسخة.": [
 "Any save from you will now be rejected until you load the latest version.",
 "En son sürümü yükleyene kadar yapacağınız kayıtlar reddedilecek."
@@ -819,6 +855,14 @@
 "Hide",
 "Gizle"
 ],
+"إخفاء *": [
+"Hide *",
+"Gizle: *"
+],
+"إخفاء أو إظهار مجموعة": [
+"Hide or show a group",
+"Grubu gizle veya göster"
+],
 "إخفاء الأشرطة الإضافية": [
 "Hide extra bars",
 "Ek çubukları gizle"
@@ -838,6 +882,14 @@
 "إخفاء اللوحة الجانبية": [
 "Hide side panel",
 "Yan paneli gizle"
+],
+"إخفاء كل الطبقات ما عدا الطبقة الحالية (LAYISO)": [
+"Hide all layers except the current one (LAYISO)",
+"Geçerli katman dışındaki tüm katmanları gizle (LAYISO)"
+],
+"إخفاء كل الطبقات ما عدا طبقات العناصر المحددة": [
+"Hide all layers except those of the selected objects",
+"Seçili nesnelerin katmanları dışındakileri gizle"
 ],
 "إخفاء لوحة الإعدادات": [
 "Hide settings panel",
@@ -882,6 +934,10 @@
 "إدراج": [
 "Insert",
 "Ekle"
+],
+"إدراج * في منتصف الرسم": [
+"Insert * at the drawing centre",
+"Çizimin ortasına * ekle"
 ],
 "إدراج بلوك": [
 "Insert block",
@@ -962,6 +1018,18 @@
 "إزاحة": [
 "Move",
 "Taşı"
+],
+"إزاحة X": [
+"Offset X",
+"X kaydırma"
+],
+"إزاحة Y": [
+"Offset Y",
+"Y kaydırma"
+],
+"إزاحة Z": [
+"Offset Z",
+"Z kaydırma"
 ],
 "إزاحة الأرجل": [
 "Leg offset",
@@ -1074,6 +1142,10 @@
 "إظهار": [
 "Show",
 "Göster"
+],
+"إظهار *": [
+"Show *",
+"Göster: *"
 ],
 "إظهار أو إخفاء طبقات التدفئة": [
 "Show or hide the heating layers",
@@ -1242,6 +1314,10 @@
 "إلغاء": [
 "Cancel",
 "İptal"
+],
+"إلغاء العزل (LAYUNISO)": [
+"Undo isolation (LAYUNISO)",
+"İzolasyonu kaldır (LAYUNISO)"
 ],
 "إلكترونيات": [
 "Electronics",
@@ -1695,6 +1771,10 @@
 "Import a DXF drawing or CAD JSON",
 "DXF çizimi veya CAD JSON içe aktar"
 ],
+"استيراد مخطط DXF أو DWG (أوتوكاد) أو CAD JSON": [
+"Import a DXF or DWG (AutoCAD) or CAD JSON drawing",
+"DXF veya DWG (AutoCAD) ya da CAD JSON çizimi içe aktar"
+],
 "استيراد ملف STEP أو STL": [
 "Import a STEP or STL file",
 "STEP veya STL dosyası içe aktar"
@@ -2075,6 +2155,10 @@
 "Light needed",
 "Gereken ışık"
 ],
+"الإظهار والإخفاء": [
+"Show and hide",
+"Göster ve gizle"
+],
 "الإعدادات": [
 "Settings",
 "Ayarlar"
@@ -2179,6 +2263,10 @@
 "Block",
 "Blok"
 ],
+"البلوك المحدد يرجع عناصر عادية (EXPLODE)": [
+"Turn the selected block back into plain objects (EXPLODE)",
+"Seçili bloğu normal nesnelere dönüştür (EXPLODE)"
+],
 "البند": [
 "Item",
 "Kalem"
@@ -2186,6 +2274,10 @@
 "البيانات المرسلة غير صالحة.": [
 "The data sent is invalid.",
 "Gönderilen veriler geçersiz."
+],
+"البُعد الجديد بينربط بالنقاط اللي التقطها، وبيتعدّل لما تتحرك (DIMASSOC)": [
+"New dimensions are tied to the points they snap to and update when those move (DIMASSOC)",
+"Yeni ölçüler yakaladığı noktalara bağlanır ve onlar hareket edince güncellenir (DIMASSOC)"
 ],
 "التاريخ": [
 "Date",
@@ -2707,6 +2799,10 @@
 "The drawing is schematic only, not a certified manufacturing or medical model. Don't use the wheelchair dimensions or drawings to decide on manufacture or use before analysis, testing and review by a qualified engineer.",
 "Çizim yalnızca şematiktir; onaylı bir üretim veya tıbbi model değildir. Analiz, test ve uzman mühendis incelemesinden önce tekerlekli sandalye ölçülerini veya çizimlerini üretim ya da kullanım kararı için kullanmayın."
 ],
+"الرسم على ورقة A4–A0 بمقياس حقيقي مع إطار وجدول عنوان، تنزيل PDF أو طباعة (LAYOUT / PLOT)": [
+"Drawing on an A4–A0 sheet at true scale with border and title block; download PDF or print (LAYOUT / PLOT)",
+"A4–A0 sayfada gerçek ölçekte, çerçeve ve antetle çizim; PDF indir veya yazdır (LAYOUT / PLOT)"
+],
 "الرسم فاضي.": [
 "The drawing is empty.",
 "Çizim boş."
@@ -2754,6 +2850,10 @@
 "الزاوية الكلية°": [
 "Total angle°",
 "Toplam açı°"
+],
+"الزاوية بين الخطين بالدرجات (اكتبها بخانة القيمة)": [
+"Angle between the two lines in degrees (type it in the value box)",
+"İki çizgi arasındaki açı, derece (değer kutusuna yazın)"
 ],
 "الزاوية بين ثقوب البراغي": [
 "Angle between bolt holes",
@@ -3355,9 +3455,17 @@
 "Bought parts",
 "Satın alınan parçalar"
 ],
+"القطع الجاهزة للشراء (#)": [
+"Ready-to-buy parts (#)",
+"Hazır satın alınacak parçalar (#)"
+],
 "القطع القياسية (براغي، صواميل، رولمانات، حديد…)": [
 "Standard parts (screws, nuts, bearings, steel…)",
 "Standart parçalar (cıvata, somun, rulman, çelik…)"
+],
+"القطع القياسية (براغي، صواميل، رولمانات، حديد…) (#)": [
+"Standard parts (bolts, nuts, bearings, steel…) (#)",
+"Standart parçalar (cıvata, somun, rulman, demir…) (#)"
 ],
 "القطع الميكانيكية": [
 "Mechanical parts",
@@ -3678,6 +3786,10 @@
 "المسافة المقطوعة في دورة كاملة.": [
 "Distance travelled in one full turn.",
 "Tam bir turda alınan mesafe."
+],
+"المسافة بين أقرب نقطتين من العنصرين": [
+"Distance between the closest points of the two objects",
+"İki nesnenin en yakın noktaları arasındaki mesafe"
 ],
 "المسافة بين الدولابين (mm)": [
 "Wheelbase (mm)",
@@ -4151,6 +4263,10 @@
 "Click the vertex, then a point on each side",
 "Köşeye, ardından her kenarda bir noktaya tıklayın"
 ],
+"انقر الرؤوس وانقر مرتين للإنهاء (PL)": [
+"Click the vertices, double-click to finish (PL)",
+"Köşelere tıklayın, bitirmek için çift tıklayın (PL)"
+],
 "انقر المكان المشار إليه ثم مكان النص": [
 "Click the point to mark, then where the text goes",
 "İşaretlenecek noktaya, ardından metnin yerine tıklayın"
@@ -4351,6 +4467,10 @@
 "Click where to place the attached drawing.",
 "Eklenen çizimin yerine tıklayın."
 ],
+"انقر مكان البلوك المختار (INSERT)": [
+"Click where to place the chosen block (INSERT)",
+"Seçili bloğun yerine tıklayın (INSERT)"
+],
 "انقر مكان الزاوية العلوية للجدول.": [
 "Click where the table's top corner goes.",
 "Tablonun üst köşesinin yerine tıklayın."
@@ -4386,6 +4506,10 @@
 "باب": [
 "Door",
 "Kapı"
+],
+"باب #": [
+"Door #",
+"Kapı #"
 ],
 "باب دخول": [
 "Entry door",
@@ -4519,6 +4643,10 @@
 "Screw",
 "Vida"
 ],
+"برغي ألن ISO 4762 - M8×1.25×30 - 12.9": [
+"Socket cap screw ISO 4762 - M8×1.25×30 - 12.9",
+"Alyan cıvata ISO 4762 - M8×1.25×30 - 12.9"
+],
 "برغي ألن رأس أسطواني (سداسي داخلي)": [
 "Socket head cap screw",
 "İmbus başlı cıvata"
@@ -4558,6 +4686,22 @@
 "برغي سداسي الرأس (تسنين كامل)": [
 "Hex bolt, full thread",
 "Altıgen cıvata, tam diş"
+],
+"بروفايل ألمنيوم (20/30/40/80)": [
+"Aluminium profile (20/30/40/80)",
+"Alüminyum profil (20/30/40/80)"
+],
+"بروفايل ألمنيوم 4040 مجرى 8 طول 510 - 6063-T5": [
+"Aluminium profile 4040 slot 8 length 510 - 6063-T5",
+"Alüminyum profil 4040 kanal 8 boy 510 - 6063-T5"
+],
+"بروفايل ألمنيوم 4040 مجرى 8 طول 680 - 6063-T5": [
+"Aluminium profile 4040 slot 8 length 680 - 6063-T5",
+"Alüminyum profil 4040 kanal 8 boy 680 - 6063-T5"
+],
+"بروفايل ألمنيوم 4080 مجرى 8 طول 2000 - 6063-T5": [
+"Aluminium profile 4080 slot 8 length 2000 - 6063-T5",
+"Alüminyum profil 4080 kanal 8 boy 2000 - 6063-T5"
 ],
 "بروفايل ألمنيوم بمجاري T": [
 "Aluminium T-slot profile",
@@ -4635,6 +4779,14 @@
 "Pulley",
 "Kasnak"
 ],
+"بكرة الشد": [
+"Tension pulley",
+"Gergi makarası"
+],
+"بكرة القيادة": [
+"Drive pulley",
+"Tahrik makarası"
+],
 "بكرة سير (طنبورة) متعددة المجاري": [
 "Multi-groove belt pulley",
 "Çok kanallı kayış kasnağı"
@@ -4655,6 +4807,10 @@
 "Natural oak",
 "Doğal meşe"
 ],
+"بلوكات (اكتب": [
+"blocks (type",
+"bloklar (yazın"
+],
 "بلوكات ذكية واستخراج البيانات": [
 "Dynamic blocks & data extraction",
 "Dinamik bloklar ve veri çıkarma"
@@ -4662,6 +4818,10 @@
 "بنزين": [
 "Petrol",
 "Benzin"
+],
+"بنص البلوك ليصير خاصية)": [
+"in the block text to make it an attribute)",
+"blok metnine yazarak özelliğe çevirin)"
 ],
 "بنود مواد وإكسسوارات": [
 "Material and accessory items",
@@ -4678,6 +4838,14 @@
 "بورد إلكترونيات (PCB) مع ثقوب تثبيت": [
 "PCB with mounting holes",
 "Montaj delikli PCB"
+],
+"بولي بروبيلين": [
+"Polypropylene",
+"Polipropilen"
+],
+"بولي كربونات": [
+"Polycarbonate",
+"Polikarbonat"
 ],
 "بيانات إعدادات التصنيع غير صالحة.": [
 "Invalid manufacturing settings data.",
@@ -4767,6 +4935,10 @@
 "Dimension",
 "Ölçü"
 ],
+"بُعد أفقي أو عمودي (DIMLINEAR)": [
+"Horizontal or vertical dimension (DIMLINEAR)",
+"Yatay veya dikey ölçü (DIMLINEAR)"
+],
 "بُعد القطر يعمل على الدوائر.": [
 "The diameter dimension works on circles.",
 "Çap ölçüsü dairelerde çalışır."
@@ -4786,6 +4958,18 @@
 "بُعد متتالي": [
 "Continue",
 "Devam"
+],
+"بُعد من بداية آخر بُعد (DIMBASELINE)": [
+"Dimension from the start of the last one (DIMBASELINE)",
+"Son ölçünün başından ölçü (DIMBASELINE)"
+],
+"بُعد نصف القطر (DIMRADIUS)": [
+"Radius dimension (DIMRADIUS)",
+"Yarıçap ölçüsü (DIMRADIUS)"
+],
+"بُعد يكمل من نهاية آخر بُعد (DIMCONTINUE)": [
+"Dimension continuing from the end of the last one (DIMCONTINUE)",
+"Son ölçünün sonundan devam eden ölçü (DIMCONTINUE)"
 ],
 "تأكد أن الهوامش أقل من نصف أبعاد اللوح وأن إعدادات اللوح ضمن الحدود.": [
 "Make sure the margins are less than half the sheet size and the sheet settings are within limits.",
@@ -4971,6 +5155,10 @@
 "Quick select",
 "Hızlı seçim"
 ],
+"تحديد كل العناصر حسب النوع والطبقة واللون (QSELECT)": [
+"Select all objects by type, layer and colour (QSELECT)",
+"Tüm nesneleri tür, katman ve renge göre seç (QSELECT)"
+],
 "تحديد.": [
 "Select.",
 "Seç."
@@ -4994,6 +5182,10 @@
 "تحريك العرض": [
 "Pan view",
 "Görünümü kaydır"
+],
+"تحريك المحدد من نقطة أساس لنقطة (MOVE)": [
+"Move the selection from a base point to a point (MOVE)",
+"Seçimi bir temel noktadan noktaya taşı (MOVE)"
 ],
 "تحريك المنظر": [
 "Move viewport",
@@ -5030,6 +5222,14 @@
 "تحميل أنواع خطوط (.lin)": [
 "Load linetypes (.lin)",
 ".lin çizgi tipleri yükle"
+],
+"تحميل ملف أنماط تظليل تبع أوتوكاد (acad.pat أو acadiso.pat)": [
+"Load an AutoCAD hatch pattern file (acad.pat or acadiso.pat)",
+"AutoCAD tarama deseni dosyası yükle (acad.pat veya acadiso.pat)"
+],
+"تحميل ملف أنواع خطوط تبع أوتوكاد (acad.lin أو acadiso.lin)": [
+"Load an AutoCAD linetype file (acad.lin or acadiso.lin)",
+"AutoCAD çizgi tipi dosyası yükle (acad.lin veya acadiso.lin)"
 ],
 "تحويل": [
 "Transform",
@@ -5078,6 +5278,18 @@
 "تدوير": [
 "Rotate",
 "Döndür"
+],
+"تدوير X°": [
+"Rotate X°",
+"X döndür°"
+],
+"تدوير Y°": [
+"Rotate Y°",
+"Y döndür°"
+],
+"تدوير Z°": [
+"Rotate Z°",
+"Z döndür°"
 ],
 "تدوير الحواف": [
 "Fillet edges",
@@ -5214,6 +5426,10 @@
 "تشغيل سكربت (.scr)": [
 "Run script (.scr)",
 "Betik çalıştır (.scr)"
+],
+"تشغيل ملف أوامر أوتوكاد (SCRIPT)": [
+"Run an AutoCAD command file (SCRIPT)",
+"AutoCAD komut dosyası çalıştır (SCRIPT)"
 ],
 "تشمل الحجم المفقود من القطع وسماحية الهدر": [
 "Includes the volume lost from parts and the waste allowance",
@@ -5454,6 +5670,10 @@
 "تطويل": [
 "Lengthen",
 "Uzat"
+],
+"تطويل أو تقصير طرف خط (LENGTHEN)": [
+"Lengthen or shorten a line end (LENGTHEN)",
+"Çizgi ucunu uzat veya kısalt (LENGTHEN)"
 ],
 "تظهر القطع في قائمة المواد والتصدير والمعاينة ثلاثية الأبعاد بشكل تصوري. تعرض المعاينة حتى 8 نسخ لكل مكوّن، بينما تحتفظ قائمة المواد بالكمية الكاملة.": [
 "Parts appear conceptually in the bill of materials, exports and 3D preview. The preview shows up to 8 copies per component, while the bill of materials keeps the full quantity.",
@@ -6047,6 +6267,10 @@
 "CNC routing",
 "CNC router"
 ],
+"تفصيل A": [
+"Detail A",
+"Detay A"
+],
 "تفعيل": [
 "Turn on",
 "Etkinleştir"
@@ -6098,6 +6322,10 @@
 "تقسيم": [
 "Divide",
 "Böl"
+],
+"تقسيم عنصر لأقسام متساوية بنقاط (DIVIDE)": [
+"Divide an object into equal parts with points (DIVIDE)",
+"Nesneyi noktalarla eşit parçalara böl (DIVIDE)"
 ],
 "تكبير": [
 "Zoom in",
@@ -7039,6 +7267,10 @@
 "Dimensions table",
 "Ölçü tablosu"
 ],
+"جدول بالرسمة فيه عدد البلوكات وخصائصها": [
+"A table in the drawing with block counts and attributes",
+"Çizimde blok sayıları ve özelliklerini gösteren tablo"
+],
 "جديدة": [
 "New",
 "Yeni"
@@ -7106,6 +7338,10 @@
 "جوز داكن": [
 "Dark walnut",
 "Koyu ceviz"
+],
+"جيب آخر نسخة من كل المشاريع المرتبطة (RELOAD)": [
+"Fetch the latest version of every linked project (RELOAD)",
+"Bağlı tüm projelerin son sürümünü getir (RELOAD)"
 ],
 "جيدة": [
 "Good",
@@ -7251,6 +7487,10 @@
 "An error occurred.",
 "Bir hata oluştu."
 ],
+"حدد العناصر واكتب الاسم ثم انقر نقطة الأساس (BLOCK)": [
+"Select objects, type a name, then click the base point (BLOCK)",
+"Nesneleri seçin, ad yazın, sonra temel noktaya tıklayın (BLOCK)"
+],
 "حدد بلوك مُدرج أولاً.": [
 "Select an inserted block first.",
 "Önce eklenmiş bir blok seçin."
@@ -7279,6 +7519,10 @@
 "Select a single item to edit its dimensions, or use the group tools.",
 "Ölçülerini düzenlemek için tek bir öğe seçin veya grup araçlarını kullanın."
 ],
+"حدد عنصرين وبعدين خط المحور (آخر واحد)": [
+"Select two objects, then the axis line (last)",
+"İki nesne, ardından eksen çizgisini seçin (en son)"
+],
 "حدد نقطة البداية أولاً قبل الإدخال القطبي @الطول<الزاوية.": [
 "Set the start point before polar input @length<angle.",
 "Kutupsal girişten (@uzunluk<açı) önce başlangıç noktasını belirleyin."
@@ -7290,6 +7534,10 @@
 "حديد صب": [
 "Cast iron",
 "Dökme demir"
+],
+"حديد صب (#)": [
+"Cast iron (#)",
+"Dökme demir (#)"
 ],
 "حديد مبطّح (لامة)": [
 "Flat bar",
@@ -7310,6 +7558,10 @@
 "حذف": [
 "Delete",
 "Sil"
+],
+"حذف *": [
+"Delete *",
+"Sil: *"
 ],
 "حذف الأقسام متاح لمالك المشروع فقط.": [
 "Only the project owner can delete sections.",
@@ -7527,6 +7779,10 @@
 "I saved them",
 "Kaydettim"
 ],
+"حقل": [
+"Field",
+"Alan"
+],
 "حقن البلاستيك المصهور في القالب": [
 "Injecting molten plastic",
 "Erimiş plastik enjekte ediliyor"
@@ -7546,6 +7802,10 @@
 "حلقة ضيقة على ثقوب البراغي.": [
 "Thin ring around the bolt holes.",
 "Cıvata delikleri çevresinde ince halka."
+],
+"حلقة من دائرتين (DONUT)": [
+"Ring from two circles (DONUT)",
+"İki daireden halka (DONUT)"
 ],
 "حلّل الصورة المرفقة واشرح ما يمكن ملاحظته.": [
 "Analyse the attached image and explain what can be seen.",
@@ -7699,6 +7959,10 @@
 "New cabinet",
 "Yeni dolap"
 ],
+"خزانة كهرباء وتحكم مع شاشة": [
+"Electrical control cabinet with screen",
+"Ekranlı elektrik kumanda panosu"
+],
 "خزانة ملابس": [
 "Wardrobe",
 "Gardırop"
@@ -7718,6 +7982,10 @@
 "خصائص التصميم": [
 "Design properties",
 "Tasarım özellikleri"
+],
+"خصائص الطبقة *": [
+"Layer properties *",
+"Katman özellikleri: *"
 ],
 "خصائص العنصر المحدد": [
 "Selected item properties",
@@ -7743,6 +8011,10 @@
 "Construction line",
 "Yapı çizgisi"
 ],
+"خط بناء لا نهائي (XLINE)": [
+"Infinite construction line (XLINE)",
+"Sonsuz yapı çizgisi (XLINE)"
+],
 "خط حر": [
 "Freehand",
 "Serbest çizgi"
@@ -7755,9 +8027,17 @@
 "Polyline",
 "Çoklu çizgi"
 ],
+"خط متصل من عدة نقاط (PLINE)": [
+"Connected line through several points (PLINE)",
+"Birden çok noktadan bağlı çizgi (PLINE)"
+],
 "خط مستقيم بين نقطتين (L)": [
 "Straight line between two points (L)",
 "İki nokta arası düz çizgi (L)"
+],
+"خط من نقطة باتجاه واحد (RAY)": [
+"Line from a point in one direction (RAY)",
+"Bir noktadan tek yönlü çizgi (RAY)"
 ],
 "خط مي وصرف": [
 "water/drain lines",
@@ -7907,6 +8187,10 @@
 "Shaft steps",
 "Mil kademeleri"
 ],
+"درجة المادة": [
+"Material grade",
+"Malzeme sınıfı"
+],
 "دسك بريك (قرص فرامل)": [
 "Brake disc",
 "Fren diski"
@@ -7946,6 +8230,10 @@
 "دمج": [
 "Join",
 "Birleştir"
+],
+"دمج الخطوط المحددة المتلاقية (JOIN)": [
+"Join the selected touching lines (JOIN)",
+"Seçili birleşen çizgileri birleştir (JOIN)"
 ],
 "دمج تعديلاتي مع أحدث نسخة": [
 "Merge my changes with the latest version",
@@ -8043,9 +8331,17 @@
 "passengers; seat layout is preliminary",
 "yolcu; koltuk yerleşimi ön niteliktedir"
 ],
+"راوتر CNC (حفر وقص خشب وألمنيوم)": [
+"CNC router (engraving and cutting wood and aluminium)",
+"CNC router (ahşap ve alüminyum oyma ve kesim)"
+],
 "ربط رسمة": [
 "Attach drawing",
 "Çizim ekle"
+],
+"ربط رسمة 2D من مشروع تاني (XREF). التعديل بالمشروع الأصلي بيبيّن هون.": [
+"Link a 2D drawing from another project (XREF). Edits in the source project show up here.",
+"Başka projeden 2D çizim bağla (XREF). Kaynak projedeki değişiklikler burada görünür."
 ],
 "ربط رسمة من مشروع": [
 "Attach a drawing from a project",
@@ -8070,6 +8366,10 @@
 "رجوع لقبل هالخطوة": [
 "Undo back to before this step",
 "Bu adımdan öncesine dön"
+],
+"رجّع الرسمة لنص المنظر": [
+"Bring the drawing back to the centre of the view",
+"Çizimi görünümün ortasına getir"
 ],
 "رد المساعد لا يطابق الصيغة المطلوبة.": [
 "The assistant's reply doesn't match the required format.",
@@ -8130,6 +8430,10 @@
 "رسم أفقي/عمودي": [
 "Horizontal/vertical drawing",
 "Yatay/dikey çizim"
+],
+"رسم السن": [
+"Thread drawing",
+"Diş çizimi"
 ],
 "رسم المجسمات": [
 "3D design drawing",
@@ -8231,6 +8535,18 @@
 "Component tree links are consistent (linkage only)",
 "Bileşen ağacı bağlantıları tutarlı (yalnızca bağlantı)"
 ],
+"رولة / بكرة سير مع محور": [
+"Belt roller / pulley with shaft",
+"Milli bant makarası"
+],
+"رولة حمل": [
+"Carrying roller",
+"Taşıyıcı makara"
+],
+"رولمان 6206-2RS (30×62×16)": [
+"Bearing 6206-2RS (30×62×16)",
+"Rulman 6206-2RS (30×62×16)"
+],
 "رولمان أمامي #": [
 "Front bearing #",
 "Ön rulman #"
@@ -8286,6 +8602,10 @@
 "زجاج": [
 "Glass",
 "Cam"
+],
+"زر": [
+"Button",
+"Düğme"
 ],
 "زر التشغيل": [
 "Power switch",
@@ -8374,6 +8694,10 @@
 "سحاب درفتين": [
 "Two-leaf sliding",
 "İki kanat sürme"
+],
+"سحب المنظر": [
+"Pan the view",
+"Görünümü kaydır"
 ],
 "سخان مي": [
 "Water heater",
@@ -8490,6 +8814,10 @@
 "سعر الوحدة": [
 "Unit price",
 "Birim fiyat"
+],
+"سكة خطية مع عربة (HGR)": [
+"Linear rail with carriage (HGR)",
+"Arabalı lineer ray (HGR)"
 ],
 "سكربت أوامر": [
 "Command scripts",
@@ -8611,6 +8939,18 @@
 "Edge band thickness",
 "Kenar bandı kalınlığı"
 ],
+"سن تجميلي (خفيف)": [
+"Cosmetic thread (light)",
+"Kozmetik diş (hafif)"
+],
+"سن حقيقي": [
+"Real thread",
+"Gerçek diş"
+],
+"سن قلاووظ": [
+"Tapped thread",
+"Kılavuz dişi"
+],
 "سنديان": [
 "Oak",
 "Meşe"
@@ -8654,6 +8994,14 @@
 "سيتم حذف": [
 "Will be deleted",
 "Silinecek"
+],
+"سير PVC": [
+"PVC belt",
+"PVC bant"
+],
+"سير نقل (Conveyor)": [
+"Conveyor",
+"Konveyör"
 ],
 "سيرفو": [
 "Servos",
@@ -8754,6 +9102,10 @@
 "شفافية الجدران": [
 "Wall transparency",
 "Duvar şeffaflığı"
+],
+"شكل الخط (#)": [
+"Line style (#)",
+"Çizgi stili (#)"
 ],
 "شكل المكوّن": [
 "Component shape",
@@ -8947,6 +9299,10 @@
 "Box / rectangular prism",
 "Kutu / dikdörtgenler prizması"
 ],
+"صندوق منتج على السير": [
+"Product box on the belt",
+"Bant üzerindeki ürün kutusu"
+],
 "صواميل": [
 "Nuts",
 "Somunlar"
@@ -9022,6 +9378,10 @@
 "ضياع الاحتكاك (مع القطع)": [
 "Friction loss (with fittings)",
 "Sürtünme kaybı (bağlantılarla)"
+],
+"طابعة 3D صناعية كبيرة (بمساحة طباعة على كيفك)": [
+"Large industrial 3D printer (custom build volume)",
+"Büyük endüstriyel 3D yazıcı (istenen baskı alanı)"
 ],
 "طاولة": [
 "Table",
@@ -9151,6 +9511,10 @@
 "Your request is long or branching. Write it as a shorter sentence or split it into two requests.",
 "İsteğiniz uzun veya dağınık. Daha kısa bir cümleyle yazın veya iki isteğe bölün."
 ],
+"طوق تسخين (Heater band)": [
+"Heater band",
+"Isıtıcı bant"
+],
 "طول": [
 "Length",
 "Uzunluk"
@@ -9174,6 +9538,10 @@
 "طول العنصر صفر.": [
 "The item has zero length.",
 "Öğenin uzunluğu sıfır."
+],
+"طول القوس (DIMARC)": [
+"Arc length (DIMARC)",
+"Yay uzunluğu (DIMARC)"
 ],
 "طول اللوح (mm)": [
 "Board length (mm)",
@@ -9419,6 +9787,10 @@
 "The number of bed base slats must be between 4 and 40.",
 "Yatak tabanı çıta sayısı 4 ile 40 arasında olmalıdır."
 ],
+"عدد كل بلوك وخصائصه ومقاساته كملف CSV (DATAEXTRACTION)": [
+"Count, attributes and sizes of each block as a CSV file (DATAEXTRACTION)",
+"Her bloğun sayısı, özellikleri ve ölçüleri CSV dosyası olarak (DATAEXTRACTION)"
+],
 "عدد مستويات التسخين": [
 "Number of heat levels",
 "Isı kademesi sayısı"
@@ -9462,6 +9834,10 @@
 "عرض السرير": [
 "Bed width",
 "Yatak genişliği"
+],
+"عرض السير (mm)": [
+"Belt width (mm)",
+"Bant genişliği (mm)"
 ],
 "عرض الشفرة (mm)": [
 "Blade width (mm)",
@@ -9735,6 +10111,10 @@
 "Threaded rod",
 "Saplama (dişli çubuk)"
 ],
+"عمود مسنن مع صامولة (Lead/Ball screw)": [
+"Lead/ball screw with nut",
+"Somunlu trapez/bilyalı vida"
+],
 "عمود من Draft": [
 "Column from Draft",
 "Draft'tan kolon"
@@ -9806,6 +10186,10 @@
 "عنصر مرجعي": [
 "reference items",
 "referans öğe"
+],
+"عنصر ياخد خصائص عنصر تاني (MATCHPROP)": [
+"One object takes another's properties (MATCHPROP)",
+"Bir nesne diğerinin özelliklerini alır (MATCHPROP)"
 ],
 "عنصر، لكن توجد ملاحظات مهمة:\\n\\n": [
 "items, but there are important notes:",
@@ -9898,6 +10282,10 @@
 "غيمة تعديل": [
 "Revision cloud",
 "Revizyon bulutu"
+],
+"غيمة حول منطقة معدّلة (REVCLOUD)": [
+"Cloud around a revised area (REVCLOUD)",
+"Değiştirilen alanın çevresine bulut (REVCLOUD)"
 ],
 "غيّر صلاحية عضو": [
 "changed a member's role",
@@ -10030,6 +10418,14 @@
 "فولاذ": [
 "Steel",
 "Çelik"
+],
+"فولاذ (#)": [
+"Steel (#)",
+"Çelik (#)"
+],
+"فولاذ عدة": [
+"Tool steel",
+"Takım çeliği"
 ],
 "في المحرر. احفظها لتثبيت التغييرات.": [
 "in the editor. Save it to keep the changes.",
@@ -10254,6 +10650,10 @@
 "قدرة المحرك (W)": [
 "Motor power (W)",
 "Motor gücü (W)"
+],
+"قدرة الموتور (kW)": [
+"Motor power (kW)",
+"Motor gücü (kW)"
 ],
 "قدرة الميكروويف": [
 "Microwave power",
@@ -10491,6 +10891,10 @@
 "Electronic parts:",
 "Elektronik parçalar:"
 ],
+"قطع جاهزة": [
+"Ready parts",
+"Hazır parçalar"
+],
 "قطع جاهزة للتقدير": [
 "Parts ready to estimate",
 "Tahmine hazır parçalar"
@@ -10579,6 +10983,10 @@
 "Lock layer",
 "Katmanı kilitle"
 ],
+"قفل الطبقة *": [
+"Lock layer *",
+"Katmanı kilitle: *"
+],
 "قفل القطعة": [
 "Lock part",
 "Parçayı kilitle"
@@ -10594,6 +11002,10 @@
 "قلم حر": [
 "Freehand",
 "Serbest çizim"
+],
+"قمع مواد (Hopper)": [
+"Hopper",
+"Besleme hunisi"
 ],
 "قواعد التثبيت": [
 "Mounting bases",
@@ -10723,6 +11135,14 @@
 "Sphere",
 "Küre"
 ],
+"كرتون": [
+"Cardboard",
+"Karton"
+],
+"كرتون (#)": [
+"Cardboard (#)",
+"Karton (#)"
+],
 "كرسي": [
 "Chair",
 "Sandalye"
@@ -10767,9 +11187,17 @@
 "Break",
 "Kır"
 ],
+"كسر خط بين نقطتين (BREAK)": [
+"Break a line between two points (BREAK)",
+"Çizgiyi iki nokta arasında kır (BREAK)"
+],
 "كفاءة الطرمبة (0–1)": [
 "Pump efficiency (0–1)",
 "Pompa verimi (0–1)"
+],
+"كل": [
+"All",
+"Tümü"
 ],
 "كل 10 ث": [
 "every 10 s",
@@ -11327,6 +11755,10 @@
 "Panel from drawing #",
 "Çizimden plaka #"
 ],
+"لوح، فلنجة، محور، برغي…": [
+"Plate, flange, shaft, bolt…",
+"Plaka, flanş, mil, cıvata…"
+],
 "لوحات PCB وتوزيع المكونات والأغلفة": [
 "PCBs, component layout and enclosures",
 "PCB'ler, bileşen yerleşimi ve muhafazalar"
@@ -11358,6 +11790,10 @@
 "لون الطبقة": [
 "Layer colour",
 "Katman rengi"
+],
+"لون الطبقة *": [
+"Layer colour *",
+"Katman rengi: *"
 ],
 "لون المكوّن": [
 "Component colour",
@@ -11531,6 +11967,10 @@
 "Fasteners",
 "Bağlantı elemanları"
 ],
+"مثلاً": [
+"e.g.",
+"örn."
+],
 "مثلاً 600": [
 "e.g. 600",
 "örn. 600"
@@ -11622,6 +12062,10 @@
 "محاذاة": [
 "Align",
 "Hizala"
+],
+"محاذاة المحدد بزوجين من النقاط (ALIGN)": [
+"Align the selection by two pairs of points (ALIGN)",
+"Seçimi iki nokta çiftiyle hizala (ALIGN)"
 ],
 "محاور وتروس ووصلات وتجميعات": [
 "Shafts, gears, couplings and assemblies",
@@ -11890,6 +12334,10 @@
 "مساحة": [
 "Area",
 "Alan"
+],
+"مساحة # mm²": [
+"Area # mm²",
+"Alan # mm²"
 ],
 "مساحة التصميم الخاصة بك": [
 "Your design space",
@@ -12259,9 +12707,17 @@
 "Regular polygon",
 "Düzgün çokgen"
 ],
+"مضلع منتظم بعدد أضلاع (POLYGON)": [
+"Regular polygon with a number of sides (POLYGON)",
+"Kenar sayılı düzgün çokgen (POLYGON)"
+],
 "مضلّع": [
 "Polygon",
 "Çokgen"
+],
+"مضلّع مغلق": [
+"Closed polygon",
+"Kapalı çokgen"
 ],
 "مضلّع مغلق: انقر الرؤوس وانقر مرتين للإنهاء (PL)": [
 "Closed polygon: click the vertices and double-click to finish (PL)",
@@ -12275,6 +12731,10 @@
 "Rubber",
 "Kauçuk"
 ],
+"مطاط (#)": [
+"Rubber (#)",
+"Kauçuk (#)"
+],
 "مطبخ": [
 "Kitchen",
 "Mutfak"
@@ -12282,6 +12742,10 @@
 "مطّ": [
 "Stretch",
 "Esnet"
+],
+"مطّ الأطراف داخل مستطيل (STRETCH)": [
+"Stretch the ends inside a rectangle (STRETCH)",
+"Dikdörtgen içindeki uçları uzat (STRETCH)"
 ],
 "مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.": [
 "with its saved version history. This can't be undone.",
@@ -12306,6 +12770,10 @@
 "معاينة المفهوم والحسابات الهندسية": [
 "Concept preview and engineering calculations",
 "Konsept önizleme ve mühendislik hesapları"
+],
+"معاينة الورقة": [
+"Sheet preview",
+"Sayfa önizleme"
 ],
 "معاينة رسم CAD": [
 "CAD drawing preview",
@@ -12530,6 +12998,14 @@
 "مكان المستوى (mm)": [
 "Plane position (mm)",
 "Düzlem konumu (mm)"
+],
+"مكبس طبخ الإطارات (Curing Press)": [
+"Tire curing press",
+"Lastik pişirme presi"
+],
+"مكبس هيدروليك 4 أعمدة (كبس وتشكيل)": [
+"4-column hydraulic press (pressing and forming)",
+"4 kolonlu hidrolik pres (presleme ve şekillendirme)"
 ],
 "مكتب": [
 "Desk",
@@ -12779,6 +13255,10 @@
 "Spline",
 "Eğri"
 ],
+"منحنى ناعم يمر بالنقاط (SPLINE)": [
+"Smooth curve through the points (SPLINE)",
+"Noktalardan geçen yumuşak eğri (SPLINE)"
+],
 "منشن لي": [
 "Mentions me",
 "Benden bahseden"
@@ -12798,6 +13278,10 @@
 "منصة مقعد، رفع وخفض، أسطوانة ومضخة، سكك انزلاق وأقفال أمان.": [
 "Seat platform, raise and lower, cylinder and pump, slide rails and safety locks.",
 "Koltuk platformu, kaldırma ve indirme, silindir ve pompa, kızak rayları ve emniyet kilitleri."
+],
+"منظر #": [
+"View #",
+"Görünüm #"
 ],
 "منظر أمامي": [
 "Front view",
@@ -12931,6 +13415,10 @@
 "Preliminary positions; weight distribution and axle loads are needed",
 "Ön konumlar; ağırlık dağılımı ve aks yükleri gerekiyor"
 ],
+"موتور ستيبر NEMA": [
+"NEMA stepper motor",
+"NEMA step motor"
+],
 "موتور صغير": [
 "Small motor",
 "Küçük motor"
@@ -12950,6 +13438,10 @@
 "موتور كهربائي مفصّل (جسم، ملفات، دوّار، رولمانات، مروحة)": [
 "Detailed electric motor (housing, windings, rotor, bearings, fan)",
 "Ayrıntılı elektrik motoru (gövde, sargı, rotor, rulman, fan)"
+],
+"موتور مع علبة سرعة 0.75 kW (جاهز)": [
+"Geared motor 0.75 kW (ready-made)",
+"Redüktörlü motor 0.75 kW (hazır)"
 ],
 "موتور مقترح": [
 "Suggested motor",
@@ -13091,6 +13583,10 @@
 "Copy",
 "Kopyala"
 ],
+"نسخ *": [
+"Copy *",
+"Kopyala: *"
+],
 "نسخ الخصائص": [
 "Match properties",
 "Özellik eşle"
@@ -13103,6 +13599,10 @@
 "Copy the selection in rows and columns per the transform bar (AR)",
 "Seçimi dönüştürme çubuğuna göre satır ve sütunlarda kopyala (AR)"
 ],
+"نسخ المحدد من نقطة أساس (COPY)": [
+"Copy the selection from a base point (COPY)",
+"Seçimi temel noktadan kopyala (COPY)"
+],
 "نسخ المكوّن المحدد (Ctrl+D)": [
 "Copy the selected component (Ctrl+D)",
 "Seçili bileşeni kopyala (Ctrl+D)"
@@ -13114,6 +13614,14 @@
 "نسخ بنقطة": [
 "Copy",
 "Kopyala"
+],
+"نسخ حول مركز (ARRAYPOLAR)": [
+"Copy around a centre (ARRAYPOLAR)",
+"Merkez etrafında kopyala (ARRAYPOLAR)"
+],
+"نسخ على طول مسار (ARRAYPATH)": [
+"Copy along a path (ARRAYPATH)",
+"Yol boyunca kopyala (ARRAYPATH)"
 ],
 "نسخة": [
 "Version",
@@ -13146,6 +13654,10 @@
 "نص · ارتفاع": [
 "Text · height",
 "Metin · yükseklik"
+],
+"نص السكربت": [
+"Script text",
+"Betik metni"
 ],
 "نص السهم": [
 "Arrow text",
@@ -13231,6 +13743,10 @@
 "Profile points (x,y per line)",
 "Profil noktaları (satır başına x,y)"
 ],
+"نقاط على مسافات ثابتة (MEASURE)": [
+"Points at fixed spacing (MEASURE)",
+"Sabit aralıklarla noktalar (MEASURE)"
+],
 "نقاط كل مسافة": [
 "Measure",
 "Ölç"
@@ -13290,6 +13806,10 @@
 "نمط الأبعاد": [
 "Dimension style",
 "Ölçü stili"
+],
+"نمط تظليل محمّل": [
+"hatch pattern(s) loaded",
+"tarama deseni yüklendi"
 ],
 "نموذج الذكاء الاصطناعي المحدد غير متاح حالياً. يمكنك متابعة التصميم يدوياً.": [
 "The selected AI model isn't available right now. You can keep designing manually.",
@@ -13358,6 +13878,10 @@
 "نوع الهدف": [
 "Target type",
 "Hedef türü"
+],
+"نوع خط محمّل": [
+"linetype(s) loaded",
+"çizgi tipi yüklendi"
 ],
 "نوع قطعة الأثاث غير مدعوم.": [
 "Unsupported furniture type.",

@@ -31,3 +31,12 @@ test("locale helpers", () => {
   assert.equal(localeDir("en"), "ltr");
   assert.equal(localeDir("ar"), "rtl");
 });
+
+test("compound labels and name prefixes", () => {
+  const d = { "حفظ": "Save", "تحميل ملف": "Load a file", "إخفاء *": "Hide *", "خصائص الطبقة *": "Layer properties *", "باب": "Door" };
+  assert.equal(translateText("حفظ: تحميل ملف", d), "Save: Load a file");
+  assert.equal(translateText("إخفاء Walls", d), "Hide Walls");
+  assert.equal(translateText("إخفاء باب", d), "Hide Door");
+  assert.equal(translateText("خصائص الطبقة «0»", d), "Layer properties \"0\"");
+  assert.equal(translateText("حفظ: شي مش مترجم", d), null);
+});

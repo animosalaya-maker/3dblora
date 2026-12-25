@@ -71,8 +71,8 @@ test("engineering DXF export includes saved CAD entities and their declared laye
     }
   };
   const dxf = buildEngineeringDxf(model);
-  assert.ok(dxf.includes("0\r\nLAYER\r\n2\r\nDetail\r\n"));
-  assert.ok(dxf.includes("0\r\nLINE\r\n8\r\nDetail\r\n"));
+  assert.match(dxf, /\r\nAcDbLayerTableRecord\r\n2\r\nDetail\r\n/);
+  assert.match(dxf, /\r\n0\r\nLINE\r\n5\r\n[0-9A-F]+\r\n330\r\n[0-9A-F]+\r\n100\r\nAcDbEntity\r\n8\r\nDetail\r\n/);
   assert.ok(dxf.includes("110"));
   assert.ok(dxf.includes("$ACADVER\r\n1\r\nAC1015"));
 });
