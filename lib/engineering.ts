@@ -54,6 +54,8 @@ export const cadLayerStylesSchema = z.record(
 export const engineeringProjectModelSchema = z.object({
   schemaVersion: z.literal(1),
   domain: z.literal("engineering"),
+  /** Which part of the site the project belongs to (lib/project-area.ts); older projects are worked out from their content. */
+  area: z.enum(["general", "architecture"]).optional(),
   kind: engineeringCategorySchema,
   units: z.enum(["mm", "inch"]).default("mm"),
   productName: z.string().trim().min(1).max(120).optional(),

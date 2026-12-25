@@ -454,6 +454,18 @@ export default function EngineeringWorkspace() {
     if(send){const text=[voiceText.current.base,voiceText.current.final].filter(Boolean).join(" ").trim()||assistantInput.trim();setAssistantInput(text);void sendEngineeringPrompt(text);}
   }
 
+  // A project started from a description ("?ask=…") opens the assistant and sends the description once.
+  const askedFromUrl=useRef(false);
+  useEffect(()=>{
+    if(askedFromUrl.current||loading||error||!projectId||!canEdit||!modelValidation.success)return;
+    const ask=new URLSearchParams(window.location.search).get("ask");
+    if(!ask?.trim())return;
+    askedFromUrl.current=true;
+    const url=new URL(window.location.href);url.searchParams.delete("ask");window.history.replaceState(null,"",url);
+    setAssistantOpen(true);
+    void sendEngineeringPrompt(ask.slice(0,2000));
+  },[loading,error,projectId,canEdit,modelValidation.success]); // eslint-disable-line react-hooks/exhaustive-deps
+
   async function sendEngineeringAssistant(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if(assistantListening){stopEngineeringVoiceInput(true);return;}

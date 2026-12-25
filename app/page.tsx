@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
 import { NewProjectModal } from "@/app/components/NewProjectModal";
-import {
-  Box, ChevronDown, Clock3, FolderOpen,
-  Globe2, LayoutDashboard, Plus, Search,
-  WandSparkles, LogOut, LifeBuoy, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen } from "lucide-react";
+import { AREA_LABELS, projectArea, type ProjectArea } from "@/lib/project-area";
+import { Box, ChevronDown, Clock3, FolderOpen, Globe2, LayoutDashboard, Plus, Search, WandSparkles, LogOut, LifeBuoy, ShieldCheck, Trash2, Cpu, Cog, Bike, Armchair, CupSoda, Gauge, UserCog, BookOpen, Building2 } from "lucide-react";
 
 type Project = {
   id: string; name: string; category: string; status: string;
@@ -77,6 +75,7 @@ export default function Home() {
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [showNew, setShowNew] = useState(false);
+  const [area, setArea] = useState<ProjectArea>("general");
   const [projects, setProjects] = useState<Project[]>([]);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -99,7 +98,10 @@ export default function Home() {
       const response = await fetch("/api/projects", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر تحميل المشاريع.");
-      setProjects(data.projects || []);
+      const list: Project[] = data.projects || [];
+      setProjects(list);
+      // open on the area of the latest project
+      if (list.length) setArea(projectArea(list[0].category, list[0].model));
     } catch (e) {
       setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحميل مساحة العمل.");
     } finally {
@@ -133,10 +135,11 @@ export default function Home() {
     router.refresh();
   }
 
-  const filtered = useMemo(() => projects.filter((project) =>
+  const areaOf = useCallback((project: Project) => projectArea(project.category, project.model), []);
+  const filtered = useMemo(() => projects.filter((project) => areaOf(project) === area && (
     project.name.toLowerCase().includes(query.toLowerCase()) ||
     (categoryNames[project.category] || project.category).includes(query)
-  ), [projects, query]);
+  )), [projects, query, area, areaOf]);
   const inProgress = projects.filter((project) => project.status !== "ARCHIVED").length;
 
   return (
@@ -147,7 +150,8 @@ export default function Home() {
         <nav>
           <Link className="nav-link active" href="/"><LayoutDashboard size={18}/> لوحة التحكم</Link>
           <a className="nav-link" href="#projects"><FolderOpen size={18}/> مشاريعي</a>
-          <Link className="nav-link" href="/engineering"><Box size={18}/> الهندسة العامة</Link>
+          <a className="nav-link" href="#projects" onClick={() => setArea("general")}><Box size={18}/> تصميم عام</a>
+          <a className="nav-link" href="#projects" onClick={() => setArea("architecture")}><Building2 size={18}/> عمارة وموبيليا</a>
           <Link className="nav-link" href="/library"><BookOpen size={18}/> المكتبة الهندسية</Link>
           <a className="nav-link" href="#assistant"><WandSparkles size={18}/> مساعد التصميم <span className="nav-tag">AI</span></a>
           {user?.role === "ADMIN" && <Link className="nav-link" href="/admin"><ShieldCheck size={18}/> لوحة الإدارة</Link>}
@@ -183,6 +187,9 @@ export default function Home() {
 
           <section className="section-heading" id="projects"><div><h2>مشاريعك</h2><p>تابع أعمالك وافتح التصميم للمتابعة.</p></div><div className="project-tools"><label className="search-box"><Search size={17}/><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="ابحث عن مشروع..."/></label></div></section>
 
+          <div className="project-areas" role="tablist" aria-label="قسم المشاريع">
+            {(["general", "architecture"] as ProjectArea[]).map(a => <button type="button" role="tab" key={a} aria-selected={area === a} className={area === a ? "on" : ""} onClick={() => setArea(a)}>{AREA_LABELS[a]} ({projects.filter(p => areaOf(p) === a).length})</button>)}
+          </div>
           <section className="project-grid">
             {loading && <div className="empty-state">جارٍ تحميل مشاريعك...</div>}
             {!loading && filtered.map((project, index) => <article className="project-card" key={project.id}><Link className={"project-preview " + ["sand","olive","slate"][index % 3]} href={projectEditorHref(project)}><ProjectArtwork category={project.category}/><span className="project-kind">{categoryNames[project.category] || project.category}</span></Link><div className="project-info"><div className="project-title"><h3>{project.name}</h3><div className="project-card-actions"><Link className="more-button" href={projectEditorHref(project)} aria-label="فتح المشروع">↗</Link>{(project.role??"OWNER")==="OWNER"&&<button type="button" className="project-delete-button" aria-label={"حذف "+project.name} title="حذف المشروع" onClick={()=>{setDeleteTarget(project);setDeleteConfirmText("");}}><Trash2 size={15}/></button>}</div></div><p>{projectDimensionsLabel(project.model || {})}</p><div className="project-meta"><span>{project.status === "ACTIVE" ? "نشط" : project.status === "ARCHIVED" ? "مؤرشف" : "مسودة"}</span>{project.role&&project.role!=="OWNER"&&<span className="project-shared-badge" title={project.ownerName?"مشترك من "+project.ownerName:"مشروع مشترك"}>مشترك · {sharedRoleLabels[project.role]}</span>}<small>آخر تعديل: {new Date(project.updatedAt).toLocaleDateString("en-US")}</small></div></div></article>)}
@@ -195,7 +202,7 @@ export default function Home() {
       </section>
 
       {deleteTarget && <div className="modal-backdrop project-delete-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !deletingProjectId) setDeleteTarget(null); }}><section className="project-delete-modal" role="alertdialog" aria-modal="true" aria-labelledby="dashboard-delete-title" aria-describedby="dashboard-delete-description"><div className="project-delete-icon"><Trash2 size={21}/></div><h2 id="dashboard-delete-title">حذف المشروع</h2><p id="dashboard-delete-description">سيتم حذف <strong>{deleteTarget.name}</strong> مع سجل نسخه المحفوظة. لا يمكن التراجع عن هذه العملية.</p><label>اكتب اسم المشروع للتأكيد<input autoFocus value={deleteConfirmText} onChange={(event)=>setDeleteConfirmText(event.target.value)} placeholder={deleteTarget.name} disabled={deletingProjectId!==null}/></label><div className="project-delete-actions"><button type="button" onClick={()=>setDeleteTarget(null)} disabled={deletingProjectId!==null}>إلغاء</button><button type="button" onClick={()=>void deleteProject()} disabled={deletingProjectId!==null||deleteConfirmText.trim()!==deleteTarget.name.trim()}>{deletingProjectId===deleteTarget.id?"جارٍ الحذف...":"تأكيد الحذف"}</button></div></section></div>}
-      {showNew && <NewProjectModal onClose={() => setShowNew(false)}/>}
+      {showNew && <NewProjectModal initialArea={area} onClose={() => setShowNew(false)}/>}
     </main>
   );
 }

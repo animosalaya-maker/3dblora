@@ -1,7 +1,8 @@
 // Assistant commands for the solid designer: validated, bounded, applied on the server before preview.
 import { z } from "zod";
 import { pumpCalc } from "./device-calculations";
-import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate } from "./device-templates";
+import { ALL_TEMPLATES as DEVICE_TEMPLATES, buildDeviceTemplate, rebuildTemplate, templateChecks } from "./device-templates";
+import { COMPOSED_MACHINE_ID } from "./machine-generator";
 import { ENGINE_PRESETS } from "./engine-generator";
 import { solidFeatureSchema, solidSchema, solidsSchema, type Solid } from "./solid-model";
 import { BEARINGS, IEC_FRAMES, METRIC_SIZES, standardPartSolid, type StandardPart } from "./standard-parts";
@@ -32,6 +33,8 @@ const placementSchema = z.object({ x: z.number().finite().min(-20000).max(20000)
 export const assistantSolidCommandSchema = z.discriminatedUnion("type", [
   /** Start from a device template (replace: start over; otherwise add). */
   z.object({ type: z.literal("add_template"), template: z.enum(templateIds), params: z.record(z.string(), z.number().finite()).optional(), replace: z.boolean().optional() }).strict(),
+  /** Change the numbers of a generated design (its first part carries the template); it is rebuilt in place. */
+  z.object({ type: z.literal("update_template"), solid: idSchema, params: z.record(z.string(), z.number().finite()) }).strict(),
   z.object({ type: z.literal("add_standard_part"), part: standardPartSchema, at: placementSchema.optional(), parent: idSchema.optional() }).strict(),
   /** A door / window / shopfront: preset layout or explicit columns, in a profile system. */
   z.object({ type: z.literal("add_facade"), system: z.enum(SYSTEMS.map(x => x.id) as [string, ...string[]]), preset: z.enum(FACADE_PRESETS.map(x => x.id) as [string, ...string[]]).optional(), width: z.number().finite().min(300).max(20000), height: z.number().finite().min(300).max(6000), glass: z.enum(GLASSES.map(g => g.id) as [string, ...string[]]).optional(), columns: facadeSchema.shape.columns.optional() }).strict(),
@@ -66,12 +69,24 @@ export function applyAssistantSolidCommands(current: Solid[] | undefined, comman
   let n = 0;
   const newId = (base: string) => (base.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20) || "S") + "-" + seed + "-" + (n++);
   const find = (id: string) => { const solid = solids.find(item => item.id === id); if (!solid) throw new SolidCommandError("القطعة " + id + " غير موجودة."); return solid; };
+  // engineering checks of a generated machine (force, press capacity, fit) go into the reply
+  const pushChecks = (root: Solid | undefined) => { const check = templateChecks(root); if (check) notes.push(...check.lines, ...check.warnings.map(w => "⚠ " + w), ...(check.warnings.length || check.lines.length ? ["ملفات التصنيع مبدئية وبدها مراجعة مهندس قبل التنفيذ."] : [])); };
   for (const command of commands) {
     switch (command.type) {
       case "add_template": {
         const made = buildDeviceTemplate(command.template, command.params ?? {}, newId(command.template));
         solids = command.replace ? made : [...solids, ...made];
         labels.push("قالب: " + DEVICE_TEMPLATES.find(t => t.id === command.template)!.label);
+        pushChecks(made[0]);
+        break;
+      }
+      case "update_template": {
+        const root = find(command.solid);
+        if (!root.template) throw new SolidCommandError("القطعة " + command.solid + " مش تصميم من قالب.");
+        solids = rebuildTemplate(solids, root.id, command.params);
+        const rebuilt = solids.find(s => s.id === root.id);
+        labels.push("تعديل مقاسات: " + (DEVICE_TEMPLATES.find(t => t.id === root.template!.id)?.label ?? root.name));
+        pushChecks(rebuilt);
         break;
       }
       case "isolate": { for (const id of command.solids) find(id); solids = setVisibility(solids, { isolate: command.solids }); labels.push("عرض قطع محددة لحالها"); break; }
@@ -171,12 +186,14 @@ export function applyAssistantSolidCommands(current: Solid[] | undefined, comman
 
 /** Compact description of the current solids for the model prompt (ids, names, steps). */
 export function describeSolidsForPrompt(solids: Solid[] | undefined): string {
-  return JSON.stringify((solids ?? []).slice(0, 50).map(solid => ({ id: solid.id, name: solid.name, material: solid.material, parent: solid.parent, steps: solid.features.map((feature, index) => ({ index, ...feature })) })));
+  return JSON.stringify((solids ?? []).slice(0, 50).map(solid => ({ id: solid.id, name: solid.name, material: solid.material, parent: solid.parent, ...(solid.template ? { template: { id: solid.template.id, params: solid.template.params } } : {}), steps: solid.template || solid.id.includes("-") && solids!.some(r => r.template && solid.id.startsWith(r.template.prefix + "-")) ? "(generated)" : solid.features.map((feature, index) => ({ index, ...feature })) })));
 }
 
 export const SOLID_COMMANDS_PROMPT = [
   "Solid design (real 3D parts) uses changes.solids, an array of commands; units mm, Z is up.",
   "Commands: add_template {template, params?, replace?} with template one of " + DEVICE_TEMPLATES.map(t => t.id + " (" + t.fields.map(f => f.key).join(", ") + ")").join("; ") + ".",
+  "Machines from a description: build them with add_template " + COMPOSED_MACHINE_ID + " — never draw a machine part by part. kind 0 = 4-column hydraulic press (heat press, moulding, forming, brake pads…), kind 1 = a pressing/heat-sealing station over a conveyor (sealing cups/trays/bags, stamping on a line). Fill the numbers from the user's words: the product part (shape 0 rectangle, 1 round, 2 brake pad / arc; partL, partW in mm — convert cm to mm; partT thickness; cavities = parts per cycle; backing 1 when the part has a metal backing plate, backingT its thickness), pressure in MPa (typical: brake pads/friction hot pressing 20–40, rubber 10–20, thermoset/SMC 7–15, heat sealing 0.2–0.5), heatTop/heatBottom (1/0) and tempC for heated tooling, table 1 for a sliding table that runs out for loading, clamp 1 for quick mould change (the user says the mould is changeable/بيتبدل). Leave tons and bed at 0 so the site sizes the press from the force. For kind 1 also length, width, height of the conveyor and stroke. If the user later changes the part (size, count, shape) use update_template {solid: the id of the part that has template " + COMPOSED_MACHINE_ID + ", params: only the changed numbers}; the press stays the same and the site warns if it is no longer enough. Do not compute forces yourself: the site does it and reports them.",
+  "update_template {solid, params} changes the numbers of any generated design (a part listed with a template) and rebuilds it.",
   "Engine presets for add_template engine (params.preset): " + ENGINE_PRESETS.map(p => p.value + " = " + p.spec.name + " (" + p.spec.cylinders + " cyl, bore " + p.spec.bore + ", stroke " + p.spec.stroke + (p.spec.diesel ? ", diesel" : "") + ")").join("; ") + ". For any other engine use preset 0 with cylinders, layout (0 inline, 1 V), bore, stroke, vAngle, diesel (0/1), dohc (0/1).",
   "add_standard_part {part, at?, parent?}: part.type bolt {size M3–M20, length}, nut {size}, washer {size}, bearing {code e.g. 6204}, gear {module, teeth, width, bore}, shaft {steps:[{d,l}]}, spring {wire, coil, pitch, turns}, motor {frame 63|71|80|90|100|112}.",
   "add_standard {standard, params, quantity?, at?, parent?} inserts an exact part from the ISO/DIN/EN tables; prefer it for screws, nuts, washers, pins, keys, bearings, steel sections and aluminium profiles. Standards: " + STANDARDS.map(s => s.id + " " + s.standard + " (" + s.fields.map(f => f.key + (f.kind === "size" ? "∈" + f.options.slice(0, 14).join("|") + (f.options.length > 14 ? "…" : "") : "")).join(", ") + ")").join("; ") + ".",
