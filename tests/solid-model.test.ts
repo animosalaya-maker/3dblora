@@ -207,10 +207,11 @@ test("sweep, loft, slice and 3D pattern", () => {
 
 test("machines composed from a description: every part of the brake-pad press and the sealer builds", async () => {
   const { buildDeviceTemplate } = await import("../lib/device-templates");
-  for (const params of [
+  const machines: Record<string, number>[] = [
     { shape: 2, partL: 130, partW: 50, partT: 12, cavities: 4, backing: 1, backingT: 5, pressure: 25 },
     { kind: 1, shape: 0, partL: 120, partW: 90, partT: 2, cavities: 2, pressure: 0.3, stroke: 120 }
-  ]) {
+  ];
+  for (const params of machines) {
     const made = buildDeviceTemplate("machine-composed", params, "mc");
     for (const part of made) {
       if (part.features.some(f => f.op === "library")) continue; // library parts load from the parts store
