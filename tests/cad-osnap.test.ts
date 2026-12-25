@@ -56,3 +56,19 @@ test("regular polygon inscribed and circumscribed", () => {
   const mid = { x: (sq[0].x + sq[3].x) / 2, y: (sq[0].y + sq[3].y) / 2 };
   assert.ok(Math.abs(Math.hypot(mid.x, mid.y) - 10) < 1e-3);
 });
+
+test("associative dimensions follow their objects and detach when they are gone", async () => {
+  const { applyDimAssociations, resolveSnapRef } = await import("../lib/cad-osnap");
+  const rect = { id: 1, type: "rect", points: [{ x: 0, y: 0 }, { x: 100, y: 50 }], layer: "0" };
+  const hit = findCadOsnap([rect], { x: 99, y: 49 }, 5);
+  assert.deepEqual(hit?.ref, { k: "end", i: 2 });
+  const dim = { id: 2, type: "dimension", points: [{ x: 0, y: 0 }, { x: 100, y: 50 }], layer: "0", assoc: { a: { id: 1, k: "end" as const, i: 0 }, b: { id: 1, k: "end" as const, i: 2 } } };
+  const moved = applyDimAssociations([{ ...rect, points: [{ x: 10, y: 10 }, { x: 210, y: 60 }] }, dim]);
+  assert.deepEqual(moved[1].points, [{ x: 10, y: 10 }, { x: 210, y: 60 }]);
+  const gone = applyDimAssociations([dim]);
+  assert.equal(gone[0].assoc, undefined);
+  assert.deepEqual(resolveSnapRef(rect, { k: "mid", i: 1 }), { x: 100, y: 25 });
+  assert.deepEqual(resolveSnapRef({ id: 3, type: "circle", points: [{ x: 0, y: 0 }, { x: 10, y: 0 }], layer: "0" }, { k: "quad", i: 1 }), { x: 0, y: 10 });
+  const same = [rect];
+  assert.equal(applyDimAssociations(same), same);
+});

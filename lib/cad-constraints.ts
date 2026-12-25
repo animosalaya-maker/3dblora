@@ -13,11 +13,18 @@ export type CadConstraint =
   | { id: string; type: "coincident"; points: [PointRef, PointRef] }
   | { id: string; type: "fixed"; point: PointRef; x: number; y: number }
   | { id: string; type: "radius"; circle: number; value: number }
-  | { id: string; type: "width" | "height"; rect: number; value: number };
+  | { id: string; type: "width" | "height"; rect: number; value: number }
+  | { id: string; type: "collinear"; lines: [number, number] }
+  | { id: string; type: "concentric" | "equalRadius"; circles: [number, number] }
+  | { id: string; type: "tangent"; line: number; circle: number }
+  | { id: string; type: "angle"; lines: [number, number]; value: number }
+  | { id: string; type: "distance"; points: [PointRef, PointRef]; value: number }
+  | { id: string; type: "symmetric"; points: [PointRef, PointRef]; line: number };
 
 export const CONSTRAINT_LABELS: Record<CadConstraint["type"], string> = {
   horizontal: "أفقي", vertical: "عمودي", length: "طول", parallel: "توازي", perpendicular: "تعامد",
-  equal: "تساوي الطول", coincident: "تطابق نقطتين", fixed: "تثبيت نقطة", radius: "نصف قطر", width: "عرض", height: "ارتفاع"
+  equal: "تساوي الطول", coincident: "تطابق نقطتين", fixed: "تثبيت نقطة", radius: "نصف قطر", width: "عرض", height: "ارتفاع",
+  collinear: "على استقامة وحدة", concentric: "نفس المركز", equalRadius: "تساوي نصف القطر", tangent: "مماس", angle: "زاوية", distance: "مسافة", symmetric: "تناظر"
 };
 
 const MAX_ITERATIONS = 200;
@@ -32,6 +39,11 @@ export function constraintShapeIds(constraint: CadConstraint): number[] {
     case "fixed": return [constraint.point.id];
     case "radius": return [constraint.circle];
     case "width": case "height": return [constraint.rect];
+    case "collinear": case "angle": return [...constraint.lines];
+    case "concentric": case "equalRadius": return [...constraint.circles];
+    case "tangent": return [constraint.line, constraint.circle];
+    case "distance": return constraint.points.map(ref => ref.id);
+    case "symmetric": return [...constraint.points.map(ref => ref.id), constraint.line];
   }
 }
 
@@ -39,13 +51,15 @@ export function constraintShapeIds(constraint: CadConstraint): number[] {
 export function pruneConstraints(constraints: CadConstraint[], shapes: ConstraintShape[]): CadConstraint[] {
   const byId = new Map(shapes.map(shape => [shape.id, shape]));
   return constraints.filter(constraint => {
-    const kinds: Record<string, string[]> = { horizontal: ["line"], vertical: ["line"], length: ["line"], parallel: ["line"], perpendicular: ["line"], equal: ["line"], radius: ["circle"], width: ["rect"], height: ["rect"] };
+    const kinds: Record<string, string[]> = { horizontal: ["line"], vertical: ["line"], length: ["line"], parallel: ["line"], perpendicular: ["line"], equal: ["line"], radius: ["circle"], width: ["rect"], height: ["rect"], collinear: ["line"], angle: ["line"], concentric: ["circle"], equalRadius: ["circle"] };
     return constraintShapeIds(constraint).every(id => {
       const shape = byId.get(id);
       if (!shape) return false;
       const allowed = kinds[constraint.type];
       return !allowed || allowed.includes(shape.type);
-    }) && (constraint.type !== "coincident" || constraint.points.every(ref => (byId.get(ref.id)?.points.length ?? 0) > ref.i))
+    }) && (constraint.type !== "tangent" || (byId.get(constraint.line)?.type === "line" && byId.get(constraint.circle)?.type === "circle"))
+      && (constraint.type !== "symmetric" || byId.get(constraint.line)?.type === "line")
+      && ((constraint.type !== "coincident" && constraint.type !== "distance" && constraint.type !== "symmetric") || constraint.points.every(ref => (byId.get(ref.id)?.points.length ?? 0) > ref.i))
       && (constraint.type !== "fixed" || (byId.get(constraint.point.id)?.points.length ?? 0) > constraint.point.i);
   });
 }
@@ -68,6 +82,18 @@ export function solveConstraints<T extends ConstraintShape>(shapes: T[], constra
   // Rigid shapes: moving one corner of a rect along one axis keeps its other corner; circles keep centre.
   const moveTo = (ref: PointRef, x: number, y: number) => { const point = get(ref); if (point && free(ref)) { point.x = x; point.y = y; } };
 
+  const radiusOf = (p: Point[]) => Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y);
+  const mirror = (p: Point, a: Point, b: Point) => {
+    const dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy || 1, t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2;
+    return { x: 2 * (a.x + dx * t) - p.x, y: 2 * (a.y + dy * t) - p.y };
+  };
+  /** Moves a whole shape (all its points) if none of them is pinned. */
+  const translate = (id: number, dx: number, dy: number) => {
+    const points = work.get(id);
+    if (!points || points.some((_, i) => !free({ id, i }))) return false;
+    for (const q of points) { q.x += dx; q.y += dy; }
+    return true;
+  };
   const residual = (constraint: CadConstraint): number => {
     const line = (id: number) => { const p = work.get(id); return p ? { a: p[0], b: p[1], dx: p[1].x - p[0].x, dy: p[1].y - p[0].y, len: Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) } : null; };
     switch (constraint.type) {
@@ -86,6 +112,32 @@ export function solveConstraints<T extends ConstraintShape>(shapes: T[], constra
       case "radius": { const p = work.get(constraint.circle); return p ? Math.abs(Math.hypot(p[1].x - p[0].x, p[1].y - p[0].y) - constraint.value) : 0; }
       case "width": { const p = work.get(constraint.rect); return p ? Math.abs(Math.abs(p[1].x - p[0].x) - constraint.value) : 0; }
       case "height": { const p = work.get(constraint.rect); return p ? Math.abs(Math.abs(p[1].y - p[0].y) - constraint.value) : 0; }
+      case "collinear": {
+        const a = line(constraint.lines[0]), b = line(constraint.lines[1]);
+        if (!a || !b || !a.len) return 0;
+        const off = (q: Point) => Math.abs((q.x - a.a.x) * a.dy - (q.y - a.a.y) * a.dx) / a.len;
+        return off(b.a) + off(b.b);
+      }
+      case "concentric": { const p = work.get(constraint.circles[0]), q = work.get(constraint.circles[1]); return p && q ? Math.hypot(p[0].x - q[0].x, p[0].y - q[0].y) : 0; }
+      case "equalRadius": { const p = work.get(constraint.circles[0]), q = work.get(constraint.circles[1]); return p && q ? Math.abs(radiusOf(p) - radiusOf(q)) : 0; }
+      case "tangent": {
+        const l = line(constraint.line), c = work.get(constraint.circle);
+        if (!l || !c || !l.len) return 0;
+        return Math.abs(Math.abs((c[0].x - l.a.x) * l.dy - (c[0].y - l.a.y) * l.dx) / l.len - radiusOf(c));
+      }
+      case "angle": {
+        const a = line(constraint.lines[0]), b = line(constraint.lines[1]);
+        if (!a || !b || !a.len || !b.len) return 0;
+        const between = Math.abs(Math.atan2(a.dx * b.dy - a.dy * b.dx, a.dx * b.dx + a.dy * b.dy)) * 180 / Math.PI;
+        const want = ((constraint.value % 180) + 180) % 180;
+        return Math.min(Math.abs(between - want), Math.abs(180 - between - want)) * Math.PI / 180 * Math.min(a.len, b.len);
+      }
+      case "distance": { const p = get(constraint.points[0]), q = get(constraint.points[1]); return p && q ? Math.abs(Math.hypot(p.x - q.x, p.y - q.y) - constraint.value) : 0; }
+      case "symmetric": {
+        const p = get(constraint.points[0]), q = get(constraint.points[1]), l = line(constraint.line);
+        if (!p || !q || !l || !l.len) return 0;
+        const m = mirror(p, l.a, l.b); return Math.hypot(m.x - q.x, m.y - q.y);
+      }
     }
   };
 
@@ -179,6 +231,64 @@ export function solveConstraints<T extends ConstraintShape>(shapes: T[], constra
         const fa = free({ id: constraint.rect, i: 0 }), fb = free({ id: constraint.rect, i: 1 });
         if (fb) b[axis] = a[axis] + sign * constraint.value;
         else if (fa) a[axis] = b[axis] - sign * constraint.value;
+        break;
+      }
+      case "collinear": {
+        const [l1, l2] = constraint.lines, a = work.get(l1), b = work.get(l2);
+        if (!a || !b) break;
+        const [mover, base] = lineFree(l2) ? [l2, a] : lineFree(l1) ? [l1, b] : [null, null];
+        if (mover === null || !base) break;
+        const target = mover === l2 ? lineAngle(l1) : lineAngle(l2);
+        setAngle(...lineRefs(mover), nearest(target, lineAngle(mover)));
+        const m = work.get(mover)!, dx = base[1].x - base[0].x, dy = base[1].y - base[0].y, len = Math.hypot(dx, dy);
+        if (!len) break;
+        const nx = -dy / len, ny = dx / len, mid = { x: (m[0].x + m[1].x) / 2, y: (m[0].y + m[1].y) / 2 };
+        const d = (mid.x - base[0].x) * nx + (mid.y - base[0].y) * ny;
+        if (!translate(mover, -nx * d, -ny * d)) for (let i = 0; i < 2; i++) moveTo({ id: mover, i }, m[i].x - nx * d, m[i].y - ny * d);
+        break;
+      }
+      case "concentric": {
+        const [c1, c2] = constraint.circles, a = work.get(c1), b = work.get(c2);
+        if (!a || !b) break;
+        const dx = a[0].x - b[0].x, dy = a[0].y - b[0].y;
+        if (!translate(c2, dx, dy)) translate(c1, -dx, -dy);
+        break;
+      }
+      case "equalRadius": {
+        const [c1, c2] = constraint.circles, a = work.get(c1), b = work.get(c2);
+        if (!a || !b) break;
+        const setR = (id: number, p: Point[], r: number) => { const d = radiusOf(p), ux = d > 1e-9 ? (p[1].x - p[0].x) / d : 1, uy = d > 1e-9 ? (p[1].y - p[0].y) / d : 0; if (free({ id, i: 1 })) { p[1].x = p[0].x + ux * r; p[1].y = p[0].y + uy * r; } };
+        const fa = free({ id: c1, i: 1 }), fb = free({ id: c2, i: 1 }), target = fa && fb ? (radiusOf(a) + radiusOf(b)) / 2 : fa ? radiusOf(b) : radiusOf(a);
+        setR(c1, a, target); setR(c2, b, target);
+        break;
+      }
+      case "tangent": {
+        const l = work.get(constraint.line), c = work.get(constraint.circle);
+        if (!l || !c) break;
+        const dx = l[1].x - l[0].x, dy = l[1].y - l[0].y, len = Math.hypot(dx, dy);
+        if (!len) break;
+        const nx = -dy / len, ny = dx / len, side = (c[0].x - l[0].x) * nx + (c[0].y - l[0].y) * ny, r = radiusOf(c);
+        const err = Math.abs(side) - r, sgn = side >= 0 ? 1 : -1;
+        // the line slides towards/away from the centre; if it can't, the circle moves
+        if (!translate(constraint.line, nx * sgn * err, ny * sgn * err)) translate(constraint.circle, -nx * sgn * err, -ny * sgn * err);
+        break;
+      }
+      case "angle": {
+        const [l1, l2] = constraint.lines;
+        if (!work.get(l1) || !work.get(l2)) break;
+        const want = constraint.value * Math.PI / 180;
+        const cur = Math.atan2(Math.sin(lineAngle(l2) - lineAngle(l1)), Math.cos(lineAngle(l2) - lineAngle(l1)));
+        const sign = cur >= 0 ? 1 : -1;
+        if (lineFree(l2)) setAngle(...lineRefs(l2), nearest(lineAngle(l1) + sign * want, lineAngle(l2)));
+        else if (lineFree(l1)) setAngle(...lineRefs(l1), nearest(lineAngle(l2) - sign * want, lineAngle(l1)));
+        break;
+      }
+      case "distance": setLength(constraint.points[0], constraint.points[1], constraint.value); break;
+      case "symmetric": {
+        const [pRef, qRef] = constraint.points, p = get(pRef), q = get(qRef), l = work.get(constraint.line);
+        if (!p || !q || !l) break;
+        if (free(qRef)) { const m = mirror(p, l[0], l[1]); moveTo(qRef, m.x, m.y); }
+        else if (free(pRef)) { const m = mirror(q, l[0], l[1]); moveTo(pRef, m.x, m.y); }
         break;
       }
     }

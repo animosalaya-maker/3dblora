@@ -263,6 +263,10 @@
 "Outer dimensions",
 "Dış ölçüler"
 ],
+"أبعاد مربوطة": [
+"Associative dimensions",
+"İlişkili ölçüler"
+],
 "أبواب": [
 "Doors",
 "Kapılar"
@@ -5147,6 +5151,10 @@
 "Equal length",
 "Eşit uzunluk"
 ],
+"تساوي القطر": [
+"Equal radius",
+"Eşit yarıçap"
+],
 "تسجيل Google لم يُفعّل بعد. جرّب البريد وكلمة المرور حالياً.": [
 "Google sign-in isn't enabled yet. Use email and password for now.",
 "Google ile giriş henüz etkin değil. Şimdilik e-posta ve şifre kullanın."
@@ -6618,6 +6626,10 @@
 "تمديدات": [
 "Services",
 "Tesisat"
+],
+"تناظر": [
+"Symmetric",
+"Simetrik"
 ],
 "تنبيه": [
 "Warning",
@@ -8207,6 +8219,10 @@
 "Equal angle L",
 "Eşit kollu köşebent"
 ],
+"زاوية°": [
+"Angle°",
+"Açı°"
+],
 "زجاج": [
 "Glass",
 "Cam"
@@ -9555,6 +9571,10 @@
 "on",
 "üzerinde"
 ],
+"على استقامة": [
+"Collinear",
+"Doğrusal"
+],
 "على خط واحد (Inline)": [
 "Inline",
 "Sıralı (Inline)"
@@ -9578,6 +9598,10 @@
 "عم يجيب المشاريع…": [
 "Loading projects…",
 "Projeler yükleniyor…"
+],
+"عم يحوّل ملف DWG…": [
+"Converting the DWG file…",
+"DWG dosyası dönüştürülüyor…"
 ],
 "عم يفكّر بطلبك…": [
 "Thinking about your request…",
@@ -9811,6 +9835,10 @@
 "Open",
 "Aç"
 ],
+"فتح DXF / DWG": [
+"Open DXF / DWG",
+"DXF / DWG aç"
+],
 "فتح القالب وإخراج القطعة": [
 "Opening the mold, removing the part",
 "Kalıp açılıyor, parça çıkarılıyor"
@@ -9906,6 +9934,10 @@
 "فك القالب وإخراج القطعة": [
 "Stripping the mold",
 "Kalıp sökülüyor"
+],
+"فك ربط المحدد": [
+"Disassociate selected",
+"Seçilenin bağını kaldır"
 ],
 "فك قفل القطعة": [
 "Unlock part",
@@ -13090,6 +13122,10 @@
 "نعم، إعادة الضبط": [
 "Yes, reset",
 "Evet, sıfırla"
+],
+"نفس المركز": [
+"Concentric",
+"Eş merkezli"
 ],
 "نقاط": [
 "Points",

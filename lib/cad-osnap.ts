@@ -9,9 +9,11 @@ export const OSNAP_LABELS: Record<CadOsnapMode, string> = {
 export const DEFAULT_OSNAP: CadOsnapMode[] = ["endpoint", "midpoint", "center", "quadrant", "intersection", "perpendicular"];
 
 type Shape = { id: number; type: string; points: CadPoint[]; layer: string; text?: string };
-type Seg = { a: CadPoint; b: CadPoint; id: number };
+type Seg = { a: CadPoint; b: CadPoint; id: number; i: number };
 type Circ = { c: CadPoint; r: number; id: number };
-export type CadOsnapResult = { point: CadPoint; kind: CadOsnapMode; shapeId: number; distance: number };
+/** Where on its object a snap point lies, so a dimension can stay attached to it (associative dimensions). */
+export type CadSnapRef = { k: "end" | "mid" | "center" | "quad" | "near"; i: number; t?: number };
+export type CadOsnapResult = { point: CadPoint; kind: CadOsnapMode; shapeId: number; distance: number; ref?: CadSnapRef };
 
 const dist = (p: CadPoint, q: CadPoint) => Math.hypot(p.x - q.x, p.y - q.y);
 /** Closest point of segment ab to p and its parameter t (0..1). */
@@ -23,18 +25,18 @@ function closestOnSegment(p: CadPoint, a: CadPoint, b: CadPoint): { point: CadPo
 
 /** Breaks drawing objects into straight segments and full circles. */
 export function cadGeometry(shapes: Shape[]) {
-  const segs: Seg[] = [], circles: Circ[] = [], ends: { p: CadPoint; id: number }[] = [], mids: { p: CadPoint; id: number }[] = [];
+  const segs: Seg[] = [], circles: Circ[] = [], ends: { p: CadPoint; id: number; i: number }[] = [], mids: { p: CadPoint; id: number; i: number }[] = [];
   for (const s of shapes) {
-    if (s.points.length < 2 || s.type === "text") { if (s.type === "text" && s.points[0]) ends.push({ p: s.points[0], id: s.id }); continue; }
+    if (s.points.length < 2 || s.type === "text") { if (s.type === "text" && s.points[0]) ends.push({ p: s.points[0], id: s.id, i: 0 }); continue; }
     if (s.type === "circle") { circles.push({ c: s.points[0], r: dist(s.points[0], s.points[s.points.length - 1]), id: s.id }); continue; }
     let pts = s.points;
     if (s.type === "rect") { const [a, b] = s.points; pts = [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }]; }
     const closed = s.type === "rect" || s.type === "poly";
     const n = closed ? pts.length : pts.length - 1;
-    for (let i = 0; i < n; i++) segs.push({ a: pts[i], b: pts[(i + 1) % pts.length], id: s.id });
-    if (s.type === "pen" || s.type === "arc") { ends.push({ p: pts[0], id: s.id }, { p: pts[pts.length - 1], id: s.id }); if (s.type === "arc") mids.push({ p: pts[Math.floor(pts.length / 2)], id: s.id }); continue; }
-    for (const p of pts) ends.push({ p, id: s.id });
-    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; mids.push({ p: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, id: s.id }); }
+    for (let i = 0; i < n; i++) segs.push({ a: pts[i], b: pts[(i + 1) % pts.length], id: s.id, i });
+    if (s.type === "pen" || s.type === "arc") { ends.push({ p: pts[0], id: s.id, i: 0 }, { p: pts[pts.length - 1], id: s.id, i: pts.length - 1 }); if (s.type === "arc") mids.push({ p: pts[Math.floor(pts.length / 2)], id: s.id, i: -1 }); continue; }
+    pts.forEach((p, i) => ends.push({ p, id: s.id, i }));
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; mids.push({ p: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, id: s.id, i }); }
   }
   return { segs, circles, ends, mids };
 }
@@ -69,17 +71,17 @@ export function findCadOsnap(shapes: Shape[], cursor: CadPoint, tolerance: numbe
   const modes = new Set(options.modes ?? DEFAULT_OSNAP), hidden = options.hiddenLayers ?? [];
   const geo = cadGeometry(shapes.filter(s => !hidden.includes(s.layer)));
   let best: CadOsnapResult | null = null, near: CadOsnapResult | null = null;
-  const consider = (point: CadPoint, kind: CadOsnapMode, shapeId: number) => {
+  const consider = (point: CadPoint, kind: CadOsnapMode, shapeId: number, ref?: CadSnapRef) => {
     const d = dist(point, cursor);
     if (d > tolerance) return;
-    if (kind === "nearest") { if (!near || d < near.distance) near = { point, kind, shapeId, distance: d }; return; }
-    if (!best || d < best.distance - 1e-9) best = { point, kind, shapeId, distance: d };
+    if (kind === "nearest") { if (!near || d < near.distance) near = { point, kind, shapeId, distance: d, ...(ref ? { ref } : {}) }; return; }
+    if (!best || d < best.distance - 1e-9) best = { point, kind, shapeId, distance: d, ...(ref ? { ref } : {}) };
   };
-  if (modes.has("endpoint")) for (const e of geo.ends) consider(e.p, "endpoint", e.id);
-  if (modes.has("midpoint")) for (const m of geo.mids) consider(m.p, "midpoint", m.id);
+  if (modes.has("endpoint")) for (const e of geo.ends) consider(e.p, "endpoint", e.id, { k: "end", i: e.i });
+  if (modes.has("midpoint")) for (const m of geo.mids) consider(m.p, "midpoint", m.id, m.i >= 0 ? { k: "mid", i: m.i } : undefined);
   for (const c of geo.circles) {
-    if (modes.has("center")) consider(c.c, "center", c.id);
-    if (modes.has("quadrant")) for (const [qx, qy] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) consider({ x: c.c.x + qx * c.r, y: c.c.y + qy * c.r }, "quadrant", c.id);
+    if (modes.has("center")) consider(c.c, "center", c.id, { k: "center", i: 0 });
+    if (modes.has("quadrant")) ([[1, 0], [0, 1], [-1, 0], [0, -1]] as const).forEach(([qx, qy], q) => consider({ x: c.c.x + qx * c.r, y: c.c.y + qy * c.r }, "quadrant", c.id, { k: "quad", i: q }));
   }
   // only geometry passing within reach of the cursor can give a snap point within reach
   const segsNear = geo.segs.filter(s => dist(closestOnSegment(cursor, s.a, s.b).point, cursor) <= tolerance);
@@ -106,7 +108,7 @@ export function findCadOsnap(shapes: Shape[], cursor: CadPoint, tolerance: numbe
     for (const a of [base + off, base - off]) consider({ x: c.c.x + Math.cos(a) * c.r, y: c.c.y + Math.sin(a) * c.r }, "tangent", c.id);
   }
   if (!best && modes.has("nearest")) {
-    for (const s of segsNear) consider(closestOnSegment(cursor, s.a, s.b).point, "nearest", s.id);
+    for (const s of segsNear) { const c = closestOnSegment(cursor, s.a, s.b); consider(c.point, "nearest", s.id, { k: "near", i: s.i, t: Math.round(c.t * 1e6) / 1e6 }); }
     for (const c of circlesNear) { const d = dist(cursor, c.c); if (d) consider({ x: c.c.x + (cursor.x - c.c.x) / d * c.r, y: c.c.y + (cursor.y - c.c.y) / d * c.r }, "nearest", c.id); }
   }
   return best ?? near;
@@ -144,4 +146,49 @@ export function regularPolygon(center: CadPoint, through: CadPoint, sides: numbe
   if (!r0) throw new Error("نصف القطر صفر.");
   const r = mode === "inscribed" ? r0 : r0 / Math.cos(Math.PI / n), start = mode === "inscribed" ? a0 : a0 + Math.PI / n;
   return Array.from({ length: n }, (_, i) => ({ x: Math.round((center.x + r * Math.cos(start + 2 * Math.PI * i / n)) * 1000) / 1000, y: Math.round((center.y + r * Math.sin(start + 2 * Math.PI * i / n)) * 1000) / 1000 }));
+}
+
+// ------------------------------------------------------------------------------------------------ associative points
+/** The point a snap reference names on an object as it is now (null when the object no longer has it). */
+export function resolveSnapRef(s: Shape, ref: CadSnapRef): CadPoint | null {
+  if (s.points.length < 2) return null;
+  if (s.type === "circle") {
+    const c = s.points[0], r = dist(c, s.points[s.points.length - 1]);
+    if (ref.k === "center") return { ...c };
+    if (ref.k === "quad") { const q = [[1, 0], [0, 1], [-1, 0], [0, -1]][ref.i]; return q ? { x: c.x + q[0] * r, y: c.y + q[1] * r } : null; }
+    return null;
+  }
+  let pts = s.points;
+  if (s.type === "rect") { const [a, b] = s.points; pts = [{ x: a.x, y: a.y }, { x: b.x, y: a.y }, { x: b.x, y: b.y }, { x: a.x, y: b.y }]; }
+  const closed = s.type === "rect" || s.type === "poly";
+  const seg = (i: number) => (i >= 0 && i < (closed ? pts.length : pts.length - 1)) ? [pts[i], pts[(i + 1) % pts.length]] as const : null;
+  if (ref.k === "end") return pts[ref.i] ? { ...pts[ref.i] } : null;
+  if (ref.k === "mid") { const g = seg(ref.i); return g ? { x: (g[0].x + g[1].x) / 2, y: (g[0].y + g[1].y) / 2 } : null; }
+  if (ref.k === "near") { const g = seg(ref.i), t = ref.t ?? 0; return g ? { x: g[0].x + (g[1].x - g[0].x) * t, y: g[0].y + (g[1].y - g[0].y) * t } : null; }
+  return null;
+}
+
+export type CadDimAssoc = { a?: { id: number } & CadSnapRef; b?: { id: number } & CadSnapRef };
+/**
+ * Associative dimensions: every dimension attached to object points follows them. A side whose object
+ * is gone (or no longer has that point) is detached. Shapes without attachments are returned as they are.
+ */
+export function applyDimAssociations<S extends Shape & { assoc?: CadDimAssoc }>(shapes: S[]): S[] {
+  if (!shapes.some(s => s.assoc)) return shapes;
+  const byId = new Map(shapes.map(s => [s.id, s]));
+  let changed = false;
+  const out = shapes.map(s => {
+    if (!s.assoc || s.type !== "dimension") return s;
+    const side = (r?: { id: number } & CadSnapRef) => { if (!r || r.id === s.id) return null; const t = byId.get(r.id); return t ? resolveSnapRef(t, r) : null; };
+    const pa = side(s.assoc.a), pb = side(s.assoc.b);
+    const assoc: CadDimAssoc = { ...(pa && s.assoc.a ? { a: s.assoc.a } : {}), ...(pb && s.assoc.b ? { b: s.assoc.b } : {}) };
+    const points = [pa ?? s.points[0], ...s.points.slice(1, -1), pb ?? s.points[s.points.length - 1]];
+    const same = points.every((p, i) => p.x === s.points[i].x && p.y === s.points[i].y) && Boolean(assoc.a) === Boolean(s.assoc.a) && Boolean(assoc.b) === Boolean(s.assoc.b);
+    if (same) return s;
+    changed = true;
+    const next = { ...s, points };
+    if (assoc.a || assoc.b) next.assoc = assoc; else delete next.assoc;
+    return next;
+  });
+  return changed ? out : shapes;
 }
