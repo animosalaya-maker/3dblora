@@ -211,3 +211,31 @@ test("chapter: 3D sweep, loft, slice and pattern features", async ({ page }) => 
   await expect(designer.locator(".solid-view .solid-error")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test("chapter: a big drawing edited offline is kept on the device and restored later", async ({ page, context }) => {
+  test.setTimeout(180_000);
+  const shapes: Shape[] = Array.from({ length: 20_000 }, (_, i) => ({ id: i + 1, type: "line", layer: "0", points: [{ x: (i % 200) * 30, y: Math.floor(i / 200) * 30 }, { x: (i % 200) * 30 + 20, y: Math.floor(i / 200) * 30 + 20 }] }));
+  const { id } = await openProject(page, "bigoffline", { shapes });
+  const k = F.cadKit(page);
+  await expect.poll(k.shapeCount, { timeout: 30_000 }).toBe(20_000);
+  await context.setOffline(true);
+  await expect(page.locator(".engineering-offline")).toContainText("غير متصل");
+  await k.tool("خط"); await k.drag([0.3, 0.3], [0.6, 0.6]);
+  await expect.poll(k.shapeCount).toBe(20_001);
+  await page.getByRole("button", { name: /حفظ المشروع/ }).click();
+  await expect(page.getByText(/حُفظ التصميم على هذا الجهاز/)).toBeVisible();
+  // too big for localStorage: only a marker there, the drawing itself is in IndexedDB
+  const marker = await page.evaluate(projectId => localStorage.getItem("blora-offline:" + projectId), id);
+  expect(marker).toContain("\"large\":true");
+  await page.waitForTimeout(1500);
+  await page.close();
+  await context.setOffline(false);
+
+  const again = await context.newPage();
+  await again.goto("/engineering/workspace?project=" + id);
+  await expect(again.getByRole("button", { name: "استرجاع ورفع" })).toBeVisible({ timeout: 30_000 });
+  await again.getByRole("button", { name: "استرجاع ورفع" }).click();
+  await expect(again.getByText("تم حفظ التصميم ونسخة من سجل التعديلات.")).toBeVisible({ timeout: 30_000 });
+  const saved = await (await again.request.get("/api/projects/" + id)).json();
+  expect(saved.project.model.cadDrawing.shapes.length).toBe(20_001);
+});
