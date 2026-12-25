@@ -59,7 +59,7 @@ test("brake-pad heat press from a description: full moving machine, checks, moul
   expect(seen[0]).toBe(BRAKE);
 
   const names = (await partNames(page)).join(" | ");
-  for (const part of ["المنزلقة (Slide)", "الطاولة المنزلقة", "لوح تسخين علوي", "لوح تسخين سفلي", "سخان خرطوشة", "حساس حرارة", "القالب السفلي", "القالب الأوسط", "القالب العلوي (130×50)", "الصفيحة المعدنية 130×50×5", "مثبّت قالب سريع", "أسطوانة رئيسية"]) expect(names, part).toContain(part);
+  for (const part of ["المنزلقة (Slide)", "الطاولة المنزلقة", "لوح تسخين علوي", "لوح تسخين سفلي", "سخان خرطوشة", "حساس حرارة", "القالب السفلي", "القالب الأوسط", "القالب العلوي (130×50)", "الصفيحة المعدنية 130×50×5", "مثبّت قالب منزلق هيدروليكي", "سكة خطية HIWIN", "أسطوانة رئيسية"]) expect(names, part).toContain(part);
   // every part builds in the 3D engine
   await expect(page.locator(".solid-list em")).toHaveCount(0, { timeout: 120_000 });
   await expect(page.locator(".solid-toolbar")).toContainText("cm³", { timeout: 120_000 });
@@ -123,7 +123,7 @@ test("a different machine from a description: heat-sealing station on a conveyor
   expect(register.status(), await register.text()).toBe(201);
   await startFromDescription(page, SEALER);
   const names = (await partNames(page)).join(" | ");
-  for (const part of ["سير PVC", "بكرة القيادة", "أسطوانة هوائية", "رأس الختم", "لوح تسخين للختم", "قالب الختم"]) expect(names, part).toContain(part);
+  for (const part of ["سير PVC", "بكرة القيادة", "أسطوانة هوائية ISO 15552", "رأس الختم", "لوح تسخين للختم", "قالب الختم"]) expect(names, part).toContain(part);
   expect(names).not.toContain("الطاولة المنزلقة");
   await expect(page.locator(".solid-list em")).toHaveCount(0, { timeout: 120_000 });
   await pick(page, "رأس الختم");

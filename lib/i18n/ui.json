@@ -531,6 +531,10 @@
 "Cylinder from drawing #",
 "Çizimden silindir #"
 ],
+"أسطوانة هوائية ISO 15552": [
+"ISO 15552 air cylinder",
+"ISO 15552 pnömatik silindir"
+],
 "أسطوانة هيدروليك": [
 "Hydraulic cylinder",
 "Hidrolik silindir"
@@ -5087,6 +5091,10 @@
 "Quick mould clamping",
 "Hızlı kalıp bağlama"
 ],
+"تثبيت قالب سريع (4 مثبّتات هيدروليك منزلقة)": [
+"Quick mould clamping (4 hydraulic sliding clamps)",
+"Hızlı kalıp bağlama (4 hidrolik kayar bağlayıcı)"
+],
 "تثبيت قالب سريع (4 مثبّتات)": [
 "Quick mould clamping (4 clamps)",
 "Hızlı kalıp bağlama (4 bağlayıcı)"
@@ -7419,6 +7427,10 @@
 "Invalid project status.",
 "Geçersiz proje durumu."
 ],
+"حامل أمامي لسكك الطاولة": [
+"Front support for the table rails",
+"Tabla rayları için ön destek"
+],
 "حامل رف": [
 "Shelf support",
 "Raf pimi"
@@ -7763,9 +7775,17 @@
 "My account",
 "Hesabım"
 ],
+"حساس حرارة K (Thermocouple)": [
+"Type K thermocouple",
+"K tipi termokupl"
+],
 "حساس حرارة K (Thermocouple) (جاهز)": [
 "Type K thermocouple (bought)",
 "K tipi termokupl (hazır)"
+],
+"حساس حرارة K، غلاف ستانلس Ø6، وصلة M8×1 (جاهز)": [
+"Type K thermocouple, Ø6 stainless sheath, M8×1 fitting (bought)",
+"K tipi termokupl, Ø6 paslanmaz kılıf, M8×1 bağlantı (hazır)"
 ],
 "حساسات": [
 "Sensors",
@@ -8779,6 +8799,10 @@
 "Pan the view",
 "Görünümü kaydır"
 ],
+"سخان خرطوشة (قياس متري)": [
+"Cartridge heater (metric)",
+"Kartuş ısıtıcı (metrik)"
+],
 "سخان مي": [
 "Water heater",
 "Su ısıtıcı"
@@ -9654,6 +9678,10 @@
 "طول العنصر صفر.": [
 "The item has zero length.",
 "Öğenin uzunluğu sıfır."
+],
+"طول الغلاف (mm)": [
+"Sheath length (mm)",
+"Kılıf uzunluğu (mm)"
 ],
 "طول القطعة (mm)": [
 "Part length (mm)",

@@ -19,7 +19,7 @@ test("brake-pad heat press: full machine with moving table and slide, heaters, m
   const made = buildDeviceTemplate(COMPOSED_MACHINE_ID, brakePress, "bp");
   assert.ok(solidsSchema.safeParse(made).success);
   const names = made.map(s => s.name).join(" | ");
-  for (const part of ["المنزلقة", "الطاولة المنزلقة", "لوح تسخين سفلي", "لوح تسخين علوي", "سخان خرطوشة", "حساس حرارة", "القالب السفلي", "القالب الأوسط", "القالب العلوي", "الصفيحة المعدنية", "مثبّت قالب سريع", "خزانة الكهرباء"]) assert.ok(names.includes(part), part);
+  for (const part of ["المنزلقة", "الطاولة المنزلقة", "لوح تسخين سفلي", "لوح تسخين علوي", "سخان خرطوشة", "حساس حرارة", "القالب السفلي", "القالب الأوسط", "القالب العلوي", "الصفيحة المعدنية", "مثبّت قالب منزلق هيدروليكي", "سكة خطية HIWIN HGR25R", "عربة سكة HIWIN HGH25CA", "خزانة الكهرباء"]) assert.ok(names.includes(part), part);
   assert.equal(made.filter(s => s.name.startsWith("الصفيحة المعدنية")).length, 4);
   const table = made.find(s => s.name.startsWith("الطاولة المنزلقة"))!, slide = made.find(s => s.name.startsWith("المنزلقة"))!;
   assert.equal(table.joint?.type, "slider"); assert.equal(table.joint?.axis, "y");
@@ -51,7 +51,7 @@ test("a different machine from the same engine: heat-sealing station over a conv
   const made = buildDeviceTemplate(COMPOSED_MACHINE_ID, { kind: 1, shape: 0, partL: 120, partW: 90, partT: 2, cavities: 2, pressure: 0.3, stroke: 120, heatTop: 1, length: 3000, width: 600 }, "hs");
   assert.ok(solidsSchema.safeParse(made).success);
   const names = made.map(s => s.name).join(" | ");
-  for (const part of ["سير PVC", "بكرة القيادة", "أسطوانة هوائية", "رأس الختم", "لوح تسخين للختم", "قالب الختم"]) assert.ok(names.includes(part), part);
+  for (const part of ["سير PVC", "بكرة القيادة", "أسطوانة هوائية ISO 15552", "رأس الختم", "لوح تسخين للختم", "قالب الختم"]) assert.ok(names.includes(part), part);
   assert.ok(!names.includes("أعمدة"), "no press columns");
   const head = made.find(s => s.name.startsWith("رأس الختم"))!;
   assert.equal(head.joint?.axis, "z");
@@ -67,4 +67,24 @@ test("assistant: add the machine, then change the pad through update_template; c
   assert.equal(second.solids.find(s => s.id === root.id)!.template!.params.partL, 160);
   assert.equal(second.solids.length, first.solids.length);
   assert.throws(() => applyAssistantSolidCommands(first.solids, [{ type: "update_template", solid: first.solids.find(s => !s.template)!.id, params: {} }], "s3"));
+});
+
+test("catalogue parts: ISO 15552 cylinder pick, cartridge heaters clear of the T-slots, clamp size by slot", async () => {
+  const { pickAirCylinder, ISO15552, cartridgeHeater, DIN650 } = await import("../lib/real-components");
+  const { platenHeaters } = await import("../lib/machine-generator");
+  // Ø63 at 6 bar: π/4·63²·0.6·0.85 ≈ 1590 N
+  assert.equal(pickAirCylinder(1500), 63);
+  assert.equal(pickAirCylinder(1700), 80);
+  assert.equal(pickAirCylinder(200000), null);
+  assert.deepEqual([ISO15552[32].MM, ISO15552[100].T, ISO15552[200].S], [12, 89, 220]);
+  const h = cartridgeHeater(60, 600);
+  assert.equal(h.d, 20);
+  assert.ok(h.watts / (Math.PI * 2 * 60) <= 8.01, "at most 8 W/cm²");
+  const ph = platenHeaters(640, 480), slot = DIN650[22];
+  for (const y of ph.ys) assert.ok(Math.abs(Math.abs(y) - 120) > slot.b / 2 + ph.d, "heater at y=" + y + " clear of the T-slot");
+  const made = buildDeviceTemplate(COMPOSED_MACHINE_ID, brakePress, "cp");
+  const clamp = made.find(s => s.name.startsWith("مثبّت قالب منزلق"))!;
+  assert.ok(clamp.name.includes("50 kN") && clamp.name.includes("T22"), clamp.name);
+  const lines = templateChecks(made[0])!.lines.join(" ");
+  assert.ok(lines.includes("سخانات خرطوشة Ø20") && lines.includes("kW"), lines);
 });
