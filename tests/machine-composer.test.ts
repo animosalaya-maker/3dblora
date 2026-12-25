@@ -88,3 +88,21 @@ test("catalogue parts: ISO 15552 cylinder pick, cartridge heaters clear of the T
   const lines = templateChecks(made[0])!.lines.join(" ");
   assert.ok(lines.includes("سخانات خرطوشة Ø20") && lines.includes("kW"), lines);
 });
+
+test("gaming chair: standard base, casters and Class 4 gas lift; height follows the stroke; joints move", () => {
+  const made = buildDeviceTemplate("gamingChair", {}, "gc");
+  assert.ok(solidsSchema.safeParse(made).success);
+  const names = made.map(s => s.name).join(" | ");
+  for (const part of ["قاعدة خماسية ألمنيوم Ø711", "عجلة Ø60 بساق 11×22", "مكبس غاز Class 4", "آلية إمالة", "المقعد", "الظهر", "مسند يد 4D", "مخدة راس"]) assert.ok(names.includes(part), part);
+  assert.ok(names.includes("طول 268/388"), "120 mm stroke gas lift is 268/388");
+  assert.equal(made.find(s => s.name.startsWith("عجلة"))!.quantity, 5);
+  assert.equal(made.find(s => s.name.startsWith("ذراع مكبس"))!.joint?.type, "slider");
+  assert.equal(made.find(s => s.name.startsWith("الظهر"))!.joint?.axis, "x");
+  const short = templateChecks(buildDeviceTemplate("gamingChair", { stroke: 80 }, "g2")[0])!, long = templateChecks(made[0])!;
+  assert.ok(short.lines[0] !== long.lines[0]);
+  assert.ok(long.lines[0].includes("شوط 120"));
+  const noArms = buildDeviceTemplate("gamingChair", { arms: 0 }, "g3");
+  assert.ok(!noArms.some(s => s.name.startsWith("مسند يد")));
+  const viaAssistant = applyAssistantSolidCommands([], [{ type: "add_template", template: "gamingChair", params: { backHeight: 900 }, replace: true }], "a1");
+  assert.ok(viaAssistant.notes.some(n => n.includes("ارتفاع المقعد")));
+});
