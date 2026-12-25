@@ -79,7 +79,7 @@ export function runCadScript(text: string, startLayer = "0"): ScriptResult {
           let r: number;
           if (t === "D" || t === "DIAMETER") { take(); r = number("القطر") / 2; }
           else if (NUM.test(t)) r = number("نصف القطر");
-          else { const save = last; const q = point("نقطة على الدائرة"); r = Math.hypot(q.x - c.x, q.y - c.y); last = save; }
+          else { const save: CadPoint | null = last; const q = point("نقطة على الدائرة"); r = Math.hypot(q.x - c.x, q.y - c.y); last = save; }
           if (!(r > 0)) throw new Error("نصف القطر لازم يكون أكبر من صفر.");
           add({ type: "circle", points: [c, { x: c.x + r, y: c.y }], layer }); break;
         }
