@@ -98,7 +98,10 @@ export default function Home() {
       const response = await fetch("/api/projects", { credentials: "same-origin", cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "تعذر تحميل المشاريع.");
-      setProjects(data.projects || []);
+      const list: Project[] = data.projects || [];
+      setProjects(list);
+      // open on the area of the latest project
+      if (list.length) setArea(projectArea(list[0].category, list[0].model));
     } catch (e) {
       setError(e instanceof Error ? e.message : "حدث خطأ أثناء تحميل مساحة العمل.");
     } finally {
