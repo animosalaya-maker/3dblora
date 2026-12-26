@@ -415,7 +415,7 @@ function hydraulicPress(p: Params, id: (n: string) => string): Solid[] {
   const solids: Solid[] = [];
   solids.push(solid(base, "القاعدة والطاولة (Bolster)", "حديد صب", "#a23b2c", [box(pt(0, 0, 0), B + 4 * col, B * 0.75 + 4 * col, bz), box(pt(0, 0, bz), B, B * 0.7, 250), ...ring(4, i => [box(pt(-B / 2 + 80 + i * (B - 160) / 3, 0, bz + 220), 30, B * 0.7, 32, "cut")])]));
   solids.push(solid(id("cols"), `أعمدة Ø${r1(col * 2)} (4)`, "فولاذ", "#d0d5db", [-1, 1].flatMap(sx => [-1, 1].map(sy => cyl(col, cz + 350, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), 0)))), { parent: base }));
-  solids.push(solid(id("crown"), "الرأس العلوي (Crown)", "حديد صب", "#a23b2c", [{ ...box(pt(0, 0, cz), B + 4 * col, B * 0.75 + 4 * col, 350), r: 12 }], { parent: base }));
+  solids.push(solid(id("crown"), "الرأس العلوي (Crown)", "حديد صب", "#a23b2c", [{ ...(box(pt(0, 0, cz), B + 4 * col, B * 0.75 + 4 * col, 350) as Extract<SolidFeature, { op: "box" }>), r: 12 }], { parent: base }));
   solids.push(solid(slide, "المنزلقة (Slide)", "فولاذ", "#c24a37", [box(pt(0, 0, cz - 300), B, B * 0.7, 260), ...[-1, 1].flatMap(sx => [-1, 1].map(sy => tube(col + 40, col + 1, 260, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), cz - 300))))],
     { parent: base, joint: { type: "slider", axis: "z", min: r1(-stroke), max: 0, speed: 4 } }));
   solids.push(solid(id("cyl"), `أسطوانة رئيسية Ø${bore}` + BOUGHT, "فولاذ", "#2c5878", [cyl(bore * 0.62, stroke + 400, pt(0, 0, cz + 350)), cyl(bore * 0.72, 60, pt(0, 0, cz + 350 + stroke + 340))], { parent: id("crown") }));
