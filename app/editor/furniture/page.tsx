@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { applyStudioLook } from "@/lib/three-studio";
+import { surfaceTexture } from "@/lib/solid-textures";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import Link from "next/link";
@@ -74,7 +76,7 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#20231f");
     const camera = new THREE.PerspectiveCamera(38, Math.max(1, host.clientWidth) / Math.max(1, host.clientHeight), 1, 30000);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });applyStudioLook(renderer,scene);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     renderer.shadowMap.enabled = true;
@@ -153,6 +155,8 @@ function FurnitureThreeViewport({ spec }: { spec: FurnitureProductSpec }) {
     materials.forEach(material => material.dispose());
     const wood = spec.finish === "walnut" ? 0x79553b : spec.finish === "black" ? 0x343638 : 0xc5a477;
     const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.7 });
+    // wood grain on the panel faces (a multiplier over the chosen colour) with a fine surface relief
+    { const grain = surfaceTexture("wood"); material.map = grain.color ?? null; material.bumpMap = grain.bump; material.bumpScale = 0.4; }
     const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(wood).lerp(new THREE.Color(0xffffff), 0.13), roughness: 0.62 });
     const addBox = (width: number, height: number, depth: number, x: number, y: number, z: number, mat = material) => {
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), mat);

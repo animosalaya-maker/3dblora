@@ -27,7 +27,8 @@ const profileSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const solidFeatureSchema = z.discriminatedUnion("op", [
-  z.object({ op: z.literal("box"), w: len(), d: len(), h: len(), ...placement }).strict(),
+  /** r: radius of all edges (a cushion, a cast or machined part with broken edges); 0 or none for sharp edges. */
+  z.object({ op: z.literal("box"), w: len(), d: len(), h: len(), r: z.number().finite().min(0).max(5000).optional(), ...placement }).strict(),
   z.object({ op: z.literal("cylinder"), r: len(), h: len(), ...placement }).strict(),
   z.object({ op: z.literal("tube"), ro: len(), ri: len(), h: len(), ...placement }).strict(),
   z.object({ op: z.literal("sphere"), r: len(), ...placement }).strict(),
@@ -192,7 +193,12 @@ function bodyOf(R: Replicad, feature: SolidFeature, ctx: SolidContext): Shape {
       const copy = shape.clone();
       return feature.scale && feature.scale !== 1 ? copy.scale(feature.scale) : copy;
     }
-    case "box": return R.makeBox([-feature.w / 2, -feature.d / 2, 0], [feature.w / 2, feature.d / 2, feature.h]);
+    case "box": {
+      const sharp = R.makeBox([-feature.w / 2, -feature.d / 2, 0], [feature.w / 2, feature.d / 2, feature.h]);
+      const r = Math.min(feature.r ?? 0, Math.min(feature.w, feature.d, feature.h) / 2 - 0.01);
+      if (!(r > 0.05)) return sharp;
+      try { return sharp.fillet(r); } catch { return sharp; }
+    }
     case "cylinder": return R.makeCylinder(feature.r, feature.h);
     case "tube": return R.makeCylinder(feature.ro, feature.h).cut(R.makeCylinder(feature.ri, feature.h + 2, [0, 0, -1]));
     case "sphere": return R.makeSphere(feature.r);

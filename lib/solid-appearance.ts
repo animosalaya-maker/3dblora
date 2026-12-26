@@ -1,18 +1,27 @@
 // Physically based look for each material, so parts render like the real thing (metal shine, rubber, glass…).
-export type Appearance = { color: string; metalness: number; roughness: number; clearcoat?: number; transmission?: number; opacity?: number };
+/** Surface detail drawn on top (bump and roughness), so leather, fabric, brushed metal and wood read as themselves. */
+export type SurfaceTexture = "leather" | "fabric" | "brushed" | "wood" | "cast" | "rubber" | "foam";
+export type Appearance = { color: string; metalness: number; roughness: number; clearcoat?: number; transmission?: number; opacity?: number; texture?: SurfaceTexture };
 
 export const MATERIAL_APPEARANCE: Record<string, Appearance> = {
-  "فولاذ": { color: "#8a9099", metalness: 1, roughness: 0.38 },
-  "ستانلس": { color: "#c4c9cf", metalness: 1, roughness: 0.22 },
-  "حديد صب": { color: "#4a4d52", metalness: 0.85, roughness: 0.7 },
-  "ألمنيوم": { color: "#c8ccd2", metalness: 1, roughness: 0.45 },
+  "فولاذ": { color: "#8a9099", metalness: 1, roughness: 0.38, texture: "brushed" },
+  "فولاذ عدة": { color: "#7d8188", metalness: 1, roughness: 0.3, texture: "brushed" },
+  "ستانلس": { color: "#c4c9cf", metalness: 1, roughness: 0.22, texture: "brushed" },
+  "كروم": { color: "#e6e9ec", metalness: 1, roughness: 0.06 },
+  "حديد صب": { color: "#4a4d52", metalness: 0.85, roughness: 0.7, texture: "cast" },
+  "ألمنيوم": { color: "#c8ccd2", metalness: 1, roughness: 0.45, texture: "brushed" },
   "نحاس": { color: "#c47a4b", metalness: 1, roughness: 0.3 },
   "نحاس أصفر": { color: "#d6b25c", metalness: 1, roughness: 0.28 },
   "بلاستيك ABS": { color: "#2b2b2b", metalness: 0, roughness: 0.45, clearcoat: 0.3 },
   "نايلون": { color: "#e8e4da", metalness: 0, roughness: 0.6 },
   "PLA": { color: "#e8e8e8", metalness: 0, roughness: 0.5 },
-  "مطاط": { color: "#1c1c1c", metalness: 0, roughness: 0.92 },
-  "خشب": { color: "#8b5a2b", metalness: 0, roughness: 0.75 },
+  "مطاط": { color: "#1c1c1c", metalness: 0, roughness: 0.92, texture: "rubber" },
+  "خشب": { color: "#8b5a2b", metalness: 0, roughness: 0.75, texture: "wood" },
+  "جلد صناعي": { color: "#1d1f24", metalness: 0, roughness: 0.55, clearcoat: 0.15, texture: "leather" },
+  "قماش": { color: "#3a3d44", metalness: 0, roughness: 0.95, texture: "fabric" },
+  "إسفنج": { color: "#e8e1c8", metalness: 0, roughness: 0.98, texture: "foam" },
+  "بلاستيك PU": { color: "#2a2c30", metalness: 0, roughness: 0.7, texture: "rubber" },
+  "عازل حراري": { color: "#e8e1c8", metalness: 0, roughness: 0.95, texture: "fabric" },
   "MDF": { color: "#b89a74", metalness: 0, roughness: 0.85 },
   "زجاج": { color: "#cfe6f2", metalness: 0, roughness: 0.04, transmission: 0.9, opacity: 0.35 },
   "خرسانة": { color: "#9a9a96", metalness: 0, roughness: 0.95 }

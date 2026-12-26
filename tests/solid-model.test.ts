@@ -213,6 +213,7 @@ test("machines composed from a description: every part of the brake-pad press an
   ];
   for (const params of machines) {
     const made = buildDeviceTemplate("machine-composed", params, "mc");
+    if (params === machines[0]) made.push(...buildDeviceTemplate("gamingChair", {}, "gc"));
     for (const part of made) {
       if (part.features.some(f => f.op === "library")) continue; // library parts load from the parts store
       const result = evaluateSolid(R, part);

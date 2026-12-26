@@ -7,6 +7,8 @@ import Link from "next/link";
 import ProjectMembers from "@/app/components/ProjectMembers";
 import AssistantConversationPanel from "@/app/components/AssistantConversationPanel";
 import ProjectCollab from "@/app/components/ProjectCollab";
+import { applyStudioLook } from "@/lib/three-studio";
+import { surfaceTexture } from "@/lib/solid-textures";
 import * as THREE from "three";
 import { ChevronDown, Download, Eye, Grid2X2, History, RotateCcw, Save, Send, SlidersHorizontal, Sparkles, Undo2, Redo2, MessageCircle, X, Mic, Pause, Play, Square, Volume2 } from "lucide-react";
 import { CabinetSpec, defaultCabinet, validateCabinet } from "@/lib/furniture";
@@ -86,7 +88,7 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     controls.addEventListener("start", () => { userMovedCamera.current = true; });
     controls.maxPolarAngle = Math.PI * 0.49;
     fitCameraToCabinet(camera, controls, initial);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });applyStudioLook(renderer,scene);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(host.clientWidth, host.clientHeight, false);
     renderer.shadowMap.enabled = true;
@@ -147,6 +149,8 @@ function CabinetInteractiveViewport({ spec }: { spec: CabinetSpec }) {
     disposeGroupChildren(group);
     const wood = spec.finish === "walnut" ? 0x75513a : spec.finish === "black" ? 0x292b2b : 0xc7ad82;
     const material = new THREE.MeshStandardMaterial({ color: wood, roughness: 0.72 });
+    // wood grain on the panel faces (a multiplier over the chosen colour) with a fine surface relief
+    { const grain = surfaceTexture("wood"); material.map = grain.color ?? null; material.bumpMap = grain.bump; material.bumpScale = 0.4; }
     // Fronts (doors / drawer faces) share the selected finish, slightly lighter so panels stay readable.
     const edgeMaterial = new THREE.MeshStandardMaterial({ color: new THREE.Color(wood).lerp(new THREE.Color(0xffffff), spec.finish === "black" ? 0.08 : 0.12), roughness: 0.62 });
     const metal = new THREE.MeshStandardMaterial({ color: 0xb99a5e, metalness: 0.7, roughness: 0.3 });

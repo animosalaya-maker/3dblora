@@ -31,8 +31,11 @@ const ROT: Record<Axis, P3 | undefined> = { x: { x: 0, y: 90, z: 0 }, y: { x: -9
 const ring = (count: number, fn: (i: number, a: number) => SolidFeature[]): SolidFeature[] => Array.from({ length: count }, (_, i) => fn(i, 360 * i / count)).flat();
 
 /** Box by its bottom-centre point. */
-const box = (c: P3, w: number, d: number, h: number, mode: "add" | "cut" = "add", rotate?: P3): SolidFeature =>
-  ({ op: "box", w: r1(w), d: r1(d), h: r1(h), mode, at: pt(c.x, c.y, c.z), ...(rotate ? { rotate } : {}) });
+/** Block; added blocks get broken edges (≈ 3 mm, as machined or welded plate is finished), cuts stay sharp. */
+const box = (c: P3, w: number, d: number, h: number, mode: "add" | "cut" = "add", rotate?: P3): SolidFeature => {
+  const small = Math.min(w, d, h), r = mode === "add" && small >= 12 ? r1(Math.min(3, small * 0.08)) : 0;
+  return { op: "box", w: r1(w), d: r1(d), h: r1(h), ...(r ? { r } : {}), mode, at: pt(c.x, c.y, c.z), ...(rotate ? { rotate } : {}) };
+};
 /** Cylinder starting at `at` and running `h` along +axis. */
 const cyl = (r: number, h: number, at: P3, axis: Axis = "z", mode: "add" | "cut" = "add"): SolidFeature =>
   ({ op: "cylinder", r: r1(r), h: r1(h), mode, at: pt(at.x, at.y, at.z), ...(ROT[axis] ? { rotate: ROT[axis] } : {}) });
@@ -150,7 +153,7 @@ function printer3d(p: Params, id: (n: string) => string): Solid[] {
   for (const sx of [-1, 1]) solids.push(railPart(id("yrail" + sx), rail, D - 2 * s, pt(sx * px, -py + s / 2, top), "y", [], { parent: frame }));
   const gz = top + blockH, y0 = -Y / 2;
   solids.push(solid(gantry, "ألواح جسر المحور X (يتحرك على Y)", "ألمنيوم", "#9ea6b0", [
-    ...[-1, 1].map(sx => box(pt(sx * px, y0, gz), s + 40, s + 60, 12)), { op: "chamfer", d: 1 }
+    ...[-1, 1].map(sx => box(pt(sx * px, y0, gz), s + 40, s + 60, 12))
   ], { parent: frame, joint: { type: "slider", axis: "y", min: 0, max: r1(Y), speed: 5 } }));
   for (const sx of [-1, 1]) solids.push(blockPart(id("yblock" + sx), rail, pt(sx * px, y0, top), "y", [], { parent: gantry }));
   solids.push(aluMember(id("xbeam"), s, 2 * px, pt(-px, y0, gz + 12 + s / 2), "x", { parent: gantry }));
@@ -204,7 +207,7 @@ function printer3d(p: Params, id: (n: string) => string): Solid[] {
 function cncRouter(p: Params, id: (n: string) => string): Solid[] {
   const X = p.x, Y = p.y, W = X + 300, D = Y + 200, T = 850, bz = T + 60, frame = id("frame"), gantry = id("gantry"), car = id("car"), spindle = id("spindle");
   // welded table from real EN 10219 box sections (100×100×4), under a 40 mm steel top
-  const solids: Solid[] = [solid(frame, "سطح الطاولة (صاج فولاذ S235 سماكة 40)", "فولاذ", "#3e4b5c", [box(pt(0, 0, T), W, D, 40), { op: "chamfer", d: 2 }])];
+  const solids: Solid[] = [solid(frame, "سطح الطاولة (صاج فولاذ S235 سماكة 40)", "فولاذ", "#3e4b5c", [box(pt(0, 0, T), W, D, 40)])];
   const rhs = { size: "100×100×4", grade: "S235JRH" }, Lx = r1(W - 220), Ly = r1(D - 220);
   [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy], i) => solids.push(stdPart(id("leg" + i), "rhs", { ...rhs, l: r1(T) }, pt(sx * (W / 2 - 60), sy * (D / 2 - 60), 0), [], { parent: frame, color: "#3e4b5c" })));
   for (const [i, z] of [[0, T - 50], [1, 200]] as const) for (const sy of [-1, 1]) solids.push(stdPart(id(`rx${i}${sy}`), "rhs", { ...rhs, l: Lx }, pt(-Lx / 2, sy * (D / 2 - 60), z), [{ op: "rotate", axis: "y", angle: 90 }], { parent: frame, color: "#3e4b5c" }));
@@ -223,8 +226,8 @@ function cncRouter(p: Params, id: (n: string) => string): Solid[] {
   for (const z of [gTop - 160, gTop - 40]) solids.push(railPart(id("yrail" + z), 20, yL, pt(-X / 2 - 100, -yL / 2, z), "y", [rot("y", -90)], { parent: gantry }));
   for (const sy of [-1, 1].map(v => v * 50)) for (const z of [gTop - 160, gTop - 40]) solids.push(blockPart(id(`yblk${sy}${z}`), 20, pt(-X / 2 - 100, -Y / 2 + sy, z), "y", [rot("y", -90)], { parent: car }));
   for (const sy of [-1, 1]) solids.push(stepper(id("xm" + sy), 34, pt(-X / 2 + 40, sy * (D / 2 + 10), gTop - 260), "z", -1, { parent: gantry }));
-  solids.push(solid(car, "عربة المحور Y", "ألمنيوم", "#b1b8c0", [box(pt(-X / 2 - 100 - HGH[20].H - 15, -Y / 2, gTop - 260), 30, 220, 300), { op: "chamfer", d: 1 }], { parent: gantry, joint: { type: "slider", axis: "y", min: 0, max: r1(Y), speed: 7 } }));
-  solids.push(solid(id("zplate"), "صفيحة المحور Z", "ألمنيوم", "#9aa2ab", [box(pt(-X / 2 - 160 - HGH[20].H, -Y / 2, bz + 60), 30, 180, 320), { op: "chamfer", d: 1 }], { parent: car, joint: { type: "slider", axis: "z", min: -120, max: 0, speed: 10 } }));
+  solids.push(solid(car, "عربة المحور Y", "ألمنيوم", "#b1b8c0", [box(pt(-X / 2 - 100 - HGH[20].H - 15, -Y / 2, gTop - 260), 30, 220, 300)], { parent: gantry, joint: { type: "slider", axis: "y", min: 0, max: r1(Y), speed: 7 } }));
+  solids.push(solid(id("zplate"), "صفيحة المحور Z", "ألمنيوم", "#9aa2ab", [box(pt(-X / 2 - 160 - HGH[20].H, -Y / 2, bz + 60), 30, 180, 320)], { parent: car, joint: { type: "slider", axis: "z", min: -120, max: 0, speed: 10 } }));
   solids.push(solid(spindle, `سبندل ${p.kw} kW تبريد مائي` + BOUGHT, "فولاذ", "#e9ecef", [cyl(p.kw > 4 ? 50 : 40, 230, pt(-X / 2 - 230 - HGH[20].H, -Y / 2, bz + 120)), cyl(14, 40, pt(-X / 2 - 230 - HGH[20].H, -Y / 2, bz + 80)), cone(3, 6, 30, pt(-X / 2 - 230 - HGH[20].H, -Y / 2, bz + 50))],
     { parent: id("zplate"), joint: { type: "revolute", axis: "z", origin: pt(-X / 2 - 230 - HGH[20].H, -Y / 2, 0), speed: 300 } }));
   solids.push(controlCabinet(id("cab"), pt(W / 2 + 600, D / 2, 0), 600, 400, 1600));
@@ -382,7 +385,7 @@ function tirePress(p: Params, id: (n: string) => string): Solid[] {
 function coilWinder(p: Params, id: (n: string) => string): Solid[] {
   const n = Math.round(p.spindles), pitch = Math.max(140, p.bobbin * 2.2), L = n * pitch + 500, tz = 900, sz = tz + 220, base = id("table"), trav = id("trav");
   const solids: Solid[] = [];
-  solids.push(solid(base, "سطح الطاولة (صاج 40) ورف سفلي", "فولاذ", "#e4e7ea", [box(pt(0, 0, tz - 40), L, 700, 40), { op: "chamfer", d: 2 }, box(pt(0, 0, 200), L - 160, 540, 20)]));
+  solids.push(solid(base, "سطح الطاولة (صاج 40) ورف سفلي", "فولاذ", "#e4e7ea", [box(pt(0, 0, tz - 40), L, 700, 40), box(pt(0, 0, 200), L - 160, 540, 20)]));
   [-1, 1].flatMap(sx => [-1, 1].map(sy => [sx, sy])).forEach(([sx, sy], i) => solids.push(stdPart(id("leg" + i), "rhs", { size: "60×60×3", grade: "S235JRH", l: r1(tz - 40) }, pt(sx * (L / 2 - 50), sy * 300, 0), [], { parent: base, color: "#c9ced4" })));
   solids.push(solid(id("headbox"), "علبة الرؤوس (سيور ومحور مشترك)", "ألمنيوم", "#5b6b7c", [box(pt(0, 140, tz), L - 200, 160, 300)], { parent: base }));
   solids.push(stepper(id("servo"), 34, pt(-L / 2 + 60, 140, tz + 150), "x", -1, { parent: base, name: "سيرفو موتور 750W للفّ" + BOUGHT }));
@@ -412,7 +415,7 @@ function hydraulicPress(p: Params, id: (n: string) => string): Solid[] {
   const solids: Solid[] = [];
   solids.push(solid(base, "القاعدة والطاولة (Bolster)", "حديد صب", "#a23b2c", [box(pt(0, 0, 0), B + 4 * col, B * 0.75 + 4 * col, bz), box(pt(0, 0, bz), B, B * 0.7, 250), ...ring(4, i => [box(pt(-B / 2 + 80 + i * (B - 160) / 3, 0, bz + 220), 30, B * 0.7, 32, "cut")])]));
   solids.push(solid(id("cols"), `أعمدة Ø${r1(col * 2)} (4)`, "فولاذ", "#d0d5db", [-1, 1].flatMap(sx => [-1, 1].map(sy => cyl(col, cz + 350, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), 0)))), { parent: base }));
-  solids.push(solid(id("crown"), "الرأس العلوي (Crown)", "حديد صب", "#a23b2c", [box(pt(0, 0, cz), B + 4 * col, B * 0.75 + 4 * col, 350), { op: "fillet", r: 12 }], { parent: base }));
+  solids.push(solid(id("crown"), "الرأس العلوي (Crown)", "حديد صب", "#a23b2c", [{ ...(box(pt(0, 0, cz), B + 4 * col, B * 0.75 + 4 * col, 350) as Extract<SolidFeature, { op: "box" }>), r: 12 }], { parent: base }));
   solids.push(solid(slide, "المنزلقة (Slide)", "فولاذ", "#c24a37", [box(pt(0, 0, cz - 300), B, B * 0.7, 260), ...[-1, 1].flatMap(sx => [-1, 1].map(sy => tube(col + 40, col + 1, 260, pt(sx * (B / 2 + col), sy * (B * 0.35 + col * 0.4), cz - 300))))],
     { parent: base, joint: { type: "slider", axis: "z", min: r1(-stroke), max: 0, speed: 4 } }));
   solids.push(solid(id("cyl"), `أسطوانة رئيسية Ø${bore}` + BOUGHT, "فولاذ", "#2c5878", [cyl(bore * 0.62, stroke + 400, pt(0, 0, cz + 350)), cyl(bore * 0.72, 60, pt(0, 0, cz + 350 + stroke + 340))], { parent: id("crown") }));

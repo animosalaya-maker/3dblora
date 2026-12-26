@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { boxProjectUv, surfaceTexture } from "@/lib/solid-textures";
 import { appearanceOf } from "@/lib/solid-appearance";
 import { ArrowDown, ArrowUp, Box, Boxes, DoorOpen, Ruler, ChevronLeft, ChevronRight, Clapperboard, Copy, Download, Eye, EyeOff, Factory, Loader2, Pause, Play, Plus, RotateCcw, ScanSearch, Table, Trash2, X } from "lucide-react";
 import { DeviceCalculators } from "./DeviceCalculators";
@@ -268,6 +269,13 @@ export function SolidDesigner({ solids, onChange, readOnly = false, projectId = 
         transmission: look.transmission ?? 0, transparent: Boolean(clash || look.opacity !== undefined), opacity: clash ? 0.75 : look.opacity ?? 1,
         emissive: solid.id === selected ? "#2a1e00" : "#000000", side: THREE.DoubleSide, envMapIntensity: 1
       });
+      if (look.texture && !clash) {
+        // surface detail: leather grain, weave, brushing, wood grain, casting sand
+        const tex = surfaceTexture(look.texture);
+        boxProjectUv(geometry, tex.scale);
+        material.bumpMap = tex.bump; material.bumpScale = tex.bumpScale;
+        if (tex.color) material.map = tex.color;
+      }
       const mesh = new THREE.Mesh(geometry, material);
       mesh.userData.solidId = solid.id;
       mesh.castShadow = true; mesh.receiveShadow = true;
